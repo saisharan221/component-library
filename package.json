@@ -1,0 +1,8 @@
+{
+  "name": "component-library",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Searchable directory and discovery platform for open-source UI components and libraries.",
+  "type": "module",
+  "scripts": {}
+}
