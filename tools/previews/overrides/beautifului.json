@@ -1,0 +1,14 @@
+{
+  "setupItems": ["foundation"],
+  "indexCss": "@import \"./app/beautifui/foundation.css\";\n@source \".\";\n",
+  "extraDeps": ["shadow-plugin"],
+  "patches": [
+    {
+      "file": "src/app/beautifui/foundation.css",
+      "find": "  .records-footer-hint {\n    display: none;\n  }\n}\n",
+      "replace": "  .records-footer-hint {\n    display: none;\n  }\n",
+      "why": "Upstream foundation.css has a stray closing brace (its @media line is missing), which Tailwind 4 rejects with 'Missing opening {'."
+    }
+  ],
+  "note": "Beautiful UI's 'foundation' registry:style item is its whole design system. Install it first, use it instead of shadcn's theme, add shadow-plugin, and patch one stray brace."
+}

@@ -1,0 +1,4 @@
+{
+  "indexCss": "@import \"./siteplane/system/styles/base.css\";\n@source \".\";\n",
+  "note": "Siteplane ships its own design system stylesheet; shadcn's theme must not be layered on top."
+}

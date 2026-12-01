@@ -5,15 +5,25 @@
   "type": "module",
   "scripts": {
     "build-previews": "bun run src/build.ts",
-    "typecheck": "tsc --noEmit"
+    "build-adapters": "bun run src/build.ts --adapters",
+    "manifest": "bun run src/build.ts --manifest",
+    "serve": "bun serve.mjs",
+    "upload-r2": "bun run src/upload-r2.ts",
+    "sync-db": "bun run src/sync-db.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
     "@cc/config": "workspace:*",
     "@cc/core": "workspace:*",
-    "@cc/db": "workspace:*"
+    "@cc/db": "workspace:*",
+    "playwright": "^1.56.0",
+    "sharp": "^0.35.5"
   },
   "devDependencies": {
     "@cc/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:"
   }

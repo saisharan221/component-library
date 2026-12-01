@@ -1,0 +1,7 @@
+# Sandbox template deps are installed by the pipeline (npm, no lockfile committed).
+template/node_modules/
+template/package-lock.json
+# Working dirs, status files, registry exports and build output.
+.work/
+.work-adapters/
+dist/

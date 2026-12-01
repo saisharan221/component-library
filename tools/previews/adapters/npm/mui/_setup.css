@@ -1,0 +1,18 @@
+/* CssBaseline paints the body; the html element gets the same paper colour. */
+html {
+  background: #fff;
+}
+html.dark {
+  background: #121212;
+}
+body {
+  margin: 0;
+}
+.cmp-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px;
+  box-sizing: border-box;
+  width: 100%;
+}

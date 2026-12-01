@@ -1,0 +1,117 @@
+name: Build previews
+
+on:
+  schedule:
+    # Mondays 04:00 UTC: refresh registry data and rebuild every preview.
+    - cron: "0 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "tools/previews/**"
+      - "tools/registry/**"
+      - ".github/workflows/build-previews.yml"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Comma-separated library slugs to rebuild (empty = all)"
+        required: false
+        default: ""
+      adapters:
+        description: "Also build npm/html adapter libraries"
+        type: boolean
+        default: true
+
+concurrency:
+  group: build-previews
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: ${{ vars.PREVIEWS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+      PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      REGISTRY_DATA_DIR: ${{ github.workspace }}/.cache/registry
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      # The preview pipeline and its per-library sandboxes run under Node + npm.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: bun install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        working-directory: tools/previews
+        run: bunx playwright install --with-deps chromium
+
+      - name: Restore sandbox template dependencies
+        uses: actions/cache@v4
+        with:
+          path: tools/previews/template/node_modules
+          key: previews-template-${{ runner.os }}-${{ hashFiles('tools/previews/template/package.json') }}
+
+      # Refresh the registry: upsert app.libraries / app.items and dump the same data locally.
+      - name: Registry ingest
+        run: bun run registry:ingest -- --out "$REGISTRY_DATA_DIR"
+
+      # No local dump (e.g. ingest without --out support): build-previews exports @cc/db instead.
+      - name: Resolve registry data source
+        run: |
+          if [ ! -f "$REGISTRY_DATA_DIR/libraries.json" ]; then
+            echo "No registry dump at $REGISTRY_DATA_DIR; reading app.libraries/app.items from the database."
+            echo "REGISTRY_DATA_DIR=" >> "$GITHUB_ENV"
+          fi
+
+      # Adapters first: the registry build rewrites the manifest from every status file and runs
+      # the card / open-state / tone passes over all of dist/.
+      - name: Build adapter previews (npm + html)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.adapters }}
+        working-directory: tools/previews
+        run: bun run build-adapters --no-manifest
+
+      - name: Build registry previews
+        working-directory: tools/previews
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            bun run build-previews --only "$ONLY"
+          else
+            bun run build-previews
+          fi
+
+      - name: Upload to R2
+        working-directory: tools/previews
+        run: bun run upload-r2
+
+      - name: Sync manifest to database
+        working-directory: tools/previews
+        run: bun run sync-db
+
+      - name: Upload manifest artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews-manifest
+          path: |
+            tools/previews/dist/manifest.json
+            tools/previews/.work/_status/
+          if-no-files-found: ignore
+          retention-days: 14
