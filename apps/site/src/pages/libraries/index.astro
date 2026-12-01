@@ -31,7 +31,8 @@ const featuredOrder = [...libs].sort((a, b) => Number(b.l.featured) - Number(a.l
 const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
 ---
 <Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]]), { "@context": "https://schema.org", "@type": "ItemList", name: "UI component libraries", numberOfItems: libs.length, itemListElement: featuredOrder.map(({ l }, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absolute(`/libraries/${l.slug}`) })) }]}>
-  <div class="frame grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
+  <div class="dusk-wash" aria-hidden="true"></div>
+  <div class="frame relative grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
     <div id="lib-filters" class="group lg:contents">
     <button type="button" id="lib-filters-toggle" aria-expanded="false" aria-controls="lib-aside" class="flex h-10 w-full items-center justify-between rounded-[11px] bg-surface px-3.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] lg:hidden">Search and filters<Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-data-[open]:rotate-180" /></button>
     <aside id="lib-aside" class="mt-3 max-lg:hidden max-lg:group-data-[open]:block lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
@@ -44,13 +45,15 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
         <button type="button" role="radio" data-layout="grid" aria-checked="true" class={`${segment(true)} flex-1 justify-center`}><Icon name="grid" size={14} />Grid</button>
         <button type="button" role="radio" data-layout="list" aria-checked="false" class={`${segment(false)} flex-1 justify-center`}><Icon name="list" size={14} />List</button>
       </div>
-      <p class="mt-6 mb-1.5 label-mono">Sort</p>
-      <div class="flex flex-col" role="radiogroup" aria-label="Sort">
-        {sorts.map(([v, label], i) => <button type="button" role="radio" data-sort={v} aria-checked={i === 0 ? "true" : "false"} class="flex h-8 items-center rounded-[10px] px-2.5 text-left text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg aria-checked:bg-surface-2 aria-checked:text-fg">{label}</button>)}
-      </div>
+      <label class="mt-3 flex h-9 items-center gap-2 rounded-[11px] bg-surface px-3 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]">
+        <span>Sort</span>
+        <select id="lib-sort" class="min-w-0 flex-1 cursor-pointer bg-transparent text-fg outline-none">
+          {sorts.map(([v, label]) => <option value={v}>{label}</option>)}
+        </select>
+      </label>
       {groups.filter((g) => g.options.length).map((g) => (
-        <fieldset class="mt-6">
-          <legend class="mb-1.5 label-mono">{g.title}</legend>
+        <details class="group/f mt-5" open={g.key === "has" || g.key === "adapter"}>
+          <summary class="mb-1.5 flex cursor-pointer list-none items-center justify-between label-mono [&::-webkit-details-marker]:hidden">{g.title}<Icon name="chevronDown" size={13} class="transition-transform group-open/f:rotate-180" /></summary>
           {g.options.map(([value, label, n]) => (
             <label class="flex h-8 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:text-fg">
               <input type="checkbox" data-filter={g.key} value={value} class="size-3.5 rounded accent-[var(--accent)]" />
@@ -58,7 +61,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
               <span class="font-mono text-[11px] text-fg-subtle tabular-nums">{compact(n)}</span>
             </label>
           ))}
-        </fieldset>
+        </details>
       ))}
     </aside>
     </div>
@@ -97,15 +100,10 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
                   <p class="truncate text-xs text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>
                 </div>
               </div>
-              {l.description && <p class="mt-2 line-clamp-1 text-[13px] leading-[1.3rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
-              {previews.length > 0 && (
-                <div class="tone-stage relative mt-3 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage [[data-layout=list]_&]:hidden" style={previews[0].tone ? `--tone-dark:${previews[0].tone.dark};--tone-light:${previews[0].tone.light}` : undefined}>
-                  <img src={previewUrl(previews[0].cards.dark)} data-dark={previewUrl(previews[0].cards.dark)} data-light={previewUrl(previews[0].cards.light)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                </div>
-              )}
+              {l.description && <p class="mt-3 line-clamp-2 text-sm leading-[1.4rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
               <p class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[13px] text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:pt-0">
-                {l.itemCount ? <span>{compact(l.itemCount)} items</span> : <span>{ADAPTER_LABEL[l.adapter]}</span>}
-                {previews.length > 0 && <span class="text-fg-muted">{previews.length} live</span>}
+                {l.itemCount ? <span>{compact(l.itemCount)} components</span> : <span>{ADAPTER_LABEL[l.adapter]}</span>}
+                {previews.length > 0 && <span class="text-fg-muted">{previews.length} previews</span>}
                 <span>{licenceLabel(l)}</span>
                 {l.framework !== "react" && <span>{l.framework}</span>}
               </p>
@@ -127,7 +125,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
   const empty = document.getElementById("lib-empty")!;
   const reset = document.getElementById("lib-reset")!;
   const boxes = [...document.querySelectorAll<HTMLInputElement>("[data-filter]")];
-  const sortButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-sort]")];
+  const sortSelect = document.getElementById("lib-sort") as HTMLSelectElement;
   const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")].filter((b) => b.tagName === "BUTTON");
   let sort = "featured";
   let layout = "grid";
@@ -166,7 +164,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
     countEl.textContent = String(shown);
     empty.hidden = shown > 0;
     grid.dataset.layout = layout;
-    for (const b of sortButtons) b.setAttribute("aria-checked", String(b.dataset.sort === sort));
+    sortSelect.value = sort;
     for (const b of layoutButtons) {
       const on = b.dataset.layout === layout;
       b.setAttribute("aria-checked", String(on));
@@ -183,7 +181,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
   }
   q.addEventListener("input", apply);
   boxes.forEach((b) => b.addEventListener("change", apply));
-  sortButtons.forEach((b) => b.addEventListener("click", () => ((sort = b.dataset.sort!), apply())));
+  sortSelect.addEventListener("change", () => ((sort = sortSelect.value), apply()));
   layoutButtons.forEach((b) => b.addEventListener("click", () => ((layout = b.dataset.layout!), apply())));
   reset.addEventListener("click", () => {
     q.value = "";

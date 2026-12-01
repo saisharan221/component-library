@@ -13,7 +13,8 @@ import { bundleSource } from "@/lib/credit";
 import { cx } from "@/lib/cx";
 import { Icon } from "./Icon";
 import { SegmentedControl } from "./SegmentedControl";
-import ThemePopover, { encodeTheme, type PreviewTheme } from "./ThemePopover";
+import { encodeTheme, type PreviewTheme } from "./ThemePopover";
+import ViewMenu from "./ViewMenu";
 
 type View = "desktop" | "phone";
 type Mode = "dark" | "light";
@@ -203,17 +204,10 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
                 </button>
               ))}
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
-              {theme && <span className="mr-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[13px] font-medium whitespace-nowrap text-accent">Previewing in your theme</span>}
-              <button type="button" className={iconButton("ghost", "md")} aria-pressed={mode === "light"} aria-label={mode === "dark" ? "Previews in light mode" : "Previews in dark mode"} data-tip={mode === "dark" ? "Light previews" : "Dark previews"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
-                <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
-              </button>
-              <ThemePopover value={theme} onChange={setTheme} />
-              <button type="button" className={iconButton(only ? "secondary" : "ghost", "md", "w-auto gap-1 px-2")} aria-pressed={only} aria-label={`Shortlist only ${picks.size}`} data-tip="Shortlist only" onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
-                <Icon name="star" size={16} filled={only || picks.size > 0} className={picks.size ? "text-star" : ""} />
-                <span className="font-mono text-xs tabular-nums">{picks.size}</span>
-              </button>
-              <button type="button" className={button("secondary", "md", "ml-1")} onClick={copyLink} data-tip="Link keeps view, mode and picks" aria-label="Copy link">
+            <div className="ml-auto flex shrink-0 items-center gap-2 pl-2">
+              {theme && <span className="inline-flex h-8 items-center rounded-full bg-accent-soft px-3 text-[13px] font-medium whitespace-nowrap text-accent">Previewing in your theme</span>}
+              <ViewMenu mode={mode} onMode={setMode} only={only} onOnly={setOnly} picks={picks.size} theme={theme} onTheme={setTheme} />
+              <button type="button" className={button("secondary", "md")} onClick={copyLink} data-tip="Keeps view, mode and picks" aria-label="Copy link">
                 <Icon name="link" size={15} />
                 <span className="max-sm:hidden">Copy link</span>
               </button>
@@ -227,7 +221,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
         role="list"
         aria-label={`${typeLabel} previews`}
         // Desktop previews need room (768px logical); phone previews (390px) pack denser.
-        className={cx("grid grid-cols-1", stage ? "gap-3" : "gap-5", view === "desktop" ? (stage ? "lg:grid-cols-2" : "lg:grid-cols-2 xl:grid-cols-3") : stage ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
+        className={cx("grid grid-cols-1", stage ? "gap-3" : "gap-5", view === "desktop" ? "lg:grid-cols-2" : stage ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
         onKeyDown={(e) => gridKeys(e, gridRef.current)}
       >
         {visible.map((e, i) => (
@@ -292,7 +286,7 @@ interface TileProps {
   own: number;
 }
 
-function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
+function Tile({ entry: e, index, view, mode, content, own, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
   const ref = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -444,7 +438,7 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
         <img
           src={thumb}
           alt=""
-          loading="lazy"
+          loading={index < 4 ? "eager" : "lazy"}
           decoding="async"
           draggable={false}
           className={cx("pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2 select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
@@ -472,53 +466,57 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
       </div>
 
       {!compact && <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
-        {/* The facts line is the Details toggle: one tier instead of two. */}
-        <details className="group text-[13px]">
-          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[8px] text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden" data-tip="Details">
-            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
-              {parts.map((p, i) => (
-                <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
-              ))}
-            </span>
-            <Icon name="chevronDown" size={15} className="shrink-0 text-fg-subtle transition-transform group-open:rotate-180" />
-          </summary>
-          <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-fg-muted">
-            <dt className="text-fg-subtle">Engine</dt>
-            <dd>{e.facts.engines.join(", ") || "None"}</dd>
-            <dt className="text-fg-subtle">Packages</dt>
-            <dd className="break-words">{e.facts.packages.length ? e.facts.packages.map((p) => `${p}${e.facts.versions[p] ? `@${e.facts.versions[p]}` : ""}`).join(", ") : "None"}</dd>
-            <dt className="text-fg-subtle">Size</dt>
-            <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
-            <dt className="text-fg-subtle">Licence</dt>
-            <dd>{e.licence}</dd>
-            <dt className="text-fg-subtle">Registry item</dt>
-            <dd className="break-all font-mono text-[12px]">{e.item}</dd>
-            {e.author && (
-              <>
-                <dt className="text-fg-subtle">Author</dt>
-                <dd>{e.author}</dd>
-              </>
-            )}
-            {e.homepage && (
-              <>
-                <dt className="text-fg-subtle">Source</dt>
-                <dd>
-                  <a href={e.homepage} className="inline-flex items-center gap-1 underline decoration-[var(--line-strong)] underline-offset-4 hover:text-fg">
-                    {new URL(e.homepage).hostname.replace(/^www\./, "")}
-                    <Icon name="arrowUpRight" size={12} />
-                  </a>
-                </dd>
-              </>
-            )}
-          </dl>
-        </details>
-        <div className="mt-auto flex items-center gap-1.5">
-          <button type="button" className="group/install flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-stage px-3 text-left font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:text-fg hover:shadow-[inset_0_0_0_1px_var(--line-strong)]" aria-label={`Copy install command: ${e.install}`} data-copy={e.install} data-copy-toast="Install command copied">
-            <span className="min-w-0 flex-1 truncate">{e.install}</span>
-            <Icon name="copy" size={14} className="shrink-0 text-fg-subtle group-hover/install:text-fg" />
-          </button>
-          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy code with credit" data-tip="Copy code" onClick={copyCode} disabled={copying}>
-            <Icon name="code" size={15} />
+        {/* One footer row: the facts line toggles Details; Copy copies the install command. */}
+        <div className="flex items-start gap-3">
+          <details className="group min-w-0 flex-1 text-[13px]">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-[8px] text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
+                {parts.map((p, i) => (
+                  <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
+                ))}
+              </span>
+              <Icon name="chevronDown" size={15} className="shrink-0 text-fg-subtle transition-transform group-open:rotate-180" />
+              <span className="sr-only">Details</span>
+            </summary>
+            <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-fg-muted">
+              <dt className="text-fg-subtle">Engine</dt>
+              <dd>{e.facts.engines.join(", ") || "None"}</dd>
+              <dt className="text-fg-subtle">Packages</dt>
+              <dd className="break-words">{e.facts.packages.length ? e.facts.packages.map((p) => `${p}${e.facts.versions[p] ? `@${e.facts.versions[p]}` : ""}`).join(", ") : "None"}</dd>
+              <dt className="text-fg-subtle">Size</dt>
+              <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
+              <dt className="text-fg-subtle">Licence</dt>
+              <dd>{e.licence}</dd>
+              <dt className="text-fg-subtle">Registry item</dt>
+              <dd className="break-all font-mono text-[12px]">{e.item}</dd>
+              {e.author && (
+                <>
+                  <dt className="text-fg-subtle">Author</dt>
+                  <dd>{e.author}</dd>
+                </>
+              )}
+              <dt className="text-fg-subtle">Install</dt>
+              <dd className="break-all font-mono text-[12px]">{e.install}</dd>
+              {e.homepage && (
+                <>
+                  <dt className="text-fg-subtle">Source</dt>
+                  <dd>
+                    <a href={e.homepage} className="inline-flex items-center gap-1 underline decoration-[var(--line-strong)] underline-offset-4 hover:text-fg">
+                      {new URL(e.homepage).hostname.replace(/^www\./, "")}
+                      <Icon name="arrowUpRight" size={12} />
+                    </a>
+                  </dd>
+                </>
+              )}
+            </dl>
+            <button type="button" className={button("secondary", "sm", "mt-3")} onClick={copyCode} disabled={copying}>
+              <Icon name="code" size={14} />
+              Copy code
+            </button>
+          </details>
+          <button type="button" className={button("primary", "sm")} data-copy={e.install} data-copy-toast="Install command copied" data-tip={e.install}>
+            <Icon name="copy" size={14} />
+            Copy
           </button>
         </div>
       </div>}

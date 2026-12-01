@@ -43,9 +43,7 @@ const meta: [string, string | null][] = [
   ["Licence", licenceLabel(l)],
   ["Pricing", { free: "Free", freemium: "Free + paid", unknown: "Unknown" }[l.pricing] ?? l.pricing],
   ["Author", l.author ?? null],
-  ["Registry health", l.adapter === "registry" && l.health.status !== "n/a" ? `${l.health.status}${l.health.score ? ` (${Math.round(l.health.score)})` : ""}` : null],
   ["GitHub stars", l.github?.stars ? compact(l.github.stars) : null],
-  ["Licence checked", l.licenceChecked ?? null],
 ];
 const prims = [...new Set(previews.flatMap((p) => p.facts.primitives))];
 const factSentence = `${l.name} ${l.itemCount ? `has ${l.itemCount.toLocaleString("en")} items in its ${l.adapter === "registry" ? "registry" : "index"}` : `is listed as ${ADAPTER_LABEL[l.adapter].toLowerCase()}`}, ${l.licenceClass === "not-stated" ? "with no licence stated" : `under ${licenceLabel(l)}`}${previews.length ? `; ${previews.length} have live previews here${prims.length ? `, built on ${prims.join(", ")}` : ""}` : ""}.`;

@@ -114,7 +114,10 @@ function cached<T>(key: string, load: () => T): T {
 }
 const readJson = <T>(file: string, fallback: T): T => (fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : fallback);
 
-export const libraries = () => cached("libraries", () => readJson<Library[]>(path.join(DATA, "libraries.json"), []));
+// Emoji in registry descriptions read as noise next to our type; keep the words.
+const stripEmoji = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+/gu, "").replace(/\s{2,}/g, " ").trim();
+export const libraries = () =>
+  cached("libraries", () => readJson<Library[]>(path.join(DATA, "libraries.json"), []).map((l) => ({ ...l, description: stripEmoji(l.description ?? "") })));
 /** Absolute path of a library's mark, if one was found at index time. */
 export const logoFile = (slug: string) => {
   const file = path.join(DATA, "logos", `${slug}.png`);

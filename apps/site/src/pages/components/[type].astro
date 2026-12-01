@@ -22,7 +22,8 @@ const prims = new Map<string, number>();
 for (const p of list) for (const x of p.facts.primitives) prims.set(x, (prims.get(x) ?? 0) + 1);
 ---
 <Base noindex={list.length < 3} title={`${label} components`} description={`${list.length} ${label.toLowerCase()} components from ${libs.size} libraries, live, with install commands and licences.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"], [label, `/components/${type}`]])]}>
-  <div class="frame pt-12">
+  <div class="dusk-wash" aria-hidden="true"></div>
+  <div class="frame relative pt-12">
     <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb"><a href="/components" class="hover:text-fg-muted">Components</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span></nav>
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>

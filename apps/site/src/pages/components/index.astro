@@ -23,7 +23,8 @@ const rows = [...byType.entries()]
   .sort((a, b) => b.libs - a.libs);
 ---
 <Base title="Components" description={`${all.length} live UI component previews from ${new Set(all.map((p) => p.lib)).size} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
-  <div class="frame pt-12">
+  <div class="dusk-wash" aria-hidden="true"></div>
+  <div class="frame relative pt-12">
     <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Components</h1>
     <p class="mt-3 flex gap-x-4 text-[15px] text-fg-muted"><span>{all.length} live previews</span><span>{rows.length} types</span></p>
     <div class="mt-6 flex flex-wrap gap-2">

@@ -49,7 +49,9 @@ test.describe("compare/date-picker", () => {
     await expect(page).toHaveURL(/view=phone/);
     await firstTile.hover();
     await expect(firstTile).toContainText("390px");
-    await page.getByRole("button", { name: /Previews in light mode/ }).click();
+    await page.getByRole("button", { name: /^View/ }).click();
+    await page.getByRole("radio", { name: /Previews in light mode/ }).click();
+    await page.keyboard.press("Escape");
     await expect(page).toHaveURL(/mode=light/);
     await expect.poll(async () => (await page.locator("iframe[src]").first().getAttribute("src")) ?? "").toContain("mode=light");
     const all = await page.locator("[data-entry]").count();
@@ -83,7 +85,8 @@ test.describe("compare/date-picker", () => {
     const other = await fresh.newPage();
     await other.goto(shared);
     await expect(other.locator(`[data-entry="${id}"]`).getByRole("button", { name: /Remove .* from shortlist/ })).toHaveAttribute("aria-pressed", "true");
-    await other.getByRole("button", { name: "Shortlist only" }).click();
+    await other.getByRole("button", { name: /^View/ }).click();
+    await other.getByRole("dialog", { name: "View settings" }).getByText("Shortlist only").click();
     await expect(other.locator("[data-entry]")).toHaveCount(1);
     await fresh.close();
   });

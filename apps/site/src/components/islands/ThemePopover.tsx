@@ -1,8 +1,8 @@
 // "Try in my theme" (04.5): off by default, registry entries only, never changes copied code.
 // Sends shadcn CSS variables to each preview as ?theme=<base64url JSON>; the preview's head script
 // applies them before paint (apps/previews/pipeline/runtime/head.html).
-import { useEffect, useRef, useState } from "react";
-import { iconButton, segment, segmented } from "@/lib/styles";
+import { useState } from "react";
+import { segment, segmented } from "@/lib/styles";
 import { Icon } from "./Icon";
 
 export interface PreviewTheme {
@@ -61,49 +61,26 @@ export function primaryContrast(t: PreviewTheme) {
   return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
 }
 
-export default function ThemePopover({ value, onChange }: { value: PreviewTheme | null; onChange: (t: PreviewTheme | null) => void }) {
-  const [open, setOpen] = useState(false);
+/** "Try in my theme" controls: an on/off switch, then colour, radius and font. Used inside the View panel. */
+export function ThemeControls({ value, onChange }: { value: PreviewTheme | null; onChange: (t: PreviewTheme | null) => void }) {
   const [draft, setDraft] = useState<PreviewTheme>(value ?? { hue: 55, chroma: 0.17, radius: 0.625, font: "default" });
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey, true);
-    };
-  }, [open]);
-
   const update = (patch: Partial<PreviewTheme>) => {
     const next = { ...draft, ...patch };
     setDraft(next);
     if (value) onChange(next);
   };
   const contrast = primaryContrast(draft);
-
   return (
-    <div ref={ref} className="relative">
-      <button type="button" className={iconButton(value ? "accent" : "ghost", "md")} aria-pressed={Boolean(value)} aria-expanded={open} aria-label="Try in my theme" data-tip="Try in my theme" onClick={() => setOpen(!open)}>
-        <Icon name="sparkle" size={16} />
-      </button>
-      {open && (
-        <div role="dialog" aria-label="Try in my theme" className="absolute right-0 top-11 z-40 w-[300px] rounded-[16px] bg-bg-raised p-4 shadow-[var(--shadow-pop)] animate-[pop-in_0.18s_var(--ease-out)]">
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">Try in my theme</p>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-fg-muted">
-              {value ? "On" : "Off"}
-              <input type="checkbox" className="peer sr-only" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked ? draft : null)} />
-              <span className="relative h-5 w-9 rounded-full bg-surface-3 transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-fg after:transition-transform peer-checked:after:translate-x-4" />
-            </label>
-          </div>
-          <p className="mt-1 text-xs text-fg-subtle">shadcn registry entries only. Copied code is unchanged.</p>
-
-          <p className="mt-4 mb-2 label-mono">Colour</p>
-          <div className="flex gap-2">
+    <div>
+      <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium text-fg">
+        Try in my theme
+        <input type="checkbox" className="peer sr-only" checked={Boolean(value)} onChange={(e) => onChange(e.target.checked ? draft : null)} />
+        <span className="relative h-5 w-9 shrink-0 rounded-full bg-surface-3 transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-fg after:transition-transform peer-checked:after:translate-x-4" />
+      </label>
+      <p className="mt-1 text-xs text-fg-subtle">shadcn registry entries only. Copied code is unchanged.</p>
+      {value && (
+        <div className="mt-3">
+          <div className="flex gap-2" role="group" aria-label="Colour">
             {PRESETS.map((p) => (
               <button
                 key={p.name}
@@ -117,12 +94,8 @@ export default function ThemePopover({ value, onChange }: { value: PreviewTheme 
             ))}
           </div>
           {contrast < 4.5 && <p className="mt-2 text-xs text-warn">Text on this colour is below WCAG AA ({contrast.toFixed(1)}:1).</p>}
-
-          <p className="mt-4 mb-2 label-mono">Radius</p>
-          <input type="range" min={0} max={1.25} step={0.125} value={draft.radius} onChange={(e) => update({ radius: Number(e.target.value) })} className="w-full accent-[var(--accent)]" aria-label="Radius" />
-
-          <p className="mt-4 mb-2 label-mono">Font</p>
-          <div className={segmented}>
+          <input type="range" min={0} max={1.25} step={0.125} value={draft.radius} onChange={(e) => update({ radius: Number(e.target.value) })} className="mt-3 w-full accent-[var(--accent)]" aria-label="Radius" />
+          <div className={`${segmented} mt-3`} role="group" aria-label="Font">
             {(["default", "system", "serif", "mono"] as const).map((f) => (
               <button key={f} type="button" aria-pressed={draft.font === f} className={segment(draft.font === f)} onClick={() => update({ font: f })}>
                 {f === "default" ? "Library" : f[0].toUpperCase() + f.slice(1)}

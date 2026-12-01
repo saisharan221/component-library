@@ -44,13 +44,12 @@ const firstThumb = entries[0] ? previewUrl(entries[0].thumbs.dark) : undefined;
   <link slot="head" rel="preconnect" href={PREVIEW_ORIGIN} />
   {firstThumb && <link slot="head" rel="preload" as="image" href={firstThumb} />}
   <section class="relative">
-    <div class="dusk-glow" style="--glow-h: 26rem; opacity: 0.55" aria-hidden="true"></div>
-    <div class="frame relative pt-14 pb-6">
+    <div class="dusk-glow" style="--glow-h: 17rem; opacity: 0.6" aria-hidden="true"></div>
+    <div class="frame relative pt-10 pb-4">
       <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb">
         <a href="/compare" class="hover:text-fg-muted">Compare</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span>
       </nav>
-      <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}</h1>
-      <p class="mt-3 text-[15px] text-fg-muted">{libCount} libraries</p>
+      <h1 class="flex flex-wrap items-baseline gap-x-4 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}<span class="text-[15px] font-normal tracking-normal text-fg-muted">{libCount} libraries</span></h1>
     </div>
   </section>
   <div class="frame relative">
