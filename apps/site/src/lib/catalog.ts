@@ -194,7 +194,17 @@ export const uniqueTitle = (p: Preview) =>
     };
     const b = count(base);
     const t = count(typed);
-    return new Map(previews().map((x) => [x.id, b.get(base(x))! === 1 ? base(x) : t.get(typed(x))! === 1 ? typed(x) : `${x.title} ${tail(x)} by ${x.credit.library}`]));
+    const raw = previews().map((x) => [x.id, b.get(base(x))! === 1 ? base(x) : t.get(typed(x))! === 1 ? typed(x) : `${x.title} ${tail(x)} by ${x.credit.library}`] as const);
+    // Titles are capped at 60 characters, which can make long names collide again: number those.
+    const capped = raw.map(([id, title]) => [id, title.length > 60 ? title.slice(0, 55).replace(/\s+\S*$/, "") + "…" : title] as const);
+    const seen = new Map<string, number>();
+    return new Map(
+      capped.map(([id, title]) => {
+        const n = (seen.get(title) ?? 0) + 1;
+        seen.set(title, n);
+        return [id, n === 1 ? title : `${title} ${n}`];
+      }),
+    );
   }).get(p.id)!;
 export const preview = (id: string) => cached("previewIndex", () => new Map(previews().map((p) => [p.id, p]))).get(id);
 export const previewsFor = (lib: string) => previews().filter((p) => p.lib === lib);

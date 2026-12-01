@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T04:01:56.461Z",
+ "generatedAt": "2026-12-01T05:08:52.819Z",
  "sets": [
   {
    "type": "accordion",
@@ -28,7 +28,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 31
+   "available": 39
   },
   {
    "type": "avatar",
@@ -56,7 +56,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 42
+   "available": 51
   },
   {
    "type": "background",
@@ -84,7 +84,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 33
+   "available": 44
   },
   {
    "type": "badge",
@@ -112,7 +112,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 80
+   "available": 112
   },
   {
    "type": "button",
@@ -140,7 +140,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 93
+   "available": 135
   },
   {
    "type": "calendar",
@@ -168,7 +168,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 60
+   "available": 78
   },
   {
    "type": "card",
@@ -196,7 +196,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 78
+   "available": 109
   },
   {
    "type": "carousel",
@@ -223,7 +223,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 26
+   "available": 31
   },
   {
    "type": "chart",
@@ -250,7 +250,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 27
+   "available": 34
   },
   {
    "type": "chat",
@@ -278,7 +278,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 23
+   "available": 26
   },
   {
    "type": "checkbox",
@@ -307,7 +307,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 52
+   "available": 70
   },
   {
    "type": "combobox",
@@ -335,7 +335,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 30
+   "available": 34
   },
   {
    "type": "command-menu",
@@ -362,7 +362,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 31
+   "available": 40
   },
   {
    "type": "data-table",
@@ -391,7 +391,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 34
+   "available": 44
   },
   {
    "type": "date-picker",
@@ -420,7 +420,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 63
+   "available": 77
   },
   {
    "type": "dialog",
@@ -449,7 +449,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 38
+   "available": 43
   },
   {
    "type": "drawer",
@@ -477,7 +477,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 26
+   "available": 28
   },
   {
    "type": "dropdown-menu",
@@ -505,7 +505,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 18
+   "available": 23
   },
   {
    "type": "file-upload",
@@ -533,7 +533,35 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 42
+   "available": 53
+  },
+  {
+   "type": "hero",
+   "label": "Hero",
+   "entries": [
+    "kokonutui/shape-hero",
+    "daisyui/hero-1",
+    "000h-cojeev/hero-button",
+    "hyperblur/hero-section",
+    "mischief/scene-hero-demo",
+    "avara-ui/bento-cascade-hero",
+    "kino/hero-1",
+    "motion-lexicon/cinematic-hero",
+    "uiception/hero-section-v2",
+    "velora/hero-globe",
+    "atroui/home-hero",
+    "devsloka/hero-section",
+    "motiq/agent-operations-hero",
+    "ncdai/hero-01",
+    "facade/hero-split-demo",
+    "abushaidislam/hero-01"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 20
   },
   {
    "type": "input",
@@ -561,7 +589,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 53
+   "available": 73
   },
   {
    "type": "loader",
@@ -589,7 +617,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 60
+   "available": 79
   },
   {
    "type": "marquee",
@@ -616,7 +644,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 18
+   "available": 25
   },
   {
    "type": "navbar",
@@ -644,7 +672,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 33
+   "available": 41
   },
   {
    "type": "otp-input",
@@ -672,7 +700,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 17
+   "available": 26
   },
   {
    "type": "popover",
@@ -700,7 +728,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 22
+   "available": 28
   },
   {
    "type": "rating",
@@ -728,7 +756,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 30
+   "available": 34
   },
   {
    "type": "select",
@@ -757,7 +785,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 46
+   "available": 52
   },
   {
    "type": "sidebar",
@@ -785,7 +813,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 18
+   "available": 19
   },
   {
    "type": "slider",
@@ -814,7 +842,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 62
+   "available": 86
   },
   {
    "type": "stepper",
@@ -842,7 +870,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 20
+   "available": 25
   },
   {
    "type": "switch",
@@ -871,7 +899,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 74
+   "available": 107
   },
   {
    "type": "tabs",
@@ -900,7 +928,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 41
+   "available": 47
   },
   {
    "type": "text-effect",
@@ -927,7 +955,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 41
+   "available": 44
   },
   {
    "type": "textarea",
@@ -955,7 +983,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 26
+   "available": 36
   },
   {
    "type": "toast",
@@ -984,7 +1012,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 31
+   "available": 38
   },
   {
    "type": "tooltip",
@@ -1016,32 +1044,6 @@
    "available": 25
   },
   {
-   "type": "hero",
-   "label": "Hero",
-   "entries": [
-    "kokonutui/shape-hero",
-    "daisyui/hero-1",
-    "000h-cojeev/hero-button",
-    "hyperblur/hero-section",
-    "mischief/scene-hero-demo",
-    "avara-ui/bento-cascade-hero",
-    "kino/hero-1",
-    "motion-lexicon/cinematic-hero",
-    "uiception/hero-section-v2",
-    "velora/hero-globe",
-    "atroui/home-hero",
-    "devsloka/hero-section",
-    "motiq/agent-operations-hero",
-    "ncdai/hero-01"
-   ],
-   "adapters": [
-    "registry",
-    "html"
-   ],
-   "libraryCount": 14,
-   "available": 14
-  },
-  {
    "type": "kanban",
    "label": "Kanban",
    "entries": [
@@ -1057,13 +1059,63 @@
     "honestui/kanban-list",
     "reactframe/assign-to-bot-board",
     "bevel/split-flap-demo",
-    "xevrion/kanban-board"
+    "xevrion/kanban-board",
+    "ssych/matrix-ticker-board"
    ],
    "adapters": [
     "registry"
    ],
+   "libraryCount": 14,
+   "available": 14
+  },
+  {
+   "type": "pricing",
+   "label": "Pricing",
+   "entries": [
+    "hyperui/marketing-pricing-1",
+    "hyperblur/pricing-section",
+    "moduix-react/pricing-plans",
+    "devsloka/pricing-block",
+    "facade/pricing-tier-demo",
+    "uselayouts/pricing-card",
+    "ssych/price-target-fan",
+    "gammaui/pricing-interaction-demo",
+    "microkit/pricing-slide-link",
+    "componentry/pricing-01",
+    "d2/pricing-01",
+    "billingsdk/usage-based-pricing",
+    "shaderscn/pulsing-border-pricing"
+   ],
+   "adapters": [
+    "html",
+    "registry"
+   ],
    "libraryCount": 13,
    "available": 13
+  },
+  {
+   "type": "timeline",
+   "label": "Timeline",
+   "entries": [
+    "siteplane/timeline-demo",
+    "daisyui/timeline-1",
+    "flowbite/timeline-1",
+    "hyperui/application-timelines-1",
+    "vadivam/timeline",
+    "iconaut/timeline",
+    "mischief/timeline-demo",
+    "reactframe/run-snapshot-timeline",
+    "ssych/agent-run-timeline",
+    "gammaui/logo-loop-demo",
+    "mewo/date-timeline",
+    "klar/dwell-timeline"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 12,
+   "available": 12
   },
   {
    "type": "footer",
@@ -1077,50 +1129,16 @@
     "bundui/card-with-footer",
     "kino/footer-1",
     "reactframe/footer-section",
-    "devsloka/grid-footer"
+    "devsloka/grid-footer",
+    "facade/footer-demo",
+    "shaderscn/mesh-gradient-footer"
    ],
    "adapters": [
     "registry",
     "html"
    ],
-   "libraryCount": 9,
-   "available": 9
-  },
-  {
-   "type": "timeline",
-   "label": "Timeline",
-   "entries": [
-    "siteplane/timeline-demo",
-    "daisyui/timeline-1",
-    "flowbite/timeline-1",
-    "hyperui/application-timelines-1",
-    "vadivam/timeline",
-    "iconaut/timeline",
-    "mischief/timeline-demo",
-    "reactframe/run-snapshot-timeline"
-   ],
-   "adapters": [
-    "registry",
-    "html"
-   ],
-   "libraryCount": 8,
-   "available": 8
-  },
-  {
-   "type": "pricing",
-   "label": "Pricing",
-   "entries": [
-    "hyperui/marketing-pricing-1",
-    "hyperblur/pricing-section",
-    "moduix-react/pricing-plans",
-    "devsloka/pricing-block"
-   ],
-   "adapters": [
-    "html",
-    "registry"
-   ],
-   "libraryCount": 4,
-   "available": 4
+   "libraryCount": 11,
+   "available": 11
   }
  ]
 }
