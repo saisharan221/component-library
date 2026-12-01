@@ -1,0 +1,9 @@
+{
+  "demos": {
+    "rating": "import { Rating, RatingButton } from '@/components/kibo-ui/rating';\n\nexport default function Demo() {\n  return (\n    <Rating defaultValue={3}>\n      {Array.from({ length: 5 }).map((_, index) => (\n        <RatingButton key={index} />\n      ))}\n    </Rating>\n  );\n}\n",
+    "marquee": "import { Marquee, MarqueeContent, MarqueeFade, MarqueeItem } from '@/components/kibo-ui/marquee';\n\nexport default function Demo() {\n  return (\n    <div className='w-full max-w-xl'>\n      <Marquee>\n        <MarqueeFade side='left' />\n        <MarqueeFade side='right' />\n        <MarqueeContent>\n          {['Design', 'Build', 'Ship', 'Measure', 'Repeat', 'Compare'].map((x) => (\n            <MarqueeItem key={x} className='mx-4 rounded-full border border-border px-4 py-1.5 text-sm text-foreground'>{x}</MarqueeItem>\n          ))}\n        </MarqueeContent>\n      </Marquee>\n    </div>\n  );\n}\n",
+    "avatar-stack": "import { AvatarStack } from '@/components/kibo-ui/avatar-stack';\nimport { Avatar, AvatarFallback } from '@/components/ui/avatar';\n\nexport default function Demo() {\n  return (\n    <AvatarStack animate size={40}>\n      {['HL', 'JD', 'KS', 'MR', 'AT'].map((x) => (\n        <Avatar key={x}>\n          <AvatarFallback>{x}</AvatarFallback>\n        </Avatar>\n      ))}\n    </AvatarStack>\n  );\n}\n",
+    "pill": "import { Pill, PillIndicator, PillStatus } from '@/components/kibo-ui/pill';\n\nexport default function Demo() {\n  return (\n    <div className='flex flex-wrap gap-2'>\n      <Pill><PillIndicator variant='success' pulse />Operational</Pill>\n      <Pill><PillStatus>Beta</PillStatus>New dashboard</Pill>\n      <Pill><PillIndicator variant='warning' />Degraded</Pill>\n    </div>\n  );\n}\n"
+  },
+  "note": "Kibo UI's registry has components only; these demos follow kibo-ui.com docs. Items importing @repo/* monorepo paths are upstream-broken and stay failed."
+}

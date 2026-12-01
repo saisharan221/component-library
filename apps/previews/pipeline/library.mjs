@@ -142,6 +142,14 @@ export class LibraryProject {
     fs.mkdirSync(path.join(this.dir, "p"), { recursive: true });
     fs.mkdirSync(path.join(this.dir, "src/entries"), { recursive: true });
     if (this.override.indexCss) fs.writeFileSync(path.join(this.dir, "src/index.css"), this.override.indexCss);
+    // Small, documented fixes to a library's installed files (overrides/<lib>.json → patches).
+    // Idempotent: a patch applies only while its `find` text is still present.
+    for (const patch of this.override.patches ?? []) {
+      const file = path.join(this.dir, patch.file);
+      if (!fs.existsSync(file)) continue;
+      const text = fs.readFileSync(file, "utf8");
+      if (text.includes(patch.find)) fs.writeFileSync(file, text.replace(patch.find, patch.replace));
+    }
     const head = fs.readFileSync(path.join(RUNTIME, "head.html"), "utf8");
     const provider = this.override.provider; // { import: "import { X } from '...'", wrapper: "X" }
     for (const e of entries) {

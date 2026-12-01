@@ -57,6 +57,10 @@ async function processLibrary(lib, phase, gate) {
   const fresh = project.prepare();
 
   // Setup items (a library's base styles) go in before any component.
+  if (fresh && override.extraDeps?.length) {
+    const res = await project.run("npm", ["i", "--no-audit", "--no-fund", ...override.extraDeps], { timeout: 240_000 });
+    status.extraDeps = res.ok ? override.extraDeps : `failed: ${tail(res.out)}`;
+  }
   if (fresh) {
     const setup = [...new Set([...(override.setupItems ?? []), ...items.filter((it) => it.role === "style" && /^(base|foundation|setup)$/.test(it.name)).map((it) => it.name)])];
     for (const name of setup) {
@@ -77,7 +81,15 @@ async function processLibrary(lib, phase, gate) {
       status.items[it.name] = { ...base, status: "failed", reason: `install: ${tail(res.out)}` };
       continue;
     }
-    const mainFile = project.mainFile(it.name, res.created, res.changed);
+    // An override can supply a tiny demo for components that need props or children to render.
+    const demo = override.demos?.[it.name];
+    if (demo) {
+      const rel = `demos/${safeName(it.name)}.tsx`;
+      fs.mkdirSync(path.join(project.dir, "src/demos"), { recursive: true });
+      fs.writeFileSync(path.join(project.dir, "src", rel), demo);
+      res.changed.unshift(rel);
+    }
+    const mainFile = demo ? `demos/${safeName(it.name)}.tsx` : project.mainFile(it.name, res.created, res.changed);
     if (!mainFile) {
       status.items[it.name] = { ...base, status: "failed", reason: "install: no component file" };
       continue;

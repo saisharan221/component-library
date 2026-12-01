@@ -65,5 +65,8 @@ export function selectItems(lib, items, { phase, skip = [] }) {
   add(typedDemos);
   add(pool.filter((it) => it.role === "demo"));
   add(pool.filter((it) => it.role === "block"));
+  // Libraries that ship no demos at all (only ui items): try every ui item; the gate rejects any
+  // that render nothing without props.
+  if (!pool.some((it) => it.role === "demo")) add(pool.filter((it) => it.role === "ui"));
   return [...chosen.values()];
 }

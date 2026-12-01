@@ -153,3 +153,5 @@ e0c394b 01: foundation (workspace, site.config.ts, env, README)
 - 04:54 Landing rating stars are now ≥24px targets; phone row shows switch, date and loader.
 - 04:54 Display titles cleaned ("DatePicker 1" → "Date picker", "P date picker 1" → "Date picker", slugs humanised); registry item kept in Details and on the component page.
 - 04:55 Per-item stage tone (pipeline/tones.mjs): every stage, card and component frame is painted in that preview's own background, so no light/dark band where a thumbnail meets its frame. previews:build now runs cards, open-state and tones as post-steps.
+- 05:02 Beautiful UI 0 → 19 previews: override installs shadow-plugin and patches one stray brace in its foundation.css (new override fields: patches, extraDeps); demo-less libraries now try every ui item.
+- 05:02 Board UI 0 → 8 (registry proxy for its bare cx/chevrons/close-button deps); Motion Primitives 0 → 7 and Kibo UI 0 → 6 via small docs-based demos (new override field: demos). Canvas UI skipped: its React items render blank in headless Chromium (canvas/shader feature), not cheap to fix. Total 2,190 previews from 143 libraries.

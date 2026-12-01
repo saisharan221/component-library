@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T03:28:35.960Z",
+ "generatedAt": "2026-12-01T04:01:56.461Z",
  "sets": [
   {
    "type": "accordion",
@@ -10,6 +10,7 @@
     "siteplane/accordion-demo",
     "ballmac/accordion-demo",
     "hextaui/accordion-demo",
+    "motion-primitives/accordion",
     "shadcnblocks/accordion-indicator",
     "ant-design/accordion",
     "bencho/image-accordion",
@@ -19,8 +20,7 @@
     "hyperui/application-accordions-1",
     "mantine/accordion",
     "mui/accordion",
-    "uiable/accordion-active-bg",
-    "ai2/accordion-demo"
+    "uiable/accordion-active-bg"
    ],
    "adapters": [
     "registry",
@@ -28,7 +28,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 30
+   "available": 31
   },
   {
    "type": "avatar",
@@ -44,19 +44,19 @@
     "affectui/avatar",
     "kokonutui/avatar-picker",
     "diceui/avatar-group-demo",
+    "kibo-ui/avatar-stack",
     "cult-ui/collab-avatar-demo",
     "daisyui/avatar-1",
     "flowbite/avatar-1",
     "hyperui/application-avatars-2",
-    "000h-cojeev/avatar",
-    "uiable/avatar-badge"
+    "000h-cojeev/avatar"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 41
+   "available": 42
   },
   {
    "type": "background",
@@ -66,6 +66,7 @@
     "eldoraui/svg-ripple-effect-demo",
     "fancy/animated-gradient-demo",
     "kokonutui/halftone-background",
+    "motion-primitives/animated-background",
     "cult-ui/globe-demo",
     "shadcnblocks/aurora-button",
     "bencho/particles",
@@ -76,15 +77,14 @@
     "lucide-animated/waves",
     "ns-ui/background-ascii-caustics",
     "prequelui-animate/ripple-button",
-    "ui-layouts/btn-bg-shine",
-    "heroicons-animated/globe-alt"
+    "ui-layouts/btn-bg-shine"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 32
+   "available": 33
   },
   {
    "type": "badge",
@@ -102,7 +102,7 @@
     "8bitcn/badge",
     "reui/badge",
     "diceui/badge-overflow-demo",
-    "cult-ui/halo-badge-demo",
+    "kibo-ui/pill",
     "daisyui/badge-1",
     "flowbite/badge-1",
     "hyperui/application-badges-1"
@@ -112,7 +112,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 79
+   "available": 80
   },
   {
    "type": "button",
@@ -140,7 +140,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 92
+   "available": 93
   },
   {
    "type": "calendar",
@@ -155,20 +155,20 @@
     "8bitcn/calendar",
     "uiarc/calendar",
     "panelo/calendars-3",
+    "board-ui/date-calendar",
     "daisyui/calendar-1",
     "shadcn/calendar",
     "coolicons/calendar",
     "vadivam/calendar-1",
     "iconaut/calendar",
-    "uiable/calendar-basic",
-    "esuiss/calendar-demo"
+    "uiable/calendar-basic"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 59
+   "available": 60
   },
   {
    "type": "card",
@@ -196,7 +196,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 77
+   "available": 78
   },
   {
    "type": "carousel",
@@ -260,6 +260,7 @@
     "spectrumui/ai-chat-card-demo",
     "reui/code-block",
     "kokonutui/ai-branches",
+    "beautifului/chat-composer",
     "daisyui/chat-1",
     "coolicons/chat",
     "000h-cojeev/agent-chat",
@@ -270,15 +271,14 @@
     "prequelui-animate/prequel-chat-bubbles",
     "heroicons-animated/chat-bubble-bottom-center-text",
     "synccn/chat-demo",
-    "svgl/google-chat",
-    "knowns-ui/chat-composer"
+    "svgl/google-chat"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 22
+   "available": 23
   },
   {
    "type": "checkbox",
@@ -293,12 +293,12 @@
     "affectui/checkbox",
     "8bitcn/checkbox",
     "diceui/checkbox-group-demo",
+    "board-ui/checkbox",
     "daisyui/checkbox-1",
     "flowbite/checkbox-1",
     "hyperui/application-checkboxes-1",
     "radix-themes/checkbox",
     "react-aria-components/checkbox",
-    "shadcn/checkbox",
     "headless-ui/checkbox"
    ],
    "adapters": [
@@ -307,7 +307,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 51
+   "available": 52
   },
   {
    "type": "combobox",
@@ -372,6 +372,7 @@
     "hextaui/data-table-demo",
     "spectrumui/data-table-demo",
     "panelo/tables-1",
+    "beautifului/diff-table",
     "daisyui/table-1",
     "flowbite/tables-1",
     "hyperui/application-tables-1",
@@ -382,8 +383,7 @@
     "uiable/checkbox-table",
     "ns-ui/compare-table-reach-rule",
     "spaceui/demo-p-table-01",
-    "ai2/table-demo",
-    "heroicons-animated/table-cells"
+    "ai2/table-demo"
    ],
    "adapters": [
     "registry",
@@ -391,7 +391,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 33
+   "available": 34
   },
   {
    "type": "date-picker",
@@ -408,11 +408,11 @@
     "8bitcn/date-picker",
     "uiarc/date-picker",
     "ant-design/date-picker",
+    "board-ui/date-picker",
     "chakra-ui/date-picker",
     "daisyui/calendar-2",
     "flowbite/datepicker-1",
-    "heroui/date-picker",
-    "mantine/date-picker"
+    "heroui/date-picker"
    ],
    "adapters": [
     "registry",
@@ -420,7 +420,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 62
+   "available": 63
   },
   {
    "type": "dialog",
@@ -432,6 +432,7 @@
     "hextaui/dialog-demo",
     "magicui/hero-video-dialog-demo",
     "diceui/responsive-dialog-demo",
+    "motion-primitives/dialog",
     "ant-design/dialog",
     "chakra-ui/dialog",
     "daisyui/modal-1",
@@ -440,8 +441,7 @@
     "hyperui/application-modals-1",
     "mantine/dialog",
     "mui/dialog",
-    "radix-themes/dialog",
-    "react-aria-components/dialog"
+    "radix-themes/dialog"
    ],
    "adapters": [
     "registry",
@@ -449,7 +449,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 37
+   "available": 38
   },
   {
    "type": "drawer",
@@ -517,6 +517,7 @@
     "kokonutui/file-upload",
     "diceui/file-upload-demo",
     "cult-ui/halo-dropzone-demo",
+    "board-ui/file-upload",
     "daisyui/file-input-1",
     "flowbite/file-input-1",
     "hyperui/application-file-uploaders-1",
@@ -525,15 +526,14 @@
     "vadivam/cloud-upload",
     "iconaut/upload",
     "lucide-animated/cloud-upload",
-    "ns-ui/file-upload-seal",
-    "kind-ui/uploader"
+    "ns-ui/file-upload-seal"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 41
+   "available": 42
   },
   {
    "type": "input",
@@ -574,22 +574,22 @@
     "kokonutui/ai-text-loading",
     "diceui/circular-progress-demo",
     "cult-ui/halo-progress-demo",
+    "beautifului/loading-state",
+    "board-ui/spinner",
     "daisyui/loading-1",
     "flowbite/progress-2",
     "hyperui/application-loaders-1",
     "uiverse/loader-garerim_loud-ape-6",
     "coolicons/circle-progress-half",
     "vadivam/loader-circle",
-    "iconaut/loader",
-    "uiable/button-spinner",
-    "lucide-animated/loader"
+    "iconaut/loader"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 58
+   "available": 60
   },
   {
    "type": "marquee",
@@ -601,6 +601,7 @@
     "affectui/number-ticker",
     "fancy/simple-marquee-demo",
     "diceui/marquee-demo",
+    "kibo-ui/marquee",
     "shadcnblocks/marquee-button",
     "ns-ui/logo-cloud-settle",
     "synccn/marquee-demo",
@@ -609,14 +610,13 @@
     "motion-lexicon/scroll-velocity",
     "velora/number-ticker",
     "shadcn-dashboard/number-ticker-01",
-    "xevrion/marquee",
-    "devsloka/logo-cloud-1"
+    "xevrion/marquee"
    ],
    "adapters": [
     "registry"
    ],
    "libraryCount": 16,
-   "available": 17
+   "available": 18
   },
   {
    "type": "navbar",
@@ -629,6 +629,7 @@
     "beui/dock",
     "eldoraui/dock-text-demo",
     "diceui/skip-nav-demo",
+    "motion-primitives/dock",
     "cult-ui/dock-demo",
     "bencho/dock",
     "daisyui/navbar-1",
@@ -636,15 +637,14 @@
     "coolicons/navigation",
     "000h-cojeev/action-dock",
     "vadivam/dock",
-    "iconaut/navigation",
-    "uiable/breadcrumb-page-header"
+    "iconaut/navigation"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 32
+   "available": 33
   },
   {
    "type": "otp-input",
@@ -714,21 +714,21 @@
     "reui/rating",
     "kokonutui/helpful-rating",
     "diceui/rating-demo",
+    "kibo-ui/rating",
     "shadcnblocks/form-star-rating",
     "daisyui/rating-1",
     "flowbite/rating-1",
     "spaceui/demo-p-group-27",
     "hirael/rating",
     "smoothui/github-stars-animation",
-    "synccn/rating-demo",
-    "cnippet/rating"
+    "synccn/rating-demo"
    ],
    "adapters": [
     "registry",
     "html"
    ],
    "libraryCount": 16,
-   "available": 29
+   "available": 30
   },
   {
    "type": "select",
@@ -743,13 +743,13 @@
     "cult-ui/halo-select-demo",
     "ant-design/select",
     "bencho/magnet-select",
+    "board-ui/select",
     "chakra-ui/select",
     "daisyui/select-1",
     "flowbite/select-1",
     "heroui/select",
     "hyperui/application-selects-1",
-    "mantine/select",
-    "mui/select"
+    "mantine/select"
    ],
    "adapters": [
     "registry",
@@ -757,7 +757,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 45
+   "available": 46
   },
   {
    "type": "sidebar",
@@ -801,8 +801,8 @@
     "beui/before-after-slider",
     "kokonutui/liquid-slider",
     "diceui/angle-slider-demo",
+    "motion-primitives/infinite-slider",
     "ant-design/slider",
-    "bencho/wake-slider",
     "chakra-ui/slider",
     "daisyui/range-1",
     "flowbite/range-1",
@@ -814,7 +814,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 60
+   "available": 62
   },
   {
    "type": "stepper",
@@ -871,7 +871,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 73
+   "available": 74
   },
   {
    "type": "tabs",
@@ -915,19 +915,19 @@
     "eldoraui/fade-text-demo",
     "fancy/typewriter-demo",
     "kokonutui/cradle-text",
+    "motion-primitives/text-effect",
     "shadcnblocks/slide-text-button",
     "coolicons/text",
     "000h-cojeev/warp-text",
     "vadivam/book-text",
     "iconaut/scan-text",
-    "logoforge/glitch",
-    "uiable/typewriter"
+    "logoforge/glitch"
    ],
    "adapters": [
     "registry"
    ],
    "libraryCount": 16,
-   "available": 40
+   "available": 41
   },
   {
    "type": "textarea",
