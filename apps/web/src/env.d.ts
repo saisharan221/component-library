@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   readonly VITE_CLERK_PUBLISHABLE_KEY?: string;
   readonly SITE_NAME?: string;
   readonly SITE_URL?: string;
+  readonly SITE_TAGLINE?: string;
+  readonly PREVIEW_ORIGIN?: string;
 }
 
 interface ImportMeta {

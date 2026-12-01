@@ -1,9 +1,17 @@
+import { cn, THEME_COLOR } from "@cc/ui";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
-import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
+import { CommandMenu } from "../components/CommandMenu.tsx";
+import { Footer } from "../components/Footer.tsx";
+import { Header, usePathname } from "../components/Header.tsx";
+import { isPlatformPath, RAIL_PAD, Rail } from "../components/Rail.tsx";
+import { ShortlistTray } from "../components/ShortlistTray.tsx";
+import { THEME_BOOT_SCRIPT } from "../components/ThemeToggle.tsx";
+import { Toaster } from "../components/Toaster.tsx";
+import { fetchChromeSummary } from "../lib/catalog.functions.ts";
 import { getClerkPublishableKey } from "../lib/env.server.ts";
-import { jsonLdScript, webSiteJsonLd } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 import appCss from "../styles/app.css?url";
 
@@ -12,16 +20,28 @@ const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
 }));
 
 export const Route = createRootRoute({
-  loader: () => getRootAuth(),
+  staleTime: 5 * 60_000,
+  loader: async () => {
+    const [auth, chrome] = await Promise.all([getRootAuth(), fetchChromeSummary()]);
+    return { ...auth, chrome };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: THEME_COLOR },
       { title: site.SITE_NAME },
       { name: "description", content: site.SITE_TAGLINE },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
-    scripts: [jsonLdScript(webSiteJsonLd(site.SITE_URL, site.SITE_NAME, site.SITE_TAGLINE))],
+    links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "preconnect", href: site.PREVIEW_ORIGIN },
+    ],
+    scripts: [
+      // Apply the stored light/dark choice before first paint (dark is the default).
+      { children: THEME_BOOT_SCRIPT },
+    ],
   }),
   component: RootComponent,
 });
@@ -29,7 +49,7 @@ export const Route = createRootRoute({
 function RootComponent() {
   const { clerkPublishableKey } = Route.useLoaderData();
   const app = (
-    <RootDocument>
+    <RootDocument clerkEnabled={Boolean(clerkPublishableKey)}>
       <Outlet />
     </RootDocument>
   );
@@ -40,55 +60,34 @@ function RootComponent() {
   );
 }
 
-const NAV = [
-  { to: "/compare", label: "Compare" },
-  { to: "/libraries", label: "Libraries" },
-  { to: "/shortlist", label: "Shortlist" },
-] as const;
-
-function RootDocument({ children }: { children: ReactNode }) {
+function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEnabled: boolean }) {
+  const { chrome } = Route.useLoaderData();
+  const pathname = usePathname();
+  const platform = isPlatformPath(pathname);
   return (
-    <html lang="en">
+    // The theme boot script sets data-theme before hydration.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="overflow-x-clip">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-surface-2 focus:px-4 focus:py-2"
+        >
+          Skip to content
+        </a>
         <div className="flex min-h-dvh flex-col">
-          <header className="border-b border-border">
-            <nav className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-              <Link to="/" className="font-semibold">
-                {site.SITE_NAME}
-              </Link>
-              <ul className="flex gap-4 text-sm">
-                {NAV.map((item) => (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      className="text-fg-muted hover:text-fg"
-                      activeProps={{ className: "text-fg" }}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </header>
-          <main className="flex-1">{children}</main>
-          <footer className="border-t border-border">
-            <div className="mx-auto flex max-w-6xl flex-wrap gap-4 px-4 py-6 text-sm text-fg-subtle">
-              <span>
-                © {new Date().getFullYear()} {site.SITE_NAME}
-              </span>
-              <a href="/llms.txt" className="hover:text-fg">
-                llms.txt
-              </a>
-              <a href="/sitemap.xml" className="hover:text-fg">
-                Sitemap
-              </a>
-            </div>
-          </footer>
+          <Header chrome={platform ? "platform" : "site"} clerkEnabled={clerkEnabled} />
+          <Rail clerkEnabled={clerkEnabled} />
+          <main id="main" className={cn("flex-1", platform && RAIL_PAD)}>
+            {children}
+          </main>
+          <Footer data={chrome} className={cn(platform && RAIL_PAD)} />
         </div>
+        <CommandMenu />
+        <ShortlistTray />
+        <Toaster />
         <Scripts />
       </body>
     </html>

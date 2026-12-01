@@ -100,6 +100,18 @@ export function itemListJsonLd(
   };
 }
 
+export function faqPageJsonLd(items: ReadonlyArray<{ q: string; a: string }>): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
 export interface SourceCodeInput {
   name: string;
   path: string;

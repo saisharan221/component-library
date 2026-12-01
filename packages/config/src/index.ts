@@ -7,7 +7,7 @@ const optionalUrl = z.preprocess(emptyToUndefined, z.string().url().optional());
 const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
 
 export const publicConfigSchema = z.object({
-  SITE_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default("CompareComponents")),
+  SITE_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default("Kesai")),
   SITE_TAGLINE: z.preprocess(
     emptyToUndefined,
     z.string().min(1).default("Every component, compared side by side across libraries."),

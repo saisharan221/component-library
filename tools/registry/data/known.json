@@ -1,0 +1,51 @@
+{
+  "_about": "Hand-checked facts that override what ingest finds. Every entry names its evidence.",
+  "repos": {
+    "shadcn": "shadcn-ui/ui",
+    "mui": "mui/material-ui",
+    "mantine": "mantinedev/mantine",
+    "chakra-ui": "chakra-ui/chakra-ui",
+    "ant-design": "ant-design/ant-design",
+    "heroui": "heroui-inc/heroui",
+    "radix-themes": "radix-ui/themes",
+    "react-aria-components": "adobe/react-spectrum",
+    "park-ui": "chakra-ui/park-ui",
+    "tremor": "tremorlabs/tremor",
+    "headless-ui": "tailwindlabs/headlessui",
+    "uiverse": "uiverse-io/galaxy",
+    "hyperui": "markmead/hyperui",
+    "daisyui": "saadeghi/daisyui",
+    "flowbite": "themesberg/flowbite",
+    "preline": "htmlstreamlabs/preline",
+    "shadcn-vue": "unovue/shadcn-vue",
+    "nuxt-ui": "nuxt/ui",
+    "shadcn-svelte": "huntabyte/shadcn-svelte",
+    "bits-ui": "huntabyte/bits-ui",
+    "react-bits": "DavidHDev/react-bits",
+    "magicui": "magicuidesign/magicui"
+  },
+  "licences": {
+    "react-bits": {
+      "licence": "MIT + Commons Clause",
+      "evidence": "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md"
+    }
+  },
+  "licenceAllowlist": {
+    "react-bits": {
+      "licence": "MIT + Commons Clause",
+      "reason": "Allows use 'as part of an application, website, or product'; we do not sell the components.",
+      "evidence": "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md"
+    },
+    "siteplane": {
+      "licence": "Siteplane UI License",
+      "reason": "Free use, modification and redistribution; only forbids charging for a UI kit or component library built on it. We charge nothing.",
+      "evidence": "https://github.com/LukasvanUden/siteplane-ui/blob/main/LICENSE"
+    }
+  },
+  "pricing": {
+    "shadcnblocks": "freemium",
+    "hover-dev": "freemium",
+    "tailark": "freemium",
+    "aceternity": "freemium"
+  }
+}

@@ -1,40 +1,76 @@
-import { Card } from "@cc/ui";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { seo } from "../lib/seo.ts";
+import { typeLabel } from "@cc/core";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  BoardStage,
+  ClosingCta,
+  CommandDemo,
+  Faq,
+  Features,
+  ForAi,
+  Hero,
+  LibraryStrip,
+  LibraryWall,
+  landingStylesheet,
+  Proof,
+  SwipeCompare,
+  TypeExplorer,
+} from "../components/landing/index.ts";
+import { FAQ } from "../content/faq.ts";
+import { fetchLandingData } from "../lib/catalog.functions.ts";
+import { faqPageJsonLd, jsonLdScript, seo, webSiteJsonLd } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 
+/** The board's type when nothing is published yet (the section shows its empty callout). */
+const DEFAULT_STAGE_TYPE = "date-picker";
+
 export const Route = createFileRoute("/")({
-  head: () =>
-    seo({
+  loader: () => fetchLandingData(),
+  head: () => {
+    const meta = seo({
       siteUrl: site.SITE_URL,
       siteName: site.SITE_NAME,
       title: site.SITE_NAME,
       description: site.SITE_TAGLINE,
-    }),
+    });
+    return {
+      ...meta,
+      links: [...meta.links, { rel: "stylesheet", href: landingStylesheet }],
+      scripts: [
+        jsonLdScript([
+          webSiteJsonLd(site.SITE_URL, site.SITE_NAME, site.SITE_TAGLINE),
+          faqPageJsonLd(FAQ),
+        ]),
+      ],
+    };
+  },
   component: Home,
 });
 
-const SECTIONS = [
-  { to: "/compare", title: "Compare", body: "Live previews of one component type, side by side." },
-  { to: "/libraries", title: "Libraries", body: "Browse open-source UI component libraries." },
-  { to: "/shortlist", title: "Shortlist", body: "Save the components you're considering." },
-] as const;
-
 function Home() {
+  const data = Route.useLoaderData();
+  const { stats, stage, featureTour } = data;
+  const stageType = stage?.type ?? DEFAULT_STAGE_TYPE;
+  const stageLabel = stage?.label ?? typeLabel(DEFAULT_STAGE_TYPE);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16">
-      <h1 className="text-4xl font-semibold tracking-tight">{site.SITE_NAME}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-fg-muted">{site.SITE_TAGLINE}</p>
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {SECTIONS.map((section) => (
-          <Link key={section.to} to={section.to}>
-            <Card className="h-full hover:border-accent">
-              <h2 className="font-medium">{section.title}</h2>
-              <p className="mt-1 text-sm text-fg-muted">{section.body}</p>
-            </Card>
-          </Link>
-        ))}
-      </div>
-    </div>
+    <>
+      <Hero tiles={data.heroTiles} libraryCount={stats.libraries} previewCount={stats.previews} />
+      <BoardStage
+        entries={stage?.entries ?? []}
+        type={stageType}
+        label={stageLabel}
+        total={stage?.totalCount ?? 0}
+      />
+      <LibraryStrip libraries={data.stripLibraries} />
+      <Proof stats={stats} />
+      <SwipeCompare pairs={data.swipePairs} />
+      <TypeExplorer groups={data.explorerGroups} total={stats.compareSets} skipType={stageType} />
+      <Features data={featureTour} factsType={stageType} factsLabel={stageLabel} />
+      <CommandDemo previewCount={stats.previews} libraryCount={stats.libraries} />
+      <ForAi />
+      <LibraryWall libraries={data.wallLibraries} total={stats.libraries} />
+      <Faq items={FAQ} />
+      <ClosingCta />
+    </>
   );
 }
