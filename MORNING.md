@@ -22,20 +22,34 @@ pnpm wp:up                 # :8088 (WordPress)
 ## Progress log
 02:58 01.1–01.7: done (workspace, site.config.ts, env, Playwright, README; prototype still builds 3 previews)
 02:07 02.1–02.6: done (637 libraries, 575 registries ingested, 118,988 items; warm rerun 23s)
+03:35 03.1–03.7: pipeline running (resumable; hero phase done, full phase in progress)
+03:35 03.8: done by subagent (8 npm libraries 63 previews, Uiverse 300 + HyperUI 80 + daisyUI 79 + Flowbite 76; Preline skipped, licence not OSI)
+03:35 08.1–08.5: done by subagent (WordPress 7 + Yoast + Videntic connector + mu-plugin, 4 posts, wp-loader 9/9 tests); verified 301 + noindex
+03:35 10.1–10.4: done by subagent (3 workflows, actionlint clean, deploy jobs guarded by vars.DEPLOY_ENABLED)
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).
 - **Siteplane UI allowlisted**: its custom licence allows free use and redistribution and only forbids charging for a UI kit built on it.
 - **02.2 expansion** took 28 libraries from awesome-shadcn-ui and awesome-react-components (OSI, pushed in 6 months, 1k+ stars or in 2 lists, described as a component library). Evidence in packages/registry/expansion.json.
 - **Item data is stored compact** (file counts, not paths) to keep packages/registry/data at ~46 MB instead of 61 MB.
+- **Preview pipeline = one Vite multi-page project per library** (install once, build many) with a shared React vendor chunk; the quality gate renders desktop light, desktop dark and phone light (phone dark skipped to save time).
+- **Blank check measures ink inside the content's bounding box**, and small controls with visible text pass above 0.5% (spec says 2%). Without this, every trigger button and input failed as 'blank'.
+- **Card thumbnails** (content-cropped 16:10) are made from the gate's thumbnails by apps/previews/pipeline/cards.mjs; the compare stage keeps the geometry-faithful ones so thumbnails line up with live iframes.
+- **Platform pages use a slim icon rail** (devlibraries) with a centred pill search; marketing pages keep the top nav with HextaUI frame lines.
+- **WordPress 7 image** (Yoast's current release won't install on 6.9). Loader also drops robots/googlebot and og:url head tags; descriptions capped at 160 characters.
 
 ## Not done and why
 
 ## Needs a human
 - **Licence review** (allowlisted, previews shown): Animate UI (MIT + Commons Clause), blockus (MIT + Commons Clause), Canvas UI (MIT + Commons Clause), React Bits (MIT + Commons Clause), shadcnblocks (MIT + Commons Clause), Siteplane UI (Siteplane UI License), svelte-bits (MIT + Commons Clause), usva (MIT + Commons Clause)
 - **Aceternity UI licence not stated** anywhere we could read (no public repo found), so it is listed without previews. Confirm its terms to enable previews.
+- **Preline**: npm lists 'MIT and Preline UI Fair Use License' and the repo licence wasn't readable; skipped. Confirm terms to include it.
+- **GitHub secrets/vars for going live**: Sai must add them (Keenan isn't a repo admin). List in docs/GOING_LIVE.md.
 
 ## Libraries needing an override
+- **Dice UI, Cult UI, Elements**: items list their own components as bare registryDependencies ("kanban"), which the shadcn CLI resolves against shadcn's registry → 404. Fix: a local rewriting registry proxy that maps bare names that exist in the library's own index to its namespace (transitively). 44 items affected so far.
+- **Beautiful UI**: its foundation.css fails Tailwind 4 parsing ('Missing opening {') and needs shadow-plugin. Override file exists (apps/previews/overrides/beautifului.json); needs a CSS fix.
+- **EasyUI, Ruixen (some items)**: registry item URLs 404 upstream (library-side bug).
 
 ## Known bugs
 

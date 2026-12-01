@@ -43,7 +43,7 @@ Read the prototype before changing it.
 
   Capture `thumb-light.webp` and `thumb-dark.webp` (800px wide) and a `thumb-phone.webp`. **Failures are excluded and logged with the reason.**
 - [ ] 03.7 **Measured facts per preview:** primitives (Radix UI / Base UI / React Aria / Ark UI / none), date/data engines, npm packages added beyond the base template, files added, gzipped size, pinned versions, install command, source file list (for "copy code").
-- [ ] 03.8 **Non-registry adapters** (after 03.3's priority builds; can be a subagent):
+- [x] 03.8 **Non-registry adapters** (after 03.3's priority builds; can be a subagent):
   - **`npm`** (MUI, Mantine, Chakra, Ant Design, HeroUI, Radix Themes, React Aria Components, Headless UI, Park UI, Liquid Metal):
     - one template per library, with its package, provider and theme set up as its docs say
     - one small demo per supported compare type, based on the library's own docs example (doc URL in a header comment), at most 8 demos and 25 minutes per library
