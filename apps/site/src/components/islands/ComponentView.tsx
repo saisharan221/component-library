@@ -16,14 +16,8 @@ type Tab = "preview" | "code";
 export default function ComponentView({ entry: e, previewOrigin }: { entry: CompareEntry; previewOrigin: string }) {
   const [tab, setTab] = useState<Tab>("preview");
   const [view, setView] = useState<View>("desktop");
-  const [mode, setMode] = useState<Mode>("dark");
-  // Follow the site theme (initially and when it changes).
-  useEffect(() => {
-    if (document.documentElement.dataset.theme === "light") setMode("light");
-    const onTheme = (ev: Event) => setMode((ev as CustomEvent).detail === "light" ? "light" : "dark");
-    window.addEventListener("cc:theme", onTheme);
-    return () => window.removeEventListener("cc:theme", onTheme);
-  }, []);
+  // Light previews by default: the components bring the colour to the dark chrome.
+  const [mode, setMode] = useState<Mode>("light");
   const [nonce, setNonce] = useState(0);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
@@ -75,7 +69,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
 
   const logical = VIEW_WIDTH[view];
   const scale = width ? Math.min(1, (width - 32) / logical) : 1;
-  const stageHeight = Math.round(Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE + 60, height + 96)) * scale);
+  const stageHeight = Math.round(Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE + 140, height + 120)) * scale);
   const src = `${previewOrigin}/${e.path}?mode=${mode}${nonce ? `&r=${nonce}` : ""}`;
   // Small components sit in the middle of the stage instead of hugging the top.
   const top = Math.max(16, Math.round((stageHeight - height * scale) / 2));

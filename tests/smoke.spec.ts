@@ -50,10 +50,10 @@ test.describe("compare/date-picker", () => {
     await firstTile.hover();
     await expect(firstTile).toContainText("390px");
     await page.getByRole("button", { name: /^View/ }).click();
-    await page.getByRole("radio", { name: /Previews in light mode/ }).click();
+    await page.getByRole("radio", { name: /Previews in dark mode/ }).click();
     await page.keyboard.press("Escape");
-    await expect(page).toHaveURL(/mode=light/);
-    await expect.poll(async () => (await page.locator("iframe[src]").first().getAttribute("src")) ?? "").toContain("mode=light");
+    await expect(page).toHaveURL(/mode=dark/);
+    await expect.poll(async () => (await page.locator("iframe[src]").first().getAttribute("src")) ?? "").toContain("mode=dark");
     const all = await page.locator("[data-entry]").count();
     await page.getByRole("button", { name: /^npm package/ }).click();
     const npm = await page.locator("[data-entry]").count();

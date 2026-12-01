@@ -16,9 +16,7 @@ const { sets } = Astro.props;
         <div class="relative mx-2 mt-2 grid aspect-[16/10] grid-cols-2 grid-rows-2 gap-1.5 overflow-hidden rounded-[var(--radius-tile)] bg-stage p-1.5">
           {previews.slice(0, 4).map((p, i) => (
             <img
-              src={previewUrl(p.cards.dark)}
-              data-dark={previewUrl(p.cards.dark)}
-              data-light={previewUrl(p.cards.light)}
+              src={previewUrl(p.cards.light)}
               alt=""
               loading="lazy"
               decoding="async"

@@ -38,12 +38,13 @@ interface Props {
 }
 
 function readUrl() {
-  if (typeof window === "undefined") return { view: "desktop" as View, mode: "dark" as Mode, pick: [] as string[], only: false, filter: "all" as Filter };
+  if (typeof window === "undefined") return { view: "desktop" as View, mode: "light" as Mode, pick: [] as string[], only: false, filter: "all" as Filter };
   const p = new URLSearchParams(location.search);
   return {
     view: (p.get("view") === "phone" ? "phone" : "desktop") as View,
-    // Previews follow the site theme unless the shared link says otherwise.
-    mode: (p.get("mode") ?? (document.documentElement.dataset.theme === "light" ? "light" : "dark")) === "light" ? ("light" as Mode) : ("dark" as Mode),
+    // Previews default to each library's light mode: on the dark chrome the components bring the
+    // colour (as in the approved prototype). A shared link can ask for dark.
+    mode: (p.get("mode") === "dark" ? "dark" : "light") as Mode,
     pick: (p.get("pick") ?? "").split(",").filter(Boolean),
     only: p.get("only") === "1",
     filter: (["registry", "npm", "html"].includes(p.get("filter") ?? "") ? p.get("filter") : "all") as Filter,
@@ -54,13 +55,7 @@ const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefer
 
 export default function CompareGrid({ entries, typeLabel, previewOrigin, variant = "page", fullHref, stageTitle }: Props) {
   const stage = variant === "stage";
-  const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: (typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark") as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
-  // Switching the site theme switches the previews too.
-  useEffect(() => {
-    const onTheme = (ev: Event) => setMode((ev as CustomEvent).detail === "light" ? "light" : "dark");
-    window.addEventListener("cc:theme", onTheme);
-    return () => window.removeEventListener("cc:theme", onTheme);
-  }, []);
+  const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: "light" as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
   const [view, setView] = useState<View>(initial.view);
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [only, setOnly] = useState(initial.only);
@@ -93,7 +88,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
     if (!hydrated || stage) return;
     const next = new URLSearchParams();
     if (view !== "desktop") next.set("view", view);
-    if (mode !== (document.documentElement.dataset.theme === "light" ? "light" : "dark")) next.set("mode", mode);
+    if (mode !== "light") next.set("mode", mode);
     if (filter !== "all") next.set("filter", filter);
     if (picks.size) next.set("pick", [...picks].join(","));
     if (only) next.set("only", "1");
@@ -177,7 +172,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
     >
       {stage && (
         <div className="mb-5 flex flex-wrap items-center gap-2">
-          {stageTitle && <h2 id="stage-title" className="mr-auto w-full text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-[-0.035em] sm:w-auto">{stageTitle}</h2>}
+          {stageTitle && <h2 id="stage-title" className="mr-auto w-full text-xl font-semibold tracking-[-0.025em] text-fg sm:w-auto">{stageTitle}</h2>}
           <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
           {openToggle}
           {fullHref && (
@@ -475,8 +470,10 @@ function Tile({ entry: e, index, view, mode, content, own, picked, previewOrigin
                   <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
                 ))}
               </span>
-              <Icon name="chevronDown" size={15} className="shrink-0 text-fg-subtle transition-transform group-open:rotate-180" />
-              <span className="sr-only">Details</span>
+              <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 text-fg-subtle group-hover:text-fg-muted">
+                Details
+                <Icon name="chevronDown" size={14} className="transition-transform group-open:rotate-180" />
+              </span>
             </summary>
             <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-fg-muted">
               <dt className="text-fg-subtle">Engine</dt>
@@ -516,7 +513,7 @@ function Tile({ entry: e, index, view, mode, content, own, picked, previewOrigin
           </details>
           <button type="button" className={button("primary", "sm")} data-copy={e.install} data-copy-toast="Install command copied" data-tip={e.install}>
             <Icon name="copy" size={14} />
-            Copy
+            Copy install
           </button>
         </div>
       </div>}

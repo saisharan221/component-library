@@ -29,7 +29,7 @@ export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onT
       document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
-  const active = (mode === "light" ? 1 : 0) + (only ? 1 : 0) + (theme ? 1 : 0);
+  const active = (mode === "dark" ? 1 : 0) + (only ? 1 : 0) + (theme ? 1 : 0);
   return (
     <div ref={ref} className="relative">
       <button type="button" className={button("secondary", "md")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>

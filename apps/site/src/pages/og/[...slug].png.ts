@@ -20,16 +20,16 @@ export async function GET({ props }: { props: { kind: string; key?: string } }) 
   if (props.kind === "compare") {
     const s = compareSets().find((x) => x.type === props.key)!;
     const entries = s.entries.map((id) => preview(id)!).filter(Boolean);
-    card = { eyebrow: "Compare live", title: s.label, sub: `${entries.length} libraries, side by side`, thumbs: await thumbsOf(entries.map((p) => p.cards.dark)) };
+    card = { eyebrow: "Compare live", title: s.label, sub: `${entries.length} libraries, side by side`, thumbs: await thumbsOf(entries.map((p) => p.cards.light)) };
   } else if (props.kind === "library") {
     const l = libraries().find((x) => x.slug === props.key)!;
     const list = previewsFor(l.slug);
-    card = { eyebrow: licenceLabel(l), title: l.name, sub: `${list.length} live previews${l.itemCount ? ` · ${compact(l.itemCount)} items` : ""}`, thumbs: await thumbsOf(list.map((p) => p.cards.dark)) };
+    card = { eyebrow: licenceLabel(l), title: l.name, sub: `${list.length} live previews${l.itemCount ? ` · ${compact(l.itemCount)} items` : ""}`, thumbs: await thumbsOf(list.map((p) => p.cards.light)) };
   } else if (props.kind === "home") {
     const all = previews();
     const seen = new Set<string>();
     const spread = all.filter((p) => p.adapter !== "html" && !seen.has(p.lib) && seen.add(p.lib));
-    card = { eyebrow: `${all.length.toLocaleString("en")} live previews`, title: "Every component, compared side by side.", sub: undefined, thumbs: await thumbsOf(spread.map((p) => p.cards.dark)) };
+    card = { eyebrow: `${all.length.toLocaleString("en")} live previews`, title: "Every component, compared side by side.", sub: undefined, thumbs: await thumbsOf(spread.map((p) => p.cards.light)) };
   } else {
     card = { eyebrow: "UI components", title: SITE_TAGLINE };
   }

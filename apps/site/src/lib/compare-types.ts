@@ -41,7 +41,7 @@ export function factsLine(e: Pick<CompareEntry, "facts" | "adapter">) {
   const parts: string[] = [];
   if (e.facts.primitives.length) parts.push(e.facts.primitives.join(" + "));
   else if (e.adapter === "html") parts.push("No JavaScript");
-  else parts.push("No headless primitive");
+  else parts.push("No headless library");
   if (e.facts.filesAdded) parts.push(plural(e.facts.filesAdded, "file"));
   parts.push(plural(e.facts.packages.length, "package"));
   return parts;

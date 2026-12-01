@@ -7,7 +7,7 @@ import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
 interface Props { entries: CompareEntry[]; total: number }
 const { entries, total } = Astro.props;
 ---
-<section class="relative px-[var(--frame-x)] pt-6 pb-10 md:pt-10 md:pb-16" aria-labelledby="stage-title">
+<section class="relative px-[var(--frame-x)] pt-2 pb-10 md:pt-4 md:pb-16" aria-labelledby="stage-title">
   <div class="stage-card frame relative">
     <div class="relative z-10">
       <CompareGrid client:visible entries={entries} typeLabel="Date picker" previewOrigin={PREVIEW_ORIGIN} variant="stage" fullHref="/compare/date-picker" stageTitle="Same component. Different libraries." />
