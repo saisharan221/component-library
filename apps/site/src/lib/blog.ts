@@ -21,6 +21,8 @@ function env(key: string) {
 
 let cache: Promise<BlogPost[]> | null = null;
 export function posts(): Promise<BlogPost[]> {
+  // Media is a build artifact: start clean so a replaced featured image is never served stale.
+  if (!cache) fs.rmSync(path.join(root(), "apps/site/public/blog/media"), { recursive: true, force: true });
   cache ??= loadPosts({
     apiUrl: WP_API_URL,
     user: env("WP_READ_USER"),

@@ -1,39 +1,39 @@
 {
   "numbers": {
-    "generatedAt": "2026-12-01T03:28:38.733Z",
-    "pipelineAt": "2026-12-01T03:27:34.185Z",
-    "pipelineElapsedMin": 2,
-    "attemptedLibs": 160,
-    "libsWithPass": 139,
-    "passed": 2150,
-    "failed": 1862,
-    "tried": 4012,
+    "generatedAt": "2026-12-01T05:52:19.355Z",
+    "pipelineAt": "2026-12-01T05:51:10.440Z",
+    "pipelineElapsedMin": 41,
+    "attemptedLibs": 336,
+    "libsWithPass": 299,
+    "passed": 3622,
+    "failed": 4028,
+    "tried": 7650,
     "byStage": {
-      "gate": 1229,
-      "build": 332,
-      "install": 301
+      "gate": 3011,
+      "build": 586,
+      "install": 431
     },
-    "blank": 804,
-    "uncaught": 411,
-    "noFile": 106,
-    "resolveFail": 134,
-    "nextOnly": 49,
+    "blank": 1789,
+    "uncaught": 1142,
+    "noFile": 222,
+    "resolveFail": 314,
+    "nextOnly": 82,
     "medianIncrementalGzipKB": 2,
-    "medianTotalGzipKB": 174,
-    "under150": 2147,
+    "medianTotalGzipKB": 179,
+    "under150": 3611,
     "medianFilesAdded": 2,
-    "noPackages": 1023,
+    "noPackages": 1676,
     "primitives": {
-      "Radix UI": 239,
-      "none": 1622,
-      "Base UI": 225,
-      "Ark UI": 19,
-      "Headless UI": 7,
-      "React Aria": 52
+      "Radix UI": 503,
+      "none": 2739,
+      "Base UI": 321,
+      "React Aria": 59,
+      "Ark UI": 20,
+      "Headless UI": 7
     },
-    "motion": 379,
-    "datePickers": 65,
-    "datePickerLibs": 62
+    "motion": 700,
+    "datePickers": 87,
+    "datePickerLibs": 83
   },
   "posts": [
     {
@@ -58,36 +58,36 @@
     },
     {
       "slug": "what-component-previews-taught-us-about-library-setup",
-      "title": "What 4,012 component previews taught us about library setup",
+      "title": "What 7,650 component previews taught us about library setup",
       "date": "2026-11-30 09:00:00",
       "category": "Research",
-      "excerpt": "We tried to build 4,012 live previews from 160 component libraries. 2,150 passed a browser quality gate; the failures say a lot about how libraries expect to be set up.",
+      "excerpt": "We tried to build 7,650 live previews from 336 component libraries. 3,622 passed a browser quality gate; the failures say a lot about how libraries expect to be set up.",
       "meta": {
-        "_yoast_wpseo_title": "What 4,012 component previews taught us about library setup",
-        "_yoast_wpseo_metadesc": "We built 4,012 component previews from 160 libraries. 54% passed a browser check. Here is what broke and what that says about setup.",
-        "_videntic_schema_json": "{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"What 4,012 component previews taught us about library setup\",\"articleSection\":\"Research\"}"
+        "_yoast_wpseo_title": "What 7,650 component previews taught us about library setup",
+        "_yoast_wpseo_metadesc": "We built 7,650 component previews from 336 libraries. 47% passed a browser check. Here is what broke and what that says about setup.",
+        "_videntic_schema_json": "{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"What 7,650 component previews taught us about library setup\",\"articleSection\":\"Research\"}"
       },
       "image": {
         "file": "previews-learned.png",
-        "alt": "CompareComponents card: what 4,012 component previews taught us"
+        "alt": "CompareComponents card: what 7,650 component previews taught us"
       },
-      "content": "<p>We pointed our preview pipeline at 160 open-source component libraries and asked it to build 4,012 previews: install each component with the library's own registry, build it, and open it in a real browser in light mode, dark mode and at phone width. <strong>2,150 passed (54%) and 1,862 did not.</strong> 139 libraries have at least one working preview so far.</p>\n<p>These numbers come straight from the pipeline's logs on 1 December 2026, while the run that builds this site was still going, so they will grow. The patterns in the failures were already clear.</p>\n\n<h2>Where previews fail</h2>\n<p>Of the 1,862 failures, 1229 happened at the quality gate, 332 at the build step, 301 at the install step. That split matters: an install failure is the registry and the CLI disagreeing, a build failure is a missing file or import, and a gate failure is code that compiled and still did not work.</p>\n<ul>\n  <li><strong>Blank renders (804).</strong> The most common symptom at the gate. The component mounted, threw nothing and drew nothing visible. Typical causes are a parent it never got (a provider or a sized container), a stylesheet that defines its colours, or content that only appears after a click or a scroll.</li>\n  <li><strong>Uncaught errors (411).</strong> 323 of these are the same mistake in different clothes: <code>Cannot read properties of undefined</code> on <code>.split</code>, <code>.length</code> or <code>.map</code>. The component expects data, such as a list of items or a string of text, that the author's demo page passes in and the component itself does not default. Another 61 need a provider that the docs page wraps around it.</li>\n  <li><strong>Install failures (301).</strong> The shadcn CLI could not resolve an item or its dependencies. Often the registry points at a version or a file that has moved, and in 106 cases the item installed but contained no component file at all.</li>\n  <li><strong>Build failures (332).</strong> 134 were imports that could not be resolved, including components that import from <code>next/</code> and only work inside a Next.js app.</li>\n</ul>\n\n<h2>Lesson 1: \"copy and paste\" still has setup</h2>\n<p>The registry model promises that you copy a component into your project and own it. That is true, but many libraries also assume a base layer: their own CSS variables, a font, a utility class or a foundation item. Install one component without it and you get something that builds and looks broken. Libraries that publish a clear setup item, or say in one line which stylesheet to import, were the easiest to preview, and they will be the easiest for you to adopt.</p>\n\n<h2>Lesson 2: demos hide dependencies</h2>\n<p>A component that looks self-contained on a docs site may lean on things the docs page provides: a provider high in the tree, a global stylesheet, a fixed container size, sample data. When we render it alone, those assumptions show up as blank frames and context errors. If you are evaluating a library, try a component in an empty page before you commit to it.</p>\n\n<h2>Lesson 3: size is mostly shared code</h2>\n<p>Across the previews that passed, a whole preview page, including the framework and the library's shared code, has a median size of <strong>174 KB gzipped</strong>. The median extra cost of a component on top of that shared code is <strong>2 KB</strong>. 100% of components add less than 150 KB. In other words, shared code dominates; the component itself is usually small. 1023 of the 2,150 passing components add no npm packages at all, and the median component adds 2 files to your project.</p>\n\n<h2>Lesson 4: most components are not built on primitives</h2>\n<p>It is easy to assume every component sits on Radix UI or a similar headless layer. Among the 2,150 passing previews, 1,622 use no primitive library at all. Many of those are visual pieces (text effects, backgrounds, animated icons) that need no focus management. Of the rest: Radix UI 239, Base UI 225, React Aria 52, Ark UI 19. 379 use Motion for animation. For interactive components such as menus, dialogs and date pickers, the primitive tells you a lot about keyboard and screen reader support, so check it before you adopt one.</p>\n\n<h2>What we do about it</h2>\n<p>Every failure is logged with its symptom. Libraries that need a stylesheet or a provider get a small override file, and the pipeline retries once on its own after reading the library's installation guide. Anything that still fails stays off the site rather than showing you a broken preview. If your library is on that list, the fix is usually one line in its docs: say what to import, and what to wrap your app in.</p>\n"
+      "content": "<p>We pointed our preview pipeline at 336 open-source component libraries and asked it to build 7,650 previews: install each component with the library's own registry, build it, and open it in a real browser in light mode, dark mode and at phone width. <strong>3,622 passed (47%) and 4,028 did not.</strong> 299 libraries have at least one working preview so far.</p>\n<p>These numbers come straight from the pipeline's logs on 1 December 2026, while the run that builds this site was still going, so they will grow. The patterns in the failures were already clear.</p>\n\n<h2>Where previews fail</h2>\n<p>Of the 4,028 failures, 3011 happened at the quality gate, 586 at the build step, 431 at the install step. That split matters: an install failure is the registry and the CLI disagreeing, a build failure is a missing file or import, and a gate failure is code that compiled and still did not work.</p>\n<ul>\n  <li><strong>Blank renders (1789).</strong> The most common symptom at the gate. The component mounted, threw nothing and drew nothing visible. Typical causes are a parent it never got (a provider or a sized container), a stylesheet that defines its colours, or content that only appears after a click or a scroll.</li>\n  <li><strong>Uncaught errors (1142).</strong> 827 of these are the same mistake in different clothes: <code>Cannot read properties of undefined</code> on <code>.split</code>, <code>.length</code> or <code>.map</code>. The component expects data, such as a list of items or a string of text, that the author's demo page passes in and the component itself does not default. Another 206 need a provider that the docs page wraps around it.</li>\n  <li><strong>Install failures (431).</strong> The shadcn CLI could not resolve an item or its dependencies. Often the registry points at a version or a file that has moved, and in 222 cases the item installed but contained no component file at all.</li>\n  <li><strong>Build failures (586).</strong> 314 were imports that could not be resolved, including components that import from <code>next/</code> and only work inside a Next.js app.</li>\n</ul>\n\n<h2>Lesson 1: \"copy and paste\" still has setup</h2>\n<p>The registry model promises that you copy a component into your project and own it. That is true, but many libraries also assume a base layer: their own CSS variables, a font, a utility class or a foundation item. Install one component without it and you get something that builds and looks broken. Libraries that publish a clear setup item, or say in one line which stylesheet to import, were the easiest to preview, and they will be the easiest for you to adopt.</p>\n\n<h2>Lesson 2: demos hide dependencies</h2>\n<p>A component that looks self-contained on a docs site may lean on things the docs page provides: a provider high in the tree, a global stylesheet, a fixed container size, sample data. When we render it alone, those assumptions show up as blank frames and context errors. If you are evaluating a library, try a component in an empty page before you commit to it.</p>\n\n<h2>Lesson 3: size is mostly shared code</h2>\n<p>Across the previews that passed, a whole preview page, including the framework and the library's shared code, has a median size of <strong>179 KB gzipped</strong>. The median extra cost of a component on top of that shared code is <strong>2 KB</strong>. 100% of components add less than 150 KB. In other words, shared code dominates; the component itself is usually small. 1676 of the 3,622 passing components add no npm packages at all, and the median component adds 2 files to your project.</p>\n\n<h2>Lesson 4: most components are not built on primitives</h2>\n<p>It is easy to assume every component sits on Radix UI or a similar headless layer. Among the 3,622 passing previews, 2,739 use no primitive library at all. Many of those are visual pieces (text effects, backgrounds, animated icons) that need no focus management. Of the rest: Radix UI 503, Base UI 321, React Aria 59, Ark UI 20. 700 use Motion for animation. For interactive components such as menus, dialogs and date pickers, the primitive tells you a lot about keyboard and screen reader support, so check it before you adopt one.</p>\n\n<h2>What we do about it</h2>\n<p>Every failure is logged with its symptom. Libraries that need a stylesheet or a provider get a small override file, and the pipeline retries once on its own after reading the library's installation guide. Anything that still fails stays off the site rather than showing you a broken preview. If your library is on that list, the fix is usually one line in its docs: say what to import, and what to wrap your app in.</p>\n"
     },
     {
       "slug": "date-pickers-compared-whats-actually-different",
       "title": "Date pickers compared: what's actually different",
       "date": "2026-11-29 09:00:00",
       "category": "Comparisons",
-      "excerpt": "We built 65 date pickers from 62 libraries and measured what each one installs. They look alike; underneath they split into a few distinct designs.",
+      "excerpt": "We built 87 date pickers from 83 libraries and measured what each one installs. They look alike; underneath they split into a few distinct designs.",
       "meta": {
         "_yoast_wpseo_title": "Date pickers compared: what's actually different %%sep%% %%sitename%%",
-        "_yoast_wpseo_metadesc": "65 live date pickers from 62 libraries, compared by engine, primitives, bundle size and files added. Same calendar look, very different code."
+        "_yoast_wpseo_metadesc": "87 live date pickers from 83 libraries, compared by engine, primitives, bundle size and files added. Same calendar look, very different code."
       },
       "image": {
         "file": "date-pickers.png",
         "alt": "CompareComponents card: date pickers compared"
       },
-      "content": "<p>Open a dozen date pickers side by side and they look like the same component: a field, a popover, a month grid. We built <strong>65 date pickers from 62 libraries</strong>, installed each with its own registry and measured what it adds to a project. Underneath the familiar calendar there are a few genuinely different designs, and they matter more than the styling.</p>\n\n<h2>1. The calendar engine</h2>\n<p>The biggest difference is who does the date maths and draws the grid.</p>\n<ul>\n  <li><strong>react-day-picker (20 of 65).</strong> The engine behind shadcn's own calendar, and the most common calendar library here (000h-cojeev, 8bitcn, ai2, Ballmac UI and others). You get a mature grid with single, range and multiple selection; restyling it means styling its class names. Median extra size: 4 KB.</li>\n  <li><strong>@internationalized/date (4).</strong> The React Aria approach (HeroUI, ndeko, React Aria Components, Siteplane UI). Dates are calendar-aware objects rather than JavaScript <code>Date</code>s, which handles time zones and non-Gregorian calendars properly. Median extra size: 42 KB.</li>\n  <li><strong>Their own logic, or the native input (41).</strong> Affect UI, aicanvas, Ant Design, Astryx (Meta) and others ship their own calendar code or build on the browser's native date input. This group is the most varied, from a few lines around <code>&lt;input type=\"date\"&gt;</code> to a complete design-system calendar, so check keyboard and screen reader support yourself. Median extra size: 5 KB.</li>\n</ul>\n<p>10 of the 65 also pull in <code>date-fns</code> for formatting and parsing.</p>\n\n<h2>2. The primitive underneath the popover</h2>\n<p>The popover, focus trap and keyboard handling come from a headless library: none at all in 27, Radix UI in 20, Base UI in 14, React Aria in 7, Ark UI in 1. Pick a date picker whose primitive matches the rest of your components and you avoid two focus systems fighting on the same page.</p>\n\n<h2>3. Size: from almost nothing to a small app</h2>\n<p>Measured as the extra gzipped code a date picker adds on top of the shared React and library code, the median is <strong>5 KB</strong>. The smallest add 1 KB (aicanvas), 1 KB (daisyUI), 1 KB (Flowbite); the largest add 62 KB (ui-layouts), 59 KB (MUI (Material UI)), 50 KB (HeroUI). What the heaviest bring along: ui-layouts (react-day-picker; 2 npm packages, 6 files); MUI (Material UI) (dayjs; 5 npm packages, 1 files); HeroUI (@internationalized/date; 3 npm packages, 1 files).</p>\n\n<h2>4. How much code you take on</h2>\n<p>With registry components, the code becomes yours. The median date picker drops <strong>6 files</strong> into your project, but the range runs from 1 to 223. A single file is easy to read and adapt; dozens of files mean you are adopting a slice of someone's design system.</p>\n\n<h2>How to choose</h2>\n<ul>\n  <li><strong>Already on shadcn/ui?</strong> A react-day-picker variant will feel native and stay small.</li>\n  <li><strong>Time zones, other calendars or strict accessibility?</strong> Look at the React Aria and @internationalized/date builds.</li>\n  <li><strong>Need one date of birth field?</strong> A native-input design may be all you need.</li>\n</ul>\n<p>The live previews on our date picker comparison page are the real components, so try the keyboard, switch to dark mode and narrow the frame before you decide.</p>\n"
+      "content": "<p>Open a dozen date pickers side by side and they look like the same component: a field, a popover, a month grid. We built <strong>87 date pickers from 83 libraries</strong>, installed each with its own registry and measured what it adds to a project. Underneath the familiar calendar there are a few genuinely different designs, and they matter more than the styling.</p>\n\n<h2>1. The calendar engine</h2>\n<p>The biggest difference is who does the date maths and draws the grid.</p>\n<ul>\n  <li><strong>react-day-picker (32 of 87).</strong> The engine behind shadcn's own calendar, and the most common calendar library here (000h-cojeev, 8bitcn, afterglow, ai2 and others). You get a mature grid with single, range and multiple selection; restyling it means styling its class names. Median extra size: 3 KB.</li>\n  <li><strong>@internationalized/date (5).</strong> The React Aria approach (Board UI, HeroUI, ndeko, React Aria Components). Dates are calendar-aware objects rather than JavaScript <code>Date</code>s, which handles time zones and non-Gregorian calendars properly. Median extra size: 38 KB.</li>\n  <li><strong>Their own logic, or the native input (50).</strong> Affect UI, aicanvas, Ant Design, Astryx (Meta) and others ship their own calendar code or build on the browser's native date input. This group is the most varied, from a few lines around <code>&lt;input type=\"date\"&gt;</code> to a complete design-system calendar, so check keyboard and screen reader support yourself. Median extra size: 5 KB.</li>\n</ul>\n<p>17 of the 87 also pull in <code>date-fns</code> for formatting and parsing.</p>\n\n<h2>2. The primitive underneath the popover</h2>\n<p>The popover, focus trap and keyboard handling come from a headless library: Radix UI in 37, none at all in 29, Base UI in 16, React Aria in 8, Ark UI in 1. Pick a date picker whose primitive matches the rest of your components and you avoid two focus systems fighting on the same page.</p>\n\n<h2>3. Size: from almost nothing to a small app</h2>\n<p>Measured as the extra gzipped code a date picker adds on top of the shared React and library code, the median is <strong>4 KB</strong>. The smallest add 1 KB (aicanvas), 1 KB (baselayer), 1 KB (daisyUI); the largest add 62 KB (ui-layouts), 59 KB (MUI (Material UI)), 50 KB (HeroUI). What the heaviest bring along: ui-layouts (react-day-picker; 2 npm packages, 6 files); MUI (Material UI) (dayjs; 5 npm packages, 1 files); HeroUI (@internationalized/date; 3 npm packages, 1 files).</p>\n\n<h2>4. How much code you take on</h2>\n<p>With registry components, the code becomes yours. The median date picker drops <strong>6 files</strong> into your project, but the range runs from 1 to 223. A single file is easy to read and adapt; dozens of files mean you are adopting a slice of someone's design system.</p>\n\n<h2>How to choose</h2>\n<ul>\n  <li><strong>Already on shadcn/ui?</strong> A react-day-picker variant will feel native and stay small.</li>\n  <li><strong>Time zones, other calendars or strict accessibility?</strong> Look at the React Aria and @internationalized/date builds.</li>\n  <li><strong>Need one date of birth field?</strong> A native-input design may be all you need.</li>\n</ul>\n<p>The live previews on our date picker comparison page are the real components, so try the keyboard, switch to dark mode and narrow the frame before you decide.</p>\n"
     }
   ]
 }

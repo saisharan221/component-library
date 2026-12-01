@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T05:08:52.819Z",
+ "generatedAt": "2026-12-01T05:52:19.282Z",
  "sets": [
   {
    "type": "accordion",
@@ -28,7 +28,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 39
+   "available": 43
   },
   {
    "type": "avatar",
@@ -56,7 +56,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 51
+   "available": 63
   },
   {
    "type": "background",
@@ -84,7 +84,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 44
+   "available": 52
   },
   {
    "type": "badge",
@@ -112,7 +112,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 112
+   "available": 132
   },
   {
    "type": "button",
@@ -140,7 +140,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 135
+   "available": 165
   },
   {
    "type": "calendar",
@@ -168,7 +168,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 78
+   "available": 87
   },
   {
    "type": "card",
@@ -196,7 +196,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 109
+   "available": 131
   },
   {
    "type": "carousel",
@@ -223,7 +223,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 31
+   "available": 36
   },
   {
    "type": "chart",
@@ -250,7 +250,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 34
+   "available": 42
   },
   {
    "type": "chat",
@@ -278,7 +278,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 26
+   "available": 35
   },
   {
    "type": "checkbox",
@@ -307,7 +307,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 70
+   "available": 79
   },
   {
    "type": "combobox",
@@ -362,7 +362,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 40
+   "available": 49
   },
   {
    "type": "data-table",
@@ -391,7 +391,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 44
+   "available": 51
   },
   {
    "type": "date-picker",
@@ -420,7 +420,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 77
+   "available": 83
   },
   {
    "type": "dialog",
@@ -449,7 +449,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 43
+   "available": 50
   },
   {
    "type": "drawer",
@@ -477,7 +477,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 28
+   "available": 31
   },
   {
    "type": "dropdown-menu",
@@ -505,7 +505,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 23
+   "available": 24
   },
   {
    "type": "file-upload",
@@ -533,7 +533,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 53
+   "available": 58
   },
   {
    "type": "hero",
@@ -561,7 +561,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 20
+   "available": 21
   },
   {
    "type": "input",
@@ -589,7 +589,34 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 73
+   "available": 91
+  },
+  {
+   "type": "kanban",
+   "label": "Kanban",
+   "entries": [
+    "animate-ui/icons-hugeicons-circuit-board",
+    "diceui/kanban-demo",
+    "coolicons/circuit-board",
+    "vadivam/circuit-board",
+    "iconaut/square-kanban",
+    "lucide-animated/folder-kanban",
+    "dashboardblocks/kanban",
+    "synccn/kanban-demo",
+    "venusui/galton-board",
+    "honestui/kanban-list",
+    "reactframe/assign-to-bot-board",
+    "bevel/split-flap-demo",
+    "xevrion/kanban-board",
+    "ssych/matrix-ticker-board",
+    "flightcn/departures-board",
+    "animateicons/hu-kanban"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 16,
+   "available": 16
   },
   {
    "type": "loader",
@@ -617,7 +644,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 79
+   "available": 91
   },
   {
    "type": "marquee",
@@ -644,7 +671,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 25
+   "available": 32
   },
   {
    "type": "navbar",
@@ -672,7 +699,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 41
+   "available": 50
   },
   {
    "type": "otp-input",
@@ -700,7 +727,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 26
+   "available": 27
   },
   {
    "type": "popover",
@@ -728,7 +755,35 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 28
+   "available": 31
+  },
+  {
+   "type": "pricing",
+   "label": "Pricing",
+   "entries": [
+    "hyperui/marketing-pricing-1",
+    "hyperblur/pricing-section",
+    "moduix-react/pricing-plans",
+    "devsloka/pricing-block",
+    "facade/pricing-tier-demo",
+    "uselayouts/pricing-card",
+    "ssych/price-target-fan",
+    "gammaui/pricing-interaction-demo",
+    "microkit/pricing-slide-link",
+    "componentry/pricing-01",
+    "d2/pricing-01",
+    "billingsdk/usage-based-pricing",
+    "shaderscn/pulsing-border-pricing",
+    "scrollfx/pricing-plotted",
+    "doto-ui/pricing",
+    "onchain-ui/token-price"
+   ],
+   "adapters": [
+    "html",
+    "registry"
+   ],
+   "libraryCount": 16,
+   "available": 17
   },
   {
    "type": "rating",
@@ -756,7 +811,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 34
+   "available": 35
   },
   {
    "type": "select",
@@ -785,7 +840,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 52
+   "available": 61
   },
   {
    "type": "sidebar",
@@ -813,7 +868,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 19
+   "available": 21
   },
   {
    "type": "slider",
@@ -842,7 +897,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 86
+   "available": 92
   },
   {
    "type": "stepper",
@@ -870,7 +925,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 25
+   "available": 29
   },
   {
    "type": "switch",
@@ -899,7 +954,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 107
+   "available": 120
   },
   {
    "type": "tabs",
@@ -928,7 +983,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 47
+   "available": 51
   },
   {
    "type": "text-effect",
@@ -955,7 +1010,7 @@
     "registry"
    ],
    "libraryCount": 16,
-   "available": 44
+   "available": 50
   },
   {
    "type": "textarea",
@@ -983,7 +1038,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 36
+   "available": 38
   },
   {
    "type": "toast",
@@ -1012,7 +1067,7 @@
     "html"
    ],
    "libraryCount": 16,
-   "available": 38
+   "available": 41
   },
   {
    "type": "tooltip",
@@ -1041,57 +1096,7 @@
     "npm"
    ],
    "libraryCount": 16,
-   "available": 25
-  },
-  {
-   "type": "kanban",
-   "label": "Kanban",
-   "entries": [
-    "animate-ui/icons-hugeicons-circuit-board",
-    "diceui/kanban-demo",
-    "coolicons/circuit-board",
-    "vadivam/circuit-board",
-    "iconaut/square-kanban",
-    "lucide-animated/folder-kanban",
-    "dashboardblocks/kanban",
-    "synccn/kanban-demo",
-    "venusui/galton-board",
-    "honestui/kanban-list",
-    "reactframe/assign-to-bot-board",
-    "bevel/split-flap-demo",
-    "xevrion/kanban-board",
-    "ssych/matrix-ticker-board"
-   ],
-   "adapters": [
-    "registry"
-   ],
-   "libraryCount": 14,
-   "available": 14
-  },
-  {
-   "type": "pricing",
-   "label": "Pricing",
-   "entries": [
-    "hyperui/marketing-pricing-1",
-    "hyperblur/pricing-section",
-    "moduix-react/pricing-plans",
-    "devsloka/pricing-block",
-    "facade/pricing-tier-demo",
-    "uselayouts/pricing-card",
-    "ssych/price-target-fan",
-    "gammaui/pricing-interaction-demo",
-    "microkit/pricing-slide-link",
-    "componentry/pricing-01",
-    "d2/pricing-01",
-    "billingsdk/usage-based-pricing",
-    "shaderscn/pulsing-border-pricing"
-   ],
-   "adapters": [
-    "html",
-    "registry"
-   ],
-   "libraryCount": 13,
-   "available": 13
+   "available": 30
   },
   {
    "type": "timeline",
@@ -1108,14 +1113,17 @@
     "ssych/agent-run-timeline",
     "gammaui/logo-loop-demo",
     "mewo/date-timeline",
-    "klar/dwell-timeline"
+    "klar/dwell-timeline",
+    "plopui/status-timeline",
+    "pipecat/duplex-timeline",
+    "waves-cn/wave-timeline"
    ],
    "adapters": [
     "registry",
     "html"
    ],
-   "libraryCount": 12,
-   "available": 12
+   "libraryCount": 15,
+   "available": 15
   },
   {
    "type": "footer",
@@ -1131,14 +1139,17 @@
     "reactframe/footer-section",
     "devsloka/grid-footer",
     "facade/footer-demo",
-    "shaderscn/mesh-gradient-footer"
+    "shaderscn/mesh-gradient-footer",
+    "scrollfx/footer-plotted",
+    "frame/summary-footer",
+    "1st-pouf/footer"
    ],
    "adapters": [
     "registry",
     "html"
    ],
-   "libraryCount": 11,
-   "available": 11
+   "libraryCount": 14,
+   "available": 14
   }
  ]
 }

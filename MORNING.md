@@ -1,7 +1,7 @@
 # Morning report
 
 ## Status (one line)
-Built and verified locally: 637 libraries indexed, 2,150 live previews from 139 libraries, 41 compare pages, headless WordPress blog with 4 posts, SEO/AI files, 12/12 smoke tests passing. Nothing pushed or deployed.
+Built and verified locally. After the Phase 2 quality push: 637 libraries indexed, 3,622 live previews from 299 libraries, 41 compare pages, 4,356 pages built, 4 blog posts; smoke 12/12, unit 8/8, SEO/link checks pass; Lighthouse accessibility 100 on landing, compare, libraries and component pages. Design critics' best scores ~7.4 (landing), ~7.3 (compare), ~6.6 (platform): improved every phase, still below their 8 bar. Nothing pushed or deployed.
 
 ## How to look at it
 ```
@@ -16,17 +16,18 @@ node scripts/check-seo.mjs # sitemap, canonicals, titles, JSON-LD, llms.txt, bro
 ## Numbers
 | What | Count |
 |---|---|
-| Libraries listed | 637 (583 shadcn registry, 25 source, 10 npm, 5 HTML, 14 listed only) |
+| Libraries listed | 637 (583 shadcn registry, 25 source, 10 npm, 5 HTML, 14 listed only); 504 with their own icon |
 | Registries ingested | 575 (7 index failures, in packages/registry/data/summary.json) |
 | Items indexed | 118,988 |
-| Libraries previewed | 139 (127 registry, 8 npm, 4 HTML) |
-| Previews passed / failed | 2,150 / 1,862 (failures are hidden, never shown) |
-| Open-state thumbnails | 114 overlay components (date pickers etc. show the open calendar) |
+| Libraries previewed | 299 (287 registry, 8 npm, 4 HTML) |
+| Previews passed / tried | 3,622 / 7,650 (failures are hidden, never shown) |
+| Open-state thumbnails | 147 overlay components (date pickers etc. show the open calendar) |
+| Median second-preview size | 2 KB gzipped beyond shared code |
 | Compare pages | 41 (date picker: 16 entries across registry, npm and HTML) |
-| Site pages built | 2,884 (2,378 indexable URLs in the sitemap) |
-| Blog posts | 4 (3 seeded, 1 published over REST like Videntic) |
+| Site pages built | 4,356 (3,985 indexable URLs in the sitemap; 0 broken of 157,011 internal links) |
+| Blog posts | 4 (3 seeded with tonight's numbers, 1 published over REST like Videntic) |
 | Licences | 421 OSI, 8 allowlisted (needs review), 194 not stated, 14 other |
-| Lighthouse mobile | landing 93/97, compare 93/100, libraries 94/100, component 95/100 (performance/accessibility) |
+| Lighthouse mobile (perf/a11y/best/SEO) | landing 94/100/96/100, compare 92/100/100/100, libraries 97/100/100/100, component 94/100/100/100 |
 
 ## Screenshots
 All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 1440 and dark 390.
@@ -34,7 +35,7 @@ All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 
 - Landing: `landing-dark-1440.png`, `landing-light-1440.png`, `landing-dark-390.png`
 - Compare: `compare-index-*`, `compare-date-picker-*`, `compare-text-effect-*` (visual type)
 - Libraries: `libraries-*`, `library-aceternity-*`; component: `component-*`; blog: `blog-*`, `post-*`
-- Design review (Part 12): `.overnight/design/REPORT.md`, sheets `.overnight/design/<page>-round{1,2,3}.png`
+- Design review (Part 12): `.overnight/design/REPORT.md`, sheets `.overnight/design/<page>-round{1..6}.png` (rounds 4–6 are Phase 2)
 
 ## Progress log
 02:58 01.1–01.7: done (workspace, site.config.ts, env, Playwright, README; prototype still builds 3 previews)
@@ -72,6 +73,9 @@ All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 
 - **IndexNow ported as scripts/notify-indexnow.mjs** (Videntic's canonical/indexable/sitemap checks + changed-only submission); deploy-site.yml now calls it.
 - **Open-state thumbnails** for overlay types are captured from the already-built previews through a wrapper page that sends the existing cmp:open message, so no rebuild was needed.
 - **Component route is /c/[lib]/[...item]** because some registries use slashes in item names.
+- **Phase 2: previews default to each library's light mode** on the dark-first site (the approved prototype's default; critics read dark previews as 'dark photos of dark UI'). Dark previews are one click away in the View panel and shared links keep the choice.
+- **Phase 2: library icons are fetched from each homepage at index time** (apple-touch-icon or rel=icon, 64px PNG) and committed with the data; no runtime hot-linking and no generated stand-ins.
+- **Phase 2: design loop stopped after round 6** (three extra rounds per page, as allowed). Scores rose (landing 7.3 → 7.4, compare 6.5 → 7.3, platform 6.4 → 6.6) and critics began contradicting each other on library-card thumbnails; I followed the 21st.dev reference (text cards with icons).
 
 ## Not done and why
 - **Design review bar not reached.** After 3 rounds × 3 critics, scores rose every round (landing 6.1 → 7.3, compare 4.6 → 6.5, platform 4.6 → 6.4) but none reached 8, which the spec allows after round 3. Remaining gaps are listed in .overnight/design/REPORT.md. The top gap (closed overlays) was fixed after the loop.
@@ -120,16 +124,31 @@ All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 
 - **vllnt-ui** (failed): 16× build: node_modules/@vllnt/ui/dist/components/toast/toaster.js (10:; 1× build: [vite]: Rollup failed to resolve import "@ui-sdk/react/ac
 
 ## Known bugs
-- **Some registry titles are raw** (e.g. 'DatePicker 1', 'P date picker 1'); we show the registry's own title. Consider a title cleanup pass.
-- **Light previews on a dark stage** (and the reverse) can look harsh for a few libraries, e.g. Astryx's white inputs. A per-item stage tone would fix it (design REPORT gap 2).
-- **Library cards have no logos.** We don't hot-link logos; cards lead with a live thumbnail instead.
-- **The landing rating tile's stars are 15px targets** (Lighthouse target-size, the only remaining accessibility item; score 97).
-- **Blog canonical has no trailing slash** while the WordPress redirect goes to /blog/<slug>/. Harmless locally; align the redirect or trailingSlash before deploy.
-- **Search index is 870 KB** (loaded only when ⌘K first opens). Fine behind gzip, but could be split by kind later.
+- **Search index is 1.4 MB** (loaded only when ⌘K first opens). Fine behind gzip; could be split by kind later.
+- **Component page CLS 0.072** (good, under 0.1): the stage grows when the live preview reports its real height.
+- **Phone dark** isn't part of the quality gate (desktop light, desktop dark and phone light are).
+- **Canvas UI previews render blank** in headless Chromium (canvas/shader feature); listed, no previews.
+- Fixed in Phase 2 (were listed here): raw registry titles, harsh light/dark stage bands, no library logos, small rating tap targets, blog trailing-slash redirect.
 
 ## Commits tonight
 ```
-e9dbf54 11: final screenshots, previews follow site theme, MORNING.md finalised
+aa7c412 README: data, previews, overrides and checks
+f537a31 Type pages ordered featured, ranking, name
+cd4448c Components hub: most-searched types first, strongest libraries as samples
+32491d0 Landing phone: single gutter on the stage, no orphan link
+3602525 Phase 2: previews from 217 libraries (2,958 passing); unique titles after capping
+af236e9 View panel focus management
+22d73b5 Phase 2: unit tests for core logic, CI runs unit + SEO checks; licence classifier module
+c9f443d Phase 2: compare index leads with most-searched types; no admin byline on posts
+e03a928 Phase 2: flush compare stages, same-type row on component pages
+ad92d30 Phase 2: round-6 follow-ups (open-state stage picks, shorter hero, one-row phone toolbar, phone header)
+0e6ec62 Phase 2: light previews by default on the dark chrome; clearer tile labels; even library cards
+bead395 Phase 2: round-4 fixes (2-column compare, one-row tile footer, View panel, 21st-style library cards, platform headers)
+91da7a8 Phase 2: library marks, leaner compare tiles and toolbar, landing hands over to the live stage
+e1408b1 Phase 2: Beautiful UI, Board UI, Motion Primitives, Kibo UI previews via overrides (patches, extraDeps, demos)
+42d191d Phase 2: per-item stage tones; previews build runs post-steps
+713c7b1 Phase 2: clean display titles, blog redirect to canonical, rating tap targets
+198f5ad 11: final screenshots, previews follow site theme, MORNING.md finalised
 ba55d7a Accessibility and CLS fixes: list semantics, subtle-text contrast, 24px targets, CSS-driven phone filters; registry proxy for bare self-dependencies (Dice UI 0→21 previews)
 3a80f96 Tick verified parts 03, 04, 05, 07
 857b6f0 05.4: ⌘K works before the search island hydrates
@@ -146,6 +165,7 @@ aaf9e08 03.8, 08.1-08.5, 10: npm/html adapters, headless WordPress + loader, wor
 c017436 02: data and index (637 libraries, 575 registries, licences, taxonomy)
 e0c394b 01: foundation (workspace, site.config.ts, env, README)
 537b22a chore: add plan, specs and preview prototype
+(plus this final commit: Phase 2 wrap-up)
 ```
 
 ## Phase 2 (quality push)
@@ -163,3 +183,4 @@ e0c394b 01: foundation (workspace, site.config.ts, env, README)
 - 05:26 Compare stage runs edge to edge inside each card (no frame inside a frame); component pages gain an 'Other <type>s' row from other libraries; card subtitles skip repeats.
 - 05:28 Durability: unit tests for taxonomy, licence-text classification, preview selection, export picking, display titles, credit headers and text caps (tests/unit, pnpm test:unit, 8/8); licence classifier moved to its own module; validate.yml now runs unit tests and the SEO/link check after the build. Compare index leads with the most-searched types; no 'admin' byline on posts.
 - 06:09 Preview pipeline extended from 150 to 230 libraries (PREVIEW_MAX_LIBRARIES): 2,958 passing previews from 217 libraries (stretch target 2,500 reached); 3,692 pages, 3,261 indexable URLs; component titles stay unique after the 60-character cap.
+- 06:58 Pipeline extended to 330 selected libraries: 3,622 passing previews from 299 libraries; post-steps, compare sets and blog seed numbers refreshed; blog media is cleared at build start so replaced images are never stale; final screenshots and landing-vs-refs retaken; Lighthouse accessibility 100 on all four key pages.
