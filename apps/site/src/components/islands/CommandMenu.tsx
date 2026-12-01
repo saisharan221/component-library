@@ -40,23 +40,21 @@ export default function CommandMenu() {
     returnFocus.current?.focus?.();
   }, []);
 
+  // A shortcut pressed before hydration (counted by the inline script in Base.astro) opens on mount.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
-        e.preventDefault();
-        open ? hide() : show();
-      }
-    };
+    if ((window as Window & { __ccSearch?: number }).__ccSearch) show();
+  }, []);
+
+  useEffect(() => {
+    const onToggle = () => (open ? hide() : show());
     const onOpen = () => show();
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("cc:search-toggle", onToggle);
     window.addEventListener("cc:search", onOpen);
     // Warm the index when the pointer heads for a search trigger.
     const warm = (e: Event) => (e.target as HTMLElement).closest?.("[data-search-trigger]") && loadIndex();
     document.addEventListener("pointerover", warm, { passive: true });
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("cc:search-toggle", onToggle);
       window.removeEventListener("cc:search", onOpen);
       document.removeEventListener("pointerover", warm);
     };

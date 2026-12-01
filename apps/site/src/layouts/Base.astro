@@ -63,6 +63,15 @@ const og = new URL(ogImage ?? ogPath, SITE_URL).toString();
       try {
         if (localStorage.getItem("cc:theme") === "light") document.documentElement.dataset.theme = "light";
       } catch (e) {}
+      // ⌘K and "/" work before the search island hydrates: the request is remembered and replayed.
+      addEventListener("keydown", function (e) {
+        var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+        if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+          e.preventDefault();
+          window.__ccSearch = (window.__ccSearch || 0) + 1;
+          dispatchEvent(new CustomEvent("cc:search-toggle"));
+        }
+      });
     </script>
     {jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
     <slot name="head" />
