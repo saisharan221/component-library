@@ -5,7 +5,7 @@ import path from "node:path";
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
 const DATA = path.join(ROOT, "packages/registry/data");
 
-export const MAX_LIBRARIES = 150;
+export const MAX_LIBRARIES = Number(process.env.PREVIEW_MAX_LIBRARIES ?? 150);
 export const MAX_ITEMS = 25;
 // Visual types for the second hero compare page, in order of preference.
 export const VISUAL_TYPES = ["text-effect", "button", "background"];

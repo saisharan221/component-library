@@ -34,7 +34,7 @@ export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onT
     <div ref={ref} className="relative">
       <button type="button" className={button("secondary", "md")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <Icon name="filter" size={15} />
-        View
+        <span className="max-sm:sr-only">View</span>
         {active > 0 && <span className="font-mono text-xs text-accent tabular-nums">{active}</span>}
         <Icon name="chevronDown" size={14} className={`text-fg-subtle transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

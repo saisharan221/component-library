@@ -22,7 +22,8 @@ const itemsIndexed = libs.reduce((n, l) => n + (l.itemCount ?? 0), 0);
 // Stage: date pickers from different ecosystems, preferring one of each adapter, then featured registries.
 const dp = compareSet("date-picker");
 const dpEntries = (dp?.entries ?? []).map((id) => preview(id)!).filter(Boolean);
-const pickFirst = (pred: (p: (typeof dpEntries)[number]) => boolean) => dpEntries.find(pred);
+// Prefer date pickers captured open, so every stage tile shows a calendar at a similar height.
+const pickFirst = (pred: (p: (typeof dpEntries)[number]) => boolean) => dpEntries.find((p) => p.autoOpen && pred(p)) ?? dpEntries.find(pred);
 const stagePicks = [pickFirst((p) => p.adapter === "registry"), pickFirst((p) => p.lib === "mui") ?? pickFirst((p) => p.adapter === "npm"), pickFirst((p) => p.lib === "mantine"), pickFirst((p) => p.adapter === "html")]
   .filter((p, i, a): p is NonNullable<typeof p> => Boolean(p) && a.indexOf(p) === i);
 for (const p of dpEntries) if (stagePicks.length < 4 && !stagePicks.includes(p)) stagePicks.push(p);

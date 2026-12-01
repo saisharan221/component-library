@@ -110,7 +110,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
       </div>
 
       <div ref={stageRef} className={cx(tab !== "preview" && "hidden")}>
-        <div className="relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420, backgroundColor: e.tone?.[mode] }}>
+        <div className="group/stage relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420, backgroundColor: e.tone?.[mode] }}>
           <img
             src={`${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`}
             alt=""
@@ -128,7 +128,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
               style={{ top, width: logical, height: FRAME_HEIGHT, transform: `scale(${scale})`, left: width ? (width - logical * scale) / 2 : 0 }}
             />
           )}
-          <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted backdrop-blur-md">
+          <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted opacity-0 backdrop-blur-md transition-opacity group-hover/stage:opacity-100">
             {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
           </span>
         </div>

@@ -39,11 +39,12 @@ const nav = [
       </button>
       <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="flex size-9 items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg sm:hidden" aria-label="Search"><Icon name="search" size={17} /></button>
       <ShortlistButton client:idle />
-      <ThemeToggle client:idle />
+      <span class="max-sm:hidden"><ThemeToggle client:idle /></span>
       <details class="relative md:hidden">
         <summary class="flex size-9 cursor-pointer list-none items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={18} /></summary>
         <div class="absolute right-0 top-11 w-44 rounded-[14px] bg-bg-raised p-1.5 shadow-[var(--shadow-pop)]">
           {nav.map((n) => <a href={n.href} class="block rounded-[10px] px-3 py-2 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg">{n.label}</a>)}
+          <div class="mt-1 flex items-center justify-between border-t border-line px-3 pt-2 text-sm text-fg-muted sm:hidden">Theme<ThemeToggle client:idle /></div>
         </div>
       </details>
     </div>

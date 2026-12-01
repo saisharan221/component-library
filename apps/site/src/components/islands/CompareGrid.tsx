@@ -467,7 +467,7 @@ function Tile({ entry: e, index, view, mode, content, own, picked, previewOrigin
             <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-[8px] text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden">
               <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
                 {parts.map((p, i) => (
-                  <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
+                  <span key={p} className={i === 0 ? "font-medium text-fg" : "max-sm:hidden"}>{p}</span>
                 ))}
               </span>
               <span className="ml-1 inline-flex shrink-0 items-center gap-0.5 text-fg-subtle group-hover:text-fg-muted">

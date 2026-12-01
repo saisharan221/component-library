@@ -7,7 +7,7 @@ const { libraryCount, previewCount, tileCounts } = Astro.props;
 ---
 <section class="relative isolate overflow-hidden">
   <div class="dusk-glow" style="--glow-h: 100%" aria-hidden="true"></div>
-  <div class="frame relative flex min-h-[min(700px,calc(100svh-var(--header-h)-12rem))] flex-col items-center justify-center pt-16 pb-12 text-center md:pt-20 md:pb-16">
+  <div class="frame relative flex min-h-[min(620px,calc(100svh-var(--header-h)-14rem))] flex-col items-center justify-center pt-14 pb-10 text-center md:pt-16 md:pb-10">
     <FloatingTiles client:visible counts={tileCounts} />
     <p class="reveal glass relative z-10 mb-6 inline-flex h-9 items-center rounded-full px-4 text-sm font-medium text-fg tabular-nums" style="--reveal-delay: 0s">
       {previewCount.toLocaleString("en")} live previews
