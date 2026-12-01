@@ -4,13 +4,17 @@
 import { buildPreviewUrl } from "@cc/config";
 import {
   ADAPTER_LABELS,
+  type Adapter,
   type CompareEntry,
   displayTitle,
+  domainOf,
   humanizeSlug,
   LEAD_TYPES,
   licenceLabel,
   MIN_STAGE,
   type PreviewFacts,
+  TYPE_GROUPS,
+  type TypeGroup,
   typeLabel,
 } from "@cc/core";
 import {
@@ -23,6 +27,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNotNull,
   items,
   type Library,
   libraries,
@@ -30,6 +35,7 @@ import {
   or,
   type Preview,
   previews,
+  sql,
 } from "@cc/db";
 import { withDb } from "./db.server.ts";
 import { MAX_SHORTLIST } from "./limits.ts";
@@ -636,5 +642,810 @@ export function getSitemapEntries(): Promise<SitemapEntry[]> {
         lastmod: p.updatedAt.toISOString(),
       })),
     ];
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Chrome, landing and browse queries. Each runs inside ONE `withDb()` connection (via `query`),
+// fanning out with `Promise.all`, and reads only the narrow columns it needs.
+
+/** A preview as a picture: enough for collages, hero walls and explorers. */
+export interface PreviewTile {
+  id: string;
+  library: string;
+  title: string;
+  href: string;
+  /** Card image (falls back to the light thumbnail) on the preview origin. */
+  cardLight: string;
+  /** The preview's light-mode background, so a tile never shows a band around its image. */
+  toneLight: string;
+}
+
+export interface ChromeSummary {
+  libraryCount: number;
+  previewCount: number;
+  compareSetCount: number;
+  popularSets: { type: string; label: string }[];
+  topLibraries: { slug: string; name: string }[];
+  /** Most recent catalog update (ISO), or null with no data. */
+  updatedAt: string | null;
+}
+
+export interface LandingLibrary {
+  slug: string;
+  name: string;
+  logo: string | null;
+  previews: number;
+  featured: boolean;
+}
+
+export interface SwipeSide {
+  id: string;
+  library: string;
+  logo: string | null;
+  /** Live preview URL on the preview origin (validated), light mode. */
+  src: string;
+  height: number;
+  tone: string;
+  href: string;
+}
+
+export interface SwipePair {
+  type: string;
+  label: string;
+  count: number;
+  a: SwipeSide;
+  b: SwipeSide;
+}
+
+export interface ExplorerType {
+  type: string;
+  label: string;
+  count: number;
+  libraries: number;
+  picks: PreviewTile[];
+}
+
+export interface ExplorerGroup {
+  group: TypeGroup;
+  items: ExplorerType[];
+}
+
+export interface FactRow {
+  library: string;
+  built: string;
+  files: number;
+  packages: number;
+  kb: number | null;
+}
+
+export interface FeatureTour {
+  viewer: {
+    id: string;
+    library: string;
+    title: string;
+    href: string;
+    light: string;
+    dark: string;
+    phone: string;
+    toneLight: string;
+    toneDark: string;
+    /** width / height of the desktop and phone shots. */
+    ratio: number;
+    phoneRatio: number;
+  } | null;
+  credit: {
+    id: string;
+    library: string;
+    title: string;
+    href: string;
+    author: string | null;
+    licence: string;
+    install: string;
+    /** Domain of the source URL ("ui.shadcn.com"), when known. */
+    source: string | null;
+    sourceFile: string;
+    adapter: Adapter;
+    adapterLabel: string;
+  } | null;
+  facts: FactRow[];
+  shortlist: { id: string; name: string; title: string; logo: string | null }[];
+}
+
+export interface LandingData {
+  dbConfigured: boolean;
+  stats: { libraries: number; items: number; previews: number; compareSets: number };
+  heroTiles: PreviewTile[];
+  stage: { type: string; label: string; totalCount: number; entries: CompareEntry[] } | null;
+  stripLibraries: LandingLibrary[];
+  wallLibraries: LandingLibrary[];
+  swipePairs: SwipePair[];
+  explorerGroups: ExplorerGroup[];
+  featureTour: FeatureTour;
+}
+
+export interface CompareHubSet extends CompareSetSummary {
+  tiles: { id: string; library: string; cardLight: string; toneLight: string }[];
+}
+
+export interface ComponentTypeSummary {
+  type: string;
+  label: string;
+  libraryCount: number;
+  itemCount: number;
+  previewCount: number;
+  /** True when a curated compare page exists for this type. */
+  hasCompare: boolean;
+  tiles: PreviewTile[];
+}
+
+export interface ComponentTypePageData {
+  type: string;
+  label: string;
+  libraryCount: number;
+  itemCount: number;
+  previewCount: number;
+  /** Entries on the compare page, or 0 when the type has none. */
+  compareCount: number;
+  entries: CompareEntry[];
+  adapters: { adapter: Adapter; label: string; count: number }[];
+  /** Headless primitives the previews build on, most used first. */
+  primitives: { name: string; count: number }[];
+}
+
+const TILE_COLUMNS = {
+  id: previews.id,
+  lib: previews.librarySlug,
+  item: previews.itemName,
+  title: previews.title,
+  componentType: previews.componentType,
+  previewPath: previews.previewPath,
+  cardLight: previews.cardLight,
+  thumbLight: previews.thumbLight,
+  tone: previews.tone,
+  heightDesktop: previews.heightDesktop,
+  autoOpen: previews.autoOpen,
+  creditLibrary: sql<string | null>`${previews.credit} ->> 'library'`,
+} as const;
+
+interface TileRow {
+  id: string;
+  lib: string;
+  item: string;
+  title: string;
+  componentType: string;
+  previewPath: string;
+  cardLight: string | null;
+  thumbLight: string | null;
+  tone: { light: string; dark: string } | null;
+  heightDesktop: number | null;
+  autoOpen: boolean;
+  creditLibrary: string | null;
+}
+
+interface LibraryLite {
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  featured: boolean;
+  rankingScore: number;
+}
+
+/** Icon packs and logo sets file their glyphs under many types; as a picture of "a dialog" they mislead. */
+const GLYPH_LIBS = new Set([
+  "coolicons",
+  "vadivam",
+  "iconaut",
+  "logoforge",
+  "heroicons-animated",
+  "hugeicons-animated",
+  "animate-ui",
+  "000h-cojeev",
+]);
+
+/** Relative luminance of a `#rrggbb` tone (1 when unknown, so missing tones never exclude). */
+function lightness(hex: string | undefined): number {
+  const m = hex?.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) return 1;
+  const [r = 0, g = 0, b = 0] = m.slice(1).map((h) => Number.parseInt(h, 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function tileImage(row: Pick<TileRow, "cardLight" | "thumbLight">): string {
+  return previewAsset(row.cardLight) || previewAsset(row.thumbLight);
+}
+
+/** A preview that reads well as a picture: real image, light stage, sensible height. */
+function showable(row: TileRow, minHeight = 0): boolean {
+  const h = row.heightDesktop ?? MIN_STAGE;
+  return (
+    !GLYPH_LIBS.has(row.lib) &&
+    Boolean(tileImage(row)) &&
+    lightness(row.tone?.light) > 0.85 &&
+    h >= Math.max(96, minHeight) &&
+    h <= 900
+  );
+}
+
+function toTile(row: TileRow, libs: ReadonlyMap<string, LibraryLite>): PreviewTile {
+  return {
+    id: row.id,
+    library: row.creditLibrary ?? libs.get(row.lib)?.name ?? humanizeSlug(row.lib),
+    title: displayTitle(row.title, row.item),
+    href: componentPath(row.lib, row.item),
+    cardLight: tileImage(row),
+    toneLight: row.tone?.light ?? "#ffffff",
+  };
+}
+
+/** Up to `n` showable previews from a set's entry list, richest content first among the first
+ *  ten; falls back to any preview with an image when too few are showable. One per library. */
+function pickTiles(
+  ids: readonly string[],
+  rows: ReadonlyMap<string, TileRow>,
+  n: number,
+  minHeight = 0,
+): TileRow[] {
+  const list = ids.flatMap((id) => {
+    const row = rows.get(id);
+    return row ? [row] : [];
+  });
+  const good = list.filter((r) => showable(r, minHeight));
+  const head = good.slice(0, 10).sort((a, b) => (b.heightDesktop ?? 0) - (a.heightDesktop ?? 0));
+  const ranked = [...head, ...good.slice(10), ...list.filter((r) => !good.includes(r))];
+  const seen = new Set<string>();
+  return ranked
+    .filter((r) => Boolean(tileImage(r)) && !seen.has(r.lib) && Boolean(seen.add(r.lib)))
+    .slice(0, n);
+}
+
+async function tileRowsByIds(db: Database, ids: readonly string[]): Promise<Map<string, TileRow>> {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return new Map();
+  const rows = (await db
+    .select(TILE_COLUMNS)
+    .from(previews)
+    .where(inArray(previews.id, unique))) as TileRow[];
+  return new Map(rows.map((r) => [r.id, r]));
+}
+
+async function libraryLites(db: Database): Promise<Map<string, LibraryLite>> {
+  const rows = await db
+    .select({
+      slug: libraries.slug,
+      name: libraries.name,
+      logoUrl: libraries.logoUrl,
+      featured: libraries.featured,
+      rankingScore: libraries.rankingScore,
+    })
+    .from(libraries)
+    .where(eq(libraries.archived, false));
+  return new Map(rows.map((r) => [r.slug, r]));
+}
+
+function leadIndex(type: string): number {
+  const i = LEAD_TYPES.indexOf(type);
+  return i === -1 ? Number.POSITIVE_INFINITY : i;
+}
+
+function liveSrc(path: string): string {
+  const url = previewAsset(path);
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set("mode", "light");
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+const EMPTY_CHROME: ChromeSummary = {
+  libraryCount: 0,
+  previewCount: 0,
+  compareSetCount: 0,
+  popularSets: [],
+  topLibraries: [],
+  updatedAt: null,
+};
+
+/** Everything the header, rail and footer show, in one connection. */
+export function getChromeSummary(): Promise<ChromeSummary> {
+  return query("getChromeSummary", EMPTY_CHROME, async (db) => {
+    const [[libCount], [previewTotals], sets, topLibs] = await Promise.all([
+      db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
+      db
+        .select({
+          n: count(),
+          updatedAt: sql<Date | string | null>`max(${previews.updatedAt})`,
+        })
+        .from(previews),
+      db
+        .select({
+          type: compareSets.type,
+          label: compareSets.label,
+          libraryCount: compareSets.libraryCount,
+          updatedAt: compareSets.updatedAt,
+        })
+        .from(compareSets),
+      // Featured libraries with the most live previews (any library when none are featured).
+      db
+        .select({ slug: libraries.slug, name: libraries.name, n: count(previews.id) })
+        .from(libraries)
+        .leftJoin(previews, eq(previews.librarySlug, libraries.slug))
+        .where(eq(libraries.archived, false))
+        .groupBy(libraries.slug, libraries.name, libraries.featured)
+        .orderBy(desc(libraries.featured), desc(count(previews.id)), asc(libraries.name))
+        .limit(6),
+    ]);
+    const ranked = [...sets].sort(
+      (a, b) =>
+        leadIndex(a.type) - leadIndex(b.type) ||
+        b.libraryCount - a.libraryCount ||
+        a.type.localeCompare(b.type),
+    );
+    const setUpdated = sets.reduce<number>((max, s) => Math.max(max, s.updatedAt.getTime()), 0);
+    // postgres-js may hand back the aggregate as a Date or as text, depending on type parsing.
+    const rawUpdated: unknown = previewTotals?.updatedAt;
+    const previewUpdated =
+      rawUpdated instanceof Date
+        ? rawUpdated.getTime()
+        : typeof rawUpdated === "string"
+          ? Date.parse(rawUpdated)
+          : 0;
+    const latest = Math.max(setUpdated, Number.isNaN(previewUpdated) ? 0 : previewUpdated);
+    return {
+      libraryCount: Number(libCount?.n ?? 0),
+      previewCount: Number(previewTotals?.n ?? 0),
+      compareSetCount: sets.length,
+      popularSets: ranked.slice(0, 6).map((s) => ({
+        type: s.type,
+        label: s.label || typeLabel(s.type),
+      })),
+      topLibraries: topLibs.map((l) => ({ slug: l.slug, name: l.name })),
+      updatedAt: latest ? new Date(latest).toISOString() : null,
+    };
+  });
+}
+
+const EMPTY_TOUR: FeatureTour = { viewer: null, credit: null, facts: [], shortlist: [] };
+
+const EMPTY_LANDING: LandingData = {
+  dbConfigured: false,
+  stats: { libraries: 0, items: 0, previews: 0, compareSets: 0 },
+  heroTiles: [],
+  stage: null,
+  stripLibraries: [],
+  wallLibraries: [],
+  swipePairs: [],
+  explorerGroups: [],
+  featureTour: EMPTY_TOUR,
+};
+
+/** Hero wall: clean, recognisable types, interleaved so neighbouring tiles differ. */
+const HERO_TYPES = [
+  "date-picker",
+  "switch",
+  "select",
+  "card",
+  "tabs",
+  "button",
+  "toast",
+  "input",
+  "slider",
+  "checkbox",
+  "combobox",
+  "calendar",
+];
+/** The landing board: these date pickers render full-size when live; others fill in. */
+const STAGE_IDS = [
+  "watermelon/date-picker-1",
+  "chakra-ui/date-picker",
+  "beui/date-range-picker",
+  "uiarc/date-picker",
+];
+const SWIPE_TYPES = ["calendar", "accordion", "chart", "tabs", "card", "date-picker"];
+const VIEWER_ID = "panelo/balance-chart";
+/** How many of each set's entries are sampled for tiles. */
+const SAMPLE_PER_SET = 16;
+
+/** Everything the landing page renders, in one connection. */
+export function getLandingData(): Promise<LandingData> {
+  return query("getLandingData", EMPTY_LANDING, async (db) => {
+    const [[libCount], [itemCount], [previewCount], sets, libs, counts] = await Promise.all([
+      db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
+      db.select({ n: count() }).from(items),
+      db.select({ n: count() }).from(previews),
+      db.select().from(compareSets),
+      libraryLites(db),
+      previewCounts(db),
+    ]);
+    const setByType = new Map(sets.map((s) => [s.type, s]));
+
+    // The stage: date pickers when published, else the widest comparison.
+    const stageSet =
+      setByType.get("date-picker") ??
+      [...sets].sort((a, b) => b.entryIds.length - a.entryIds.length)[0];
+    const stageIds = stageSet
+      ? [
+          ...STAGE_IDS.filter((id) => stageSet.entryIds.includes(id)),
+          ...stageSet.entryIds.filter((id) => !STAGE_IDS.includes(id)),
+        ].slice(0, 12)
+      : [];
+
+    const sampleIds = [...sets.flatMap((s) => s.entryIds.slice(0, SAMPLE_PER_SET)), VIEWER_ID];
+    const [tileRows, stagePool, chartFallback] = await Promise.all([
+      tileRowsByIds(db, sampleIds),
+      entriesByIds(db, stageIds),
+      db
+        .select({ preview: previews, library: libraries })
+        .from(previews)
+        .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
+        .where(
+          and(
+            eq(previews.componentType, "chart"),
+            isNotNull(previews.thumbLight),
+            isNotNull(previews.thumbPhone),
+          ),
+        )
+        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(previews.id))
+        .limit(6),
+    ]);
+
+    const stageEntries = onePerLibrary(stagePool, 4);
+    const stage =
+      stageSet && stageEntries.length
+        ? {
+            type: stageSet.type,
+            label: stageSet.label || typeLabel(stageSet.type),
+            totalCount: stageSet.entryIds.length,
+            entries: stageEntries,
+          }
+        : null;
+
+    // Hero: three rounds over the hero types, never two from one library in a row.
+    const heroPicks = HERO_TYPES.map((t) =>
+      pickTiles(setByType.get(t)?.entryIds ?? [], tileRows, 3, 100),
+    );
+    const heroRows: TileRow[] = [];
+    const heroSeen = new Set<string>();
+    for (let round = 0; round < 3; round++) {
+      for (const list of heroPicks) {
+        const row = list[round];
+        if (!row || heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
+        heroSeen.add(row.id);
+        heroRows.push(row);
+      }
+    }
+    // Top up from every other set so the wall is never sparse.
+    for (const s of sets) {
+      if (heroRows.length >= 40) break;
+      for (const row of pickTiles(s.entryIds, tileRows, 2, 100)) {
+        if (heroRows.length >= 40) break;
+        if (heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
+        heroSeen.add(row.id);
+        heroRows.push(row);
+      }
+    }
+    const heroTiles = heroRows.slice(0, 40).map((r) => toTile(r, libs));
+
+    // Libraries with live previews; marks first, then featured, then most previews.
+    const ranked: LandingLibrary[] = [...libs.values()]
+      .map((l) => ({
+        slug: l.slug,
+        name: l.name,
+        logo: previewAsset(l.logoUrl) || null,
+        previews: counts.get(l.slug) ?? 0,
+        featured: l.featured,
+      }))
+      .filter((l) => l.previews > 0 || l.logo)
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
+          Number(b.featured) - Number(a.featured) ||
+          b.previews - a.previews ||
+          a.name.localeCompare(b.name),
+      );
+
+    // Drag the line: two previews per type, at rest, similar in height, from different libraries.
+    const side = (row: TileRow): SwipeSide | null => {
+      const src = liveSrc(row.previewPath);
+      if (!src) return null;
+      const lib = libs.get(row.lib);
+      return {
+        id: row.id,
+        library: row.creditLibrary ?? lib?.name ?? humanizeSlug(row.lib),
+        logo: previewAsset(lib?.logoUrl) || null,
+        src,
+        height: row.heightDesktop ?? MIN_STAGE,
+        tone: row.tone?.light ?? "#ffffff",
+        href: componentPath(row.lib, row.item),
+      };
+    };
+    const swipeTypes = [
+      ...SWIPE_TYPES.filter((t) => setByType.has(t)),
+      ...rankSets(sets.map(toSetSummary))
+        .map((s) => s.type)
+        .filter((t) => !SWIPE_TYPES.includes(t)),
+    ];
+    const swipePairs: SwipePair[] = [];
+    for (const type of swipeTypes) {
+      if (swipePairs.length >= 4) break;
+      const set = setByType.get(type);
+      if (!set) continue;
+      const pool = set.entryIds.flatMap((id) => {
+        const row = tileRows.get(id);
+        const h = row?.heightDesktop ?? 0;
+        return row && showable(row) && !row.autoOpen && h >= 220 && h <= 480 ? [row] : [];
+      });
+      let pair: SwipePair | null = null;
+      for (let i = 0; i < pool.length && !pair; i++) {
+        for (let j = i + 1; j < pool.length && !pair; j++) {
+          const a = pool[i];
+          const b = pool[j];
+          if (!a || !b || a.lib === b.lib) continue;
+          const ha = a.heightDesktop ?? MIN_STAGE;
+          const hb = b.heightDesktop ?? MIN_STAGE;
+          if (Math.max(ha, hb) / Math.min(ha, hb) > 1.25) continue;
+          const sa = side(a);
+          const sb = side(b);
+          if (sa && sb) {
+            pair = {
+              type,
+              label: set.label || typeLabel(type),
+              count: set.entryIds.length,
+              a: sa,
+              b: sb,
+            };
+          }
+        }
+      }
+      if (pair) swipePairs.push(pair);
+    }
+
+    // Explorer: up to three types per group, most-searched first, each with real previews.
+    const explorerGroups: ExplorerGroup[] = TYPE_GROUPS.map((group) => ({
+      group,
+      items: group.types
+        .flatMap((type): ExplorerType[] => {
+          const set = setByType.get(type);
+          if (!set) return [];
+          const picks = pickTiles(set.entryIds, tileRows, 4, 160);
+          if (!picks.length) return [];
+          return [
+            {
+              type,
+              label: set.label || typeLabel(type),
+              count: set.entryIds.length,
+              libraries: set.libraryCount,
+              picks: picks.map((r) => toTile(r, libs)),
+            },
+          ];
+        })
+        .sort(
+          (a, b) =>
+            leadIndex(a.type) - leadIndex(b.type) ||
+            b.picks.length - a.picks.length ||
+            b.libraries - a.libraries,
+        )
+        .slice(0, 3),
+    })).filter((g) => g.items.length > 0);
+
+    // Feature tour: a real chart for light/dark/phone, the stage's first entry as the worked
+    // credit example, measured facts from the stage pool, and stage entries to shortlist.
+    const viewerRow = chartFallback.find((r) => r.preview.id === VIEWER_ID) ?? chartFallback[0];
+    let viewer: FeatureTour["viewer"] = null;
+    if (viewerRow) {
+      const e = toEntry(viewerRow.preview, viewerRow.library);
+      if (e.thumbs.light) {
+        viewer = {
+          id: e.id,
+          library: e.library,
+          title: e.title,
+          href: e.componentUrl,
+          light: e.thumbs.light,
+          dark: e.thumbs.dark,
+          phone: e.thumbs.phone,
+          toneLight: e.tone?.light ?? "#ffffff",
+          toneDark: e.tone?.dark ?? "#000000",
+          ratio: 800 / Math.max(1, e.height.desktop),
+          phoneRatio: 390 / Math.max(1, e.height.phone),
+        };
+      }
+    }
+    const example = stageEntries[0] ?? stagePool[0];
+    const credit: FeatureTour["credit"] = example
+      ? {
+          id: example.id,
+          library: example.library,
+          title: example.title,
+          href: example.componentUrl,
+          author: example.author,
+          licence: example.licence,
+          install: example.install,
+          source: example.homepage ? domainOf(example.homepage) : null,
+          sourceFile: example.sourceFile,
+          adapter: example.adapter,
+          adapterLabel: example.adapterLabel,
+        }
+      : null;
+    const facts: FactRow[] = [];
+    for (const e of stagePool) {
+      if (facts.length >= 4) break;
+      if (!e.sizeKB || facts.some((f) => f.library === e.library)) continue;
+      facts.push({
+        library: e.library,
+        built:
+          e.facts.primitives.join(" + ") ||
+          (e.adapter === "html" ? "No JavaScript" : "Plain React"),
+        files: e.facts.filesAdded,
+        packages: e.facts.packages.length,
+        kb: e.sizeKB,
+      });
+    }
+    const shortlist = stageEntries.slice(0, 4).map((e) => ({
+      id: e.id,
+      name: e.library,
+      title: e.title,
+      logo: e.logo ?? null,
+    }));
+
+    return {
+      dbConfigured: true,
+      stats: {
+        libraries: Number(libCount?.n ?? 0),
+        items: Number(itemCount?.n ?? 0),
+        previews: Number(previewCount?.n ?? 0),
+        compareSets: sets.length,
+      },
+      heroTiles,
+      stage,
+      stripLibraries: ranked.slice(0, 40),
+      wallLibraries: ranked.slice(0, 24),
+      swipePairs,
+      explorerGroups,
+      featureTour: { viewer, credit, facts, shortlist },
+    };
+  });
+}
+
+/** Every compare set, ranked, with up to four card tiles for `TypeCard`. */
+export function getCompareHubData(): Promise<CompareHubSet[]> {
+  return query("getCompareHubData", [], async (db) => {
+    const [sets, libs] = await Promise.all([db.select().from(compareSets), libraryLites(db)]);
+    const rows = await tileRowsByIds(
+      db,
+      sets.flatMap((s) => s.entryIds.slice(0, 10)),
+    );
+    const byType = new Map(sets.map((s) => [s.type, s]));
+    return rankSets(sets.map(toSetSummary)).map((summary) => ({
+      ...summary,
+      tiles: pickTiles(byType.get(summary.type)?.entryIds.slice(0, 10) ?? [], rows, 4).map((r) => {
+        const t = toTile(r, libs);
+        return { id: t.id, library: t.library, cardLight: t.cardLight, toneLight: t.toneLight };
+      }),
+    }));
+  });
+}
+
+/** Every classified component type with counts and up to four sample tiles (one per library). */
+export function listComponentTypes(): Promise<ComponentTypeSummary[]> {
+  return query("listComponentTypes", [], async (db) => {
+    const [typeRows, itemRows, setRows, libs, samples] = await Promise.all([
+      db
+        .select({
+          type: previews.componentType,
+          n: count(),
+          libs: sql<number>`count(distinct ${previews.librarySlug})`,
+        })
+        .from(previews)
+        .where(ne(previews.componentType, "other"))
+        .groupBy(previews.componentType),
+      db
+        .select({ type: items.componentType, n: count() })
+        .from(items)
+        .where(and(isNotNull(items.componentType), ne(items.componentType, "other")))
+        .groupBy(items.componentType),
+      db.select({ type: compareSets.type }).from(compareSets),
+      libraryLites(db),
+      // One preview per (type, library): the sample pool, a few thousand narrow rows at most.
+      db
+        .selectDistinctOn([previews.componentType, previews.librarySlug], TILE_COLUMNS)
+        .from(previews)
+        .where(
+          and(
+            ne(previews.componentType, "other"),
+            or(isNotNull(previews.cardLight), isNotNull(previews.thumbLight)),
+          ),
+        )
+        .orderBy(
+          previews.componentType,
+          previews.librarySlug,
+          desc(previews.heightDesktop),
+          asc(previews.id),
+        ) as Promise<TileRow[]>,
+    ]);
+    const itemCounts = new Map(itemRows.map((r) => [r.type ?? "", Number(r.n)]));
+    const compareTypes = new Set(setRows.map((r) => r.type));
+    const libRank = (slug: string) => {
+      const l = libs.get(slug);
+      return (l?.featured ? 1000 : 0) + (l?.rankingScore ?? 0);
+    };
+    const pool = new Map<string, TileRow[]>();
+    for (const row of samples) {
+      const list = pool.get(row.componentType);
+      if (list) list.push(row);
+      else pool.set(row.componentType, [row]);
+    }
+    return typeRows
+      .map((r) => {
+        const rows = (pool.get(r.type) ?? []).sort(
+          (a, b) =>
+            Number(showable(b)) - Number(showable(a)) ||
+            libRank(b.lib) - libRank(a.lib) ||
+            a.id.localeCompare(b.id),
+        );
+        return {
+          type: r.type,
+          label: typeLabel(r.type),
+          libraryCount: Number(r.libs),
+          itemCount: itemCounts.get(r.type) ?? Number(r.n),
+          previewCount: Number(r.n),
+          hasCompare: compareTypes.has(r.type),
+          tiles: rows.slice(0, 4).map((row) => toTile(row, libs)),
+        };
+      })
+      .sort(
+        (a, b) =>
+          leadIndex(a.type) - leadIndex(b.type) ||
+          b.libraryCount - a.libraryCount ||
+          a.label.localeCompare(b.label),
+      );
+  });
+}
+
+const TYPE_PAGE_LIMIT = 240;
+
+/** One component type: every preview (ranked), sources, primitives and counts. */
+export function getComponentTypePageData(type: string): Promise<ComponentTypePageData | null> {
+  if (!type || type === "other") return Promise.resolve(null);
+  return query("getComponentTypePageData", null, async (db) => {
+    const [entries, [totals], [itemTotal], [set]] = await Promise.all([
+      entriesOfType(db, type, TYPE_PAGE_LIMIT),
+      db
+        .select({ n: count(), libs: sql<number>`count(distinct ${previews.librarySlug})` })
+        .from(previews)
+        .where(eq(previews.componentType, type)),
+      db.select({ n: count() }).from(items).where(eq(items.componentType, type)),
+      db
+        .select({ entryIds: compareSets.entryIds })
+        .from(compareSets)
+        .where(eq(compareSets.type, type))
+        .limit(1),
+    ]);
+    if (!entries.length) return null;
+    const adapterCounts = new Map<Adapter, number>();
+    const primitiveCounts = new Map<string, number>();
+    for (const e of entries) {
+      adapterCounts.set(e.adapter, (adapterCounts.get(e.adapter) ?? 0) + 1);
+      for (const p of e.facts.primitives) primitiveCounts.set(p, (primitiveCounts.get(p) ?? 0) + 1);
+    }
+    const previewTotal = Number(totals?.n ?? entries.length);
+    return {
+      type,
+      label: typeLabel(type),
+      libraryCount: Number(totals?.libs ?? new Set(entries.map((e) => e.lib)).size),
+      itemCount: Number(itemTotal?.n ?? 0) || previewTotal,
+      previewCount: previewTotal,
+      compareCount: set?.entryIds.length ?? 0,
+      // Featured libraries first, then registry ranking (the compare pages' ordering rule).
+      entries,
+      adapters: [...adapterCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([adapter, n]) => ({ adapter, label: ADAPTER_LABELS[adapter] ?? adapter, count: n })),
+      primitives: [...primitiveCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, n]) => ({ name, count: n })),
+    };
   });
 }

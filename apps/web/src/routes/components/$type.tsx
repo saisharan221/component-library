@@ -1,0 +1,189 @@
+import { typeLabel } from "@cc/core";
+import { button, buttonRow, chip, chipCount, Icon } from "@cc/ui";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
+import { PreviewCard } from "../../components/PreviewCard.tsx";
+import { fetchComponentTypePage } from "../../lib/catalog.functions.ts";
+import { breadcrumbJsonLd, encodePathSegment, jsonLdScript, seo } from "../../lib/seo.ts";
+import { site } from "../../lib/site.ts";
+
+const TYPE_PATTERN = /^[a-z0-9-]{1,80}$/;
+
+export const Route = createFileRoute("/components/$type")({
+  loader: async ({ params }) => {
+    if (!TYPE_PATTERN.test(params.type) || params.type === "other") throw notFound();
+    const result = await fetchComponentTypePage({ data: { type: params.type } });
+    // Only a configured catalog can say a type has nothing in it.
+    if (result.dbConfigured && !result.page) throw notFound();
+    return result;
+  },
+  head: ({ params, loaderData }) => {
+    const page = loaderData?.page;
+    const label = page?.label ?? typeLabel(params.type);
+    const path = `/components/${encodePathSegment(params.type)}`;
+    const head = seo({
+      siteUrl: site.SITE_URL,
+      siteName: site.SITE_NAME,
+      title: `${label} components`,
+      description: page
+        ? `${page.previewCount} ${label.toLowerCase()} components from ${page.libraryCount} libraries, live, with install commands and licences.`
+        : `${label} components from open-source UI libraries, live.`,
+      path,
+    });
+    return {
+      ...head,
+      // Thin pages stay out of the index until there's enough to compare.
+      meta: [
+        ...head.meta,
+        ...(!page || page.previewCount < 3 ? [{ name: "robots", content: "noindex" }] : []),
+      ],
+      scripts: [
+        jsonLdScript(
+          breadcrumbJsonLd(site.SITE_URL, [
+            { name: "Components", path: "/components" },
+            { name: label, path },
+          ]),
+        ),
+      ],
+    };
+  },
+  component: ComponentTypePage,
+});
+
+function ComponentTypePage() {
+  const { type } = Route.useParams();
+  const { page } = Route.useLoaderData();
+  const [adapter, setAdapter] = useState<string>("all");
+  const label = page?.label ?? typeLabel(type);
+
+  if (!page) {
+    return (
+      <div className="frame pt-12">
+        <Breadcrumb label={label} />
+        <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
+        <div className="hairline mt-10 rounded-stage p-8">
+          <h2 className="text-xl font-semibold tracking-[-0.025em]">No previews yet</h2>
+          <p className="mt-2 max-w-2xl text-fg-muted">
+            {label} previews appear here once they're built and loaded into the database.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const shown =
+    adapter === "all" ? page.entries : page.entries.filter((e) => e.adapter === adapter);
+  const primitives = page.primitives.slice(0, 4);
+
+  return (
+    <>
+      <div className="frame pt-12">
+        <Breadcrumb label={label} />
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
+            <p className="mt-3 flex flex-wrap gap-x-5 text-ui text-fg-muted">
+              <span>
+                <span className="text-fg tabular-nums">{page.previewCount}</span> live previews
+              </span>
+              <span>
+                <span className="text-fg tabular-nums">{page.libraryCount}</span> libraries
+              </span>
+            </p>
+          </div>
+          {page.compareCount > 0 && (
+            <div className={buttonRow}>
+              <Link
+                to="/compare/$type"
+                params={{ type: page.type }}
+                className={button("accent", "lg")}
+                data-tip="Side by side, live"
+              >
+                <Icon name="expand" size={16} />
+                Compare {page.compareCount}
+              </Link>
+            </div>
+          )}
+        </div>
+        {page.adapters.length > 1 && (
+          <fieldset className="m-0 mt-8 flex flex-wrap gap-2 border-0 p-0">
+            <legend className="sr-only">Filter by source</legend>
+            <button
+              type="button"
+              aria-pressed={adapter === "all"}
+              className={chip(adapter === "all")}
+              onClick={() => setAdapter("all")}
+            >
+              All
+              <span className={chipCount(adapter === "all")}>{page.entries.length}</span>
+            </button>
+            {page.adapters.map((a) => (
+              <button
+                key={a.adapter}
+                type="button"
+                aria-pressed={adapter === a.adapter}
+                className={chip(adapter === a.adapter)}
+                onClick={() => setAdapter(a.adapter)}
+              >
+                {a.label}
+                <span className={chipCount(adapter === a.adapter)}>{a.count}</span>
+              </button>
+            ))}
+          </fieldset>
+        )}
+      </div>
+
+      <div className="frame mt-10 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {shown.map((e, i) => (
+          <div key={e.id} className="min-w-0">
+            <PreviewCard entry={e} eager={i < 8} />
+          </div>
+        ))}
+      </div>
+      {page.previewCount > page.entries.length && (
+        <p className="frame mt-10 text-meta text-fg-subtle">
+          Showing the top {page.entries.length} of {page.previewCount}.{" "}
+          {page.compareCount > 0 ? "The compare page lines them up side by side." : null}
+        </p>
+      )}
+
+      <section className="frame mt-28 max-w-3xl text-sm leading-relaxed text-fg-muted">
+        <h2 className="mb-3 text-lg font-semibold tracking-[-0.02em] text-fg">
+          About {label.toLowerCase()} components
+        </h2>
+        <p>
+          {page.previewCount} {label.toLowerCase()} components from {page.libraryCount} libraries,
+          each rendered from its own source in its default styling.
+          {primitives.length
+            ? ` ${primitives.map((p) => `${p.count} build on ${p.name}`).join(", ")}.`
+            : ""}{" "}
+          {page.compareCount > 0 && (
+            <>
+              See them{" "}
+              <Link
+                to="/compare/$type"
+                params={{ type: page.type }}
+                className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+              >
+                side by side on the compare page
+              </Link>
+              .
+            </>
+          )}
+        </p>
+      </section>
+    </>
+  );
+}
+
+function Breadcrumb({ label }: { label: string }) {
+  return (
+    <nav className="mb-8 flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
+      <Link to="/components" className="transition-colors hover:text-fg">
+        Components
+      </Link>
+      <span aria-hidden="true">/</span>
+      <span className="text-fg-muted">{label}</span>
+    </nav>
+  );
+}
