@@ -1,0 +1,31 @@
+---
+// Hero: HextaUI's dusk glow and frame lines, Libraries.dev's floating live tiles, UI Arc's air.
+import Button from "../ui/Button.astro";
+import Kbd from "../ui/Kbd.astro";
+import FloatingTiles from "./FloatingTiles.tsx";
+interface Props { libraryCount: number; previewCount: number; tileCounts: Record<string, number> }
+const { libraryCount, previewCount, tileCounts } = Astro.props;
+---
+<section class="relative isolate overflow-hidden">
+  <div class="dusk-glow" style="--glow-h: 100%" aria-hidden="true"></div>
+  <div class="frame relative flex min-h-[min(860px,calc(100svh-var(--header-h)))] flex-col items-center justify-center pt-20 pb-28 text-center md:pt-24 md:pb-36">
+    <FloatingTiles client:visible counts={tileCounts} />
+    <p class="reveal glass relative z-10 mb-6 inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-xs font-medium text-fg" style="--reveal-delay: 0s">
+      <span class="size-1.5 rounded-full bg-ok" aria-hidden="true"></span>
+      {previewCount.toLocaleString("en")} live previews · {libraryCount} libraries
+    </p>
+    <h1 class="reveal relative z-10 max-w-[13ch] text-[clamp(2.75rem,7.4vw,5rem)] leading-[0.98] font-semibold tracking-[-0.045em]" style="--reveal-delay: 0.06s">
+      Every component, compared side by side.
+    </h1>
+    <p class="reveal relative z-10 mt-6 max-w-[34rem] text-[clamp(1rem,1.6vw,1.125rem)] leading-relaxed text-fg/80 [text-shadow:0_1px_12px_var(--dusk-ink)]" style="--reveal-delay: 0.14s">
+      Live previews from {libraryCount} libraries: shadcn registries, npm packages and HTML kits. Free, no signup.
+    </p>
+    <div class="reveal relative z-10 mt-9 flex flex-wrap items-center justify-center gap-2.5" style="--reveal-delay: 0.22s">
+      <Button href="/compare/date-picker" variant="primary" size="lg" iconRight="arrowRight">Compare date pickers</Button>
+      <Button size="lg" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="gap-2.5">
+        Search
+        <span class="flex gap-1"><Kbd>⌘</Kbd><Kbd>K</Kbd></span>
+      </Button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+---
+import Icon from "../ui/Icon.astro";
+export interface QA { q: string; a: string }
+interface Props { items: QA[] }
+const { items } = Astro.props;
+---
+<section class="frame grid gap-10 py-20 md:grid-cols-[18rem_1fr] md:py-28" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold tracking-[-0.04em]">Questions</h2>
+  <div class="divide-y divide-[var(--line)] border-y border-line">
+    {items.map((it) => (
+      <details class="group">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16px] font-medium tracking-[-0.01em] text-fg [&::-webkit-details-marker]:hidden">
+          {it.q}
+          <Icon name="chevronDown" size={18} class="shrink-0 text-fg-subtle transition-transform duration-300 group-open:rotate-180" />
+        </summary>
+        <p class="max-w-2xl pb-6 text-[15px] leading-relaxed text-fg-muted">{it.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

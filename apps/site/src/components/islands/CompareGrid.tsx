@@ -29,6 +29,9 @@ interface Props {
   entries: CompareEntry[];
   typeLabel: string;
   previewOrigin: string;
+  /** "stage": the landing page's compact mini-compare (no URL state, filters or shortlist bar). */
+  variant?: "page" | "stage";
+  fullHref?: string;
 }
 
 function readUrl() {
@@ -45,8 +48,9 @@ function readUrl() {
 
 const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props) {
-  const initial = useMemo(readUrl, []);
+export default function CompareGrid({ entries, typeLabel, previewOrigin, variant = "page", fullHref }: Props) {
+  const stage = variant === "stage";
+  const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: "dark" as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
   const [view, setView] = useState<View>(initial.view);
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [only, setOnly] = useState(initial.only);
@@ -76,7 +80,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props
 
   // URL state, so any view can be shared.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || stage) return;
     const next = new URLSearchParams();
     if (view !== "desktop") next.set("view", view);
     if (mode !== "dark") next.set("mode", mode);
@@ -132,8 +136,27 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props
         if (e.key === "Escape") doCloseAll();
       }}
     >
+      {stage && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
+          <button type="button" className={button("secondary", "md")} onClick={doOpenAll} data-open-all>
+            <Icon name="expand" size={15} />
+            Open all
+          </button>
+          <button type="button" className={button("ghost", "md")} onClick={doCloseAll}>
+            <Icon name="collapse" size={15} />
+            Close all
+          </button>
+          {fullHref && (
+            <a href={fullHref} className={button("primary", "md", "ml-auto")}>
+              Full comparison
+              <Icon name="arrowRight" size={15} />
+            </a>
+          )}
+        </div>
+      )}
       {/* Controls: one quiet row, sticky under the header. */}
-      <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 px-[var(--frame-x)] py-3 backdrop-blur-xl">
+      {!stage && <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 px-[var(--frame-x)] py-3 backdrop-blur-xl">
         <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
           <button type="button" className={button("secondary", "md")} aria-pressed={mode === "light"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
@@ -172,14 +195,14 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props
           {theme && <span className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[13px] font-medium text-accent"><Icon name="sparkle" size={14} />Previewing in your theme</span>}
           <span className={cx("font-mono text-[11px] text-fg-subtle tabular-nums", !theme && "ml-auto")} aria-live="polite">{live}/4 live</span>
         </div>
-      </div>
+      </div>}
 
       <div
         ref={gridRef}
         role="list"
         aria-label={`${typeLabel} previews`}
         // Desktop previews need room (768px logical); phone previews (390px) pack denser.
-        className={cx("grid grid-cols-1 gap-5", view === "desktop" ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
+        className={cx("grid grid-cols-1", stage ? "gap-3" : "gap-5", view === "desktop" ? "lg:grid-cols-2" : stage ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
         onKeyDown={(e) => gridKeys(e, gridRef.current)}
       >
         {visible.map((e, i) => (
@@ -197,6 +220,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props
             openSignal={openAll}
             onOpen={post}
             typeLabel={typeLabel}
+            compact={stage}
           />
         ))}
       </div>
@@ -237,9 +261,10 @@ interface TileProps {
   openSignal: number;
   onOpen: (type: "cmp:open" | "cmp:close") => void;
   typeLabel: string;
+  compact?: boolean;
 }
 
-function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel }: TileProps) {
+function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
   const ref = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -313,8 +338,9 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
   const src = `${previewOrigin}/${e.path}?${params}`;
   // Phone thumbnails are captured at 390px; desktop at 1024px and centred, so crop to 768 logical.
   const thumb = `${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`;
-  const thumbWidth = view === "phone" ? logical * scale : THUMB_CAPTURE_WIDTH * scale;
-  const stageHeight = Math.round(content * scale);
+  // Sized in CSS (container query units) so server HTML has the right geometry before hydration.
+  const stageHeightCss = `min(${content}px, ${((content / logical) * 100).toFixed(3)}cqw)`;
+  const thumbWidthCss = view === "phone" ? `min(${logical}px, 100%)` : `min(${THUMB_CAPTURE_WIDTH}px, ${((THUMB_CAPTURE_WIDTH / logical) * 100).toFixed(3)}%)`;
   const parts = factsLine(e);
   const [copying, setCopying] = useState(false);
 
@@ -347,7 +373,7 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
           setTimeout(() => frameRef.current?.focus(), 50);
         }
       }}
-      className="group/tile flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] outline-none transition-shadow focus-visible:shadow-[var(--shadow-tile),0_0_0_2px_var(--accent)]"
+      className="group/tile flex flex-col overflow-hidden rounded-[var(--radius-card)] [container-type:inline-size] bg-surface shadow-[var(--shadow-tile)] outline-none transition-shadow focus-visible:shadow-[var(--shadow-tile),0_0_0_2px_var(--accent)]"
     >
       <header className="flex items-start gap-3 px-4 pt-4 pb-3">
         <div className="min-w-0 flex-1">
@@ -375,7 +401,7 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
       <div
         ref={stageRef}
         className="relative mx-2 overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none"
-        style={{ height: stageHeight || MIN_STAGE }}
+        style={{ height: stageHeightCss }}
       >
         {/* The thumbnail stays underneath, so swapping to live never flashes. */}
         <img
@@ -384,8 +410,8 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
           loading="lazy"
           decoding="async"
           draggable={false}
-          className={cx("pointer-events-none absolute top-0 max-w-none select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
-          style={{ width: thumbWidth || "100%", left: width ? (width - thumbWidth) / 2 : 0 }}
+          className={cx("pointer-events-none absolute top-0 left-1/2 max-w-none -translate-x-1/2 select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
+          style={{ width: thumbWidthCss }}
         />
         {live && (
           <iframe
@@ -407,7 +433,7 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
+      {!compact && <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
         <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-fg-muted">
           {parts.map((p, i) => (
             <span key={p} className="flex items-center gap-1.5">
@@ -449,7 +475,8 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
             <Icon name="arrowUpRight" size={12} />
           </a>
         )}
-      </div>
+      </div>}
+      {compact && <div className="h-2" />}
     </article>
   );
 }

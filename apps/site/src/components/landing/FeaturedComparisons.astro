@@ -1,0 +1,57 @@
+---
+// Six large comparison cards; hovering fans the thumbnail mosaic out.
+import Icon from "../ui/Icon.astro";
+import { ADAPTER_LABEL, previewUrl, type CompareSet, type Preview } from "@/lib/catalog";
+interface Props { sets: { set: CompareSet; previews: Preview[] }[] }
+const { sets } = Astro.props;
+---
+<section class="frame py-20 md:py-28" aria-labelledby="featured-title">
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <h2 id="featured-title" class="text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold tracking-[-0.04em]">Start with a comparison</h2>
+    <a href="/compare" class="flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg">All compare pages<Icon name="arrowRight" size={14} /></a>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {sets.map(({ set, previews }) => (
+      <a href={`/compare/${set.type}`} class="fan-card group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
+        <div class="relative mx-2 mt-2 grid aspect-[16/10] grid-cols-2 grid-rows-2 gap-1.5 overflow-hidden rounded-[var(--radius-tile)] bg-stage p-1.5">
+          {previews.slice(0, 4).map((p, i) => (
+            <img
+              src={previewUrl(p.cards.dark)}
+              data-dark={previewUrl(p.cards.dark)}
+              data-light={previewUrl(p.cards.light)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width="640"
+              height="400"
+              class="fan-item size-full rounded-[10px] object-cover shadow-[0_0_0_1px_var(--line)]"
+              style={`--i:${i}`}
+            />
+          ))}
+        </div>
+        <div class="flex items-center gap-3 px-5 pt-4 pb-5">
+          <div class="min-w-0 flex-1">
+            <h3 class="text-lg font-semibold tracking-[-0.02em]">{set.label}</h3>
+            <p class="mt-0.5 text-[13px] text-fg-subtle">{set.entries.length} libraries · {set.adapters.map((a) => ADAPTER_LABEL[a]).join(", ")}</p>
+          </div>
+          <span class="flex size-9 items-center justify-center rounded-full bg-surface-2 text-fg-muted transition-colors group-hover:bg-fg group-hover:text-fg-inverse"><Icon name="arrowRight" size={15} /></span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+<style>
+  /* Hover fans the four tiles out from the centre, slightly tilted, like cards spread on a table. */
+  .fan-item {
+    transition: transform 0.5s var(--ease-out), box-shadow 0.3s ease;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .fan-card:hover .fan-item {
+      box-shadow: 0 10px 28px -10px oklch(0 0 0 / 0.7), 0 0 0 1px var(--line-strong);
+    }
+    .fan-card:hover .fan-item[style*="--i:0"] { transform: translate(-3%, -4%) rotate(-2.5deg) scale(1.03); }
+    .fan-card:hover .fan-item[style*="--i:1"] { transform: translate(3%, -4%) rotate(2.5deg) scale(1.03); }
+    .fan-card:hover .fan-item[style*="--i:2"] { transform: translate(-3%, 4%) rotate(2deg) scale(1.03); }
+    .fan-card:hover .fan-item[style*="--i:3"] { transform: translate(3%, 4%) rotate(-2deg) scale(1.03); }
+  }
+</style>

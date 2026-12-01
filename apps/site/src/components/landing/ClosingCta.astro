@@ -1,0 +1,14 @@
+---
+import Button from "../ui/Button.astro";
+import Kbd from "../ui/Kbd.astro";
+---
+<section class="relative isolate overflow-hidden" aria-labelledby="cta-title">
+  <div class="dusk-rise" aria-hidden="true"></div>
+  <div class="frame relative flex flex-col items-center py-32 text-center md:py-44">
+    <h2 id="cta-title" class="max-w-[16ch] text-[clamp(2.25rem,5.5vw,4rem)] leading-[1.02] font-semibold tracking-[-0.045em]">Pick your next component in a minute.</h2>
+    <div class="mt-9 flex flex-wrap justify-center gap-2.5">
+      <Button href="/compare" variant="primary" size="lg" iconRight="arrowRight">Start comparing</Button>
+      <Button size="lg" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="gap-2.5">Search <span class="flex gap-1"><Kbd>⌘</Kbd><Kbd>K</Kbd></span></Button>
+    </div>
+  </div>
+</section>

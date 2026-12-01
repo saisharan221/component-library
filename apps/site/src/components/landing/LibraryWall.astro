@@ -1,0 +1,35 @@
+---
+// Featured library names in a quiet grid; hovering reveals what each brings. Names only, no logos.
+import type { Library } from "@/lib/catalog";
+interface Props { libs: { l: Library; previews: number }[] }
+const { libs } = Astro.props;
+---
+<section class="frame py-20 md:py-28" aria-labelledby="wall-title">
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <h2 id="wall-title" class="text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold tracking-[-0.04em]">The libraries</h2>
+    <a href="/libraries" class="text-sm font-medium text-fg-muted hover:text-fg">All libraries</a>
+  </div>
+  <ul class="grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-5">
+    {libs.map(({ l, previews }) => (
+      <li class="border-r border-b border-line">
+        <a href={`/libraries/${l.slug}`} class="wall-cell group relative flex h-24 flex-col justify-center px-5 transition-colors hover:bg-surface">
+          <span class="truncate text-[15px] font-medium tracking-[-0.01em] text-fg-muted transition-colors group-hover:text-fg">{l.name}</span>
+          <span class="wall-meta font-mono text-[11px] text-fg-subtle">{previews ? `${previews} live` : `${l.itemCount ?? 0} items`}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .wall-meta {
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.25s ease, opacity 0.25s ease, margin 0.25s ease;
+  }
+  .wall-cell:hover .wall-meta,
+  .wall-cell:focus-visible .wall-meta {
+    max-height: 1.2em;
+    opacity: 1;
+    margin-top: 0.25rem;
+  }
+</style>

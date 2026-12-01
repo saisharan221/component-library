@@ -1,32 +1,61 @@
 {
- "generatedAt": "2026-12-01T02:23:49.983Z",
+ "generatedAt": "2026-12-01T02:35:14.867Z",
  "sets": [
   {
    "type": "button",
    "label": "Button",
    "entries": [
+    "watermelon/button",
+    "astryx/example-button-icon",
+    "siteplane/button-demo",
+    "ballmac/button-demo",
+    "hextaui/button-demo",
+    "spectrumui/like-button-demo",
     "coss/button",
+    "magicui/shiny-button-demo",
+    "beui/button-metallic",
+    "affectui/button",
     "8bitcn/button",
-    "shadcn/button",
-    "audio-ui/button",
-    "yukihi/button",
-    "taut-ui/p-button-1",
-    "oui/oui-button-demo",
-    "wigggle-ui/button",
-    "calmui/kbd-03",
-    "bollard/two-step-button",
-    "bevel/icon-key-demo",
-    "boldkit/button",
-    "pestoui/button",
-    "kashi/button",
-    "blode/button",
-    "wisty/button"
+    "eldoraui/live-button-demo",
+    "uiarc/button",
+    "daisyui/button-1",
+    "flowbite/buttons-1",
+    "hyperui/marketing-buttons-1"
    ],
    "adapters": [
-    "registry"
+    "registry",
+    "html"
    ],
    "libraryCount": 16,
-   "available": 25
+   "available": 43
+  },
+  {
+   "type": "card",
+   "label": "Card",
+   "entries": [
+    "watermelon/activities-card",
+    "astryx/example-card-layout",
+    "animate-ui/icons-hugeicons-credit-card",
+    "siteplane/card-demo",
+    "ballmac/card-demo",
+    "hextaui/card-demo",
+    "coss/card",
+    "magicui/bento-demo",
+    "beui/card",
+    "eldoraui/card-flip-hover-demo",
+    "reui/icon-tile",
+    "kokonutui/card-flip",
+    "bencho/card-swap",
+    "daisyui/card-1",
+    "flowbite/card-1",
+    "hyperui/marketing-cards-5"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 17
   },
   {
    "type": "date-picker",
@@ -43,18 +72,164 @@
     "8bitcn/date-picker",
     "uiarc/date-picker",
     "ant-design/date-picker",
-    "mantine/date-picker",
-    "mui/date-picker",
-    "000h-cojeev/date-picker",
-    "uiable/date-picker-dob",
-    "esuiss/date-picker-demo"
+    "chakra-ui/date-picker",
+    "daisyui/calendar-2",
+    "flowbite/datepicker-1",
+    "heroui/date-picker",
+    "mantine/date-picker"
    ],
    "adapters": [
     "registry",
-    "npm"
+    "npm",
+    "html"
    ],
    "libraryCount": 16,
-   "available": 53
+   "available": 59
+  },
+  {
+   "type": "dialog",
+   "label": "Dialog",
+   "entries": [
+    "astryx/example-dialog-form",
+    "siteplane/dialog-demo",
+    "ballmac/dialog-demo",
+    "hextaui/dialog-demo",
+    "magicui/hero-video-dialog-demo",
+    "ant-design/dialog",
+    "chakra-ui/dialog",
+    "daisyui/modal-1",
+    "flowbite/modal-1",
+    "heroui/dialog",
+    "hyperui/application-modals-1",
+    "mantine/dialog",
+    "mui/dialog",
+    "radix-themes/dialog",
+    "react-aria-components/dialog",
+    "headless-ui/dialog"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 16
+  },
+  {
+   "type": "select",
+   "label": "Select",
+   "entries": [
+    "watermelon/select-ai-agent",
+    "siteplane/select-demo",
+    "ballmac/select-demo",
+    "hextaui/select-demo",
+    "spectrumui/multiple-selector-no-default-select",
+    "ant-design/select",
+    "bencho/magnet-select",
+    "chakra-ui/select",
+    "daisyui/select-1",
+    "flowbite/select-1",
+    "heroui/select",
+    "hyperui/application-selects-1",
+    "mantine/select",
+    "mui/select",
+    "radix-themes/select",
+    "react-aria-components/select"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 17
+  },
+  {
+   "type": "slider",
+   "label": "Slider",
+   "entries": [
+    "watermelon/adaptive-slider",
+    "astryx/example-slider-range",
+    "siteplane/slider-demo",
+    "ballmac/slider-demo",
+    "hextaui/slider-demo",
+    "spectrumui/dual-range-slider-demo",
+    "coss/slider",
+    "beui/before-after-slider",
+    "kokonutui/liquid-slider",
+    "ant-design/slider",
+    "bencho/wake-slider",
+    "chakra-ui/slider",
+    "daisyui/range-1",
+    "flowbite/range-1",
+    "heroui/slider",
+    "mantine/slider"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 19
+  },
+  {
+   "type": "switch",
+   "label": "Switch",
+   "entries": [
+    "watermelon/save-toggle",
+    "astryx/example-switch-disabled",
+    "animate-ui/icons-hugeicons-toggle-left",
+    "siteplane/switch-demo",
+    "ballmac/switch-demo",
+    "hextaui/switch-demo",
+    "spectrumui/animated-switch-demo",
+    "beui/switch",
+    "affectui/switch",
+    "8bitcn/switch",
+    "chakra-ui/switch",
+    "daisyui/toggle-1",
+    "flowbite/toggle-1",
+    "heroui/switch",
+    "hyperui/application-toggles-1",
+    "mantine/switch"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 24
+  },
+  {
+   "type": "tabs",
+   "label": "Tabs",
+   "entries": [
+    "watermelon/continuous-tabs",
+    "astryx/example-tab-menu-basic",
+    "siteplane/tabs-demo",
+    "ballmac/tabs-demo",
+    "hextaui/tabs-demo",
+    "spectrumui/faq-tabs-card-demo",
+    "kokonutui/smooth-tab",
+    "ant-design/tabs",
+    "chakra-ui/tabs",
+    "daisyui/tab-1",
+    "flowbite/tabs-1",
+    "heroui/tabs",
+    "hyperui/application-tabs-1",
+    "mantine/tabs",
+    "mui/tabs",
+    "radix-themes/tabs"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 16,
+   "available": 18
   },
   {
    "type": "text-effect",
@@ -82,6 +257,552 @@
    ],
    "libraryCount": 16,
    "available": 32
+  },
+  {
+   "type": "accordion",
+   "label": "Accordion",
+   "entries": [
+    "watermelon/inline-disclosure-menu",
+    "astryx/example-collapsible-faq",
+    "siteplane/accordion-demo",
+    "ballmac/accordion-demo",
+    "hextaui/accordion-demo",
+    "shadcnblocks/accordion-indicator",
+    "ant-design/accordion",
+    "bencho/image-accordion",
+    "chakra-ui/accordion",
+    "daisyui/accordion-1",
+    "heroui/accordion",
+    "hyperui/application-accordions-1",
+    "mantine/accordion",
+    "mui/accordion",
+    "headless-ui/accordion"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 15,
+   "available": 15
+  },
+  {
+   "type": "checkbox",
+   "label": "Checkbox",
+   "entries": [
+    "watermelon/checkbox-1",
+    "siteplane/checkbox-demo",
+    "ballmac/checkbox-demo",
+    "hextaui/checkbox-demo",
+    "spectrumui/task-checkbox-demo",
+    "beui/checkbox",
+    "affectui/checkbox",
+    "8bitcn/checkbox",
+    "daisyui/checkbox-1",
+    "flowbite/checkbox-1",
+    "hyperui/application-checkboxes-1",
+    "radix-themes/checkbox",
+    "react-aria-components/checkbox",
+    "uiverse/checkbox-g4b413l_smooth-duck-62",
+    "headless-ui/checkbox"
+   ],
+   "adapters": [
+    "registry",
+    "html",
+    "npm"
+   ],
+   "libraryCount": 15,
+   "available": 15
+  },
+  {
+   "type": "toast",
+   "label": "Toast",
+   "entries": [
+    "watermelon/inline-toast",
+    "astryx/example-toast-types",
+    "animate-ui/icons-hugeicons-notification-01",
+    "siteplane/toast-demo",
+    "ballmac/toast-demo",
+    "hextaui/toast-demo",
+    "spectrumui/toast-stack-demo",
+    "kokonutui/notification-stack",
+    "ant-design/toast",
+    "bencho/toast-stack",
+    "daisyui/toast-1",
+    "flowbite/toast-1",
+    "hyperui/application-toasts-1",
+    "mui/toast",
+    "uiverse/toast-jkhuger_tasty-ape-73"
+   ],
+   "adapters": [
+    "registry",
+    "npm",
+    "html"
+   ],
+   "libraryCount": 15,
+   "available": 15
+  },
+  {
+   "type": "badge",
+   "label": "Badge",
+   "entries": [
+    "watermelon/edit-badge",
+    "astryx/example-badge-colors",
+    "animate-ui/icons-hugeicons-badge-check",
+    "siteplane/badge-demo",
+    "ballmac/badge-demo",
+    "hextaui/badge-demo",
+    "spectrumui/undo-pill-demo",
+    "coss/badge",
+    "beui/animated-badge",
+    "8bitcn/badge",
+    "reui/badge",
+    "daisyui/badge-1",
+    "flowbite/badge-1",
+    "hyperui/application-badges-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 14,
+   "available": 14
+  },
+  {
+   "type": "input",
+   "label": "Input",
+   "entries": [
+    "watermelon/floating-input",
+    "astryx/example-text-input-icon",
+    "siteplane/input-demo",
+    "ballmac/input-demo",
+    "hextaui/input-demo",
+    "spectrumui/beam-search-demo",
+    "beui/input",
+    "affectui/number-input",
+    "kokonutui/action-search-bar",
+    "bencho/label-input",
+    "daisyui/input-1",
+    "flowbite/input-field-1",
+    "hyperui/application-inputs-1",
+    "uiverse/input-adamgiebl_hot-cat-14"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 14,
+   "available": 14
+  },
+  {
+   "type": "avatar",
+   "label": "Avatar",
+   "entries": [
+    "watermelon/avatar-1",
+    "astryx/example-avatar-photo",
+    "siteplane/avatar-demo",
+    "ballmac/avatar-demo",
+    "hextaui/avatar-demo",
+    "spectrumui/avatar-stack-demo",
+    "magicui/avatar-circles-demo",
+    "affectui/avatar",
+    "kokonutui/avatar-picker",
+    "daisyui/avatar-1",
+    "flowbite/avatar-1",
+    "hyperui/application-avatars-2"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 12,
+   "available": 12
+  },
+  {
+   "type": "combobox",
+   "label": "Combobox",
+   "entries": [
+    "siteplane/combobox-demo",
+    "ballmac/combobox-demo",
+    "hextaui/combobox-demo",
+    "affectui/tag-input",
+    "kokonutui/ai-autocomplete",
+    "ant-design/combobox",
+    "chakra-ui/combobox",
+    "heroui/combobox",
+    "mantine/combobox",
+    "mui/combobox",
+    "react-aria-components/combobox",
+    "headless-ui/combobox"
+   ],
+   "adapters": [
+    "registry",
+    "npm"
+   ],
+   "libraryCount": 12,
+   "available": 12
+  },
+  {
+   "type": "rating",
+   "label": "Rating",
+   "entries": [
+    "ballmac/rating-demo",
+    "spectrumui/star-rating-demo",
+    "magicui/confetti-stars",
+    "affectui/rating",
+    "uiarc/rating",
+    "reui/rating",
+    "kokonutui/helpful-rating",
+    "shadcnblocks/form-star-rating",
+    "daisyui/rating-1",
+    "flowbite/rating-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 10,
+   "available": 10
+  },
+  {
+   "type": "background",
+   "label": "Background",
+   "entries": [
+    "magicui/globe-demo",
+    "eldoraui/svg-ripple-effect-demo",
+    "fancy/animated-gradient-demo",
+    "kokonutui/halftone-background",
+    "shadcnblocks/aurora-button",
+    "bencho/particles",
+    "uiverse/background-ratinax_new-fish-98",
+    "doodle-icons/globe",
+    "soonish/ripple"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 9,
+   "available": 9
+  },
+  {
+   "type": "calendar",
+   "label": "Calendar",
+   "entries": [
+    "astryx/example-calendar-single",
+    "animate-ui/icons-hugeicons-calendar-check",
+    "siteplane/calendar-demo",
+    "ballmac/calendar-demo",
+    "hextaui/calendar-demo",
+    "coss/calendar",
+    "8bitcn/calendar",
+    "uiarc/calendar",
+    "daisyui/calendar-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 9,
+   "available": 9
+  },
+  {
+   "type": "loader",
+   "label": "Loader",
+   "entries": [
+    "astryx/example-spinner-sizes",
+    "animate-ui/icons-hugeicons-loading-01",
+    "coss/progress",
+    "magicui/scroll-progress-demo",
+    "kokonutui/ai-text-loading",
+    "daisyui/loading-1",
+    "flowbite/progress-2",
+    "hyperui/application-loaders-1",
+    "uiverse/loader-garerim_loud-ape-6"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 9,
+   "available": 9
+  },
+  {
+   "type": "drawer",
+   "label": "Drawer",
+   "entries": [
+    "watermelon/share-sheet",
+    "astryx/example-bottom-sheet-no-scrim",
+    "siteplane/drawer-demo",
+    "ballmac/drawer-demo",
+    "hextaui/drawer-demo",
+    "kokonutui/smooth-drawer",
+    "daisyui/drawer-1",
+    "flowbite/drawer-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "dropdown-menu",
+   "label": "Dropdown menu",
+   "entries": [
+    "watermelon/dropdown-disclosure",
+    "astryx/example-context-menu-basic",
+    "siteplane/dropdown-menu-demo",
+    "hextaui/dropdown-menu-demo",
+    "kokonutui/profile-dropdown",
+    "daisyui/dropdown-1",
+    "flowbite/dropdowns-1",
+    "hyperui/application-dropdown-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "navbar",
+   "label": "Navbar",
+   "entries": [
+    "react-bits/Dock-TS-TW",
+    "watermelon/dock",
+    "astryx/example-nav-icon-basic",
+    "ballmac/navbar-demo",
+    "beui/dock",
+    "eldoraui/dock-text-demo",
+    "daisyui/navbar-1",
+    "hyperui/marketing-headers-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "stepper",
+   "label": "Stepper",
+   "entries": [
+    "react-bits/Stepper-TS-TW",
+    "watermelon/pop-stepper",
+    "astryx/example-list-ordered-steps",
+    "siteplane/stepper-demo",
+    "spectrumui/quantity-stepper-demo",
+    "daisyui/steps-1",
+    "flowbite/stepper-1",
+    "hyperui/application-steps-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "textarea",
+   "label": "Textarea",
+   "entries": [
+    "astryx/example-text-area-icon",
+    "siteplane/textarea-demo",
+    "ballmac/textarea-demo",
+    "hextaui/textarea-demo",
+    "spectrumui/autosize-textarea-demo",
+    "kokonutui/ai-prompt",
+    "daisyui/textarea-1",
+    "flowbite/textarea-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "tooltip",
+   "label": "Tooltip",
+   "entries": [
+    "astryx/example-tooltip-action-bar",
+    "siteplane/tooltip-demo",
+    "ballmac/tooltip-demo",
+    "hextaui/tooltip-demo",
+    "daisyui/tooltip-1",
+    "flowbite/tooltips-1",
+    "radix-themes/tooltip",
+    "uiverse/tooltip-pipo-13_ugly-swan-20"
+   ],
+   "adapters": [
+    "registry",
+    "html",
+    "npm"
+   ],
+   "libraryCount": 8,
+   "available": 8
+  },
+  {
+   "type": "carousel",
+   "label": "Carousel",
+   "entries": [
+    "react-bits/Carousel-TS-TW",
+    "astryx/example-carousel-snap",
+    "animate-ui/icons-hugeicons-gallery-horizontal-end",
+    "siteplane/carousel-demo",
+    "fancy/box-carousel-demo",
+    "kokonutui/carousel-cards",
+    "bencho/carousel"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 7,
+   "available": 7
+  },
+  {
+   "type": "data-table",
+   "label": "Data table",
+   "entries": [
+    "astryx/example-table-in-card",
+    "hextaui/data-table-demo",
+    "spectrumui/data-table-demo",
+    "daisyui/table-1",
+    "flowbite/tables-1",
+    "hyperui/application-tables-1",
+    "radix-themes/data-table"
+   ],
+   "adapters": [
+    "registry",
+    "html",
+    "npm"
+   ],
+   "libraryCount": 7,
+   "available": 7
+  },
+  {
+   "type": "file-upload",
+   "label": "File upload",
+   "entries": [
+    "astryx/example-file-input-basic",
+    "animate-ui/icons-hugeicons-cloud-upload",
+    "uiarc/file-dropzone",
+    "kokonutui/file-upload",
+    "daisyui/file-input-1",
+    "flowbite/file-input-1",
+    "hyperui/application-file-uploaders-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 7,
+   "available": 7
+  },
+  {
+   "type": "marquee",
+   "label": "Marquee",
+   "entries": [
+    "ballmac/marquee-demo",
+    "spectrumui/number-ticker-demo",
+    "magicui/marquee-demo",
+    "affectui/number-ticker",
+    "fancy/simple-marquee-demo",
+    "shadcnblocks/marquee-button"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 6,
+   "available": 6
+  },
+  {
+   "type": "chart",
+   "label": "Chart",
+   "entries": [
+    "animate-ui/icons-hugeicons-chart-bar-decreasing",
+    "ballmac/chart-demo",
+    "hextaui/chart-demo",
+    "spectrumui/animated-SVG-chart",
+    "evilcharts/ex-echarts-area-chart"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 5,
+   "available": 5
+  },
+  {
+   "type": "chat",
+   "label": "Chat",
+   "entries": [
+    "astryx/example-list-message-list",
+    "spectrumui/ai-chat-card-demo",
+    "reui/code-block",
+    "kokonutui/ai-branches",
+    "daisyui/chat-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 5,
+   "available": 5
+  },
+  {
+   "type": "popover",
+   "label": "Popover",
+   "entries": [
+    "siteplane/popover-demo",
+    "ballmac/popover-demo",
+    "hextaui/popover-demo",
+    "kokonutui/morph-popover",
+    "flowbite/popover-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 5,
+   "available": 5
+  },
+  {
+   "type": "sidebar",
+   "label": "Sidebar",
+   "entries": [
+    "siteplane/sidebar-demo",
+    "ballmac/sidebar-demo",
+    "hextaui/sidebar-demo",
+    "hyperui/application-side-menu-2"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 4,
+   "available": 4
+  },
+  {
+   "type": "timeline",
+   "label": "Timeline",
+   "entries": [
+    "siteplane/timeline-demo",
+    "daisyui/timeline-1",
+    "flowbite/timeline-1",
+    "hyperui/application-timelines-1"
+   ],
+   "adapters": [
+    "registry",
+    "html"
+   ],
+   "libraryCount": 4,
+   "available": 4
   }
  ]
 }

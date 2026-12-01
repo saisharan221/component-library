@@ -376,3 +376,39 @@
     box-shadow: 0 1px 3px oklch(0 0 0 / 40%);
   }
 }
+
+/* Landing compare stage: a raised card with a soft dusk rim. The rim is a masked gradient border,
+   the depth a wide low glow under the card (Canvas UI / UI Arc feel, built on our tokens). */
+.stage-card {
+  background:
+    linear-gradient(var(--bg-raised), var(--bg-raised)) padding-box,
+    linear-gradient(160deg, color-mix(in oklab, var(--dusk-amber) 55%, transparent), color-mix(in oklab, var(--dusk-plum) 50%, transparent) 40%, var(--line) 70%) border-box;
+  border: 1px solid transparent;
+  box-shadow: 0 40px 120px -40px color-mix(in oklab, var(--dusk-magenta) 45%, transparent), 0 0 0 1px oklch(0 0 0 / 20%);
+  &::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(120% 60% at 50% 0%, color-mix(in oklab, var(--dusk-plum) 22%, transparent), transparent 70%);
+  }
+}
+
+/* Closing glow: the dusk rising from below the fold, faded at both edges so it never ends in a line.
+   Same ramp as .dusk-glow (HextaUI-derived), anchored at the bottom. */
+.dusk-rise {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    in oklab 160% 90% at 50% 112%,
+    var(--dusk-amber) 0%,
+    color-mix(in oklab, var(--dusk-amber) 55%, var(--dusk-plum)) 22%,
+    var(--dusk-plum) 40%,
+    color-mix(in oklab, var(--dusk-plum) 40%, var(--bg)) 62%,
+    var(--bg) 82%
+  );
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 78%, transparent 100%);
+  opacity: 0.9;
+}

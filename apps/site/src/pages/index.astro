@@ -1,4 +1,66 @@
 ---
 import Base from "@/layouts/Base.astro";
+import Hero from "@/components/landing/Hero.astro";
+import CompareStage from "@/components/landing/CompareStage.astro";
+import Proof from "@/components/landing/Proof.astro";
+import FeaturedComparisons from "@/components/landing/FeaturedComparisons.astro";
+import HowItWorks from "@/components/landing/HowItWorks.astro";
+import LibraryWall from "@/components/landing/LibraryWall.astro";
+import Faq from "@/components/landing/Faq.astro";
+import ClosingCta from "@/components/landing/ClosingCta.astro";
+import { compareSet, compareSets, libraries, preview, previews, previewsFor, taxonomy } from "@/lib/catalog";
+import { toEntry } from "@/lib/compare";
+import { websiteLd } from "@/lib/seo";
+import { FAQ } from "@/content/faq";
+import { SITE_NAME } from "../../../../site.config.ts";
+
+const libs = libraries();
+const all = previews();
+const sets = compareSets();
+const itemsIndexed = libs.reduce((n, l) => n + (l.itemCount ?? 0), 0);
+
+// Stage: date pickers from different ecosystems, preferring one of each adapter, then featured registries.
+const dp = compareSet("date-picker");
+const dpEntries = (dp?.entries ?? []).map((id) => preview(id)!).filter(Boolean);
+const pickFirst = (pred: (p: (typeof dpEntries)[number]) => boolean) => dpEntries.find(pred);
+const stagePicks = [pickFirst((p) => p.adapter === "registry"), pickFirst((p) => p.lib === "mui") ?? pickFirst((p) => p.adapter === "npm"), pickFirst((p) => p.lib === "mantine"), pickFirst((p) => p.adapter === "html")]
+  .filter((p, i, a): p is NonNullable<typeof p> => Boolean(p) && a.indexOf(p) === i);
+for (const p of dpEntries) if (stagePicks.length < 4 && !stagePicks.includes(p)) stagePicks.push(p);
+
+const featuredTypes = ["date-picker", "text-effect", "dialog", "data-table", "toast", "button"];
+const featured = featuredTypes
+  .map((t) => compareSet(t))
+  .filter(Boolean)
+  .concat(sets.filter((s) => !featuredTypes.includes(s.type)))
+  .slice(0, 6)
+  .map((set) => ({ set: set!, previews: set!.entries.map((id) => preview(id)!).filter(Boolean) }));
+
+const tileCounts: Record<string, number> = {};
+for (const t of ["switch", "loader", "slider", "rating"]) tileCounts[t] = all.filter((p) => p.componentType === t).length;
+for (const t of ["date-picker", "button"]) tileCounts[t] = compareSet(t)?.entries.length ?? 0;
+
+const wall = libs
+  .filter((l) => l.featured)
+  .map((l) => ({ l, previews: previewsFor(l.slug).length }))
+  .sort((a, b) => b.previews - a.previews || a.l.name.localeCompare(b.l.name))
+  .slice(0, 30);
+
+const example = stagePicks[0] ?? all[0];
+const stats = [
+  { label: "Libraries indexed", value: libs.length },
+  { label: "Components indexed", value: itemsIndexed },
+  { label: "Live previews", value: all.length },
+  { label: "Compare pages", value: sets.length },
+];
+const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
 ---
-<Base chrome="site"><div class="frame py-32"><h1 class="text-6xl font-semibold">Placeholder</h1></div></Base>
+<Base chrome="site" description={`Every UI component, compared side by side: ${all.length.toLocaleString("en")} live previews from ${libs.length} libraries. Free, no signup.`} jsonLd={[websiteLd(), faqLd]}>
+  <Hero libraryCount={libs.length} previewCount={all.length} tileCounts={tileCounts} />
+  {stagePicks.length >= 3 && <CompareStage entries={stagePicks.map(toEntry)} total={dp?.entries.length ?? 0} />}
+  <Proof stats={stats} />
+  <FeaturedComparisons sets={featured} />
+  <HowItWorks example={{ install: example?.install ?? "npx shadcn@latest add date-picker", library: example?.credit.library ?? SITE_NAME, licence: example?.credit.licence ?? "MIT" }} />
+  <LibraryWall libs={wall} />
+  <Faq items={FAQ} />
+  <ClosingCta />
+</Base>
