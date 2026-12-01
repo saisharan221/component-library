@@ -2,7 +2,7 @@ name: Build previews
 
 on:
   schedule:
-    # Mondays 04:00 UTC: refresh registry data and rebuild every preview.
+    # Mondays 04:00 UTC: refresh registry data, logos, previews, and compare sets.
     - cron: "0 4 * * 1"
   push:
     branches: [main]
@@ -29,17 +29,51 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Job 1: Trusted ingestion (DB + R2 logos). Passes a credential-free registry dump to Job 2.
+  ingest:
     if: ${{ vars.PREVIEWS_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Registry ingest (upsert DB + write pipeline dump)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_DATA_DIR: ${{ github.workspace }}/.cache/registry
+        run: bun run registry:ingest -- --out "$REGISTRY_DATA_DIR"
+
+      - name: Fetch and upload library logos to R2
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+        run: bun --filter @cc/registry-tool logos
+
+      - name: Upload registry dump for preview build job
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-dump
+          path: .cache/registry
+          retention-days: 1
+
+  # Job 2: Untrusted sandbox builds (third-party npm / shadcn installs). ZERO secrets in env.
+  build:
+    needs: ingest
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
       PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
       SITE_URL: ${{ vars.SITE_URL }}
       REGISTRY_DATA_DIR: ${{ github.workspace }}/.cache/registry
@@ -50,12 +84,17 @@ jobs:
         with:
           bun-version-file: package.json
 
-      # The preview pipeline and its per-library sandboxes run under Node + npm.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - run: bun install --frozen-lockfile
+
+      - name: Download registry dump
+        uses: actions/download-artifact@v4
+        with:
+          name: registry-dump
+          path: .cache/registry
 
       - name: Install Playwright Chromium
         working-directory: tools/previews
@@ -67,24 +106,17 @@ jobs:
           path: tools/previews/template/node_modules
           key: previews-template-${{ runner.os }}-${{ hashFiles('tools/previews/template/package.json') }}
 
-      # Refresh the registry: upsert app.libraries / app.items and dump the same data locally.
-      - name: Registry ingest
-        run: bun run registry:ingest -- --out "$REGISTRY_DATA_DIR"
-
-      # No local dump (e.g. ingest without --out support): build-previews exports @cc/db instead.
-      - name: Resolve registry data source
-        run: |
-          if [ ! -f "$REGISTRY_DATA_DIR/libraries.json" ]; then
-            echo "No registry dump at $REGISTRY_DATA_DIR; reading app.libraries/app.items from the database."
-            echo "REGISTRY_DATA_DIR=" >> "$GITHUB_ENV"
-          fi
-
-      # Adapters first: the registry build rewrites the manifest from every status file and runs
-      # the card / open-state / tone passes over all of dist/.
       - name: Build adapter previews (npm + html)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.adapters }}
         working-directory: tools/previews
-        run: bun run build-adapters --no-manifest
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            bun run build-adapters --no-manifest --only "$ONLY"
+          else
+            bun run build-adapters --no-manifest
+          fi
 
       - name: Build registry previews
         working-directory: tools/previews
@@ -97,15 +129,14 @@ jobs:
             bun run build-previews
           fi
 
-      - name: Upload to R2
-        working-directory: tools/previews
-        run: bun run upload-r2
+      - name: Upload built previews bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: previews-dist
+          path: tools/previews/dist
+          retention-days: 1
 
-      - name: Sync manifest to database
-        working-directory: tools/previews
-        run: bun run sync-db
-
-      - name: Upload manifest artifact
+      - name: Upload manifest and status report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -115,3 +146,45 @@ jobs:
             tools/previews/.work/_status/
           if-no-files-found: ignore
           retention-days: 14
+
+  # Job 3: Trusted publish from a fresh checkout with step-scoped credentials.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Download built previews bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: previews-dist
+          path: tools/previews/dist
+
+      - name: Upload previews to Cloudflare R2
+        working-directory: tools/previews
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+        run: bun run upload-r2
+
+      - name: Sync preview manifest to database
+        working-directory: tools/previews
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: bun run sync-db
+
+      - name: Rebuild compare sets in database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: bun --filter @cc/registry-tool compare

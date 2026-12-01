@@ -17,22 +17,29 @@ const NOT_VISUAL = new Set([
   "registry:base",
 ]);
 
-export function selectLibraries(libraries) {
-  return libraries
-    .filter(
-      (l) =>
-        l.adapter === "registry" &&
-        l.previewable &&
-        l.ingest?.status === "ok" &&
-        l.framework === "react",
-    )
+export function isEligibleLibrary(l) {
+  return (
+    l.adapter === "registry" &&
+    Boolean(l.previewable) &&
+    l.ingest?.status === "ok" &&
+    l.framework === "react"
+  );
+}
+
+export function selectLibraries(libraries, { only = null } = {}) {
+  const eligible = libraries
+    .filter(isEligibleLibrary)
     .sort(
       (a, b) =>
         Number(b.featured) - Number(a.featured) ||
         (b.ranking?.score ?? 0) - (a.ranking?.score ?? 0) ||
         a.name.localeCompare(b.name),
-    )
-    .slice(0, MAX_LIBRARIES);
+    );
+  if (only) {
+    const want = new Set(only);
+    return eligible.filter((l) => want.has(l.slug));
+  }
+  return eligible.slice(0, MAX_LIBRARIES);
 }
 
 const OTHER_FRAMEWORK =

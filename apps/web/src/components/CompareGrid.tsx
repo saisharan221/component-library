@@ -608,7 +608,11 @@ function Tile({
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow || event.data?.type !== "cmp:ready") {
+      if (
+        event.origin !== origin ||
+        event.source !== frameRef.current?.contentWindow ||
+        event.data?.type !== "cmp:ready"
+      ) {
         return;
       }
       setReady(true);

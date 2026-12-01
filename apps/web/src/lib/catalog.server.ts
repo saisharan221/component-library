@@ -159,10 +159,19 @@ const EMPTY_FACTS: PreviewFacts = {
   filesAdded: 0,
 };
 
+const PREVIEW_ORIGIN_PARSED = new URL(site.PREVIEW_ORIGIN).origin;
+
 /** Absolute URL on the preview origin, or "" when the path is missing or escapes the origin. */
 export function previewAsset(path: string | null | undefined): string {
   if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const parsed = new URL(path);
+      return parsed.origin === PREVIEW_ORIGIN_PARSED ? parsed.toString() : "";
+    } catch {
+      return "";
+    }
+  }
   try {
     return buildPreviewUrl(site.PREVIEW_ORIGIN, path);
   } catch {
@@ -215,7 +224,7 @@ export function toEntry(p: Preview, lib: Library | null): CompareEntry {
     featured: lib?.featured ?? false,
     autoOpen: p.autoOpen,
     ...(p.tone ? { tone: p.tone } : {}),
-    logo: lib?.logoUrl ?? null,
+    logo: previewAsset(lib?.logoUrl) || null,
   };
 }
 
@@ -237,7 +246,7 @@ function toLibrarySummary(lib: Library, previewCount = 0): LibrarySummary {
     stars: lib.stars,
     itemCount: lib.itemCount,
     previewCount,
-    logo: lib.logoUrl,
+    logo: previewAsset(lib.logoUrl) || null,
     archived: lib.archived,
   };
 }

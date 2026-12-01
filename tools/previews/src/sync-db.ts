@@ -10,7 +10,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { getServerEnv } from "@cc/config";
 import type { PreviewTone } from "@cc/core/types";
-import { inArray, libraries, type NewPreview, previews, sql, withDbClient } from "@cc/db";
+import {
+  and,
+  eq,
+  inArray,
+  libraries,
+  type NewPreview,
+  not,
+  previews,
+  sql,
+  withDbClient,
+} from "@cc/db";
 import { type ManifestSidecars, manifestToPreviews, type PreviewManifest } from "./manifest.ts";
 import { DIST_DIR, hasFlag, MANIFEST_PATH } from "./paths.ts";
 
@@ -67,9 +77,17 @@ export function readSidecars(manifest: PreviewManifest, distDir = DIST_DIR): Man
   return { tones, open };
 }
 
-async function upsert(databaseUrl: string, rows: NewPreview[]) {
+/** Slugs whose build completed cleanly (`status === "ok"`), safe to reconcile stale items for. */
+export function completeLibrarySlugs(manifest: PreviewManifest): string[] {
+  return Object.entries(manifest.libraries)
+    .filter(([, lib]) => lib.status === "ok")
+    .map(([slug]) => slug);
+}
+
+async function sync(databaseUrl: string, manifest: PreviewManifest, rows: NewPreview[]) {
   return withDbClient(databaseUrl, async (db) => {
-    const slugs = [...new Set(rows.map((r) => r.librarySlug))];
+    const completeSlugs = completeLibrarySlugs(manifest);
+    const slugs = [...new Set([...rows.map((r) => r.librarySlug), ...completeSlugs])];
     const known = new Set(
       slugs.length
         ? (
@@ -87,16 +105,40 @@ async function upsert(databaseUrl: string, rows: NewPreview[]) {
       );
     }
     const valid = rows.filter((r) => known.has(r.librarySlug));
+    const byLib = new Map<string, NewPreview[]>();
+    for (const row of valid) {
+      const list = byLib.get(row.librarySlug) ?? [];
+      list.push(row);
+      byLib.set(row.librarySlug, list);
+    }
+    const reconcileSet = new Set(completeSlugs.filter((s) => known.has(s)));
     const set = Object.fromEntries(
       UPDATE_COLUMNS.map((key) => [key, sql.raw(`excluded."${previews[key].name}"`)]),
     );
-    for (let i = 0; i < valid.length; i += BATCH) {
-      await db
-        .insert(previews)
-        .values(valid.slice(i, i + BATCH))
-        .onConflictDoUpdate({ target: previews.id, set });
+
+    let deleted = 0;
+    for (const slug of new Set([...byLib.keys(), ...reconcileSet])) {
+      const libRows = byLib.get(slug) ?? [];
+      await db.transaction(async (tx) => {
+        for (let i = 0; i < libRows.length; i += BATCH) {
+          await tx
+            .insert(previews)
+            .values(libRows.slice(i, i + BATCH))
+            .onConflictDoUpdate({ target: previews.id, set });
+        }
+        // Only remove stale rows when this library completed cleanly (`status === "ok"`).
+        // Failed, skipped, or out-of-scope libraries keep their previously passing previews.
+        if (reconcileSet.has(slug)) {
+          const keepIds = libRows.map((r) => r.id);
+          const condition = keepIds.length
+            ? and(eq(previews.librarySlug, slug), not(inArray(previews.id, keepIds)))
+            : eq(previews.librarySlug, slug);
+          const removed = await tx.delete(previews).where(condition).returning({ id: previews.id });
+          deleted += removed.length;
+        }
+      });
     }
-    return { upserted: valid.length, skipped: rows.length - valid.length };
+    return { upserted: valid.length, deleted, skipped: rows.length - valid.length };
   });
 }
 
@@ -114,8 +156,10 @@ async function main() {
   const env = getServerEnv();
   const databaseUrl = env.DIRECT_DATABASE_URL ?? env.DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL (or DIRECT_DATABASE_URL) is not set");
-  const result = await upsert(databaseUrl, rows);
-  console.log(`[sync-db] upserted ${result.upserted}, skipped ${result.skipped}`);
+  const result = await sync(databaseUrl, manifest, rows);
+  console.log(
+    `[sync-db] upserted ${result.upserted}, deleted ${result.deleted}, skipped ${result.skipped}`,
+  );
 }
 
 if (import.meta.main) {

@@ -41,6 +41,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const credit = creditOf(e);
   const lang = e.adapter === "html" ? "html" : "js";
+  const expectedOrigin = new URL(site.PREVIEW_ORIGIN).origin;
 
   useEffect(() => {
     const el = stageRef.current;
@@ -63,7 +64,9 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
+      if (event.origin !== expectedOrigin || event.source !== frameRef.current?.contentWindow) {
+        return;
+      }
       if (event.data?.type === "cmp:height" && Number.isFinite(Number(event.data.height))) {
         setHeight(Number(event.data.height));
       }
@@ -71,7 +74,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [expectedOrigin]);
 
   // A new frame (view, mode or reload) waits for its own ready message.
   useEffect(() => setReady(false), [view, mode, nonce]);

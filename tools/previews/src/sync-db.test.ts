@@ -10,6 +10,7 @@ import {
   SHORT_CACHE,
 } from "./assets.ts";
 import { cardPath, manifestToPreviews, type PreviewManifest } from "./manifest.ts";
+import { completeLibrarySlugs } from "./sync-db.ts";
 import { collectUploads } from "./upload-r2.ts";
 
 const manifest: PreviewManifest = {
@@ -190,5 +191,78 @@ describe("R2 asset headers", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("sync-db reconciliation & selection eligibility", () => {
+  it("reconciles only libraries whose build status is ok", () => {
+    const emptyCredit = { library: "X", author: null, licence: "MIT", sourceUrl: null, repo: null };
+    const partialManifest: PreviewManifest = {
+      generatedAt: "2026-12-01T00:00:00.000Z",
+      libraries: {
+        oklib: { name: "OK", adapter: "registry", status: "ok", credit: emptyCredit, items: {} },
+        faillib: {
+          name: "Fail",
+          adapter: "registry",
+          status: "failed",
+          credit: emptyCredit,
+          items: {},
+        },
+        pendlib: {
+          name: "Pending",
+          adapter: "registry",
+          status: "pending",
+          credit: emptyCredit,
+          items: {},
+        },
+      },
+    };
+    expect(completeLibrarySlugs(partialManifest)).toEqual(["oklib"]);
+  });
+
+  it("enforces eligibility for both full builds and --only selections", async () => {
+    const selectUrl = new URL("../pipeline/select.mjs", import.meta.url).href;
+    const { selectLibraries } = (await import(selectUrl)) as {
+      selectLibraries: (
+        libs: Array<Record<string, unknown>>,
+        opts?: { only?: string[] | null },
+      ) => Array<{ slug: string }>;
+    };
+    const dump = [
+      {
+        slug: "magicui",
+        name: "Magic UI",
+        adapter: "registry",
+        previewable: true,
+        framework: "react",
+        featured: true,
+        ingest: { status: "ok" },
+        ranking: { score: 90, itemCount: 50 },
+      },
+      {
+        slug: "proprietary-ui",
+        name: "Proprietary UI",
+        adapter: "registry",
+        previewable: false,
+        framework: "react",
+        featured: false,
+        ingest: { status: "ok" },
+        ranking: { score: 80, itemCount: 20 },
+      },
+      {
+        slug: "mui",
+        name: "MUI",
+        adapter: "npm",
+        previewable: true,
+        framework: "react",
+        featured: true,
+        ingest: { status: "ok" },
+        ranking: { score: 100, itemCount: 10 },
+      },
+    ];
+    expect(selectLibraries(dump).map((l) => l.slug)).toEqual(["magicui"]);
+    expect(
+      selectLibraries(dump, { only: ["magicui", "proprietary-ui", "mui"] }).map((l) => l.slug),
+    ).toEqual(["magicui"]);
   });
 });

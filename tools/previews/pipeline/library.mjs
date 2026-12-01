@@ -87,6 +87,17 @@ export function pickExport(source, itemName) {
   return { name: exact, isDefault: false };
 }
 
+const SECRET_ENV_PATTERN =
+  /^(DATABASE_URL|DIRECT_DATABASE_URL|R2_|CLERK_|VITE_CLERK_|GITHUB_TOKEN|GH_TOKEN|CLOUDFLARE_|AWS_)/i;
+
+function sanitizedEnv(extra) {
+  const clean = {};
+  for (const [key, value] of Object.entries(process.env)) {
+    if (!SECRET_ENV_PATTERN.test(key)) clean[key] = value;
+  }
+  return { ...clean, CI: "1", npm_config_yes: "true", ...extra };
+}
+
 export class LibraryProject {
   constructor(lib, override) {
     this.lib = lib;
@@ -102,7 +113,7 @@ export class LibraryProject {
         cwd: this.dir,
         maxBuffer: 50_000_000,
         timeout: opts.timeout ?? 180_000,
-        env: { ...process.env, CI: "1", npm_config_yes: "true", ...opts.env },
+        env: sanitizedEnv(opts.env),
       });
       return { ok: true, out: stdout + stderr, ms: Date.now() - started };
     } catch (error) {

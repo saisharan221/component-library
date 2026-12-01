@@ -405,9 +405,19 @@ const summary = {
 
 if (args.out) {
   const out = path.resolve(args.out);
-  writeJson(out, "libraries.json", libraryRows);
-  for (const [slug, rows] of itemRowsByLib)
-    writeJson(path.join(out, "items"), `${slug}.json`, rows);
+  // Emit the full pipeline-compatible dump shape (ingest status, ranking.score, urlTemplate,
+  // style, and raw item type/categories) so `tools/previews` selects and builds them accurately.
+  const dumpLibraries = list.map((l, i) => ({
+    ...l,
+    ranking: {
+      score: libraryRows[i]?.rankingScore ?? 0,
+      itemCount: libraryRows[i]?.itemCount ?? l.itemCount ?? 0,
+    },
+  }));
+  writeJson(out, "libraries.json", dumpLibraries);
+  for (const [slug, itemsList] of itemsByLib) {
+    writeJson(path.join(out, "items"), `${slug}.json`, itemsList);
+  }
   writeJson(out, "taxonomy.json", taxonomy);
   writeJson(out, "summary.json", summary);
   log(`wrote JSON to ${out}`);

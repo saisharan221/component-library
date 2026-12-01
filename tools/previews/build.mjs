@@ -407,9 +407,14 @@ export function writeManifest() {
 // ---------------------------------------------------------------------------------------------
 async function main() {
   if (flag("manifest")) return log(writeManifest());
-  const only = typeof flag("only") === "string" ? flag("only").split(",") : null;
-  let libs = selectLibraries(loadLibraries());
-  if (only) libs = loadLibraries().filter((l) => only.includes(l.slug));
+  const only = typeof flag("only") === "string" ? flag("only").split(",").filter(Boolean) : null;
+  const all = loadLibraries();
+  const libs = selectLibraries(all, { only });
+  if (!only && all.length > 0 && libs.length === 0) {
+    throw new Error(
+      `Registry dump has ${all.length} libraries, but 0 matched preview eligibility (adapter=registry, previewable=true, ingest.status=ok, framework=react).`,
+    );
+  }
   const phases = typeof flag("phase") === "string" ? [flag("phase")] : ["hero", "full"];
   log(`${libs.length} libraries · phases ${phases.join(" → ")} · ${WORKERS} workers`);
   const gate = new Gate(DIST);
