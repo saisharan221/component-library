@@ -198,7 +198,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
                 <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
               </button>
               <ThemePopover value={theme} onChange={setTheme} />
-              <button type="button" className={iconButton(only ? "secondary" : "ghost", "md", "w-auto gap-1 px-2")} aria-pressed={only} aria-label="Shortlist only" data-tip="Shortlist only" onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
+              <button type="button" className={iconButton(only ? "secondary" : "ghost", "md", "w-auto gap-1 px-2")} aria-pressed={only} aria-label={`Shortlist only ${picks.size}`} data-tip="Shortlist only" onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
                 <Icon name="star" size={16} filled={only || picks.size > 0} className={picks.size ? "text-star" : ""} />
                 <span className="font-mono text-xs tabular-nums">{picks.size}</span>
               </button>
@@ -282,7 +282,7 @@ interface TileProps {
 }
 
 function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [live, setLive] = useState(false);
@@ -380,8 +380,8 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
   };
 
   return (
-    <article
-      ref={ref}
+    <div
+      ref={ref as React.RefObject<HTMLDivElement>}
       role="listitem"
       tabIndex={0}
       data-entry={e.id}
@@ -403,9 +403,9 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
     >
       <header className={cx("flex items-center gap-3", compact ? "px-1 pb-2" : "px-4 pt-3.5 pb-3")}>
         <div className="min-w-0 flex-1">
-          <a href={e.libraryUrl} className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-fg hover:underline">{e.library}</a>
+          <a href={e.libraryUrl} className="block truncate py-0.5 text-[15px] leading-6 font-semibold tracking-[-0.01em] text-fg hover:underline">{e.library}</a>
           {!compact && (
-            <a href={e.componentUrl} className="mt-0.5 block truncate text-xs text-fg-subtle hover:text-fg-muted">{e.title}</a>
+            <a href={e.componentUrl} className="block truncate text-[13px] leading-6 text-fg-subtle hover:text-fg-muted">{e.title}</a>
           )}
         </div>
         <button
@@ -510,6 +510,6 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
         </div>
       </div>}
       {compact && <div className="h-2" />}
-    </article>
+    </div>
   );
 }

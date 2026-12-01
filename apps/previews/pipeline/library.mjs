@@ -74,7 +74,8 @@ export class LibraryProject {
       execFileSync("cp", ["-cR", TEMPLATE, this.dir]);
       const config = readJson(path.join(this.dir, "components.json"));
       if (this.lib.namespace && this.lib.namespace !== "@shadcn" && this.lib.urlTemplate) {
-        const url = this.lib.urlTemplate.replace("{style}", this.lib.style ?? "new-york-v4");
+        // proxyOrigin is set for libraries whose items use bare self-references (registry-proxy.mjs).
+        const url = this.override.proxyOrigin ? `${this.override.proxyOrigin}/r/${this.lib.slug}/{name}.json` : this.lib.urlTemplate.replace("{style}", this.lib.style ?? "new-york-v4");
         config.registries = { [this.lib.namespace]: url };
       }
       fs.writeFileSync(path.join(this.dir, "components.json"), JSON.stringify(config, null, 2));

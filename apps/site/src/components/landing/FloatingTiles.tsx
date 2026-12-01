@@ -173,16 +173,18 @@ function SwitchDemo() {
 
 function DateDemo({ active }: { active: boolean }) {
   const [day, setDay] = useState(12);
-  const days = [9, 10, 11, 12, 13, 14, 15];
+  const step = (d: number) => setDay((x) => Math.min(31, Math.max(1, x + d)));
   return (
-    <div className="w-[104px]">
-      <p className="mb-1.5 text-center font-mono text-[9px] tracking-wide text-fg-subtle">DEC 2026</p>
-      <div className="grid grid-cols-7 gap-0.5">
-        {days.map((d) => (
-          <button key={d} type="button" aria-label={`December ${d}`} aria-pressed={d === day} onClick={() => setDay(d)} className={`flex aspect-square items-center justify-center rounded-[5px] text-[9px] transition-colors ${d === day ? "bg-fg text-fg-inverse" : active ? "text-fg-muted hover:bg-surface-3" : "text-fg-subtle"}`}>
-            {d}
-          </button>
-        ))}
+    <div className="flex flex-col items-center gap-1.5">
+      <p className="font-mono text-[9px] tracking-wide text-fg-subtle">DEC 2026</p>
+      <div className="flex items-center gap-1">
+        <button type="button" aria-label="Previous day" onClick={() => step(-1)} className="flex size-6 items-center justify-center rounded-[7px] text-fg-muted hover:bg-surface-3 hover:text-fg">
+          <Icon name="chevronRight" size={13} className="rotate-180" />
+        </button>
+        <span className={`flex size-8 items-center justify-center rounded-[9px] text-[13px] font-semibold tabular-nums transition-colors ${active ? "bg-fg text-fg-inverse" : "bg-surface-3 text-fg"}`} aria-live="polite">{day}</span>
+        <button type="button" aria-label="Next day" onClick={() => step(1)} className="flex size-6 items-center justify-center rounded-[7px] text-fg-muted hover:bg-surface-3 hover:text-fg">
+          <Icon name="chevronRight" size={13} />
+        </button>
       </div>
     </div>
   );

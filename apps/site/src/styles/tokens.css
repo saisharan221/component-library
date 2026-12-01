@@ -17,7 +17,7 @@
   /* Text */
   --fg: oklch(0.965 0.004 315);
   --fg-muted: oklch(0.72 0.012 315);
-  --fg-subtle: oklch(0.56 0.012 315);
+  --fg-subtle: oklch(0.64 0.012 315);   /* ≥ 4.5:1 on --surface */
   --fg-inverse: oklch(0.16 0.006 315);
 
   /* Lines */
@@ -64,7 +64,7 @@
   --stage: oklch(0.975 0.004 60);
   --fg: oklch(0.2 0.01 315);
   --fg-muted: oklch(0.45 0.012 315);
-  --fg-subtle: oklch(0.6 0.01 315);
+  --fg-subtle: oklch(0.5 0.01 315);
   --fg-inverse: oklch(0.98 0.003 60);
   --line: oklch(0.2 0.01 315 / 9%);
   --line-strong: oklch(0.2 0.01 315 / 16%);

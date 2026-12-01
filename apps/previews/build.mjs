@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { Gate } from "./pipeline/gate.mjs";
+import { startRegistryProxy } from "./pipeline/registry-proxy.mjs";
 import { DIST, LibraryProject, pickExport, safeName } from "./pipeline/library.mjs";
 import { ROOT, loadItems, loadLibraries, selectItems, selectLibraries } from "./pipeline/select.mjs";
 
@@ -26,6 +27,7 @@ const log = (...a) => console.log(stamp(), ...a);
 fs.mkdirSync(STATUS_DIR, { recursive: true });
 fs.mkdirSync(DIST, { recursive: true });
 
+let proxy = null;
 const statusFile = (slug) => path.join(STATUS_DIR, `${slug}.json`);
 const readStatus = (slug) => (fs.existsSync(statusFile(slug)) ? JSON.parse(fs.readFileSync(statusFile(slug), "utf8")) : { lib: slug, phases: {}, items: {} });
 const writeStatus = (s) => fs.writeFileSync(statusFile(s.lib), JSON.stringify(s, null, 1));
@@ -36,6 +38,7 @@ async function processLibrary(lib, phase, gate) {
   const status = readStatus(lib.slug);
   if (status.phases[phase]?.done && !flag("force")) return status;
   const override = readOverride(lib.slug);
+  if (override.proxyBareDeps && proxy) override.proxyOrigin = proxy.origin;
   const deadline = Date.now() + LIB_BUDGET_MS;
   const items = loadItems(lib.slug);
   const wanted = selectItems(lib, items, { phase, skip: override.skip ?? [] });
@@ -275,6 +278,13 @@ async function main() {
   log(`${libs.length} libraries · phases ${phases.join(" → ")} · ${WORKERS} workers`);
   const gate = new Gate(DIST);
   await gate.start();
+  const bySlug = new Map(libs.map((l) => [l.slug, l]));
+  proxy = await startRegistryProxy((slug) => {
+    const lib = bySlug.get(slug);
+    if (!lib) return null;
+    lib.ownItems ??= new Set(loadItems(slug).map((it) => it.name));
+    return lib;
+  });
   try {
     for (const phase of phases) {
       const queue = [...libs];
@@ -301,6 +311,7 @@ async function main() {
     }
   } finally {
     await gate.stop();
+    await proxy?.close();
   }
   log(`done in ${Math.round((Date.now() - started) / 60000)} min`, writeManifest());
 }

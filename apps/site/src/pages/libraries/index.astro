@@ -31,9 +31,9 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
 ---
 <Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]]), { "@context": "https://schema.org", "@type": "ItemList", name: "UI component libraries", numberOfItems: libs.length, itemListElement: featuredOrder.map(({ l }, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absolute(`/libraries/${l.slug}`) })) }]}>
   <div class="frame grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
-    <details id="lib-filters" class="group lg:contents" open>
-    <summary class="flex h-10 cursor-pointer list-none items-center justify-between rounded-[11px] bg-surface px-3.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] lg:hidden [&::-webkit-details-marker]:hidden">Search and filters<Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-open:rotate-180" /></summary>
-    <aside class="mt-3 lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
+    <div id="lib-filters" class="group lg:contents">
+    <button type="button" id="lib-filters-toggle" aria-expanded="false" aria-controls="lib-aside" class="flex h-10 w-full items-center justify-between rounded-[11px] bg-surface px-3.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] lg:hidden">Search and filters<Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-data-[open]:rotate-180" /></button>
+    <aside id="lib-aside" class="mt-3 max-lg:hidden max-lg:group-data-[open]:block lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
       <label class="relative block">
         <span class="sr-only">Search libraries</span>
         <Icon name="search" size={15} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
@@ -60,7 +60,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
         </fieldset>
       ))}
     </aside>
-    </details>
+    </div>
 
     <section aria-labelledby="libs-title">
       <div class="mb-6 flex items-end justify-between gap-4">
@@ -86,6 +86,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
             data-items={l.itemCount ?? 0}
             data-previews={previews.length}
             data-title={l.name.toLowerCase()}
+            class="[contain-intrinsic-size:auto_300px] [content-visibility:auto]"
           >
             <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-4 [[data-layout=list]_&]:py-3">
               <div class="flex min-w-0 items-center gap-3 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
@@ -187,8 +188,14 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
     boxes.forEach((b) => (b.checked = false));
     apply();
   });
-  // Phones: results first, filters behind the disclosure (open by default for no-JS and desktop).
-  const filtersEl = document.getElementById("lib-filters") as HTMLDetailsElement | null;
-  if (filtersEl && matchMedia("(max-width: 63.99rem)").matches && !location.search) filtersEl.open = false;
+  // Phones: results first; filters open on demand (always shown on desktop, purely by CSS).
+  const filtersEl = document.getElementById("lib-filters")!;
+  const toggle = document.getElementById("lib-filters-toggle")!;
+  const setOpen = (on: boolean) => {
+    filtersEl.toggleAttribute("data-open", on);
+    toggle.setAttribute("aria-expanded", String(on));
+  };
+  toggle.addEventListener("click", () => setOpen(!filtersEl.hasAttribute("data-open")));
+  if (location.search) setOpen(true);
   apply();
 </script>
