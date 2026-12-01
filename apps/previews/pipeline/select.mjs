@@ -27,6 +27,7 @@ export function selectLibraries(libraries) {
     .slice(0, MAX_LIBRARIES);
 }
 
+const OTHER_FRAMEWORK = /(^|-)(vue|svelte|angular|solid|astro|vanilla|html|js-css|ts-css|js-tw)(-|$)/i;
 const isPaid = (it) => /\b(pro|premium|paid)\b/i.test(`${it.name} ${it.title ?? ""}`) || (it.categories ?? []).some((c) => /pro|premium|paid/i.test(c));
 
 // Prefer canonical demos: "<type>-demo" beats "date-picker-with-range-demo-3".
@@ -37,19 +38,15 @@ function rank(it) {
 
 /** Items for one library. phase "hero": one date picker + one visual type. phase "full": up to MAX_ITEMS. */
 export function selectItems(lib, items, { phase, skip = [] }) {
-  const pool = items.filter((it) => !NOT_VISUAL.has(it.type) && it.role !== "style" && !skip.includes(it.name) && !isPaid(it));
+  const pool = items.filter((it) => !NOT_VISUAL.has(it.type) && it.role !== "style" && !skip.includes(it.name) && !isPaid(it) && !OTHER_FRAMEWORK.test(it.name));
   const byType = (type, roles) => pool.filter((it) => it.componentType === type && roles.includes(it.role)).sort((a, b) => rank(a) - rank(b));
 
   const hero = [];
   const datePicker = byType("date-picker", ["demo", "ui", "block"])[0];
   if (datePicker) hero.push(datePicker);
-  for (const type of VISUAL_TYPES) {
-    const pick = byType(type, ["demo", "ui"])[0];
-    if (pick) {
-      hero.push(pick);
-      break;
-    }
-  }
+  // A demo of any visual type beats a bare ui component (those often need props to render).
+  const visual = VISUAL_TYPES.map((t) => byType(t, ["demo"])[0]).find(Boolean) ?? VISUAL_TYPES.map((t) => byType(t, ["ui"])[0]).find(Boolean);
+  if (visual) hero.push(visual);
   if (phase === "hero") return hero;
 
   const chosen = new Map(hero.map((it) => [it.name, it]));

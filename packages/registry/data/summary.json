@@ -64,15 +64,14 @@
   ]
  ],
  "types": {
-  "other": 545,
+  "other": 546,
   "card": 360,
   "button": 353,
   "loader": 304,
+  "input": 300,
   "switch": 298,
   "badge": 296,
   "tabs": 294,
-  "input": 293,
-  "text-effect": 277,
   "slider": 275,
   "dialog": 274,
   "accordion": 272,
@@ -92,9 +91,10 @@
   "dropdown-menu": 203,
   "textarea": 201,
   "combobox": 195,
-  "background": 189,
+  "background": 192,
   "sidebar": 169,
   "otp-input": 167,
+  "text-effect": 165,
   "stepper": 165,
   "chat": 165,
   "file-upload": 158,
@@ -117,5 +117,5 @@
   "registrydirectory: registry index not found",
   "stacklyui: registry index not found"
  ],
- "generatedAt": "2026-12-01T02:12:44.681Z"
+ "generatedAt": "2026-12-01T02:18:31.209Z"
 }

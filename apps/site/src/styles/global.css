@@ -1,0 +1,262 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./tokens.css";
+
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-raised: var(--bg-raised);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-stage: var(--stage);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-inverse: var(--fg-inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-star: var(--star);
+  --color-dusk-plum: var(--dusk-plum);
+  --color-dusk-amber: var(--dusk-amber);
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
+
+  --radius-tile: 14px;
+  --radius-card: 20px;
+  --radius-stage: 24px;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-hero: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.85, 0.64, 1);
+
+  --shadow-tile: var(--shadow-tile);
+  --shadow-pop: var(--shadow-pop);
+}
+
+:root {
+  --frame-x: 1.5rem;
+  --frame-w: min(100% - var(--frame-x) * 2, 76rem);
+  --header-h: 3.75rem;
+  --hairline: 1px;
+  @media (min-resolution: 2dppx) {
+    --hairline: 0.5px;
+  }
+  @media (min-width: 64rem) {
+    --frame-x: 2.5rem;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  .frame {
+    width: var(--frame-w);
+    margin-inline: auto;
+  }
+
+  /* Thin vertical frame lines at the content edges, fixed to the viewport.
+     Mechanism adapted from HextaUI (.frame-lines), MIT © 2026 Preet Suthar. */
+  .frame-lines {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      width: var(--hairline);
+      background-color: var(--frame-line);
+    }
+    &::before {
+      left: calc((100% - var(--frame-w)) / 2);
+    }
+    &::after {
+      right: calc((100% - var(--frame-w)) / 2);
+    }
+    @media (max-width: 40rem) {
+      display: none;
+    }
+  }
+
+  /* Dusk glow: a wide radial from ink through plum to amber, faded out with a stepped mask.
+     Adapted from HextaUI's .hero-gradient, MIT © 2026 Preet Suthar. */
+  .dusk-glow {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: var(--glow-h, 52rem);
+    background: radial-gradient(
+      in oklab 200% 105% at 50% -6%,
+      var(--dusk-ink) 0%,
+      color-mix(in oklab, var(--dusk-ink) 65%, var(--dusk-plum)) 24%,
+      var(--dusk-plum) 40%,
+      color-mix(in oklab, var(--dusk-plum) 50%, var(--dusk-amber)) 51%,
+      var(--dusk-amber) 60%,
+      color-mix(in oklab, var(--dusk-amber) 70%, var(--bg)) 67%,
+      color-mix(in oklab, var(--dusk-amber) 40%, var(--bg)) 76%,
+      color-mix(in oklab, var(--dusk-amber) 16%, var(--bg)) 86%,
+      color-mix(in oklab, var(--dusk-amber) 4%, var(--bg)) 94%,
+      var(--bg) 100%
+    );
+    mask-image: linear-gradient(#000 0%, #000 62%, rgb(0 0 0 / 0.78) 74%, rgb(0 0 0 / 0.4) 86%, rgb(0 0 0 / 0) 100%);
+  }
+  /* A quieter version for platform pages and the compare stage: colour only at the top edge. */
+  .dusk-wash {
+    pointer-events: none;
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 22rem;
+    background: radial-gradient(
+      in oklab 90% 100% at 50% -30%,
+      color-mix(in oklab, var(--dusk-plum) 55%, transparent) 0%,
+      color-mix(in oklab, var(--dusk-amber) 14%, transparent) 45%,
+      transparent 75%
+    );
+    opacity: 0.75;
+  }
+
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 1px 2px oklch(0 0 0 / 20%), inset 0 0 4px oklch(1 0 0 / 14%), inset 0 1px 1px oklch(1 0 0 / 8%);
+  }
+
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+
+  .hairline {
+    box-shadow: inset 0 0 0 var(--hairline) var(--line);
+  }
+
+  .tile {
+    border-radius: var(--radius-tile);
+    background: var(--surface);
+    box-shadow: var(--shadow-tile);
+  }
+}
+
+/* Hero copy reveal: blur + rise, once. Adapted from HextaUI's hero-reveal, MIT © 2026 Preet Suthar. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(16px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.reveal {
+  animation: reveal 0.9s var(--ease-hero) var(--reveal-delay, 0s) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: fade 0.3s ease both;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+
+/* Tooltip: [data-tip] on any element. CSS only, appears after a short delay. */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 4px;
+  z-index: 60;
+  white-space: nowrap;
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--fg);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  transition: opacity 0.15s ease, translate 0.15s ease;
+}
+[data-tip]:hover::after,
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+  transition-delay: 0.35s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}

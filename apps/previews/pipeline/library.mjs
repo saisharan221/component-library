@@ -107,7 +107,8 @@ export class LibraryProject {
     const pkgAfter = readJson(path.join(this.dir, "package.json"));
     const deps = Object.keys(pkgAfter.dependencies ?? {}).filter((d) => !(d in (pkgBefore.dependencies ?? {})));
     const failed = !res.ok || /Something went wrong|was not found|not found in registry|Unauthorized|403|401/i.test(res.out);
-    return { ok: !failed || created.length > 0, out: res.out.slice(-1500), changed, created, deps, ms: res.ms, timedOut: res.timedOut };
+    const message = res.out.match(/Message:\s*\n?\s*([^\n]+)/)?.[1];
+    return { ok: !failed || created.length > 0, out: message ?? res.out.slice(-1500), changed, created, deps, ms: res.ms, timedOut: res.timedOut };
   }
 
   /** Decide which installed file is the item's own component. */

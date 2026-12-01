@@ -1,0 +1,80 @@
+---
+import "@/styles/global.css";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import CommandMenu from "@/components/islands/CommandMenu.tsx";
+import Toaster from "@/components/islands/Toaster.tsx";
+import ShortlistTray from "@/components/islands/ShortlistTray.tsx";
+import { SITE_NAME, SITE_URL, SITE_TAGLINE } from "../../../../site.config.ts";
+import { jsonLdScript } from "@/lib/seo";
+import { THEME_COLOR } from "@/styles/tokens";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path for the canonical URL; defaults to the current path. Always on SITE_URL. */
+  canonical?: string;
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  /** "site": marketing chrome with frame lines; "platform": calmer browse chrome. */
+  chrome?: "site" | "platform";
+  mainClass?: string;
+}
+const { title, description = SITE_TAGLINE, canonical, ogImage, noindex = false, jsonLd = [], chrome = "platform", mainClass = "" } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME}: ${SITE_TAGLINE}`;
+const path = canonical ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
+const canonicalUrl = new URL(path || "/", SITE_URL).toString();
+const og = new URL(ogImage ?? `/og${path === "/" || !path ? "/index" : path}.png`, SITE_URL).toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title ?? SITE_NAME} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content={THEME_COLOR} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} blog`} href="/blog/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Apply the stored theme before first paint. Dark is the default.
+      try {
+        if (localStorage.getItem("cc:theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch (e) {}
+    </script>
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
+    <slot name="head" />
+  </head>
+  <body class="relative overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">Skip to content</a>
+    {chrome === "site" && <div aria-hidden="true" class="frame-lines" />}
+    <Header />
+    <main id="main" class:list={["relative z-10", mainClass]}>
+      <slot />
+    </main>
+    <Footer />
+    <CommandMenu client:idle />
+    <Toaster client:idle />
+    <ShortlistTray client:idle />
+    <script>
+      // One delegated handler for every [data-copy] button on the page.
+      import { copyText } from "@/lib/store";
+      document.addEventListener("click", (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>("[data-copy]");
+        if (!el) return;
+        copyText(el.dataset.copy ?? "", el.dataset.copyToast || "Copied");
+      });
+    </script>
+  </body>
+</html>

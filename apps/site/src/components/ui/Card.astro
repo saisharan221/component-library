@@ -1,0 +1,7 @@
+---
+import { card } from "@/lib/styles";
+interface Props { href?: string; class?: string; [key: string]: unknown }
+const { href, class: extra, ...rest } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+<Tag class={card(Boolean(href), extra)} href={href} {...rest}><slot /></Tag>

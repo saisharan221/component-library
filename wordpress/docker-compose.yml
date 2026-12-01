@@ -1,0 +1,68 @@
+# Local headless WordPress for the blog (spec 08.1).
+#   pnpm wp:up      start (WordPress on WP_PORT, default 8088 = the port in site.config.ts WP_API_URL)
+#   ./wordpress/setup.sh   install / configure / seed (idempotent)
+#   pnpm wp:down    stop (data stays in the named volumes)
+#
+# Credentials never live here: setup.sh reads them from the repo-root .env and
+# runs wp-cli through the `wpcli` service.
+name: comparecomponents-wp
+
+x-wp-config: &wp-config
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: wordpress-local-only
+  WORDPRESS_DB_NAME: wordpress
+  # Application passwords need HTTPS unless the environment type is "local".
+  WORDPRESS_CONFIG_EXTRA: |
+    define( 'WP_ENVIRONMENT_TYPE', 'local' );
+    define( 'DISALLOW_FILE_EDIT', true );
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress-local-only
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  wordpress:
+    image: wordpress:7-php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${WP_PORT:-8088}:80"
+    environment: *wp-config
+    volumes:
+      - wp_html:/var/www/html
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+
+  # One-shot wp-cli runner: `docker compose -f wordpress/docker-compose.yml run --rm wpcli wp …`
+  wpcli:
+    image: wordpress:cli-php8.3
+    profiles: ["cli"]
+    user: "33:33"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *wp-config
+      HOME: /tmp
+    volumes:
+      - wp_html:/var/www/html
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./seed:/seed:ro
+
+volumes:
+  db_data:
+  wp_html:

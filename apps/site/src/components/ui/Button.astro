@@ -1,0 +1,26 @@
+---
+import { button, iconButton, type ButtonSize, type ButtonVariant } from "@/lib/styles";
+import Icon from "./Icon.astro";
+import type { IconName } from "@/lib/icons";
+interface Props {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  href?: string;
+  icon?: IconName;
+  iconRight?: IconName;
+  iconOnly?: boolean;
+  label?: string;
+  class?: string;
+  external?: boolean;
+  [key: string]: unknown;
+}
+const { variant = "secondary", size = "md", href, icon, iconRight, iconOnly = false, label, class: extra, external, ...rest } = Astro.props;
+const cls = iconOnly ? iconButton(variant, size, extra) : button(variant, size, extra);
+const Tag = href ? "a" : "button";
+const iconSize = size === "lg" ? 18 : 16;
+---
+<Tag class={cls} href={href} type={href ? undefined : "button"} aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined} target={external ? "_blank" : undefined} rel={external ? "noopener" : undefined} {...rest}>
+  {icon && <Icon name={icon} size={iconSize} />}
+  {!iconOnly && <slot />}
+  {iconRight && <Icon name={iconRight} size={iconSize} class="opacity-70" />}
+</Tag>

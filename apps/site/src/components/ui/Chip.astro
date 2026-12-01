@@ -1,0 +1,11 @@
+---
+import { chip, chipCount } from "@/lib/styles";
+import { compact } from "@/lib/catalog";
+interface Props { href?: string; active?: boolean; count?: number; class?: string; [key: string]: unknown }
+const { href, active = false, count, class: extra, ...rest } = Astro.props;
+const Tag = href ? "a" : "button";
+---
+<Tag class={chip(active, extra)} href={href} type={href ? undefined : "button"} aria-current={href && active ? "page" : undefined} aria-pressed={!href ? String(active) : undefined} {...rest}>
+  <slot />
+  {count !== undefined && <span class={chipCount(active)}>{compact(count)}</span>}
+</Tag>

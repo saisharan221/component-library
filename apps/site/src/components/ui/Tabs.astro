@@ -1,0 +1,17 @@
+---
+// Link tabs with counts (21st.dev library page). Each tab is a real URL, so it works without JS.
+import { compact } from "@/lib/catalog";
+import { cx } from "@/lib/cx";
+interface Tab { label: string; href: string; count?: number; active?: boolean }
+interface Props { tabs: Tab[]; class?: string }
+const { tabs, class: extra } = Astro.props;
+---
+<nav class={cx("flex items-center gap-5 border-b border-line", extra)} aria-label="Sections">
+  {tabs.map((t) => (
+    <a href={t.href} aria-current={t.active ? "page" : undefined} class={cx("relative -mb-px flex h-10 items-center gap-1.5 text-sm font-medium transition-colors", t.active ? "text-fg" : "text-fg-muted hover:text-fg")}>
+      {t.label}
+      {t.count !== undefined && <span class="font-mono text-[11px] text-fg-subtle tabular-nums">{compact(t.count)}</span>}
+      {t.active && <span class="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-dusk-plum to-dusk-amber" />}
+    </a>
+  ))}
+</nav>

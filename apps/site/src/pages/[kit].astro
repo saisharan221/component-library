@@ -1,0 +1,52 @@
+---
+// Hidden UI kit reference (noindex). Every shared component in one place, in the current theme.
+import Base from "@/layouts/Base.astro";
+import Button from "@/components/ui/Button.astro";
+import Chip from "@/components/ui/Chip.astro";
+import Card from "@/components/ui/Card.astro";
+import Kbd from "@/components/ui/Kbd.astro";
+import Badge from "@/components/ui/Badge.astro";
+import Disclosure from "@/components/ui/Disclosure.astro";
+import CodeBlock from "@/components/ui/CodeBlock.astro";
+import Tabs from "@/components/ui/Tabs.astro";
+import KitDemo from "@/components/islands/KitDemo.tsx";
+export function getStaticPaths() {
+  return [{ params: { kit: "_kit" } }];
+}
+const sections = ["Buttons", "Chips", "Tabs", "Segmented control and toast", "Cards", "Disclosure", "Code block", "Keys, badges, tooltip"];
+---
+<Base title="UI kit" noindex>
+  <div class="frame space-y-14 py-16">
+    <header class="space-y-2">
+      <p class="label-mono">Internal</p>
+      <h1 class="text-4xl font-semibold">UI kit</h1>
+      <p class="text-sm text-fg-muted">Toggle the theme in the header to check light mode.</p>
+    </header>
+    <section class="space-y-4"><h2 class="label-mono">{sections[0]}</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="primary">Primary</Button><Button>Secondary</Button><Button variant="ghost">Ghost</Button><Button variant="accent">Accent</Button>
+        <Button variant="primary" size="lg" iconRight="arrowRight">Large</Button><Button size="sm" icon="copy">Small</Button>
+        <Button iconOnly icon="star" label="Shortlist" /><Button iconOnly icon="copy" variant="secondary" label="Copy" /><Button disabled>Disabled</Button>
+      </div>
+    </section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[1]}</h2>
+      <div class="flex flex-wrap gap-2"><Chip active count={1240}>All</Chip><Chip count={320}>shadcn registry</Chip><Chip count={48}>npm package</Chip><Chip count={12}>HTML/CSS</Chip></div>
+    </section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[2]}</h2>
+      <Tabs tabs={[{ label: "Components", href: "#", count: 12000, active: true }, { label: "Compare", href: "#", count: 24 }, { label: "About", href: "#" }]} />
+    </section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[3]}</h2><KitDemo client:load /></section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[4]}</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <Card class="p-5"><p class="font-medium">Static card</p><p class="mt-1 text-sm text-fg-muted">One line at most.</p></Card>
+        <Card href="#" class="p-5"><p class="font-medium">Interactive card</p><p class="mt-1 text-sm text-fg-muted">Hover me.</p></Card>
+        <div class="tile p-5"><p class="font-medium">Tile</p><p class="mt-1 text-sm text-fg-muted">14px radius.</p></div>
+      </div>
+    </section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[5]}</h2><Disclosure summary="Details"><p class="text-sm text-fg-muted">Hidden until asked for.</p></Disclosure></section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[6]}</h2><CodeBlock label="Install" code="npx shadcn@latest add @magicui/hyper-text-demo" /></section>
+    <section class="space-y-4"><h2 class="label-mono">{sections[7]}</h2>
+      <div class="flex flex-wrap items-center gap-3"><Kbd>⌘</Kbd><Kbd>K</Kbd><Badge>MIT</Badge><Badge tone="ok">passing</Badge><Badge tone="warn">review</Badge><Badge tone="accent">featured</Badge><span data-tip="A CSS tooltip" tabindex="0" class="text-sm text-fg-muted underline decoration-dotted">Hover for tooltip</span></div>
+    </section>
+  </div>
+</Base>

@@ -1,1 +1,1 @@
-[{"name":"echo-text","type":"registry:component","title":"EchoText","description":"Layered stroke text that follows the pointer for a simple motion trail effect.","dependencies":[],"registryDependencies":["utils"],"categories":[],"fileCount":1,"role":"ui","componentType":"text-effect"}]
+[{"name":"echo-text","type":"registry:component","title":"EchoText","description":"Layered stroke text that follows the pointer for a simple motion trail effect.","dependencies":[],"registryDependencies":["utils"],"categories":[],"fileCount":1,"role":"ui","componentType":"other"}]

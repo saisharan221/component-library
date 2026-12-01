@@ -1,0 +1,25 @@
+---
+import Logo from "./Logo.astro";
+import { GITHUB_REPO } from "../../../../site.config.ts";
+const cols = [
+  { title: "Browse", links: [["Compare", "/compare"], ["Libraries", "/libraries"], ["Blog", "/blog"]] },
+  { title: "How it works", links: [["Methodology", "/about/methodology"], ["Licence policy", "/about/methodology#licences"], ["About", "/about"]] },
+  { title: "Authors", links: [["Opt out or correct", "/about/opt-out"], ["Source on GitHub", `https://github.com/${GITHUB_REPO}`]] },
+];
+---
+<footer class="relative z-10 mt-32 border-t border-line">
+  <div class="frame grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <div class="space-y-3">
+      <Logo />
+      <p class="max-w-64 text-[13px] leading-relaxed text-fg-subtle">Not affiliated with any listed library. Each component is shown in its own styling, with credit and licence.</p>
+    </div>
+    {cols.map((c) => (
+      <div>
+        <h2 class="mb-3 label-mono tracking-[0.04em]">{c.title}</h2>
+        <ul class="space-y-2">
+          {c.links.map(([label, href]) => <li><a href={href} class="text-sm text-fg-muted transition-colors hover:text-fg">{label}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</footer>

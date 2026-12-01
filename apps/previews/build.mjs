@@ -41,7 +41,8 @@ async function processLibrary(lib, phase, gate) {
   const wanted = selectItems(lib, items, { phase, skip: override.skip ?? [] });
   const todo = wanted.filter((it) => !status.items[it.name]);
   status.name = lib.name;
-  if (!todo.length) {
+  const interrupted = Object.values(status.items).some((s) => s.status === "installed");
+  if (!todo.length && !interrupted) {
     status.phases[phase] = { done: true, at: new Date().toISOString(), note: wanted.length ? "nothing new" : "no eligible items" };
     writeStatus(status);
     return status;

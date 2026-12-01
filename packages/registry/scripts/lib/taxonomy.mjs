@@ -50,7 +50,7 @@ const RULES = [
   ["chart", ["chart", "charts", "graph", "sparkline", "heatmap", "area chart", "bar chart", "line chart", "pie chart", "radar"]],
   ["marquee", ["marquee", "ticker", "logo cloud", "infinite scroll", "scroll velocity"]],
   ["loader", ["loader", "spinner", "loading", "skeleton", "progress"]],
-  ["text-effect", ["text effect", "text animation", "typewriter", "typing", "text reveal", "shimmer text", "animated text", "word rotate", "text", "gradient text", "split text", "blur text", "number ticker", "number counter", "animated counter", "scramble", "morphing text", "glitch"]],
+  ["text-effect", ["text effect", "text animation", "typewriter", "typing", "text reveal", "shimmer text", "animated text", "word rotate", "gradient text", "text shimmer", "shiny text", "text morph", "text scramble", "decrypted text", "hyper text", "split text", "blur text", "number ticker", "number counter", "animated counter", "scramble", "morphing text", "glitch"]],
   ["background", ["background", "backgrounds", "bg", "grid pattern", "dot pattern", "aurora", "particles", "beams", "gradient", "noise", "shader", "waves", "meteors", "ripple", "spotlight", "globe", "stars background", "squares"]],
   ["button", ["button", "buttons", "cta", "shiny button", "magnetic button"]],
   ["input", ["input", "text field", "textfield", "search input", "search bar", "password", "email input"]],

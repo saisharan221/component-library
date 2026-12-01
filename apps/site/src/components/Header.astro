@@ -1,0 +1,42 @@
+---
+import Logo from "./Logo.astro";
+import Icon from "./ui/Icon.astro";
+import { kbd } from "@/lib/styles";
+import { cx } from "@/lib/cx";
+import ThemeToggle from "./islands/ThemeToggle.tsx";
+import ShortlistButton from "./islands/ShortlistButton.tsx";
+
+const path = Astro.url.pathname;
+const nav = [
+  { label: "Compare", href: "/compare" },
+  { label: "Libraries", href: "/libraries" },
+  { label: "Blog", href: "/blog" },
+];
+---
+<header class="sticky top-0 z-50 border-b border-line bg-bg/72 backdrop-blur-xl backdrop-saturate-150">
+  <div class="frame flex h-[var(--header-h)] items-center gap-6">
+    <Logo />
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+      {nav.map((n) => {
+        const active = path === n.href || path.startsWith(n.href + "/");
+        return <a href={n.href} aria-current={active ? "page" : undefined} class={cx("rounded-[10px] px-3 py-1.5 text-sm font-medium transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}>{n.label}</a>;
+      })}
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="group mr-1 hidden h-9 w-60 items-center gap-2 rounded-full bg-surface px-3.5 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted sm:flex">
+        <Icon name="search" size={15} />
+        <span>Search</span>
+        <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
+      </button>
+      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="flex size-9 items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg sm:hidden" aria-label="Search"><Icon name="search" size={17} /></button>
+      <ShortlistButton client:idle />
+      <ThemeToggle client:idle />
+      <details class="relative md:hidden">
+        <summary class="flex size-9 cursor-pointer list-none items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={18} /></summary>
+        <div class="absolute right-0 top-11 w-44 rounded-[14px] bg-bg-raised p-1.5 shadow-[var(--shadow-pop)]">
+          {nav.map((n) => <a href={n.href} class="block rounded-[10px] px-3 py-2 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg">{n.label}</a>)}
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

@@ -50,3 +50,6 @@ test-results/
 playwright-report/
 blob-report/
 .astro/
+
+# Adapter scratch (clones, builds)
+apps/previews/.work-adapters/
