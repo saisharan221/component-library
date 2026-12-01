@@ -6,7 +6,7 @@ interface Props { p: Preview; eager?: boolean; showLibrary?: boolean }
 const { p, eager = false, showLibrary = true } = Astro.props;
 ---
 <a href={`/c/${p.id}`} class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
-  <div class="relative m-2 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage">
+  <div class="tone-stage relative m-2 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage" style={p.tone ? `--tone-dark:${p.tone.dark};--tone-light:${p.tone.light}` : undefined}>
     <img src={previewUrl(p.cards.dark)} data-dark={previewUrl(p.cards.dark)} data-light={previewUrl(p.cards.light)} alt={`${p.credit.library} ${p.title}`} loading={eager ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
   </div>
   <div class="flex items-center gap-2 px-4 pt-1 pb-3.5">

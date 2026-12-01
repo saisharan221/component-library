@@ -97,7 +97,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
               </div>
               {l.description && <p class="mt-2 line-clamp-1 text-[13px] leading-[1.3rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
               {previews.length > 0 && (
-                <div class="relative mt-3 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage [[data-layout=list]_&]:hidden">
+                <div class="tone-stage relative mt-3 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage [[data-layout=list]_&]:hidden" style={previews[0].tone ? `--tone-dark:${previews[0].tone.dark};--tone-light:${previews[0].tone.light}` : undefined}>
                   <img src={previewUrl(previews[0].cards.dark)} data-dark={previewUrl(previews[0].cards.dark)} data-light={previewUrl(previews[0].cards.light)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 </div>
               )}

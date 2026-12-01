@@ -432,7 +432,8 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
       <div
         ref={stageRef}
         className={cx("relative overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none", !compact && "mx-2")}
-        style={{ height: stageHeightCss }}
+        // Painted in the preview's own background so the thumbnail and frame blend into the tile.
+        style={{ height: stageHeightCss, backgroundColor: e.tone?.[mode] }}
       >
         {/* The thumbnail stays underneath, so swapping to live never flashes. */}
         <img

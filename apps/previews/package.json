@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "serve": "node serve.mjs"
+    "build": "node build.mjs && node pipeline/cards.mjs && node pipeline/open-thumbs.mjs && node pipeline/tones.mjs",
+    "serve": "node serve.mjs",
+    "build:post": "node pipeline/cards.mjs && node pipeline/open-thumbs.mjs && node pipeline/tones.mjs"
   },
   "dependencies": {
     "playwright": "^1.56.0",

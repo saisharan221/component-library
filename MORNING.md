@@ -152,3 +152,4 @@ e0c394b 01: foundation (workspace, site.config.ts, env, README)
 - 04:54 Blog redirect goes straight to the canonical (no trailing slash, query kept); verified with curl.
 - 04:54 Landing rating stars are now ≥24px targets; phone row shows switch, date and loader.
 - 04:54 Display titles cleaned ("DatePicker 1" → "Date picker", "P date picker 1" → "Date picker", slugs humanised); registry item kept in Details and on the component page.
+- 04:55 Per-item stage tone (pipeline/tones.mjs): every stage, card and component frame is painted in that preview's own background, so no light/dark band where a thumbnail meets its frame. previews:build now runs cards, open-state and tones as post-steps.

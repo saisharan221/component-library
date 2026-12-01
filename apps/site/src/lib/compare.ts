@@ -26,6 +26,7 @@ export function toEntry(p: Preview): CompareEntry {
     height: p.height,
     featured: lib?.featured ?? false,
     autoOpen: p.autoOpen,
+    tone: p.tone,
   };
 }
 

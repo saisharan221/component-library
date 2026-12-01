@@ -261,6 +261,15 @@
   animation-duration: 0.35s;
 }
 
+/* A preview's frame takes the preview's own background (per item, per theme), so cards never show
+   a band where the thumbnail meets the frame. */
+.tone-stage[style*="--tone-dark"] {
+  background-color: var(--tone-dark);
+}
+:root[data-theme="light"] .tone-stage[style*="--tone-light"] {
+  background-color: var(--tone-light);
+}
+
 /* Rail tooltips open to the right instead of above. */
 .rail-tip[data-tip]::after {
   left: calc(100% + 10px);

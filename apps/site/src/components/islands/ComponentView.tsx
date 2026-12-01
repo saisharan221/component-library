@@ -116,7 +116,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
       </div>
 
       <div ref={stageRef} className={cx(tab !== "preview" && "hidden")}>
-        <div className="relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420 }}>
+        <div className="relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420, backgroundColor: e.tone?.[mode] }}>
           <img
             src={`${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`}
             alt=""

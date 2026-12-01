@@ -76,6 +76,8 @@ export interface Preview {
   install: string;
   sourceFile: string;
   credit: Credit;
+  /** The preview's own background in each mode (pipeline/tones.mjs), used to paint its stage. */
+  tone?: { light: string; dark: string };
   /** The registry's own title, kept for Details ("Registry name"). */
   registryTitle?: string | null;
   /** Overlay components captured open (pipeline/open-thumbs.mjs): thumbs and height show the open state. */
@@ -143,6 +145,8 @@ export const previews = () =>
     for (const [lib, m] of Object.entries(manifest.libraries)) {
       const openFile = path.join(path.dirname(MANIFEST), lib, "open.json");
       const open: Record<string, { height: number } | null> = fs.existsSync(openFile) ? JSON.parse(fs.readFileSync(openFile, "utf8")) : {};
+      const toneFile = path.join(path.dirname(MANIFEST), lib, "tones.json");
+      const tones: Record<string, { light: string; dark: string }> = fs.existsSync(toneFile) ? JSON.parse(fs.readFileSync(toneFile, "utf8")) : {};
       for (const [item, raw] of Object.entries(m.items)) {
         const o = open[item];
         const swap = (rel: string, kind: string) => rel.replace(new RegExp(`-(${kind})\\.webp$`), `-open-$1.webp`);
@@ -157,6 +161,7 @@ export const previews = () =>
           // Registries sometimes use the slug as the title; people read words.
           title: displayTitle(p.title, item),
           registryTitle: p.title ?? null,
+          tone: tones[item],
           adapter: m.adapter,
           credit: m.credit,
           cards: { light: p.thumbs.light.replace(/-light\.webp$/, "-card-light.webp"), dark: p.thumbs.dark.replace(/-dark\.webp$/, "-card-dark.webp") },
