@@ -1,7 +1,7 @@
 # Morning report
 
 ## Status (one line)
-Built and verified locally. After the Phase 2 quality push: 637 libraries indexed, 3,622 live previews from 299 libraries, 41 compare pages, 4,356 pages built, 4 blog posts; smoke 12/12, unit 8/8, SEO/link checks pass; Lighthouse accessibility 100 on landing, compare, libraries and component pages. Design critics' best scores ~7.4 (landing), ~7.3 (compare), ~6.6 (platform): improved every phase, still below their 8 bar. Nothing pushed or deployed.
+Built and verified locally. After the Phase 2 quality push: 637 libraries indexed, 3,715 live previews from 329 libraries, 41 compare pages, 4,449 pages built, 4 blog posts; smoke 12/12, unit 8/8, SEO/link checks pass; Lighthouse accessibility 100 on landing, compare, libraries and component pages. Design critics' best scores ~7.4 (landing), ~7.3 (compare), ~6.6 (platform): improved every phase, still below their 8 bar. Nothing pushed or deployed.
 
 ## How to look at it
 ```
@@ -19,12 +19,12 @@ node scripts/check-seo.mjs # sitemap, canonicals, titles, JSON-LD, llms.txt, bro
 | Libraries listed | 637 (583 shadcn registry, 25 source, 10 npm, 5 HTML, 14 listed only); 504 with their own icon |
 | Registries ingested | 575 (7 index failures, in packages/registry/data/summary.json) |
 | Items indexed | 118,988 |
-| Libraries previewed | 299 (287 registry, 8 npm, 4 HTML) |
-| Previews passed / tried | 3,622 / 7,650 (failures are hidden, never shown) |
-| Open-state thumbnails | 147 overlay components (date pickers etc. show the open calendar) |
+| Libraries previewed | 329 (317 registry, 8 npm, 4 HTML) |
+| Previews passed / tried | 3,715 / 8,078 (failures are hidden, never shown) |
+| Open-state thumbnails | 152 overlay components (date pickers etc. show the open calendar) |
 | Median second-preview size | 2 KB gzipped beyond shared code |
 | Compare pages | 41 (date picker: 16 entries across registry, npm and HTML) |
-| Site pages built | 4,356 (3,985 indexable URLs in the sitemap; 0 broken of 157,011 internal links) |
+| Site pages built | 4,449 (4,087 indexable URLs in the sitemap; 0 broken of 160,335 internal links) |
 | Blog posts | 4 (3 seeded with tonight's numbers, 1 published over REST like Videntic) |
 | Licences | 421 OSI, 8 allowlisted (needs review), 194 not stated, 14 other |
 | Lighthouse mobile (perf/a11y/best/SEO) | landing 94/100/96/100, compare 92/100/100/100, libraries 97/100/100/100, component 94/100/100/100 |
@@ -132,6 +132,7 @@ All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 
 
 ## Commits tonight
 ```
+bf48f3f Phase 2 wrap-up: final numbers, screenshots, MORNING.md, blog media freshness
 aa7c412 README: data, previews, overrides and checks
 f537a31 Type pages ordered featured, ranking, name
 cd4448c Components hub: most-searched types first, strongest libraries as samples
@@ -165,7 +166,7 @@ aaf9e08 03.8, 08.1-08.5, 10: npm/html adapters, headless WordPress + loader, wor
 c017436 02: data and index (637 libraries, 575 registries, licences, taxonomy)
 e0c394b 01: foundation (workspace, site.config.ts, env, README)
 537b22a chore: add plan, specs and preview prototype
-(plus this final commit: Phase 2 wrap-up)
+(plus the final Phase 2 data commit)
 ```
 
 ## Phase 2 (quality push)
@@ -184,3 +185,4 @@ e0c394b 01: foundation (workspace, site.config.ts, env, README)
 - 05:28 Durability: unit tests for taxonomy, licence-text classification, preview selection, export picking, display titles, credit headers and text caps (tests/unit, pnpm test:unit, 8/8); licence classifier moved to its own module; validate.yml now runs unit tests and the SEO/link check after the build. Compare index leads with the most-searched types; no 'admin' byline on posts.
 - 06:09 Preview pipeline extended from 150 to 230 libraries (PREVIEW_MAX_LIBRARIES): 2,958 passing previews from 217 libraries (stretch target 2,500 reached); 3,692 pages, 3,261 indexable URLs; component titles stay unique after the 60-character cap.
 - 06:58 Pipeline extended to 330 selected libraries: 3,622 passing previews from 299 libraries; post-steps, compare sets and blog seed numbers refreshed; blog media is cleared at build start so replaced images are never stale; final screenshots and landing-vs-refs retaken; Lighthouse accessibility 100 on all four key pages.
+- 07:11 Final pipeline pass over all remaining previewable libraries (cap 450): 3,715 previews from 329 libraries. Everything regenerated and re-verified: 4,449 pages, SEO/link checks pass, unit 8/8, smoke 12/12, screenshots and landing-vs-refs retaken.
