@@ -176,7 +176,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
           <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
           {openToggle}
           {fullHref && (
-            <a href={fullHref} className={button("ghost", "md", stageTitle ? "" : "ml-auto")}>
+            <a href={fullHref} className={button("ghost", "md", cx("max-sm:hidden", !stageTitle && "ml-auto"))}>
               Full comparison
               <Icon name="arrowRight" size={15} />
             </a>

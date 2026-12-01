@@ -42,7 +42,7 @@ export default function FloatingTiles({ counts }: { counts: Record<string, numbe
         ))}
       </div>
       {/* Phones: three of the live tiles in a row under the actions, so the idea survives at 390px. */}
-      <div className="relative z-10 order-last mt-10 flex justify-center gap-3 md:hidden" aria-label="Live component samples" role="group">
+      <div className="relative z-10 order-last mt-8 flex justify-center gap-3 md:hidden" aria-label="Live component samples" role="group">
         {tiles.filter((t) => ["switch", "date", "loader"].includes(t.id)).map((t) => (
           <Tile key={t.id} tile={{ ...t, size: 104 }} inline bounds={() => null} count={counts[t.href.split("/").pop()!]} />
         ))}
