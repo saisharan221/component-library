@@ -43,7 +43,7 @@ export default function FloatingTiles({ counts }: { counts: Record<string, numbe
       </div>
       {/* Phones: three of the live tiles in a row under the actions, so the idea survives at 390px. */}
       <div className="relative z-10 order-last mt-10 flex justify-center gap-3 md:hidden" aria-label="Live component samples" role="group">
-        {tiles.filter((t) => ["switch", "date", "rating"].includes(t.id)).map((t) => (
+        {tiles.filter((t) => ["switch", "date", "loader"].includes(t.id)).map((t) => (
           <Tile key={t.id} tile={{ ...t, size: 104 }} inline bounds={() => null} count={counts[t.href.split("/").pop()!]} />
         ))}
       </div>
@@ -225,10 +225,10 @@ function RatingDemo({ active }: { active: boolean }) {
   const [r, setR] = useState(3);
   const [hover, setHover] = useState(0);
   return (
-    <div className="flex gap-0.5" role="radiogroup" aria-label="Sample rating" onPointerLeave={() => setHover(0)}>
+    <div className="flex" role="radiogroup" aria-label="Sample rating" onPointerLeave={() => setHover(0)}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <button key={i} type="button" role="radio" aria-checked={r === i} aria-label={`${i} stars`} onPointerEnter={() => setHover(i)} onClick={() => setR(i)} className={`transition-transform duration-200 ${active && (hover || r) >= i ? "scale-110" : ""}`}>
-          <Icon name="star" size={15} filled={(hover || r) >= i} className={(hover || r) >= i ? "text-star" : "text-fg-subtle"} />
+        <button key={i} type="button" role="radio" aria-checked={r === i} aria-label={`${i} stars`} onPointerEnter={() => setHover(i)} onClick={() => setR(i)} className={`flex size-[19px] items-center justify-center transition-transform duration-200 ${active && (hover || r) >= i ? "scale-110" : ""}`}>
+          <Icon name="star" size={14} filled={(hover || r) >= i} className={(hover || r) >= i ? "text-star" : "text-fg-subtle"} />
         </button>
       ))}
     </div>

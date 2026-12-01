@@ -147,3 +147,8 @@ c017436 02: data and index (637 libraries, 575 registries, licences, taxonomy)
 e0c394b 01: foundation (workspace, site.config.ts, env, README)
 537b22a chore: add plan, specs and preview prototype
 ```
+
+## Phase 2 (quality push)
+- 04:54 Blog redirect goes straight to the canonical (no trailing slash, query kept); verified with curl.
+- 04:54 Landing rating stars are now ≥24px targets; phone row shows switch, date and loader.
+- 04:54 Display titles cleaned ("DatePicker 1" → "Date picker", "P date picker 1" → "Date picker", slugs humanised); registry item kept in Details and on the component page.

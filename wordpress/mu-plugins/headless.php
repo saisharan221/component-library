@@ -65,6 +65,11 @@ add_action(
 		if ( '' === $path || '/' !== $path[0] ) {
 			$path = '/' . $path;
 		}
+		// The site uses no trailing slash (Astro trailingSlash: "never"), so redirect straight to the
+		// canonical form instead of a second hop: /blog/post/ -> /blog/post (query kept).
+		$parts = explode( '?', $path, 2 );
+		$clean = '/' === $parts[0] ? '/' : untrailingslashit( $parts[0] );
+		$path  = $clean . ( isset( $parts[1] ) && '' !== $parts[1] ? '?' . $parts[1] : '' );
 		headless_send_noindex();
 		// wp_redirect, not wp_safe_redirect: the target is another host by design.
 		wp_redirect( $site . $path, 301, 'Headless' );

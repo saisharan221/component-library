@@ -76,6 +76,8 @@ export interface Preview {
   install: string;
   sourceFile: string;
   credit: Credit;
+  /** The registry's own title, kept for Details ("Registry name"). */
+  registryTitle?: string | null;
   /** Overlay components captured open (pipeline/open-thumbs.mjs): thumbs and height show the open state. */
   autoOpen?: boolean;
 }
@@ -153,7 +155,8 @@ export const previews = () =>
           lib,
           item,
           // Registries sometimes use the slug as the title; people read words.
-          title: p.title && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(p.title) ? p.title : humanize(item),
+          title: displayTitle(p.title, item),
+          registryTitle: p.title ?? null,
           adapter: m.adapter,
           credit: m.credit,
           cards: { light: p.thumbs.light.replace(/-light\.webp$/, "-card-light.webp"), dark: p.thumbs.dark.replace(/-dark\.webp$/, "-card-dark.webp") },
@@ -185,6 +188,27 @@ export const previewsFor = (lib: string) => previews().filter((p) => p.lib === l
 export const compareSets = () =>
   cached("compare", () => readJson<{ sets: CompareSet[] }>(path.join(DATA, "compare.json"), { sets: [] }).sets.filter((s) => s.entries.every((id) => preview(id))));
 export const compareSet = (type: string) => compareSets().find((s) => s.type === type);
+
+// Type words registries glue together ("DatePicker", "DataTable"); only these are split, so brand
+// names like "TanStack" or "HextaUI" stay intact.
+const GLUED = new Map(
+  ["date picker", "data table", "date range picker", "dropdown menu", "command menu", "file upload", "otp input", "time picker", "color picker", "range slider", "date input", "text effect", "input otp", "multi select", "context menu", "hover card", "toggle group", "radio group", "scroll area", "nav bar", "side bar"].map((w) => [w.replace(/ /g, ""), w]),
+);
+
+/** A readable display name from a registry title or item slug: "DatePicker 1" → "Date picker",
+ *  "P date picker 1" → "Date picker", "date-picker-demo" → "Date picker". */
+export function displayTitle(raw: string | null | undefined, item: string) {
+  let t = raw && !/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(raw) ? raw : humanize(item);
+  t = t.replace(/[A-Za-z]+/g, (w) => GLUED.get(w.toLowerCase()) ?? w);
+  t = t
+    .replace(/^[B-Z]\s+(?=[a-z])/, "") // stray single-letter prefixes ("P date picker")
+    .replace(/[\s_-]+(demo|example|preview)(\s*\d+)?$/i, "")
+    .replace(/\s+\d+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!t) t = humanize(item);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 
 export function humanize(name: string) {
   return name

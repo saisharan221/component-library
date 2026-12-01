@@ -485,6 +485,8 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
             <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
             <dt className="text-fg-subtle">Licence</dt>
             <dd>{e.licence}</dd>
+            <dt className="text-fg-subtle">Registry item</dt>
+            <dd className="break-all font-mono text-[12px]">{e.item}</dd>
             {e.author && (
               <>
                 <dt className="text-fg-subtle">Author</dt>

@@ -23,6 +23,7 @@ const meta: [string, string | null][] = [
   ["Library", e.library],
   ["Author", e.author],
   ["Type", label],
+  ["Registry item", p.item],
   ["Licence", e.licence],
   ["Source", e.adapterLabel],
   ["Packages", e.facts.packages.length ? e.facts.packages.map((x) => `${x}${e.facts.versions[x] ? `@${e.facts.versions[x]}` : ""}`).join(", ") : "None"],
