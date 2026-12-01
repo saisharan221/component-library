@@ -12,7 +12,7 @@ const { p, eager = false, showLibrary = true } = Astro.props;
   <div class="flex items-center gap-2 px-4 pt-1 pb-3.5">
     <div class="min-w-0 flex-1">
       <h3 class="truncate text-[15px] font-medium text-fg">{showLibrary ? p.credit.library : p.title}</h3>
-      <p class="flex gap-x-3 truncate text-[13px] text-fg-subtle"><span class="truncate">{showLibrary ? p.title : typeLabel(p.componentType)}</span>{p.adapter !== "registry" && <span class="shrink-0">{ADAPTER_LABEL[p.adapter]}</span>}</p>
+      <p class="flex gap-x-3 truncate text-[13px] text-fg-subtle">{(showLibrary || p.title.toLowerCase() !== typeLabel(p.componentType).toLowerCase()) && <span class="truncate">{showLibrary ? p.title : typeLabel(p.componentType)}</span>}{p.adapter !== "registry" && <span class="shrink-0">{ADAPTER_LABEL[p.adapter]}</span>}</p>
     </div>
   </div>
 </a>

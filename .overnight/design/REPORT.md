@@ -2,7 +2,22 @@
 
 Three critic personas (senior product designer, front-end developer who uses 21st.dev/devlibraries daily, first-time visitor from X), fresh subagents each round, scoring a 9-line rubric against the team's reference screenshots. Sheets compose our capture (1440 and 390, dark) beside the references. Sheets and captures live next to this file (`<page>-round<N>.png`, `<page>-r<N>-*.png`); critiques in `critique-r<N>-*.md`.
 
-## Scores (average per critic)
+## Phase 2 (rounds 4–6)
+Three more rounds with fresh critics, after reading the round-3 gaps and the reference code/screenshots each time.
+
+| Page | Round 4 | Round 5 | Round 6 |
+|---|---|---|---|
+| Landing | 7.25 / 7.3 / 6.8 | 6.9 / 6.8 / 6.75 | **7.6 / 7.5 / 7.0** |
+| /compare/date-picker | 7.9 / 6.7 / 6.3 | 7.1 / 6.8 / 7.0 | **7.5 / 7.3 / 7.0** |
+| Platform | 6.7 / 5.7 / 5.8 | 6.6 / 6.2 / 6.6 | **6.7 / 6.3 / 6.9** |
+
+Round 6 is the best of all six rounds on every page; none reached 8. The loop stopped after the three extra rounds allowed. Critics began contradicting each other (round 4: remove thumbnails from library cards; rounds 5–6: add them back), a sign the remaining distance is taste variance as much as defects.
+
+**What changed in Phase 2** (in order): open-state thumbnails; per-item stage tones; clean display titles; real library icons (504 of 637, fetched at index time, no generated stand-ins); compare tiles back to 2 columns with a one-row footer (facts line toggles Details, one "Copy install"); secondary settings in one labelled View panel; landing hero shortened so the live stage reaches the first screen; /libraries cards in 21st.dev style with collapsible filters and a sort select; **previews default to each library's light mode on the dark chrome** (the prototype's default; components bring the colour); phone toolbar in one row; accessibility 100 on landing, compare, libraries and component pages.
+
+**Still open after round 6:** the libraries index is text-only (critics split on thumbnails); the component page feels sparse for very small components; the hero tiles don't yet echo "same component, many libraries"; the bordered tile inside the compare card is still read as nested frames by some critics.
+
+## Scores (average per critic, rounds 1–3)
 | Page | Round 1 | Round 2 | Round 3 |
 |---|---|---|---|
 | Landing | 6.0 / 6.6 / 5.75 | 7.0 / 6.6 / 6.4 | 7.1 / 7.4 / 7.3 |

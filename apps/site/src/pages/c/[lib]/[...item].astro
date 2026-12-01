@@ -20,6 +20,10 @@ const lib = library(p.lib);
 const set = compareSet(p.componentType);
 const label = typeLabel(p.componentType);
 const others = previewsFor(p.lib).filter((x) => x.id !== p.id).slice(0, 3);
+// Same type from other libraries: compare-set entries first, then any other library's preview.
+const sameType = [...(set?.entries ?? []).map((id) => previews().find((x) => x.id === id)!), ...previews().filter((x) => x.componentType === p.componentType)]
+  .filter((x, i, a) => x && x.lib !== p.lib && a.findIndex((y) => y?.lib === x.lib) === i)
+  .slice(0, 3);
 const meta: [string, string | null][] = [
   ["Library", e.library],
   ["Author", e.author],
@@ -73,6 +77,15 @@ const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.a
       </dl>
     </section>
 
+    {sameType.length > 0 && p.componentType !== "other" && (
+      <section class="mt-16" aria-labelledby="same-type">
+        <div class="mb-4 flex items-baseline justify-between">
+          <h2 id="same-type" class="text-lg font-semibold tracking-[-0.02em]">Other {label.toLowerCase()}s</h2>
+          {set && <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} class="text-sm text-fg-muted hover:text-fg">Compare all</a>}
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">{sameType.map((o) => <PreviewCard p={o} />)}</div>
+      </section>
+    )}
     {others.length > 0 && (
       <section class="mt-16" aria-labelledby="more">
         <div class="mb-4 flex items-baseline justify-between">

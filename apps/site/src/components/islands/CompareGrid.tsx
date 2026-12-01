@@ -425,7 +425,8 @@ function Tile({ entry: e, index, view, mode, content, own, picked, previewOrigin
 
       <div
         ref={stageRef}
-        className={cx("relative overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none", !compact && "mx-2")}
+        // Page tiles: the stage runs edge to edge inside the card (no frame inside a frame).
+        className={cx("relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none", compact ? "rounded-[var(--radius-tile)]" : "border-y border-line")}
         // Painted in the preview's own background so the thumbnail and frame blend into the tile.
         style={{ height: stageHeightCss, backgroundColor: e.tone?.[mode] }}
       >
