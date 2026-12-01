@@ -1,0 +1,20 @@
+{
+  "name": "@cc/previews-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build-previews": "bun run src/build.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cc/config": "workspace:*",
+    "@cc/core": "workspace:*",
+    "@cc/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@cc/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

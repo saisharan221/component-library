@@ -1,0 +1,7 @@
+{
+  "extends": "@cc/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["bun"]
+  },
+  "include": ["src"]
+}

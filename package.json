@@ -1,8 +1,60 @@
 {
   "name": "component-library",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
-  "description": "Searchable directory and discovery platform for open-source UI components and libraries.",
+  "description": "Searchable directory and live side-by-side comparison platform for open-source UI component libraries.",
   "type": "module",
-  "scripts": {}
+  "packageManager": "bun@1.4.5",
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*",
+      "tools/*"
+    ],
+    "catalog": {
+      "@aws-sdk/client-s3": "^3.1183.0",
+      "@biomejs/biome": "^2.6.9",
+      "@clerk/tanstack-react-start": "^1.7.23",
+      "@cloudflare/vite-plugin": "^1.70.2",
+      "@tailwindcss/vite": "^4.3.5",
+      "@tanstack/react-router": "^1.170.46",
+      "@tanstack/react-start": "^1.170.0",
+      "@types/bun": "^1.4.5",
+      "@types/node": "^22.15.0",
+      "@types/react": "^19.3.3",
+      "@types/react-dom": "^19.3.0",
+      "@vitejs/plugin-react": "^6.3.0",
+      "drizzle-kit": "^0.31.11",
+      "drizzle-orm": "^0.45.4",
+      "postgres": "^4.2.0",
+      "react": "^19.3.1",
+      "react-dom": "^19.3.1",
+      "tailwindcss": "^4.3.5",
+      "turbo": "^2.11.13",
+      "typescript": "^5.9.3",
+      "vite": "^8.4.0",
+      "wrangler": "^4.170.0",
+      "zod": "^4.6.7"
+    }
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "db:generate": "bun --filter @cc/db db:generate",
+    "db:migrate": "bun --filter @cc/db db:migrate",
+    "db:push": "bun --filter @cc/db db:push",
+    "db:studio": "bun --filter @cc/db db:studio",
+    "registry:ingest": "bun --filter @cc/registry-tool ingest",
+    "previews:build": "bun --filter @cc/previews-tool build-previews"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
+  }
 }

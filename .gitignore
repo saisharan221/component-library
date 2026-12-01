@@ -7,20 +7,29 @@ node_modules/
 dist/
 build/
 out/
-.next/
+.output/
 .turbo/
 .vite/
+.tanstack/
+.wrangler/
+
+# Generated route tree (regenerated on dev/build)
+apps/web/src/routeTree.gen.ts
 
 # Environment variables
 .env
 .env.*
 !.env.example
+.dev.vars
+
+# Tool scratch directories
+tools/previews/.work/
+tools/previews/.work-adapters/
+tools/previews/dist/
+.cache/
 
 # Logs
 *.log
-npm-debug.log*
-pnpm-debug.log*
-yarn-debug.log*
 
 # OS & Editors
 .DS_Store
