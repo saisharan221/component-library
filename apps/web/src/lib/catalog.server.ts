@@ -7,14 +7,12 @@ import {
   type Adapter,
   type CompareEntry,
   displayTitle,
-  domainOf,
   humanizeSlug,
   LEAD_TYPES,
   licenceLabel,
   MIN_STAGE,
   type PreviewFacts,
   TYPE_GROUPS,
-  type TypeGroup,
   typeLabel,
 } from "@cc/core";
 import {
@@ -37,7 +35,18 @@ import {
   previews,
   sql,
 } from "@cc/db";
-import { withDb } from "./db.server.ts";
+import type {
+  ExplorerGroup,
+  ExplorerType,
+  FeatureTourData,
+  FeatureTourFact,
+  HeroTile,
+  LandingStats,
+  StripLibrary,
+  SwipePair,
+  SwipeSide,
+} from "../components/landing/types.ts";
+import { isDbConfigured, withDb } from "./db.server.ts";
 import { MAX_SHORTLIST } from "./limits.ts";
 import { encodePathSegment, encodeSplatPath } from "./seo.ts";
 import { site } from "./site.ts";
@@ -671,97 +680,18 @@ export interface ChromeSummary {
   updatedAt: string | null;
 }
 
-export interface LandingLibrary {
-  slug: string;
-  name: string;
-  logo: string | null;
-  previews: number;
-  featured: boolean;
-}
-
-export interface SwipeSide {
-  id: string;
-  library: string;
-  logo: string | null;
-  /** Live preview URL on the preview origin (validated), light mode. */
-  src: string;
-  height: number;
-  tone: string;
-  href: string;
-}
-
-export interface SwipePair {
-  type: string;
-  label: string;
-  count: number;
-  a: SwipeSide;
-  b: SwipeSide;
-}
-
-export interface ExplorerType {
-  type: string;
-  label: string;
-  count: number;
-  libraries: number;
-  picks: PreviewTile[];
-}
-
-export interface ExplorerGroup {
-  group: TypeGroup;
-  items: ExplorerType[];
-}
-
-export interface FactRow {
-  library: string;
-  built: string;
-  files: number;
-  packages: number;
-  kb: number | null;
-}
-
-export interface FeatureTour {
-  viewer: {
-    id: string;
-    library: string;
-    title: string;
-    href: string;
-    light: string;
-    dark: string;
-    phone: string;
-    toneLight: string;
-    toneDark: string;
-    /** width / height of the desktop and phone shots. */
-    ratio: number;
-    phoneRatio: number;
-  } | null;
-  credit: {
-    id: string;
-    library: string;
-    title: string;
-    href: string;
-    author: string | null;
-    licence: string;
-    install: string;
-    /** Domain of the source URL ("ui.shadcn.com"), when known. */
-    source: string | null;
-    sourceFile: string;
-    adapter: Adapter;
-    adapterLabel: string;
-  } | null;
-  facts: FactRow[];
-  shortlist: { id: string; name: string; title: string; logo: string | null }[];
-}
-
+/** Everything the home route renders. Section shapes come from the landing components' own
+ *  prop types, so the loader result passes straight through with no mapping. */
 export interface LandingData {
   dbConfigured: boolean;
-  stats: { libraries: number; items: number; previews: number; compareSets: number };
-  heroTiles: PreviewTile[];
+  stats: LandingStats;
+  heroTiles: HeroTile[];
   stage: { type: string; label: string; totalCount: number; entries: CompareEntry[] } | null;
-  stripLibraries: LandingLibrary[];
-  wallLibraries: LandingLibrary[];
+  stripLibraries: StripLibrary[];
+  wallLibraries: StripLibrary[];
   swipePairs: SwipePair[];
   explorerGroups: ExplorerGroup[];
-  featureTour: FeatureTour;
+  featureTour: FeatureTourData;
 }
 
 export interface CompareHubSet extends CompareSetSummary {
@@ -949,9 +879,15 @@ const EMPTY_CHROME: ChromeSummary = {
   updatedAt: null,
 };
 
-/** Everything the header, rail and footer show, in one connection. */
-export function getChromeSummary(): Promise<ChromeSummary> {
-  return query("getChromeSummary", EMPTY_CHROME, async (db) => {
+const CHROME_TTL_MS = 60_000;
+let chromeCache: { value: ChromeSummary; expiresAt: number } | null = null;
+
+/** Everything the header, rail and footer show, in one connection (short isolate cache). */
+export async function getChromeSummary(): Promise<ChromeSummary> {
+  if (!isDbConfigured()) return EMPTY_CHROME;
+  const now = Date.now();
+  if (chromeCache && now < chromeCache.expiresAt) return chromeCache.value;
+  const value = await query("getChromeSummary", EMPTY_CHROME, async (db) => {
     const [[libCount], [previewTotals], sets, topLibs] = await Promise.all([
       db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
       db
@@ -1006,9 +942,11 @@ export function getChromeSummary(): Promise<ChromeSummary> {
       updatedAt: latest ? new Date(latest).toISOString() : null,
     };
   });
+  if (value !== EMPTY_CHROME) chromeCache = { value, expiresAt: now + CHROME_TTL_MS };
+  return value;
 }
 
-const EMPTY_TOUR: FeatureTour = { viewer: null, credit: null, facts: [], shortlist: [] };
+const EMPTY_TOUR: FeatureTourData = { viewer: null, credit: null, facts: [], shortlist: [] };
 
 const EMPTY_LANDING: LandingData = {
   dbConfigured: false,
@@ -1127,10 +1065,12 @@ export function getLandingData(): Promise<LandingData> {
         heroRows.push(row);
       }
     }
-    const heroTiles = heroRows.slice(0, 40).map((r) => toTile(r, libs));
+    const heroTiles: HeroTile[] = heroRows
+      .slice(0, 40)
+      .map((r) => ({ ...toTile(r, libs), lib: r.lib, item: r.item }));
 
     // Libraries with live previews; marks first, then featured, then most previews.
-    const ranked: LandingLibrary[] = [...libs.values()]
+    const ranked: StripLibrary[] = [...libs.values()]
       .map((l) => ({
         slug: l.slug,
         name: l.name,
@@ -1190,13 +1130,7 @@ export function getLandingData(): Promise<LandingData> {
           const sa = side(a);
           const sb = side(b);
           if (sa && sb) {
-            pair = {
-              type,
-              label: set.label || typeLabel(type),
-              count: set.entryIds.length,
-              a: sa,
-              b: sb,
-            };
+            pair = { type, label: set.label || typeLabel(type), left: sa, right: sb };
           }
         }
       }
@@ -1205,7 +1139,8 @@ export function getLandingData(): Promise<LandingData> {
 
     // Explorer: up to three types per group, most-searched first, each with real previews.
     const explorerGroups: ExplorerGroup[] = TYPE_GROUPS.map((group) => ({
-      group,
+      id: group.id,
+      label: group.label,
       items: group.types
         .flatMap((type): ExplorerType[] => {
           const set = setByType.get(type);
@@ -1234,7 +1169,7 @@ export function getLandingData(): Promise<LandingData> {
     // Feature tour: a real chart for light/dark/phone, the stage's first entry as the worked
     // credit example, measured facts from the stage pool, and stage entries to shortlist.
     const viewerRow = chartFallback.find((r) => r.preview.id === VIEWER_ID) ?? chartFallback[0];
-    let viewer: FeatureTour["viewer"] = null;
+    let viewer: FeatureTourData["viewer"] = null;
     if (viewerRow) {
       const e = toEntry(viewerRow.preview, viewerRow.library);
       if (e.thumbs.light) {
@@ -1248,28 +1183,24 @@ export function getLandingData(): Promise<LandingData> {
           phone: e.thumbs.phone,
           toneLight: e.tone?.light ?? "#ffffff",
           toneDark: e.tone?.dark ?? "#000000",
-          ratio: 800 / Math.max(1, e.height.desktop),
-          phoneRatio: 390 / Math.max(1, e.height.phone),
         };
       }
     }
     const example = stageEntries[0] ?? stagePool[0];
-    const credit: FeatureTour["credit"] = example
+    const credit: FeatureTourData["credit"] = example
       ? {
           id: example.id,
           library: example.library,
           title: example.title,
-          href: example.componentUrl,
           author: example.author,
           licence: example.licence,
           install: example.install,
-          source: example.homepage ? domainOf(example.homepage) : null,
+          sourceUrl: example.homepage,
           sourceFile: example.sourceFile,
           adapter: example.adapter,
-          adapterLabel: example.adapterLabel,
         }
       : null;
-    const facts: FactRow[] = [];
+    const facts: FeatureTourFact[] = [];
     for (const e of stagePool) {
       if (facts.length >= 4) break;
       if (!e.sizeKB || facts.some((f) => f.library === e.library)) continue;
@@ -1406,10 +1337,14 @@ export function listComponentTypes(): Promise<ComponentTypeSummary[]> {
 
 const TYPE_PAGE_LIMIT = 240;
 
-/** One component type: every preview (ranked), sources, primitives and counts. */
-export function getComponentTypePageData(type: string): Promise<ComponentTypePageData | null> {
-  if (!type || type === "other") return Promise.resolve(null);
-  return query("getComponentTypePageData", null, async (db) => {
+/** One component type: every preview (ranked), sources, primitives and counts.
+ *  Propagates database errors rather than swallowing them as `null`, so a DB outage surfaces
+ *  as a 500 error boundary instead of turning valid component pages into 404s. */
+export async function getComponentTypePageData(
+  type: string,
+): Promise<ComponentTypePageData | null> {
+  if (!type || type === "other") return null;
+  const result = await withDb(async (db) => {
     const [entries, [totals], [itemTotal], [set]] = await Promise.all([
       entriesOfType(db, type, TYPE_PAGE_LIMIT),
       db
@@ -1448,4 +1383,5 @@ export function getComponentTypePageData(type: string): Promise<ComponentTypePag
         .map(([name, n]) => ({ name, count: n })),
     };
   });
+  return result ?? null;
 }

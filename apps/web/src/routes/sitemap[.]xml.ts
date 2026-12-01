@@ -3,7 +3,15 @@ import { getSitemapEntries, type SitemapEntry } from "../lib/catalog.server.ts";
 import { canonicalUrl } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 
-const STATIC_PATHS = ["/", "/compare", "/libraries", "/submit"];
+const STATIC_PATHS = [
+  "/",
+  "/compare",
+  "/components",
+  "/libraries",
+  "/about",
+  "/about/methodology",
+  "/submit",
+];
 
 function escapeXml(value: string): string {
   return value

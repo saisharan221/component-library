@@ -1,12 +1,13 @@
 import { groupTypes, LEAD_TYPES, TYPE_GROUPS, typeLabel } from "@cc/core";
-import { chip, chipCount, Icon } from "@cc/ui";
+import { chip } from "@cc/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { fetchCompareSets } from "../../lib/catalog.functions.ts";
+import { TypeCard } from "../../components/TypeCard.tsx";
+import { fetchCompareHub } from "../../lib/catalog.functions.ts";
 import { itemListJsonLd, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
 
 export const Route = createFileRoute("/compare/")({
-  loader: () => fetchCompareSets(),
+  loader: () => fetchCompareHub(),
   head: ({ loaderData }) => {
     const sets = loaderData?.sets ?? [];
     return {
@@ -37,12 +38,14 @@ export const Route = createFileRoute("/compare/")({
   component: CompareIndex,
 });
 
+const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4";
+
 function CompareIndex() {
   const { sets } = Route.useLoaderData();
-  const groups = groupTypes(sets);
-  const lead = LEAD_TYPES.map((type) => sets.find((s) => s.type === type)).filter(
-    (s): s is (typeof sets)[number] => Boolean(s),
-  );
+  const lead = LEAD_TYPES.flatMap((type) => sets.filter((s) => s.type === type));
+  const leadTypes = new Set(lead.map((s) => s.type));
+  const groups = groupTypes(sets.filter((s) => !leadTypes.has(s.type)));
+  const libraryTotal = sets.reduce((max, s) => Math.max(max, s.libraryCount), 0);
 
   return (
     <div className="frame pt-14 pb-10">
@@ -53,6 +56,16 @@ function CompareIndex() {
       <p className="mt-4 max-w-2xl text-lg text-fg-muted">
         One component type, every library, live and side by side.
       </p>
+      {sets.length > 0 && (
+        <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-meta text-fg-subtle">
+          <span>
+            <span className="text-fg tabular-nums">{sets.length}</span> comparisons
+          </span>
+          <span>
+            up to <span className="text-fg tabular-nums">{libraryTotal}</span> libraries each
+          </span>
+        </p>
+      )}
 
       {sets.length === 0 ? (
         <section className="mt-12 space-y-10">
@@ -79,61 +92,57 @@ function CompareIndex() {
           ))}
         </section>
       ) : (
-        <>
+        <div className="mt-14 space-y-24">
           {lead.length > 0 && (
-            <section className="mt-12" aria-labelledby="lead">
-              <h2 id="lead" className="meta-label mb-4">
+            <section aria-labelledby="lead">
+              <h2
+                id="lead"
+                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+              >
                 Most compared
+                <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">
+                  {lead.length}
+                </span>
               </h2>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {lead.map((s) => (
-                  <li key={s.type}>
-                    <Link
-                      to="/compare/$type"
-                      params={{ type: s.type }}
-                      className="group flex h-full flex-col justify-between gap-6 rounded-card bg-surface p-5 shadow-tile transition-colors hover:bg-surface-2"
-                    >
-                      <span className="text-xl font-medium tracking-[-0.03em]">{s.label}</span>
-                      <span className="flex items-center justify-between text-meta text-fg-subtle">
-                        <span className="tabular-nums">{s.libraryCount} libraries</span>
-                        <Icon
-                          name="arrowRight"
-                          size={15}
-                          className="transition-transform group-hover:translate-x-0.5"
-                        />
-                      </span>
-                    </Link>
-                  </li>
+              <div className={GRID}>
+                {lead.map((s, i) => (
+                  <TypeCard
+                    key={s.type}
+                    type={s.type}
+                    label={s.label}
+                    count={s.libraryCount}
+                    tiles={s.tiles}
+                    eager={i < 4}
+                  />
                 ))}
-              </ul>
+              </div>
             </section>
           )}
-          <div className="mt-16 space-y-12">
-            {groups.map(({ group, items }) => (
-              <section key={group.id} aria-labelledby={`group-${group.id}`}>
-                <h2
-                  id={`group-${group.id}`}
-                  className="mb-4 text-xl font-semibold tracking-[-0.025em]"
-                >
-                  {group.label}
-                </h2>
-                <div className="flex flex-wrap gap-2.5">
-                  {items.map((s) => (
-                    <Link
-                      key={s.type}
-                      to="/compare/$type"
-                      params={{ type: s.type }}
-                      className={chip(false)}
-                    >
-                      {s.label}
-                      <span className={chipCount(false)}>{s.libraryCount}</span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        </>
+          {groups.map(({ group, items }) => (
+            <section key={group.id} aria-labelledby={`group-${group.id}`}>
+              <h2
+                id={`group-${group.id}`}
+                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+              >
+                {group.label}
+                <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">
+                  {items.length}
+                </span>
+              </h2>
+              <div className={GRID}>
+                {items.map((s) => (
+                  <TypeCard
+                    key={s.type}
+                    type={s.type}
+                    label={s.label}
+                    count={s.libraryCount}
+                    tiles={s.tiles}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

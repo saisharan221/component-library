@@ -158,9 +158,11 @@ export function initReveal(root: ParentNode): () => void {
   const armed: HTMLElement[] = [];
   const arm = (el: HTMLElement, run: () => void, amount: number) => {
     if (el.dataset.armed !== undefined || el.dataset.shown !== undefined) return;
+    // Register the observer before marking armed so a setup failure never disables the CSS failsafe.
+    const stop = onceInView(el, run, amount);
     el.dataset.armed = "";
     armed.push(el);
-    stops.push(onceInView(el, run, amount));
+    stops.push(stop);
   };
   for (const el of root.querySelectorAll<HTMLElement>("[data-split]")) {
     arm(el, () => split(el), 0.3);

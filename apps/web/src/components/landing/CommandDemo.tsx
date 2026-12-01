@@ -101,14 +101,20 @@ function ripple(list: HTMLElement | null) {
   });
 }
 
-const sleep = (ms: number, signal: AbortSignal) =>
-  new Promise<void>((resolve, reject) => {
-    const t = setTimeout(resolve, ms);
-    signal.addEventListener("abort", () => {
+const sleep = (ms: number, signal: AbortSignal) => {
+  if (signal.aborted) return Promise.reject(new DOMException("aborted", "AbortError"));
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
       clearTimeout(t);
       reject(new DOMException("aborted", "AbortError"));
-    });
+    };
+    const t = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
   });
+};
 
 export function CommandDemo({
   previewCount,
@@ -126,6 +132,7 @@ export function CommandDemo({
   const exampleKey = examples.join("\n");
   const [typed, setTyped] = useState(examples[0] ?? "");
   const [rows, setRows] = useState<Row[]>(SHORTCUTS);
+  const [rowsQuery, setRowsQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
 
@@ -188,22 +195,28 @@ export function CommandDemo({
     const q = query.trim();
     if (!q) {
       setRows(SHORTCUTS);
+      setRowsQuery("");
       setActive(0);
       setLoading(false);
       return;
     }
     const ctrl = new AbortController();
     setLoading(true);
+    setActive(-1);
     const t = setTimeout(() => {
       search(q, ctrl.signal)
         .then((found) => {
           if (ctrl.signal.aborted) return;
           setRows(found);
+          setRowsQuery(q);
           setActive(found.length ? 0 : -1);
           ripple(listRef.current);
         })
         .catch(() => {
-          if (!ctrl.signal.aborted) setRows([]);
+          if (!ctrl.signal.aborted) {
+            setRows([]);
+            setRowsQuery(q);
+          }
         })
         .finally(() => {
           if (!ctrl.signal.aborted) setLoading(false);
@@ -218,8 +231,11 @@ export function CommandDemo({
   const engage = () => {
     if (engaged) return;
     setEngaged(true);
-    setActive(query ? 0 : -1);
-    if (!query) setRows(SHORTCUTS);
+    setActive(query ? -1 : 0);
+    if (!query) {
+      setRows(SHORTCUTS);
+      setRowsQuery("");
+    }
     if (listRef.current) listRef.current.style.opacity = "1";
   };
 
@@ -228,6 +244,7 @@ export function CommandDemo({
     router.navigate({ href: row.url });
   };
 
+  const resultsFresh = !engaged || (!loading && rowsQuery === query.trim());
   const groups = ORDER.map((kind) => ({ kind, hits: rows.filter((r) => r.kind === kind) })).filter(
     (g) => g.hits.length > 0,
   );
@@ -236,7 +253,7 @@ export function CommandDemo({
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      if (!flat.length) return;
+      if (!flat.length || !resultsFresh) return;
       const d = e.key === "ArrowDown" ? 1 : -1;
       const next = (active + d + flat.length) % flat.length;
       setActive(next);
@@ -245,6 +262,7 @@ export function CommandDemo({
         ?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
+      if (!resultsFresh) return;
       open(flat[active] ?? flat[0]);
     } else if (e.key === "Escape") {
       setQuery("");

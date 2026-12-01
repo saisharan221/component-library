@@ -71,8 +71,12 @@ function ComponentTypePage() {
     );
   }
 
+  const activeAdapter =
+    adapter !== "all" && page.adapters.some((a) => a.adapter === adapter) ? adapter : "all";
   const shown =
-    adapter === "all" ? page.entries : page.entries.filter((e) => e.adapter === adapter);
+    activeAdapter === "all"
+      ? page.entries
+      : page.entries.filter((e) => e.adapter === activeAdapter);
   const primitives = page.primitives.slice(0, 4);
 
   return (
@@ -110,23 +114,23 @@ function ComponentTypePage() {
             <legend className="sr-only">Filter by source</legend>
             <button
               type="button"
-              aria-pressed={adapter === "all"}
-              className={chip(adapter === "all")}
+              aria-pressed={activeAdapter === "all"}
+              className={chip(activeAdapter === "all")}
               onClick={() => setAdapter("all")}
             >
               All
-              <span className={chipCount(adapter === "all")}>{page.entries.length}</span>
+              <span className={chipCount(activeAdapter === "all")}>{page.entries.length}</span>
             </button>
             {page.adapters.map((a) => (
               <button
                 key={a.adapter}
                 type="button"
-                aria-pressed={adapter === a.adapter}
-                className={chip(adapter === a.adapter)}
+                aria-pressed={activeAdapter === a.adapter}
+                className={chip(activeAdapter === a.adapter)}
                 onClick={() => setAdapter(a.adapter)}
               >
                 {a.label}
-                <span className={chipCount(adapter === a.adapter)}>{a.count}</span>
+                <span className={chipCount(activeAdapter === a.adapter)}>{a.count}</span>
               </button>
             ))}
           </fieldset>
