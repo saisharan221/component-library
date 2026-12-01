@@ -32,6 +32,8 @@ interface Props {
   /** "stage": the landing page's compact mini-compare (no URL state, filters or shortlist bar). */
   variant?: "page" | "stage";
   fullHref?: string;
+  /** Stage variant: heading shown in the same row as the controls. */
+  stageTitle?: string;
 }
 
 function readUrl() {
@@ -49,7 +51,7 @@ function readUrl() {
 
 const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function CompareGrid({ entries, typeLabel, previewOrigin, variant = "page", fullHref }: Props) {
+export default function CompareGrid({ entries, typeLabel, previewOrigin, variant = "page", fullHref, stageTitle }: Props) {
   const stage = variant === "stage";
   const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: (typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark") as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
   // Switching the site theme switches the previews too.
@@ -173,11 +175,12 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
       }}
     >
       {stage && (
-        <div className="mb-4 flex flex-wrap items-center gap-2">
+        <div className="mb-5 flex flex-wrap items-center gap-2">
+          {stageTitle && <h2 id="stage-title" className="mr-auto w-full text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-[-0.035em] sm:w-auto">{stageTitle}</h2>}
           <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
           {openToggle}
           {fullHref && (
-            <a href={fullHref} className={button("primary", "md", "ml-auto")}>
+            <a href={fullHref} className={button("ghost", "md", stageTitle ? "" : "ml-auto")}>
               Full comparison
               <Icon name="arrowRight" size={15} />
             </a>
@@ -187,11 +190,12 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
       {/* Controls: one row (scrolls sideways on phones), sticky under the header. */}
       {!stage && (
         <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 py-3 backdrop-blur-xl">
-          <div className="flex items-center gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] max-lg:[mask-image:linear-gradient(to_right,#000_85%,transparent)]">
+          <div className="flex flex-wrap items-center gap-2 px-[var(--frame-x)] lg:flex-nowrap">
             <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
             {openToggle}
-            <div className="mx-1 h-5 w-px shrink-0 bg-line" />
-            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Filter by source">
+            <div className="mx-1 hidden h-5 w-px shrink-0 bg-line lg:block" />
+            {/* Phones: the chips get their own scrolling row under the controls. */}
+            <div className="flex items-center gap-1.5 max-lg:order-last max-lg:-mr-[var(--frame-x)] max-lg:w-full max-lg:overflow-x-auto max-lg:pr-[var(--frame-x)] max-lg:[scrollbar-width:none]" role="group" aria-label="Filter by source">
               {FILTERS.filter((f) => f.value === "all" || counts[f.value]).map((f) => (
                 <button key={f.value} type="button" aria-pressed={filter === f.value} className={chip(filter === f.value)} onClick={() => setFilter(f.value)}>
                   {f.label}
@@ -209,9 +213,9 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
                 <Icon name="star" size={16} filled={only || picks.size > 0} className={picks.size ? "text-star" : ""} />
                 <span className="font-mono text-xs tabular-nums">{picks.size}</span>
               </button>
-              <button type="button" className={button("secondary", "md", "ml-1")} onClick={copyLink} data-tip="Link keeps view, mode and picks">
+              <button type="button" className={button("secondary", "md", "ml-1")} onClick={copyLink} data-tip="Link keeps view, mode and picks" aria-label="Copy link">
                 <Icon name="link" size={15} />
-                Copy link
+                <span className="max-sm:hidden">Copy link</span>
               </button>
             </div>
           </div>
@@ -409,6 +413,7 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
       )}
     >
       <header className={cx("flex items-center gap-3", compact ? "px-1 pb-2" : "px-4 pt-3.5 pb-3")}>
+        {e.logo && <img src={e.logo} alt="" width={24} height={24} loading="lazy" className="size-6 shrink-0 rounded-[6px] shadow-[0_0_0_1px_var(--line)]" />}
         <div className="min-w-0 flex-1">
           <a href={e.libraryUrl} className="block truncate py-0.5 text-[15px] leading-6 font-semibold tracking-[-0.01em] text-fg hover:underline">{e.library}</a>
           {!compact && (
@@ -467,15 +472,15 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
       </div>
 
       {!compact && <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-fg-muted">
-          {parts.map((p, i) => (
-            <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
-          ))}
-        </p>
+        {/* The facts line is the Details toggle: one tier instead of two. */}
         <details className="group text-[13px]">
-          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 font-medium text-fg-subtle hover:text-fg-muted [&::-webkit-details-marker]:hidden">
-            <Icon name="chevronRight" size={13} className="transition-transform group-open:rotate-90" />
-            Details
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-[8px] text-fg-muted hover:text-fg [&::-webkit-details-marker]:hidden" data-tip="Details">
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
+              {parts.map((p, i) => (
+                <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
+              ))}
+            </span>
+            <Icon name="chevronDown" size={15} className="shrink-0 text-fg-subtle transition-transform group-open:rotate-180" />
           </summary>
           <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-fg-muted">
             <dt className="text-fg-subtle">Engine</dt>
@@ -508,11 +513,9 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
           </dl>
         </details>
         <div className="mt-auto flex items-center gap-1.5">
-          <code className="min-w-0 flex-1 truncate rounded-[10px] bg-stage px-3 py-2 font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]" title={e.install}>
-            {e.install}
-          </code>
-          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy install command" data-tip="Copy install" data-copy={e.install} data-copy-toast="Install command copied">
-            <Icon name="terminal" size={15} />
+          <button type="button" className="group/install flex h-9 min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-stage px-3 text-left font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:text-fg hover:shadow-[inset_0_0_0_1px_var(--line-strong)]" aria-label={`Copy install command: ${e.install}`} data-copy={e.install} data-copy-toast="Install command copied">
+            <span className="min-w-0 flex-1 truncate">{e.install}</span>
+            <Icon name="copy" size={14} className="shrink-0 text-fg-subtle group-hover/install:text-fg" />
           </button>
           <button type="button" className={iconButton("secondary", "md")} aria-label="Copy code with credit" data-tip="Copy code" onClick={copyCode} disabled={copying}>
             <Icon name="code" size={15} />

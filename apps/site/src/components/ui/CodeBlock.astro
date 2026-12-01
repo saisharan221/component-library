@@ -6,7 +6,7 @@ const { code, label, class: extra = "", copyLabel = "Copied", maxHeight } = Astr
 ---
 <div class={`relative overflow-hidden rounded-[var(--radius-tile)] bg-stage shadow-[inset_0_0_0_1px_var(--line)] ${extra}`}>
   {label && <div class="flex h-9 items-center border-b border-line px-3.5 label-mono">{label}</div>}
-  <pre class="overflow-auto p-3.5 pr-12 font-mono text-[12.5px] leading-relaxed break-all whitespace-pre-wrap text-fg" style={maxHeight ? `max-height:${maxHeight}` : undefined}><code>{code}</code></pre>
+  <pre class="overflow-auto p-3.5 pr-12 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap text-fg" style={maxHeight ? `max-height:${maxHeight}` : undefined}><code>{code}</code></pre>
   <button type="button" class={iconButton("ghost", "sm", `absolute right-1.5 ${label ? "top-[2.6rem]" : "top-1.5"}`)} data-copy={code} data-copy-toast={copyLabel} aria-label="Copy">
     <Icon name="copy" size={15} />
   </button>

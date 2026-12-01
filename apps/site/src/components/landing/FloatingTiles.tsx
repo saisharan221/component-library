@@ -31,8 +31,8 @@ export default function FloatingTiles({ counts }: { counts: Record<string, numbe
     { id: "date", label: "Date picker", href: "/compare/date-picker", x: 86, y: 19, size: 168, delay: 0.12, Demo: DateDemo },
     { id: "loader", label: "Loader", href: "/components/loader", x: 7, y: 60, size: 140, delay: 0.2, Demo: LoaderDemo },
     { id: "button", label: "Button", href: "/compare/button", x: 92, y: 58, size: 148, delay: 0.28, Demo: ButtonDemo },
-    { id: "slider", label: "Slider", href: "/components/slider", x: 21, y: 88, size: 156, delay: 0.36, Demo: SliderDemo },
-    { id: "rating", label: "Rating", href: "/components/rating", x: 79, y: 89, size: 148, delay: 0.44, Demo: RatingDemo },
+    { id: "slider", label: "Slider", href: "/components/slider", x: 15, y: 80, size: 148, delay: 0.36, Demo: SliderDemo },
+    { id: "rating", label: "Rating", href: "/components/rating", x: 84, y: 80, size: 140, delay: 0.44, Demo: RatingDemo },
   ];
   return (
     <>

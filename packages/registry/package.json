@@ -7,6 +7,10 @@
   },
   "scripts": {
     "ingest": "node scripts/ingest.mjs",
-    "compare": "node scripts/compare.mjs"
+    "compare": "node scripts/compare.mjs",
+    "logos": "node scripts/logos.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
   }
 }

@@ -3,6 +3,7 @@
 // every library is server-rendered so crawlers see the full list, and a small script filters in place.
 import Base from "@/layouts/Base.astro";
 import Icon from "@/components/ui/Icon.astro";
+import LibraryMark from "@/components/LibraryMark.astro";
 import { ADAPTER_LABEL, compact, domainOf, libraries, licenceLabel, previewUrl, previewsFor } from "@/lib/catalog";
 import { absolute, breadcrumbs } from "@/lib/seo";
 import { input, segment, segmented } from "@/lib/styles";
@@ -45,13 +46,13 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
       </div>
       <p class="mt-6 mb-1.5 label-mono">Sort</p>
       <div class="flex flex-col" role="radiogroup" aria-label="Sort">
-        {sorts.map(([v, label], i) => <button type="button" role="radio" data-sort={v} aria-checked={i === 0 ? "true" : "false"} class="flex h-8 items-center rounded-[10px] px-2.5 text-left text-[13px] text-fg-muted transition-colors hover:bg-surface hover:text-fg aria-checked:bg-surface-2 aria-checked:text-fg">{label}</button>)}
+        {sorts.map(([v, label], i) => <button type="button" role="radio" data-sort={v} aria-checked={i === 0 ? "true" : "false"} class="flex h-8 items-center rounded-[10px] px-2.5 text-left text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg aria-checked:bg-surface-2 aria-checked:text-fg">{label}</button>)}
       </div>
       {groups.filter((g) => g.options.length).map((g) => (
         <fieldset class="mt-6">
           <legend class="mb-1.5 label-mono">{g.title}</legend>
           {g.options.map(([value, label, n]) => (
-            <label class="flex h-8 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:text-fg">
+            <label class="flex h-8 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:text-fg">
               <input type="checkbox" data-filter={g.key} value={value} class="size-3.5 rounded accent-[var(--accent)]" />
               <span class="flex-1 truncate">{label}</span>
               <span class="font-mono text-[11px] text-fg-subtle tabular-nums">{compact(n)}</span>
@@ -90,6 +91,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
           >
             <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-4 [[data-layout=list]_&]:py-3">
               <div class="flex min-w-0 items-center gap-3 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
+                <LibraryMark slug={l.slug} size={36} />
                 <div class="min-w-0">
                   <h2 class="truncate text-[15px] font-semibold tracking-[-0.01em]">{l.name}</h2>
                   <p class="truncate text-xs text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>

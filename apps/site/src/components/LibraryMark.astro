@@ -1,0 +1,8 @@
+---
+// A library's own icon (no generated stand-ins): shown only when one was found.
+import { logoUrl } from "@/lib/catalog";
+interface Props { slug: string; size?: number; class?: string }
+const { slug, size = 28, class: extra = "" } = Astro.props;
+const src = logoUrl(slug);
+---
+{src && <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" class={`shrink-0 rounded-[22%] shadow-[0_0_0_1px_var(--line)] ${extra}`} style={`width:${size}px;height:${size}px`} />}

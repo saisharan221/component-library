@@ -7,15 +7,10 @@ import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
 interface Props { entries: CompareEntry[]; total: number }
 const { entries, total } = Astro.props;
 ---
-<section class="relative px-[var(--frame-x)] pb-10 md:pb-16" aria-labelledby="stage-title">
+<section class="relative px-[var(--frame-x)] pt-6 pb-10 md:pt-10 md:pb-16" aria-labelledby="stage-title">
   <div class="stage-card frame relative">
-    <div class="relative z-10 mb-5 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 id="stage-title" class="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.035em]">Same component. Different libraries.</h2>
-      </div>
-    </div>
     <div class="relative z-10">
-      <CompareGrid client:visible entries={entries} typeLabel="Date picker" previewOrigin={PREVIEW_ORIGIN} variant="stage" fullHref="/compare/date-picker" />
+      <CompareGrid client:visible entries={entries} typeLabel="Date picker" previewOrigin={PREVIEW_ORIGIN} variant="stage" fullHref="/compare/date-picker" stageTitle="Same component. Different libraries." />
     </div>
   </div>
 </section>

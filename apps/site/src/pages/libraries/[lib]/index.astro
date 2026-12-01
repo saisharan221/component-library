@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button.astro";
 import Badge from "@/components/ui/Badge.astro";
 import CodeBlock from "@/components/ui/CodeBlock.astro";
 import Icon from "@/components/ui/Icon.astro";
+import LibraryMark from "@/components/LibraryMark.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
 import { ADAPTER_LABEL, compact, compareSets, domainOf, libraries, licenceLabel, previewsFor, typeLabel, type Library } from "@/lib/catalog";
 import { absolute, breadcrumbs } from "@/lib/seo";
@@ -58,6 +59,7 @@ const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : 
         <a href="/libraries" class="hover:text-fg-muted">Libraries</a><span aria-hidden="true">/</span><span class="text-fg-muted">{l.name}</span>
       </nav>
       <div class="flex flex-col gap-6 md:flex-row md:items-start">
+        <LibraryMark slug={l.slug} size={56} class="md:mt-1" />
         <div class="min-w-0 flex-1">
           <h1 class="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{l.name}</h1>
           {l.description && <p class="mt-2 max-w-2xl text-[15px] text-fg-muted">{l.description}</p>}
@@ -130,8 +132,8 @@ const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : 
 
     <aside class="space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
       {setup.map((s) => <CodeBlock label={s.label} code={s.code} />)}
-      <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-[13px]">
-        {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="text-fg-muted">{v}</dd></>))}
+      <dl class="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-2.5 text-sm">
+        {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="text-fg">{v}</dd></>))}
       </dl>
       {l.licenceEvidence && <a href={l.licenceEvidence} class="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg-muted">Licence source <Icon name="arrowUpRight" size={12} /></a>}
     </aside>

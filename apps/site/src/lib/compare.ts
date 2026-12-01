@@ -1,4 +1,4 @@
-import { ADAPTER_LABEL, library, licenceLabel, type Preview } from "./catalog";
+import { ADAPTER_LABEL, library, licenceLabel, logoUrl, type Preview } from "./catalog";
 import type { CompareEntry } from "./compare-types";
 import { plural } from "./compare-types";
 
@@ -27,6 +27,7 @@ export function toEntry(p: Preview): CompareEntry {
     featured: lib?.featured ?? false,
     autoOpen: p.autoOpen,
     tone: p.tone,
+    logo: logoUrl(p.lib),
   };
 }
 

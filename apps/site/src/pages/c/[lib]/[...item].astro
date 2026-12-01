@@ -4,6 +4,7 @@ import ComponentView from "@/components/islands/ComponentView.tsx";
 import ComponentActions from "@/components/islands/ComponentActions.tsx";
 import PreviewCard from "@/components/PreviewCard.astro";
 import Icon from "@/components/ui/Icon.astro";
+import LibraryMark from "@/components/LibraryMark.astro";
 import { ADAPTER_LABEL, compareSet, library, previews, previewsFor, typeLabel, uniqueTitle } from "@/lib/catalog";
 import { toEntry } from "@/lib/compare";
 import { factsLine } from "@/lib/compare-types";
@@ -45,7 +46,7 @@ const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.a
     <div class="grid gap-8 lg:grid-cols-[17rem_1fr] xl:grid-cols-[18rem_1fr]">
       <div class="space-y-6 lg:pt-2">
         <div>
-          <a href={e.libraryUrl} class="text-sm font-medium text-fg-muted hover:text-fg">{e.library}</a>
+          <a href={e.libraryUrl} class="inline-flex items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg"><LibraryMark slug={p.lib} size={22} />{e.library}</a>
           <h1 class="mt-1 text-4xl leading-tight font-semibold tracking-[-0.04em]">{e.title}</h1>
           <p class="mt-2 flex gap-x-3 text-sm text-fg-subtle"><span>{label}</span><span>{ADAPTER_LABEL[e.adapter]}</span></p>
         </div>
@@ -67,8 +68,8 @@ const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.a
         <p class="max-w-2xl text-[14px] leading-relaxed text-fg-muted">{p.description ?? `${e.title} is a ${label.toLowerCase()} from ${e.library}.`} Rendered from {e.library}'s own source in its default styling. Copied code keeps a header with the library, author, licence and source.</p>
         {lib?.homepage && <a href={lib.homepage} class="mt-4 inline-flex items-center gap-1 text-sm text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">{e.library} documentation <Icon name="arrowUpRight" size={13} /></a>}
       </div>
-      <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-[13px]">
-        {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="break-words text-fg-muted">{v}</dd></>))}
+      <dl class="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-2.5 text-sm">
+        {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="break-words text-fg">{v}</dd></>))}
       </dl>
     </section>
 

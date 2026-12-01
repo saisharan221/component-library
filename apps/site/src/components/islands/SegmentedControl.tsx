@@ -17,7 +17,7 @@ export function SegmentedControl<T extends string>({ value, options, onChange, l
       {options.map((o) => (
         <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)} className={segment(o.value === value)}>
           {o.icon && <Icon name={o.icon} size={14} />}
-          {o.label}
+          <span className="max-sm:sr-only">{o.label}</span>
         </button>
       ))}
     </div>

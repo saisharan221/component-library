@@ -75,7 +75,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
 
   const logical = VIEW_WIDTH[view];
   const scale = width ? Math.min(1, (width - 32) / logical) : 1;
-  const stageHeight = Math.round(Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE + 120, height + 32)) * scale);
+  const stageHeight = Math.round(Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE + 60, height + 96)) * scale);
   const src = `${previewOrigin}/${e.path}?mode=${mode}${nonce ? `&r=${nonce}` : ""}`;
   // Small components sit in the middle of the stage instead of hugging the top.
   const top = Math.max(16, Math.round((stageHeight - height * scale) / 2));

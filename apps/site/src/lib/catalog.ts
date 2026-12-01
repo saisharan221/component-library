@@ -115,6 +115,12 @@ function cached<T>(key: string, load: () => T): T {
 const readJson = <T>(file: string, fallback: T): T => (fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : fallback);
 
 export const libraries = () => cached("libraries", () => readJson<Library[]>(path.join(DATA, "libraries.json"), []));
+/** Absolute path of a library's mark, if one was found at index time. */
+export const logoFile = (slug: string) => {
+  const file = path.join(DATA, "logos", `${slug}.png`);
+  return cached(`logo:${slug}`, () => (fs.existsSync(file) ? file : null));
+};
+export const logoUrl = (slug: string) => (logoFile(slug) ? `/logos/${slug}.png` : null);
 export const library = (slug: string) => cached("libraryIndex", () => new Map(libraries().map((l) => [l.slug, l]))).get(slug);
 
 export const typeLabel = (type: string) =>

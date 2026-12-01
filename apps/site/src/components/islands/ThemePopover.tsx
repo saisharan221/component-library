@@ -2,7 +2,7 @@
 // Sends shadcn CSS variables to each preview as ?theme=<base64url JSON>; the preview's head script
 // applies them before paint (apps/previews/pipeline/runtime/head.html).
 import { useEffect, useRef, useState } from "react";
-import { button, segment, segmented } from "@/lib/styles";
+import { iconButton, segment, segmented } from "@/lib/styles";
 import { Icon } from "./Icon";
 
 export interface PreviewTheme {
@@ -87,9 +87,8 @@ export default function ThemePopover({ value, onChange }: { value: PreviewTheme 
 
   return (
     <div ref={ref} className="relative">
-      <button type="button" className={button(value ? "accent" : "ghost", "md")} aria-pressed={Boolean(value)} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="sparkle" size={15} />
-        My theme
+      <button type="button" className={iconButton(value ? "accent" : "ghost", "md")} aria-pressed={Boolean(value)} aria-expanded={open} aria-label="Try in my theme" data-tip="Try in my theme" onClick={() => setOpen(!open)}>
+        <Icon name="sparkle" size={16} />
       </button>
       {open && (
         <div role="dialog" aria-label="Try in my theme" className="absolute right-0 top-11 z-40 w-[300px] rounded-[16px] bg-bg-raised p-4 shadow-[var(--shadow-pop)] animate-[pop-in_0.18s_var(--ease-out)]">
