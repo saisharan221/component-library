@@ -3,7 +3,7 @@
 **Purpose:** prove what works, show it, and hand over clearly.
 
 ## Tasks
-- [ ] 11.1 **Playwright smoke suite** (`tests/smoke.spec.ts`, `pnpm test:smoke`):
+- [x] 11.1 **Playwright smoke suite** (`tests/smoke.spec.ts`, `pnpm test:smoke`):
   - landing renders; hero "Open all" opens at least 3 pickers
   - `/compare/date-picker`: Desktop/Phone, dark mode, filter chips, shortlist URL round-trip, at most 4 live iframes
   - `/libraries` filters
@@ -11,9 +11,9 @@
   - ⌘K finds "date picker"
   - `/blog` and a post
   - 404
-- [ ] 11.2 **Link check** over the built site (no broken internal links). Keyboard pass on a compare page (tab order, focus visible, Esc closes).
+- [x] 11.2 **Link check** over the built site (no broken internal links). Keyboard pass on a compare page (tab order, focus visible, Esc closes).
 - [ ] 11.3 **Screenshots** in light and dark, at 1440 desktop and 390 phone, into `.overnight/screens/`: landing, `/compare`, `/compare/date-picker`, one visual compare page, `/libraries`, Aceternity's library page, a component page, `/blog`, a post.
-- [ ] 11.4 Link Part 12's `.overnight/design/REPORT.md` (the design review loop against the inspiration) in `MORNING.md`. Don't redo it here.
+- [x] 11.4 Link Part 12's `.overnight/design/REPORT.md` (the design review loop against the inspiration) in `MORNING.md`. Don't redo it here.
 - [ ] 11.5 **Finalise `MORNING.md`.**
 
 ## `MORNING.md` structure

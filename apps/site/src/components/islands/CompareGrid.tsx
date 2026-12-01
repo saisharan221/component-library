@@ -339,6 +339,8 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
     const onMessage = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow || event.data?.type !== "cmp:ready") return;
       setReady(true);
+      // The thumbnail showed this overlay open, so the live preview opens to match.
+      if (e.autoOpen && view === "desktop") pendingOpen.current = true;
       if (pendingOpen.current) {
         pendingOpen.current = false;
         setTimeout(() => frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, previewOrigin), 120);
@@ -346,7 +348,7 @@ function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, theme
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [previewOrigin]);
+  }, [previewOrigin, view, e.autoOpen]);
 
   const logical = VIEW_WIDTH[view];
   const scale = width ? Math.min(1, width / logical) : 1;

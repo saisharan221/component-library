@@ -22,6 +22,8 @@ export interface CompareEntry {
   thumbs: { light: string; dark: string; phone: string };
   height: { desktop: number; phone: number };
   featured: boolean;
+  /** Thumbnail shows the open state; the live preview opens itself to match (desktop view). */
+  autoOpen?: boolean;
 }
 
 export const VIEW_WIDTH = { desktop: 768, phone: 390 } as const;

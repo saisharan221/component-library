@@ -31,6 +31,9 @@ pnpm wp:up                 # :8088 (WordPress)
 03:46 06.1–06.4: landing (8 section components, floating live tiles from Libraries.dev's mechanism, compare stage reusing the compare island, real numbers)
 03:46 09.1–09.7: canonicals, capped titles/descriptions, JSON-LD (WebSite, BreadcrumbList, ItemList, SoftwareSourceCode, CollectionPage, BlogPosting, FAQPage), sitemap from built HTML (1,420 indexable URLs, noindex excluded), robots.txt with AI crawlers, llms.txt + llms-full.txt, OG images (satori), IndexNow script. scripts/check-seo.mjs passes (also 0 broken internal links of 63,966).
 03:59 12.1–12.5: design review loop, 3 rounds × 3 critics on landing, compare and platform pages. Scores rose every round (landing 6.1→7.3, compare 4.6→6.5, platform 4.6→6.4); none reached the 8 bar. Report: .overnight/design/REPORT.md. keenan-ui lessons appended to the skill inbox (CC-01…CC-06).
+04:15 05.7: design review done through Part 12 (3 rounds).
+04:15 after Part 12: open-state thumbnails for 108 overlay previews (date pickers show the open calendar); compare tiles open themselves when live.
+04:15 11.1–11.2: smoke suite 12/12 pass (landing, compare, libraries, library + component with credit header, ⌘K, blog, 404); link check 0 broken of 86,727 internal links; keyboard: arrows move between tiles, Enter goes live, Esc closes all.
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).
@@ -46,6 +49,8 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Sitemap is generated from the built HTML** (apps/site/integrations/sitemap.mjs), not @astrojs/sitemap: a page is listed only if it has no noindex, under its canonical, so sitemap, canonicals and thin-content guards can't disagree.
 - **Component page titles are made unique** (adds the type, then a short item tail, only when needed): Uiverse and Flowbite reuse titles like 'Button by X' across items.
 - **IndexNow ported as scripts/notify-indexnow.mjs** (Videntic's canonical/indexable/sitemap checks + changed-only submission); deploy-site.yml now calls it.
+- **Open-state thumbnails** for overlay types are captured from the already-built previews through a wrapper page that sends the existing cmp:open message, so no rebuild was needed.
+- **Component route is /c/[lib]/[...item]** because some registries use slashes in item names.
 
 ## Not done and why
 

@@ -27,8 +27,11 @@ Three critic personas (senior product designer, front-end developer who uses 21s
 - Compare: "Open all" is the primary button, "Copy link" secondary, 3 columns at wide desktop, phone toolbar edge fade, stronger header glow.
 - Platform: content-cropped card thumbnails regenerated tighter (2,916), one large thumbnail per library card, 13px+ meta, bigger component title, wrapped setup code, library name first on component cards.
 
+## After the loop
+- **Gap 1 addressed:** overlay components (date pickers, comboboxes, selects, menus, popovers, command menus) now have open-state thumbnails captured by `apps/previews/pipeline/open-thumbs.mjs` (108 items), and their live previews open themselves on the compare page (desktop view) so thumbnail and live state match. See `.overnight/shots/compare-open.png`. Not re-scored by critics.
+
 ## Remaining gaps (round 3, agreed by 2–3 critics)
-1. **Previews stay closed or small in their frames.** Date pickers show only their trigger until "Open all"; a compare page should show the component's open state. Suggested fix: per-type "open" thumbnails captured by the quality gate after `cmp:open`, and an `autoOpen` preview param.
+1. ~~**Previews stay closed or small in their frames.**~~ (addressed after the loop for overlay types, see above) Date pickers show only their trigger until "Open all"; a compare page should show the component's open state. Suggested fix: per-type "open" thumbnails captured by the quality gate after `cmp:open`, and an `autoOpen` preview param.
 2. **Thumbnail stages vary** between bright white and near-black. Suggested fix: per-item stage tone chosen from the thumbnail's background, or light thumbnails for dark-on-dark items.
 3. **Small, dim meta text** in the libraries sidebar and on cards (critics read it at sheet scale, but it is 13px grey on dark).
 4. **First screen** should show a legible comparison, not the stage toolbar; the hero tiles carry no library identity until hover.

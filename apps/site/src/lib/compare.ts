@@ -25,6 +25,7 @@ export function toEntry(p: Preview): CompareEntry {
     thumbs: p.thumbs,
     height: p.height,
     featured: lib?.featured ?? false,
+    autoOpen: p.autoOpen,
   };
 }
 

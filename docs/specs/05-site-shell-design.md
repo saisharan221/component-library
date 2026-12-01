@@ -78,7 +78,7 @@ Code lives in `~/Videntic/component-library-refs/` and screenshots in `~/Videnti
 - [ ] 05.4 **Search (⌘K):** a build-time index (Pagefind or MiniSearch) over libraries, components and compare types. Keyboard-first, grouped results, and recent searches in `localStorage`.
 - [x] 05.5 **Global shortlist:** `localStorage`, no account. A floating tray "Shortlist (n)" opens `/shortlist?items=lib/item,…`, which shows the chosen previews side by side, has "Copy link" and "Copy all install commands", and lets you remove items.
 - [x] 05.6 **Static pages:** `/about`, `/about/methodology` (inclusion rules, how previews are built, measured facts, ordering, licence policy), `/about/opt-out` (mailto placeholder), and a 404.
-- [ ] 05.7 **Design review** after Parts 04, 06 and 07 exist: screenshot the key pages, run the `keenan-ui` or `impeccable` skill if available, and fix the top 5 issues.
+- [x] 05.7 **Design review** after Parts 04, 06 and 07 exist: screenshot the key pages, run the `keenan-ui` or `impeccable` skill if available, and fix the top 5 issues.
 
 ## Acceptance
 - `pnpm --filter site build` succeeds. `/_kit` shows every component in light and dark.

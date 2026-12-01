@@ -76,6 +76,8 @@ export interface Preview {
   install: string;
   sourceFile: string;
   credit: Credit;
+  /** Overlay components captured open (pipeline/open-thumbs.mjs): thumbs and height show the open state. */
+  autoOpen?: boolean;
 }
 
 export interface Credit {
@@ -137,7 +139,14 @@ export const previews = () =>
     const manifest = readJson<{ libraries: Record<string, ManifestLib> }>(MANIFEST, { libraries: {} });
     const out: Preview[] = [];
     for (const [lib, m] of Object.entries(manifest.libraries)) {
-      for (const [item, p] of Object.entries(m.items)) {
+      const openFile = path.join(path.dirname(MANIFEST), lib, "open.json");
+      const open: Record<string, { height: number } | null> = fs.existsSync(openFile) ? JSON.parse(fs.readFileSync(openFile, "utf8")) : {};
+      for (const [item, raw] of Object.entries(m.items)) {
+        const o = open[item];
+        const swap = (rel: string, kind: string) => rel.replace(new RegExp(`-(${kind})\\.webp$`), `-open-$1.webp`);
+        const p = o
+          ? { ...raw, thumbs: { ...raw.thumbs, light: swap(raw.thumbs.light, "light"), dark: swap(raw.thumbs.dark, "dark") }, height: { ...raw.height, desktop: o.height } }
+          : raw;
         out.push({
           ...p,
           id: `${lib}/${item}`,
@@ -148,6 +157,7 @@ export const previews = () =>
           adapter: m.adapter,
           credit: m.credit,
           cards: { light: p.thumbs.light.replace(/-light\.webp$/, "-card-light.webp"), dark: p.thumbs.dark.replace(/-dark\.webp$/, "-card-dark.webp") },
+          autoOpen: Boolean(o),
         });
       }
     }
