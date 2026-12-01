@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { get, getJson, gh, REPO_ROOT } from "./lib/net.mjs";
 import { TYPES, TYPE_LABELS, classifyRole, classifyType } from "./lib/taxonomy.mjs";
+import { classifyLicenceText } from "./lib/licence.mjs";
 
 const PKG = path.join(REPO_ROOT, "packages/registry");
 const DATA = path.join(PKG, "data");
@@ -287,14 +288,6 @@ await Promise.all(
     lib.pricing = overrides.pricing[lib.slug] ?? guessPricing(lib);
   }),
 );
-function classifyLicenceText(text) {
-  const t = text.replace(/\*\*/g, "").replace(/\s+/g, " ");
-  if (/Commons Clause/i.test(t) && /as part of an? (application|website)/i.test(t)) return "MIT + Commons Clause";
-  if (/Commons Clause/i.test(t)) return "Commons Clause (other)";
-  const mitGrant = /Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files \(the "Software"\), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and\/or sell copies/i;
-  if (mitGrant.test(t) && !/(except|provided that you do not|may not|must not|shall not)\b(?![^.]*(above copyright notice))/i.test(t.split("THE SOFTWARE IS PROVIDED")[0].replace(/The above copyright notice[^.]*\./i, ""))) return "MIT";
-  return "other";
-}
 function guessPricing(lib) {
   const text = `${lib.description} ${lib.note ?? ""}`.toLowerCase();
   if (/\b(paid|premium|pro plan|all-access|lifetime|purchase)\b/.test(text)) return "freemium";

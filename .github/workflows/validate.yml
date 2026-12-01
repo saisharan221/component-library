@@ -54,6 +54,12 @@ jobs:
           WP_READ_APP_PASSWORD: ${{ secrets.WP_READ_APP_PASSWORD }}
         run: pnpm build
 
+      - name: Unit tests (taxonomy, licences, selection, titles, credit)
+        run: pnpm test:unit
+
+      - name: SEO and link checks over the built site
+        run: pnpm check:seo
+
       - name: Link check (built HTML, internal links only)
         uses: lycheeverse/lychee-action@v2
         with:

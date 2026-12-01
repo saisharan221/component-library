@@ -12,7 +12,9 @@
     "data:ingest": "pnpm --filter registry ingest",
     "test:smoke": "pnpm --filter tests smoke",
     "wp:up": "docker compose -f wordpress/docker-compose.yml up -d",
-    "wp:down": "docker compose -f wordpress/docker-compose.yml down"
+    "wp:down": "docker compose -f wordpress/docker-compose.yml down",
+    "test:unit": "node --test tests/unit",
+    "check:seo": "node scripts/check-seo.mjs"
   },
   "packageManager": "pnpm@12.25.1",
   "engines": {
