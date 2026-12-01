@@ -1,0 +1,91 @@
+{
+  "entries": [
+    {
+      "lib": "hextaui",
+      "name": "HextaUI",
+      "homepage": "https://hextaui.com",
+      "namespace": "@hextaui",
+      "registryUrl": "https://hextaui.com/r/{name}.json",
+      "item": "@hextaui/date-picker-demo",
+      "component": "date-picker"
+    },
+    {
+      "lib": "ballmac",
+      "name": "Ballmac UI",
+      "homepage": "https://ui.ballmac.com",
+      "namespace": "@ballmac",
+      "registryUrl": "https://ui.ballmac.com/r/{name}.json",
+      "item": "@ballmac/date-picker-demo",
+      "component": "date-picker"
+    },
+    {
+      "lib": "siteplane",
+      "name": "Siteplane UI",
+      "homepage": "https://ui.siteplane.io",
+      "namespace": "@siteplane",
+      "registryUrl": "https://ui.siteplane.io/registry/{name}.json",
+      "item": "@siteplane/date-picker-demo",
+      "component": "date-picker",
+      "indexCss": "@import \"./siteplane/system/styles/base.css\";\n@source \".\";\n"
+    }
+  ],
+  "facts": {
+    "hextaui": {
+      "primitives": [
+        "Base UI"
+      ],
+      "dateLibs": [
+        "react-day-picker"
+      ],
+      "npmDependencies": [
+        "@base-ui/react",
+        "@tabler/icons-react",
+        "react-day-picker"
+      ],
+      "filesInstalled": 11,
+      "previewKB": 1024,
+      "previewGzipKB": 332,
+      "demoFile": "components/examples/date-picker/demo.tsx",
+      "builtAt": "2026-12-01T01:08:43.582Z"
+    },
+    "ballmac": {
+      "primitives": [
+        "Radix UI"
+      ],
+      "dateLibs": [
+        "react-day-picker"
+      ],
+      "npmDependencies": [
+        "react-day-picker"
+      ],
+      "filesInstalled": 7,
+      "previewKB": 784,
+      "previewGzipKB": 279,
+      "demoFile": "components/ballmac/examples/date-picker-demo.tsx",
+      "builtAt": "2026-12-01T01:08:51.150Z"
+    },
+    "siteplane": {
+      "primitives": [
+        "Base UI",
+        "React Aria"
+      ],
+      "dateLibs": [
+        "@internationalized/date"
+      ],
+      "npmDependencies": [
+        "@base-ui/react",
+        "@internationalized/date",
+        "@phosphor-icons/react",
+        "clsx",
+        "motion",
+        "react-aria-components",
+        "tailwind-merge"
+      ],
+      "filesInstalled": 105,
+      "previewKB": 1733,
+      "previewGzipKB": 434,
+      "demoFile": "components/date-picker-demo.tsx",
+      "builtAt": "2026-12-01T01:09:02.235Z"
+    }
+  }
+}

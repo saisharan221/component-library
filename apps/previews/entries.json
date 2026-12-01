@@ -1,0 +1,30 @@
+[
+  {
+    "lib": "hextaui",
+    "name": "HextaUI",
+    "homepage": "https://hextaui.com",
+    "namespace": "@hextaui",
+    "registryUrl": "https://hextaui.com/r/{name}.json",
+    "item": "@hextaui/date-picker-demo",
+    "component": "date-picker"
+  },
+  {
+    "lib": "ballmac",
+    "name": "Ballmac UI",
+    "homepage": "https://ui.ballmac.com",
+    "namespace": "@ballmac",
+    "registryUrl": "https://ui.ballmac.com/r/{name}.json",
+    "item": "@ballmac/date-picker-demo",
+    "component": "date-picker"
+  },
+  {
+    "lib": "siteplane",
+    "name": "Siteplane UI",
+    "homepage": "https://ui.siteplane.io",
+    "namespace": "@siteplane",
+    "registryUrl": "https://ui.siteplane.io/registry/{name}.json",
+    "item": "@siteplane/date-picker-demo",
+    "component": "date-picker",
+    "indexCss": "@import \"./siteplane/system/styles/base.css\";\n@source \".\";\n"
+  }
+]
