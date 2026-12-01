@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getSitemapEntries, type SitemapEntry } from "../lib/catalog.server.ts";
 import { canonicalUrl } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 
-const STATIC_PATHS = ["/", "/compare", "/libraries"];
+const STATIC_PATHS = ["/", "/compare", "/libraries", "/submit"];
 
 function escapeXml(value: string): string {
   return value
@@ -13,20 +14,30 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function urlTag(siteUrl: string, entry: SitemapEntry): string {
+  const loc = `<loc>${escapeXml(canonicalUrl(siteUrl, entry.path))}</loc>`;
+  const lastmod = entry.lastmod
+    ? `<lastmod>${escapeXml(entry.lastmod.slice(0, 10))}</lastmod>`
+    : "";
+  return `  <url>${loc}${lastmod}</url>`;
+}
+
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: () => {
+      GET: async () => {
         const siteUrl = site.SITE_URL;
-        // TODO(migration): append /compare/<type>, /libraries/<slug> and /c/<lib>/<item>
-        // URLs (with lastmod from `updatedAt`) by querying via `withDb()` from ../lib/db.server.ts.
-        const urls = STATIC_PATHS.map(
-          (path) => `  <url><loc>${escapeXml(canonicalUrl(siteUrl, path))}</loc></url>`,
-        );
+        // Dynamic /compare/<type>, /libraries/<slug> and /c/<lib>/<item> URLs (paths already
+        // encoded with encodePathSegment / encodeSplatPath); empty when no DB is configured.
+        const dynamic = await getSitemapEntries();
+        const entries: SitemapEntry[] = [
+          ...STATIC_PATHS.map((path) => ({ path, lastmod: null })),
+          ...dynamic,
+        ];
         const body = [
           '<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...urls,
+          ...entries.map((entry) => urlTag(siteUrl, entry)),
           "</urlset>",
           "",
         ].join("\n");

@@ -6,9 +6,9 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   server: { port: 3000 },
-  // Read the monorepo-root .env and expose SITE_* (public, non-secret) to client code.
+  // Read the monorepo-root .env and expose SITE_* / PREVIEW_* (public, non-secret) to client code.
   envDir: "../..",
-  envPrefix: ["VITE_", "SITE_"],
+  envPrefix: ["VITE_", "SITE_", "PREVIEW_"],
   plugins: [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
