@@ -20,12 +20,12 @@ const sections = [
 <Base title="Methodology" description={`How ${SITE_NAME} lists libraries, builds live previews from source, measures facts, orders entries and handles licences.`} chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["About", "/about"], ["Methodology", "/about/methodology"]])]}>
   <div class="frame grid gap-12 py-20 lg:grid-cols-[14rem_1fr]">
     <nav class="hidden lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:block lg:self-start" aria-label="On this page">
-      <p class="mb-3 label-mono">On this page</p>
+      <p class="mb-3 meta-label">On this page</p>
       <ul class="space-y-2 text-sm">{sections.map((s) => <li><a href={`#${s.id}`} class="text-fg-muted hover:text-fg">{s.title}</a></li>)}</ul>
     </nav>
     <article class="prose-cc max-w-[42rem]">
-      <p class="label-mono">Methodology</p>
-      <h1>How it works</h1>
+      <p class="meta-label">Methodology</p>
+      <h1 data-split>How it works</h1>
       <p class="lead">Every number on this site comes from building each library's published code. Nothing is hand-ranked.</p>
 
       <h2 id="inclusion">What gets listed</h2>

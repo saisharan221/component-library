@@ -4,10 +4,10 @@ import { iconButton } from "@/lib/styles";
 interface Props { code: string; label?: string; lang?: string; class?: string; copyLabel?: string; maxHeight?: string }
 const { code, label, class: extra = "", copyLabel = "Copied", maxHeight } = Astro.props;
 ---
-<div class={`relative overflow-hidden rounded-[var(--radius-tile)] bg-stage shadow-[inset_0_0_0_1px_var(--line)] ${extra}`}>
-  {label && <div class="flex h-9 items-center border-b border-line px-3.5 label-mono">{label}</div>}
-  <pre class="overflow-auto p-3.5 pr-12 font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap text-fg" style={maxHeight ? `max-height:${maxHeight}` : undefined}><code>{code}</code></pre>
-  <button type="button" class={iconButton("ghost", "sm", `absolute right-1.5 ${label ? "top-[2.6rem]" : "top-1.5"}`)} data-copy={code} data-copy-toast={copyLabel} aria-label="Copy">
+<div class={`relative overflow-hidden rounded-tile bg-surface ${extra}`}>
+  {label && <div class="flex h-10 items-center px-4 pt-1 meta-label">{label}</div>}
+  <pre class:list={["overflow-auto px-4 pr-14 font-mono text-meta leading-relaxed break-all whitespace-pre-wrap text-fg", label ? "pb-4" : "py-3.5"]} style={maxHeight ? `max-height:${maxHeight}` : undefined}><code>{code}</code></pre>
+  <button type="button" class={iconButton("secondary", "sm", "absolute top-2 right-2")} data-copy={code} data-copy-toast={copyLabel} aria-label="Copy" data-tip="Copy">
     <Icon name="copy" size={15} />
   </button>
 </div>

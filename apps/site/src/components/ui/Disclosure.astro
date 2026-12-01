@@ -4,7 +4,7 @@ interface Props { summary: string; open?: boolean; class?: string }
 const { summary, open = false, class: extra = "" } = Astro.props;
 ---
 <details class={`group ${extra}`} open={open}>
-  <summary class="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
+  <summary class="flex cursor-pointer list-none items-center gap-1.5 text-meta font-medium text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
     <Icon name="chevronRight" size={14} class="transition-transform duration-200 group-open:rotate-90" />
     {summary}
   </summary>

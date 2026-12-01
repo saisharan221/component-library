@@ -1,0 +1,80 @@
+---
+// Works with your AI: the exact prompt "Copy for Claude" produces on a component page, and what an
+// agent does with it. Illustrative output, real prompt format. The prompt types itself out the first
+// time it's seen, then the agent card arrives and ticks off the files.
+import Icon from "../ui/Icon.astro";
+import { button, buttonRow } from "@/lib/styles";
+interface Props { example: { library: string; title: string; licence: string; install: string; files: string[] } }
+const { example } = Astro.props;
+const prompt = [
+  `Add the "${example.title}" component from ${example.library} to this project.`,
+  `Licence: ${example.licence}. Keep the credit header at the top of each file.`,
+  `Preferred install: ${example.install}`,
+];
+---
+<section class="frame py-16 md:py-24" aria-labelledby="ai-title">
+  <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
+    <div>
+      <h2 id="ai-title" class="section-title max-w-[12ch]" data-split>Works with your AI.</h2>
+      <p class="mt-6 max-w-md text-lg leading-relaxed text-fg-muted" data-reveal data-reveal-delay="0.25">Copy any component as a ready prompt for Claude or Cursor, with the source and its credit.</p>
+      <div class={`mt-9 ${buttonRow}`} data-reveal data-reveal-delay="0.35">
+        <a href="/compare" class={button("primary", "lg")}>Find a component</a>
+        <a href="/llms.txt" class={button("ghost", "lg")}>llms.txt<Icon name="arrowUpRight" size={15} /></a>
+      </div>
+    </div>
+    <div class="relative" data-ai-demo>
+      <div class="relative rounded-card bg-surface p-6 pb-14 sm:mr-12 sm:p-8 sm:pb-16">
+        <div class="flex items-center justify-between gap-4">
+          <span class="meta-label">Prompt</span>
+          <button type="button" class={button("secondary", "sm")} data-copy={prompt.join("\n")} data-copy-toast="Prompt copied"><Icon name="sparkle" size={14} class="text-accent-ink" />Copy for Claude</button>
+        </div>
+        <div class="mt-6 space-y-2 font-mono text-meta leading-relaxed text-fg">
+          {prompt.map((line) => <p class="ai-type" data-text={line}>{line}</p>)}
+          <p class="ai-type text-fg-subtle" data-text={`+ ${example.files.length} files with the credit header`}>+ {example.files.length} files with the credit header</p>
+        </div>
+      </div>
+      <div class="ai-agent relative z-10 -mt-8 ml-6 rounded-card bg-surface-2 p-6 shadow-lift sm:ml-16 sm:p-7">
+        <p class="meta-label">Agent</p>
+        <ul class="mt-3.5 grid gap-x-6 gap-y-2.5 font-mono text-meta sm:grid-cols-2">
+          {example.files.map((f) => (
+            <li class="ai-file flex items-center gap-2.5 text-fg-muted"><Icon name="check" size={14} class="shrink-0 text-accent-ink" /><span class="truncate">{f}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  :global(html.js) [data-ai-demo]:not([data-shown]) :is(.ai-agent, .ai-file) {
+    opacity: 0;
+  }
+  .ai-type {
+    min-height: 1lh;
+  }
+</style>
+<script>
+  import { animate } from "motion";
+  import { EASE_OUT, onceInView, reduceMotion } from "@/lib/reveal";
+  for (const demo of document.querySelectorAll<HTMLElement>("[data-ai-demo]")) {
+    const lines = [...demo.querySelectorAll<HTMLElement>(".ai-type")];
+    const agent = demo.querySelector<HTMLElement>(".ai-agent")!;
+    const files = [...demo.querySelectorAll<HTMLElement>(".ai-file")];
+    if (reduceMotion()) {
+      demo.dataset.shown = "";
+      continue;
+    }
+    // Reserve each line's final height before emptying it, so the card never jumps while typing.
+    for (const l of lines) l.style.minHeight = `${l.offsetHeight}px`;
+    for (const l of lines) l.textContent = "";
+    onceInView(demo, async () => {
+      demo.dataset.shown = "";
+      animate([agent, ...files], { opacity: 0 }, { duration: 0 });
+      for (const l of lines) {
+        const text = l.dataset.text ?? "";
+        await animate(0, text.length, { duration: Math.min(1.1, text.length * 0.014), ease: "linear", onUpdate: (n) => (l.textContent = text.slice(0, Math.round(n))) });
+      }
+      await animate(agent, { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] }, { duration: 0.6, ease: EASE_OUT });
+      files.forEach((f, i) => animate(f, { opacity: [0, 1], x: [-8, 0] }, { duration: 0.4, delay: i * 0.12, ease: EASE_OUT }));
+    }, 0.45);
+  }
+</script>

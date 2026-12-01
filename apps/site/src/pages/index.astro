@@ -1,52 +1,139 @@
 ---
 import Base from "@/layouts/Base.astro";
+import "@/components/landing/landing.css";
 import Hero from "@/components/landing/Hero.astro";
-import CompareStage from "@/components/landing/CompareStage.astro";
+import BoardStage from "@/components/landing/BoardStage.astro";
+import LibraryStrip from "@/components/landing/LibraryStrip.astro";
 import Proof from "@/components/landing/Proof.astro";
-import FeaturedComparisons from "@/components/landing/FeaturedComparisons.astro";
-import HowItWorks from "@/components/landing/HowItWorks.astro";
+import TypeExplorer, { type ExplorerType } from "@/components/landing/TypeExplorer.astro";
+import Features, { type FactRow } from "@/components/landing/Features.astro";
+import ForAi from "@/components/landing/ForAi.astro";
 import LibraryWall from "@/components/landing/LibraryWall.astro";
 import Faq from "@/components/landing/Faq.astro";
 import ClosingCta from "@/components/landing/ClosingCta.astro";
-import { compareSet, compareSets, libraries, preview, previews, previewsFor, taxonomy } from "@/lib/catalog";
+import SwipeCompare, { type SwipePair } from "@/components/landing/SwipeCompare.astro";
+import CommandDemo, { type DemoQuery } from "@/components/landing/CommandDemo.astro";
+import { imageSize, setPicks, showable, sourceFileNames } from "@/components/landing/pick";
+import { compareSet, compareSets, domainOf, libraries, library, licenceLabel, logoUrl, preview, previews, previewsFor, previewUrl, taxonomy, type Preview } from "@/lib/catalog";
+import { PREVIEW_ORIGIN } from "../../../../site.config.ts";
 import { toEntry } from "@/lib/compare";
+import { LEAD_TYPES, TYPE_GROUPS } from "@/lib/groups";
 import { websiteLd } from "@/lib/seo";
 import { FAQ } from "@/content/faq";
-import { SITE_NAME } from "../../../../site.config.ts";
 
 const libs = libraries();
 const all = previews();
 const sets = compareSets();
 const itemsIndexed = libs.reduce((n, l) => n + (l.itemCount ?? 0), 0);
+const previewCount = new Map<string, number>();
+for (const p of all) previewCount.set(p.lib, (previewCount.get(p.lib) ?? 0) + 1);
 
-// Stage: date pickers from different ecosystems, preferring one of each adapter, then featured registries.
+// Hero board: four date pickers from different libraries and sources that render full-size when live
+// (inline calendars, or overlays whose live preview reopens). Others fill in if one goes missing.
 const dp = compareSet("date-picker");
 const dpEntries = (dp?.entries ?? []).map((id) => preview(id)!).filter(Boolean);
-// Prefer date pickers captured open, so every stage tile shows a calendar at a similar height.
-const pickFirst = (pred: (p: (typeof dpEntries)[number]) => boolean) => dpEntries.find((p) => p.autoOpen && pred(p)) ?? dpEntries.find(pred);
-const stagePicks = [pickFirst((p) => p.adapter === "registry"), pickFirst((p) => p.lib === "mui") ?? pickFirst((p) => p.adapter === "npm"), pickFirst((p) => p.lib === "mantine"), pickFirst((p) => p.adapter === "html")]
-  .filter((p, i, a): p is NonNullable<typeof p> => Boolean(p) && a.indexOf(p) === i);
+const STAGE = ["watermelon/date-picker-1", "chakra-ui/date-picker", "beui/date-range-picker", "uiarc/date-picker"];
+const stagePicks = STAGE.map((id) => dpEntries.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => Boolean(p));
 for (const p of dpEntries) if (stagePicks.length < 4 && !stagePicks.includes(p)) stagePicks.push(p);
 
-const featuredTypes = ["date-picker", "text-effect", "dialog", "data-table", "toast", "button"];
-const featured = featuredTypes
-  .map((t) => compareSet(t))
-  .filter(Boolean)
-  .concat(sets.filter((s) => !featuredTypes.includes(s.type)))
-  .slice(0, 6)
-  .map((set) => ({ set: set!, previews: set!.entries.map((id) => preview(id)!).filter(Boolean) }));
+// Libraries with a mark and live previews, most previews first (featured break ties).
+const withMarks = libs
+  .filter((l) => logoUrl(l.slug) && (previewCount.get(l.slug) ?? 0) > 0)
+  .map((l) => ({ slug: l.slug, name: l.name, logo: logoUrl(l.slug)!, previews: previewCount.get(l.slug) ?? 0, featured: l.featured }))
+  .sort((a, b) => Number(b.featured) - Number(a.featured) || b.previews - a.previews || a.name.localeCompare(b.name));
+const strip = withMarks.slice(0, 40);
+const stripRows: [typeof strip, typeof strip] = [strip.filter((_, i) => i % 2 === 0), strip.filter((_, i) => i % 2 === 1)];
+const wall = withMarks.slice(0, 24);
 
-const tileCounts: Record<string, number> = {};
-for (const t of ["switch", "loader", "slider", "rating"]) tileCounts[t] = all.filter((p) => p.componentType === t).length;
-for (const t of ["date-picker", "button"]) tileCounts[t] = compareSet(t)?.entries.length ?? 0;
+// Explorer: up to three types per group, most-searched first, each with three real previews.
+const libsWithType = new Map(taxonomy().map((t) => [t.type, t.libraryCount]));
+const explorer = TYPE_GROUPS.map((group) => {
+  const items: ExplorerType[] = [...group.types]
+    .sort((a, b) => (LEAD_TYPES.includes(a) ? LEAD_TYPES.indexOf(a) : 99) - (LEAD_TYPES.includes(b) ? LEAD_TYPES.indexOf(b) : 99) || (libsWithType.get(b) ?? 0) - (libsWithType.get(a) ?? 0))
+    .map((type) => {
+      const set = compareSet(type);
+      return set ? { type, label: set.label, count: set.entries.length, libraries: libsWithType.get(type) ?? set.entries.length, picks: setPicks(type, 4, 160) } : null;
+    })
+    .filter((t): t is ExplorerType => Boolean(t) && t!.picks.length === 4)
+    .slice(0, 3);
+  return { group, items };
+}).filter((g) => g.items.length);
 
-const wall = libs
-  .filter((l) => l.featured)
-  .map((l) => ({ l, previews: previewsFor(l.slug).length }))
-  .sort((a, b) => b.previews - a.previews || a.l.name.localeCompare(b.l.name))
-  .slice(0, 30);
-
+// Features: one chart that reflows well on a phone, the stage's first date picker as the worked example.
+const viewerP = preview("panelo/balance-chart") ?? all.find((p) => p.componentType === "chart" && showable(p))!;
+const viewer = {
+  library: viewerP.credit.library,
+  title: viewerP.title,
+  href: `/c/${viewerP.id}`,
+  light: viewerP.thumbs.light,
+  dark: viewerP.thumbs.dark,
+  phone: viewerP.thumbs.phone,
+  toneLight: viewerP.tone?.light ?? "white",
+  toneDark: viewerP.tone?.dark ?? "black",
+  ratio: ((s) => (s ? s.w / s.h : 800 / viewerP.height.desktop))(imageSize(viewerP.thumbs.light)),
+  phoneRatio: ((s) => (s ? s.w / s.h : 390 / viewerP.height.phone))(imageSize(viewerP.thumbs.phone)),
+};
 const example = stagePicks[0] ?? all[0];
+const exampleLib = library(example.lib);
+const credit = {
+  library: example.credit.library,
+  author: example.credit.author,
+  licence: exampleLib ? licenceLabel(exampleLib) : example.credit.licence,
+  install: example.install,
+  source: example.credit.sourceUrl ? domainOf(example.credit.sourceUrl) : null,
+  title: example.title,
+};
+const shortlist = stagePicks.slice(0, 3).map((p) => ({ name: p.credit.library, logo: logoUrl(p.lib) }));
+const facts: FactRow[] = [];
+for (const p of dpEntries) {
+  const kb = p.size?.incrementalGzipKB ?? p.size?.totalGzipKB ?? null;
+  if (!kb || facts.some((f) => f.library === p.credit.library)) continue;
+  facts.push({ library: p.credit.library, built: p.facts.primitives.join(" + ") || (p.adapter === "html" ? "No JavaScript" : "Plain React"), files: p.facts.filesAdded, packages: p.facts.packages.length, kb });
+  if (facts.length === 5) break;
+}
+const aiExample = { library: credit.library, title: credit.title, licence: credit.licence, install: credit.install, files: sourceFileNames(example).slice(0, 4) };
+
+// Drag the line: two live previews per type that render at rest (no open state), are close in size
+// (so the two halves meet as one component) and fit the frame.
+const side = (p: Preview) => {
+  const e = toEntry(p);
+  return { library: p.credit.library, logo: logoUrl(p.lib), src: `${PREVIEW_ORIGIN}/${e.path}?mode=light`, height: p.height.desktop, tone: p.tone?.light ?? "#ffffff", href: `/c/${p.id}` };
+};
+const swipePairs: SwipePair[] = ["calendar", "accordion", "chart"].flatMap((type) => {
+  const set = compareSet(type);
+  const pool = (set?.entries ?? []).map((id) => preview(id)).filter((p): p is Preview => Boolean(p) && showable(p!) && !p!.autoOpen && p!.height.desktop >= 220 && p!.height.desktop <= 480);
+  for (let i = 0; i < pool.length; i++)
+    for (let j = i + 1; j < pool.length; j++) {
+      const [a, b] = [pool[i], pool[j]];
+      if (a.lib !== b.lib && Math.max(a.height.desktop, b.height.desktop) / Math.min(a.height.desktop, b.height.desktop) <= 1.25)
+        return [{ type, label: set!.label, count: set!.entries.length, a: side(a), b: side(b) }];
+    }
+  return [];
+});
+
+// Find anything: what the index returns for three real queries (a type, another type, a library).
+const thumbOf = (p: Preview) => previewUrl(p.cards.light);
+const typeQuery = (query: string, type: string): DemoQuery | null => {
+  const set = compareSet(type);
+  if (!set) return null;
+  const hits = set.entries.map((id) => preview(id)!).filter((p) => p && showable(p)).slice(0, 4);
+  return { query, groups: [{ label: "Compare", hits: [{ title: set.label, sub: `${set.entries.length} libraries side by side`, thumb: null, icon: "layers" }] }, { label: "Components", hits: hits.map((p) => ({ title: p.title, sub: p.credit.library, thumb: thumbOf(p), icon: "grid" })) }] };
+};
+const libQuery = (query: string, slug: string): DemoQuery | null => {
+  const l = library(slug);
+  if (!l) return null;
+  const own = previewsFor(slug).filter(showable).slice(0, 3);
+  return { query, groups: [{ label: "Libraries", hits: [{ title: l.name, sub: `${previewsFor(slug).length} live previews`, thumb: logoUrl(slug), icon: "book" }] }, { label: "Components", hits: own.map((p) => ({ title: p.title, sub: l.name, thumb: thumbOf(p), icon: "grid" })) }] };
+};
+const demoQueries = [typeQuery("date picker", "date-picker"), typeQuery("toast", "toast"), libQuery("cult", "cult-ui")].filter((q): q is DemoQuery => Boolean(q));
+
+// Hero wall: clean, recognisable component types, a few real previews of each, interleaved so
+// neighbouring tiles differ; never two from the same library in a row.
+const HERO_TYPES = ["date-picker", "switch", "select", "card", "tabs", "button", "toast", "input", "slider", "checkbox", "combobox", "calendar"];
+const byType = HERO_TYPES.map((t) => setPicks(t, 3, 100));
+const heroTiles: Preview[] = [];
+for (let r = 0; r < 3; r++) for (const list of byType) if (list[r] && heroTiles.at(-1)?.lib !== list[r].lib) heroTiles.push(list[r]);
+
 const stats = [
   { label: "Libraries indexed", value: libs.length },
   { label: "Components indexed", value: itemsIndexed },
@@ -56,12 +143,16 @@ const stats = [
 const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
 ---
 <Base chrome="site" description={`Every UI component, compared side by side: ${all.length.toLocaleString("en")} live previews from ${libs.length} libraries. Free, no signup.`} jsonLd={[websiteLd(), faqLd]}>
-  <Hero libraryCount={libs.length} previewCount={all.length} tileCounts={tileCounts} />
-  {stagePicks.length >= 3 && <CompareStage entries={stagePicks.map(toEntry)} total={dp?.entries.length ?? 0} />}
+  <Hero libraryCount={libs.length} previewCount={all.length} tiles={heroTiles} />
+  <LibraryStrip rows={stripRows} />
+  {stagePicks.length >= 3 && <BoardStage entries={stagePicks.map(toEntry)} total={dp?.entries.length ?? 0} />}
   <Proof stats={stats} />
-  <FeaturedComparisons sets={featured} />
-  <HowItWorks example={{ install: example?.install ?? "npx shadcn@latest add date-picker", library: example?.credit.library ?? SITE_NAME, licence: example?.credit.licence ?? "MIT" }} />
-  <LibraryWall libs={wall} />
+  {swipePairs.length > 0 && <SwipeCompare pairs={swipePairs} />}
+  <TypeExplorer groups={explorer} total={sets.length} />
+  <Features viewer={viewer} credit={credit} shortlist={shortlist} facts={facts} />
+  {demoQueries.length > 0 && <CommandDemo queries={demoQueries} previewCount={all.length} libraryCount={libs.length} />}
+  <ForAi example={aiExample} />
+  <LibraryWall libs={wall} total={libs.length} />
   <Faq items={FAQ} />
   <ClosingCta />
 </Base>

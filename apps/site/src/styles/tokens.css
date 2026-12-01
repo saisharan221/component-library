@@ -1,83 +1,96 @@
 /* Design tokens: the only place colours are defined. Dark is the default; light is opt-in via
    [data-theme="light"]. Components use the semantic names, never raw values.
-   The dusk brand ramp (ink → plum → amber) is adapted from HextaUI's --brand-* tokens,
-   MIT © 2026 Preet Suthar (see THIRD_PARTY_NOTICES.md). */
 
-:root {
+   Identity: blue hour. Near-black chrome and one cobalt accent; the colour lives in the light, a
+   horizon that rises behind the product (hero) and behind the wordmark (footer). */
+
+/* .theme-dark re-declares the dark set on a subtree, for scenes that stay dark in light theme
+   (the photographed hero). */
+:root,
+.theme-dark {
   color-scheme: dark;
 
-  /* Base */
-  --bg: oklch(0.145 0.006 315);            /* ≈ #0b0a0d, never flat black */
-  --bg-raised: oklch(0.168 0.007 315);
-  --surface: oklch(0.185 0.008 315);       /* cards, tiles */
-  --surface-2: oklch(0.215 0.009 315);     /* hover, inputs */
-  --surface-3: oklch(0.255 0.01 315);      /* pressed, selected */
-  --stage: oklch(0.12 0.006 315);          /* behind live previews */
+  /* Base: near-black with the faintest blue, never flat black */
+  --bg: oklch(0.142 0.005 268);
+  --bg-raised: oklch(0.168 0.006 268);
+  --surface: oklch(0.192 0.007 268);       /* cards, tiles, chips */
+  --surface-2: oklch(0.232 0.009 268);     /* hover, inputs, secondary buttons */
+  --surface-3: oklch(0.285 0.011 268);     /* pressed, selected */
+  --stage: oklch(0.122 0.005 268);         /* behind previews */
 
   /* Text */
-  --fg: oklch(0.965 0.004 315);
-  --fg-muted: oklch(0.72 0.012 315);
-  --fg-subtle: oklch(0.64 0.012 315);   /* ≥ 4.5:1 on --surface */
-  --fg-inverse: oklch(0.16 0.006 315);
+  --fg: oklch(0.97 0.004 268);
+  --fg-muted: oklch(0.77 0.01 268);
+  --fg-subtle: oklch(0.645 0.012 268);     /* ≥ 4.5:1 on --surface */
+  --fg-inverse: oklch(0.16 0.006 268);
 
-  /* Lines */
-  --line: oklch(1 0 0 / 7.5%);
-  --line-strong: oklch(1 0 0 / 13%);
-  --frame-line: oklch(0.55 0.01 315 / 18%);
+  /* Lines are opaque and deliberate: a rule is either clearly there or not there at all. */
+  --line: oklch(0.258 0.009 268);
+  --line-strong: oklch(0.335 0.012 268);
 
-  /* Brand: dusk */
-  --dusk-ink: oklch(0.155 0.032 332.7);
-  --dusk-plum: oklch(0.328 0.102 354.4);
-  --dusk-magenta: oklch(0.52 0.19 350);
-  --dusk-amber: oklch(0.729 0.179 46.6);
-  --dusk-gold: oklch(0.83 0.13 70);
-  --accent: var(--dusk-amber);
-  --accent-fg: oklch(0.16 0.02 40);
-  --accent-soft: oklch(0.729 0.179 46.6 / 14%);
+  /* Signature: cobalt. White text on it stays above 4.5:1. */
+  --accent: oklch(0.565 0.215 265);
+  --accent-hover: oklch(0.615 0.205 265);
+  --accent-fg: oklch(0.99 0.003 265);
+  --accent-ink: oklch(0.79 0.115 258);     /* cobalt as text/icon on the dark page */
+  --accent-soft: oklch(0.565 0.215 265 / 18%);
+
+  /* The light (hero horizon, closing, footer): ice core, cobalt body, indigo and cyan edges. */
+  --sky-core: oklch(0.95 0.04 245);
+  --sky-a: oklch(0.6 0.21 264);
+  --sky-b: oklch(0.47 0.25 284);
+  --sky-c: oklch(0.8 0.12 222);
+  --sky-deep: oklch(0.26 0.1 268);
 
   /* Feedback */
-  --ok: oklch(0.78 0.15 155);
-  --warn: oklch(0.82 0.14 80);
-  --danger: oklch(0.68 0.19 25);
-  --star: oklch(0.83 0.15 80);
+  --ok: oklch(0.8 0.15 155);
+  --warn: oklch(0.84 0.14 80);
+  --danger: oklch(0.69 0.19 25);
+  --star: oklch(0.85 0.15 82);
 
-  /* Primary button: the brightest thing on a dark page */
-  --primary: oklch(0.975 0.003 315);
-  --primary-fg: oklch(0.16 0.006 315);
+  /* Primary button: the brightest neutral on a dark page */
+  --primary: oklch(0.97 0.004 268);
+  --primary-fg: oklch(0.16 0.006 268);
 
-  /* Elevation */
-  --shadow-tile: 0 1px 3px 0 oklch(0 0 0 / 30%), inset 0 1px 0 0 oklch(1 0 0 / 4%), inset 0 0 0 1px oklch(0.8 0.01 315 / 7%);
-  --shadow-pop: 0 18px 48px -12px oklch(0 0 0 / 60%), 0 0 0 1px var(--line-strong);
-  --glass: linear-gradient(oklch(1 0 0 / 16%), oklch(1 0 0 / 6%));
+  /* Elevation: depth from fill and shadow, not from faint outlines */
+  --shadow-tile: 0 1px 2px oklch(0 0 0 / 35%), 0 12px 32px -18px oklch(0 0 0 / 70%);
+  --shadow-lift: 0 2px 4px oklch(0 0 0 / 30%), 0 24px 48px -20px oklch(0 0 0 / 80%);
+  --shadow-pop: 0 0 0 1px var(--line), 0 24px 64px -16px oklch(0 0 0 / 75%);
+  --shadow-accent: 0 10px 32px -10px oklch(0.565 0.215 265 / 70%);
 
   /* Scrim behind dialogs */
-  --scrim: oklch(0.08 0.005 315 / 72%);
+  --scrim: oklch(0.08 0.005 268 / 74%);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: oklch(0.985 0.003 60);
-  --bg-raised: oklch(0.97 0.004 60);
+  --bg: oklch(0.985 0.003 260);
+  --bg-raised: oklch(0.975 0.004 260);
   --surface: oklch(1 0 0);
-  --surface-2: oklch(0.965 0.004 60);
-  --surface-3: oklch(0.935 0.006 60);
-  --stage: oklch(0.975 0.004 60);
-  --fg: oklch(0.2 0.01 315);
-  --fg-muted: oklch(0.45 0.012 315);
-  --fg-subtle: oklch(0.5 0.01 315);
-  --fg-inverse: oklch(0.98 0.003 60);
-  --line: oklch(0.2 0.01 315 / 9%);
-  --line-strong: oklch(0.2 0.01 315 / 16%);
-  --frame-line: oklch(0.2 0.01 315 / 9%);
-  --dusk-ink: oklch(0.97 0.012 330);
-  --dusk-plum: oklch(0.9 0.05 350);
-  --accent: oklch(0.62 0.18 42);
-  --accent-fg: oklch(0.99 0 0);
-  --accent-soft: oklch(0.62 0.18 42 / 12%);
-  --primary: oklch(0.2 0.01 315);
-  --primary-fg: oklch(0.98 0.003 60);
-  --shadow-tile: 0 1px 2px 0 oklch(0.2 0.01 315 / 6%), inset 0 0 0 1px var(--line);
-  --shadow-pop: 0 18px 48px -12px oklch(0.2 0.01 315 / 20%), 0 0 0 1px var(--line-strong);
-  --glass: linear-gradient(oklch(1 0 0 / 80%), oklch(1 0 0 / 55%));
-  --scrim: oklch(0.2 0.01 315 / 35%);
+  --surface-2: oklch(0.955 0.005 260);
+  --surface-3: oklch(0.915 0.007 260);
+  --stage: oklch(0.965 0.004 260);
+  --fg: oklch(0.2 0.01 268);
+  --fg-muted: oklch(0.44 0.012 268);
+  --fg-subtle: oklch(0.52 0.012 268);
+  --fg-inverse: oklch(0.98 0.003 260);
+  --line: oklch(0.905 0.006 260);
+  --line-strong: oklch(0.84 0.008 260);
+  --accent: oklch(0.53 0.22 265);
+  --accent-hover: oklch(0.48 0.21 265);
+  --accent-fg: oklch(0.99 0.003 265);
+  --accent-ink: oklch(0.49 0.2 265);
+  --accent-soft: oklch(0.53 0.22 265 / 11%);
+  --sky-core: oklch(0.99 0.01 240);
+  --sky-a: oklch(0.78 0.11 260);
+  --sky-b: oklch(0.8 0.1 290);
+  --sky-c: oklch(0.88 0.08 220);
+  --sky-deep: oklch(0.93 0.03 262);
+  --primary: oklch(0.2 0.01 268);
+  --primary-fg: oklch(0.98 0.003 260);
+  --shadow-tile: 0 0 0 1px var(--line), 0 1px 2px oklch(0.2 0.01 268 / 5%);
+  --shadow-lift: 0 0 0 1px var(--line), 0 18px 40px -20px oklch(0.2 0.01 268 / 22%);
+  --shadow-pop: 0 0 0 1px var(--line), 0 18px 48px -12px oklch(0.2 0.01 268 / 18%);
+  --shadow-accent: 0 10px 28px -10px oklch(0.53 0.22 265 / 45%);
+  --scrim: oklch(0.2 0.01 268 / 35%);
 }

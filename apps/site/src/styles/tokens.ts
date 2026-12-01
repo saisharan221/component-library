@@ -1,3 +1,3 @@
 // The few colours needed outside CSS (meta theme-color, OG images). Keep in sync with tokens.css.
-export const THEME_COLOR = "#0b0a0d";
-export const OG = { bg: "#0b0a0d", fg: "#f6f4f7", muted: "#a59fab", plum: "#5b1838", magenta: "#c2367a", amber: "#f08a3c", ink: "#1c0f1a", line: "rgba(255,255,255,0.12)" };
+export const THEME_COLOR = "#0a0b0f";
+export const OG = { bg: "#0a0b0f", surface: "#141518", fg: "#f4f5f7", muted: "#b2b4b9", subtle: "#8a8e94", accent: "#3d63f0", accentInk: "#9fb6ff", indigo: "#4b2fd6", ice: "#dfeaff", line: "#232528" };

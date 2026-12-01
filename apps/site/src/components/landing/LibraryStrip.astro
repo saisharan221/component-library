@@ -1,0 +1,61 @@
+---
+// "Previews from": two rows of real library marks that drift apart as the page scrolls (a CSS view
+// timeline, so it moves only with the reader and never loops). Static where unsupported.
+interface Lib { slug: string; name: string; logo: string }
+interface Props { rows: [Lib[], Lib[]] }
+const { rows } = Astro.props;
+---
+<section class="relative pt-12 pb-4 md:pt-16" aria-labelledby="strip-title">
+  <h2 id="strip-title" class="meta-label text-center" data-reveal="fade">Previews from</h2>
+  <div class="strip-mask mx-auto mt-9 max-w-[120rem] space-y-4 overflow-hidden" data-reveal data-reveal-delay="0.1">
+    {rows.map((row, r) => (
+      <ul class:list={["strip-row flex w-max items-center gap-3", r === 1 && "strip-row-b"]}>
+        {row.map((l) => (
+          <li>
+            <a href={`/libraries/${l.slug}`} class="flex h-12 items-center gap-3 rounded-full bg-surface pr-5 pl-2 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg">
+              <img src={l.logo} alt="" width="32" height="32" loading="lazy" decoding="async" class="size-8 rounded-full bg-surface-2 object-cover" />
+              {l.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+<style>
+  .strip-mask {
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  }
+  /* Rows are centred on the strip and start offset from each other, in rem so the layout does not
+     change with screen width. */
+  .strip-row {
+    position: relative;
+    left: 50%;
+    translate: calc(-50% + 4rem) 0;
+  }
+  .strip-row-b {
+    translate: calc(-50% - 6rem) 0;
+  }
+  @keyframes strip-left {
+    to {
+      transform: translateX(-14rem);
+    }
+  }
+  @keyframes strip-right {
+    to {
+      transform: translateX(14rem);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .strip-row {
+        animation: strip-left linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+      .strip-row-b {
+        animation-name: strip-right;
+      }
+    }
+  }
+</style>

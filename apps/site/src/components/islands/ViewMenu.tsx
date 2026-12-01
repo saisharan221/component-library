@@ -1,13 +1,11 @@
-// One labelled "View" panel for the compare page's secondary settings (preview mode, shortlist only,
-// try in my theme), so the toolbar keeps only what people use on every visit.
+// One "View" panel for the compare page's occasional settings (shortlist only, try in my theme), so
+// the toolbar keeps only what people use on every visit (Open all, Phone, Dark, source chips).
 import { useEffect, useRef, useState } from "react";
-import { button, segment, segmented } from "@/lib/styles";
+import { button } from "@/lib/styles";
 import { Icon } from "./Icon";
 import { ThemeControls, type PreviewTheme } from "./ThemePopover";
 
 interface Props {
-  mode: "dark" | "light";
-  onMode: (m: "dark" | "light") => void;
   only: boolean;
   onOnly: (v: boolean) => void;
   picks: number;
@@ -15,13 +13,13 @@ interface Props {
   onTheme: (t: PreviewTheme | null) => void;
 }
 
-export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onTheme }: Props) {
+export default function ViewMenu({ only, onOnly, picks, theme, onTheme }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Focus moves into the panel on open and back to the trigger when it closes with Escape.
   useEffect(() => {
-    if (open) ref.current?.querySelector<HTMLElement>('[role="dialog"] [aria-checked="true"]')?.focus();
+    if (open) ref.current?.querySelector<HTMLElement>('[role="dialog"] input:not(:disabled)')?.focus();
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -39,34 +37,24 @@ export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onT
       document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
-  const active = (mode === "dark" ? 1 : 0) + (only ? 1 : 0) + (theme ? 1 : 0);
+  const active = (only ? 1 : 0) + (theme ? 1 : 0);
   return (
     <div ref={ref} className="relative">
-      <button ref={triggerRef} type="button" className={button("secondary", "md")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
+      <button ref={triggerRef} type="button" className={button("secondary", "md", "tip-end max-sm:w-10 max-sm:px-0")} aria-expanded={open} aria-haspopup="dialog" aria-label={only || theme ? `View, ${active} on` : "View"} onClick={() => setOpen(!open)} data-tip={open ? undefined : "Shortlist only, your theme"}>
         <Icon name="filter" size={15} />
         <span className="max-sm:sr-only">View</span>
-        {active > 0 && <span className="font-mono text-xs text-accent tabular-nums">{active}</span>}
-        <Icon name="chevronDown" size={14} className={`text-fg-subtle transition-transform ${open ? "rotate-180" : ""}`} />
+        {active > 0 && <span className="flex size-5 max-sm:absolute max-sm:-top-1 max-sm:-right-1 items-center justify-center rounded-full bg-accent font-mono text-2xs text-accent-fg tabular-nums">{active}</span>}
+        <Icon name="chevronDown" size={14} className={`text-fg-subtle transition-transform duration-200 max-sm:hidden ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div role="dialog" aria-label="View settings" className="absolute right-0 top-11 z-40 w-[300px] space-y-4 rounded-[16px] bg-bg-raised p-4 shadow-[var(--shadow-pop)] animate-[pop-in_0.18s_var(--ease-out)]">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium">Previews</span>
-            <div className={segmented} role="radiogroup" aria-label="Preview mode">
-              {(["dark", "light"] as const).map((m) => (
-                <button key={m} type="button" role="radio" aria-checked={mode === m} className={segment(mode === m)} onClick={() => onMode(m)} aria-label={m === "light" ? "Previews in light mode" : "Previews in dark mode"}>
-                  <Icon name={m === "dark" ? "moon" : "sun"} size={14} />
-                  {m === "dark" ? "Dark" : "Light"}
-                </button>
-              ))}
-            </div>
-          </div>
+        <div role="dialog" aria-label="View settings" className="absolute top-12 right-0 z-40 w-80 max-w-[calc(100vw-2*var(--frame-x))] space-y-5 rounded-tile bg-bg-raised p-5 shadow-pop animate-[pop-in_0.18s_var(--ease-out)]">
           <label className={`flex items-center justify-between gap-3 text-sm font-medium ${picks || only ? "cursor-pointer text-fg" : "text-fg-subtle"}`}>
-            <span>
-              Shortlist only <span className="font-mono text-xs text-fg-subtle tabular-nums">{picks}</span>
+            <span className="flex items-center gap-2">
+              Shortlist only
+              <span className="font-mono text-2xs text-fg-subtle tabular-nums">{picks}</span>
             </span>
             <input type="checkbox" className="peer sr-only" checked={only} disabled={!picks && !only} onChange={(e) => onOnly(e.target.checked)} aria-label="Shortlist only" />
-            <span className="relative h-5 w-9 shrink-0 rounded-full bg-surface-3 transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-fg after:transition-transform peer-checked:after:translate-x-4" />
+            <span className="relative h-5 w-9 shrink-0 rounded-full bg-surface-3 transition-colors peer-checked:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-fg after:transition-transform peer-checked:after:translate-x-4 peer-checked:after:bg-accent-fg" />
           </label>
           <ThemeControls value={theme} onChange={onTheme} />
         </div>

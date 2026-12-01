@@ -1,0 +1,144 @@
+---
+// One search for everything: a replica of the real ⌘K palette types three real queries and shows
+// what the index actually returns for each. A marketing demo (it explains); the real palette, which
+// "Try it" opens, stays instant.
+import Icon from "../ui/Icon.astro";
+import { button, buttonRow, kbd } from "@/lib/styles";
+export interface DemoHit { title: string; sub: string; thumb: string | null; icon: "layers" | "book" | "grid" }
+export interface DemoQuery { query: string; groups: { label: string; hits: DemoHit[] }[] }
+interface Props { queries: DemoQuery[]; previewCount: number; libraryCount: number }
+const { queries, previewCount, libraryCount } = Astro.props;
+---
+<section class="frame py-16 md:py-28" aria-labelledby="cmd-title">
+  <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
+    <div>
+      <h2 id="cmd-title" class="section-title max-w-[11ch]" data-split>Find anything in a keystroke.</h2>
+      <p class="mt-6 max-w-md text-lg leading-relaxed text-fg-muted" data-reveal data-reveal-delay="0.2">
+        {previewCount.toLocaleString("en")} previews and {libraryCount} libraries, one search away from any page.
+      </p>
+      <div class={`mt-9 ${buttonRow}`} data-reveal data-reveal-delay="0.3">
+        <button type="button" class={button("primary", "lg")} onclick="window.dispatchEvent(new CustomEvent('cc:search'))">
+          Try it<span class="ml-1 flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="cmd-demo" aria-hidden="true" data-reveal="lead" data-cmd-demo data-queries={JSON.stringify(queries)}>
+      <div class="p-2 pb-0">
+        <div class="flex h-13 items-center gap-3 rounded-full bg-surface px-4.5">
+          <Icon name="search" size={18} class="text-fg-subtle" />
+          <span class="flex-1 text-ui text-fg"><span data-cmd-query>{queries[0].query}</span><span class="cmd-caret"></span></span>
+          <span class={kbd}>esc</span>
+        </div>
+      </div>
+      <div class="cmd-list p-2" data-cmd-list>
+        {queries[0].groups.map((g) => (
+          <div class="mb-1">
+            <div class="meta-label px-3 pt-3 pb-1.5">{g.label}</div>
+            {g.hits.map((h) => (
+              <div class="cmd-row flex h-14 items-center gap-3 rounded-tile px-3">
+                <span class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-item bg-surface text-fg-muted">
+                  {h.thumb ? <img src={h.thumb} alt="" class="size-full object-cover" loading="lazy" /> : <Icon name={h.icon} size={15} />}
+                </span>
+                <span class="min-w-0 flex-1"><span class="block truncate text-sm font-medium text-fg">{h.title}</span><span class="block truncate text-xs text-fg-subtle">{h.sub}</span></span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      {(["layers", "book", "grid"] as const).map((name) => <template data-icon={name}><Icon name={name} size={15} /></template>)}
+      <div class="flex items-center gap-5 px-5 pt-1 pb-3.5 text-xs text-fg-subtle max-sm:hidden">
+        <span class="flex items-center gap-1.5"><span class={kbd}>↑</span><span class={kbd}>↓</span>Move</span>
+        <span class="flex items-center gap-1.5"><span class={kbd}>↵</span>Open</span>
+        <span class="ml-auto flex items-center gap-1.5"><span class={kbd}>⌘</span><span class={kbd}>K</span>Toggle</span>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .cmd-demo {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow-pop), 0 40px 120px -40px color-mix(in oklab, var(--accent) 45%, transparent);
+  }
+  .cmd-list {
+    height: 25.5rem;
+    overflow: hidden;
+  }
+  .cmd-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    margin-left: 2px;
+    vertical-align: -0.2em;
+    background: var(--accent);
+  }
+</style>
+<script>
+  import { animate } from "motion";
+  import { EASE_OUT, onceInView, reduceMotion } from "@/lib/reveal";
+  import type { DemoQuery } from "./CommandDemo.astro";
+
+  for (const demo of document.querySelectorAll<HTMLElement>("[data-cmd-demo]")) {
+    const queries = JSON.parse(demo.dataset.queries ?? "[]") as DemoQuery[];
+    const field = demo.querySelector<HTMLElement>("[data-cmd-query]")!;
+    const list = demo.querySelector<HTMLElement>("[data-cmd-list]")!;
+    // Reuse the server-rendered row as the template, so the demo can't drift from the real palette.
+    const rowTemplate = list.querySelector<HTMLElement>(".cmd-row")!.cloneNode(true) as HTMLElement;
+    const groupLabel = list.querySelector<HTMLElement>(".meta-label")!.cloneNode(true) as HTMLElement;
+    const icon = (name: string) => demo.querySelector<HTMLTemplateElement>(`template[data-icon="${name}"]`)?.innerHTML ?? "";
+    if (reduceMotion()) continue;
+
+    const render = (q: DemoQuery) => {
+      list.replaceChildren();
+      const rows: HTMLElement[] = [];
+      for (const g of q.groups) {
+        const wrap = document.createElement("div");
+        wrap.className = "mb-1";
+        const label = groupLabel.cloneNode(true) as HTMLElement;
+        label.textContent = g.label;
+        wrap.append(label);
+        for (const h of g.hits) {
+          const row = rowTemplate.cloneNode(true) as HTMLElement;
+          const box = row.firstElementChild as HTMLElement;
+          box.innerHTML = h.thumb ? `<img src="${h.thumb}" alt="" class="size-full object-cover" />` : icon(h.icon);
+          row.querySelector(".text-fg")!.textContent = h.title;
+          row.querySelector(".text-fg-subtle")!.textContent = h.sub;
+          row.style.opacity = "0";
+          wrap.append(row);
+          rows.push(row);
+        }
+        list.append(wrap);
+      }
+      // Results arrive together, the way a fast index does: a 30ms ripple, not a parade.
+      rows.forEach((r, i) => animate(r, { opacity: [0, 1], y: [6, 0] }, { duration: 0.28, delay: i * 0.03, ease: EASE_OUT }));
+      return rows;
+    };
+    const type = async (text: string) => {
+      field.textContent = "";
+      for (let i = 1; i <= text.length; i++) {
+        field.textContent = text.slice(0, i);
+        await new Promise((r) => setTimeout(r, 55 + Math.random() * 45));
+      }
+    };
+    const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    onceInView(demo, async () => {
+      for (const q of queries) {
+        animate(list, { opacity: 0.35 }, { duration: 0.2 });
+        await type(q.query);
+        animate(list, { opacity: 1 }, { duration: 0 });
+        const rows = render(q);
+        await pause(650);
+        // The highlight steps down to the second result, as an arrow key would.
+        rows[0]?.classList.add("bg-surface");
+        await pause(450);
+        rows[0]?.classList.remove("bg-surface");
+        rows[1]?.classList.add("bg-surface");
+        await pause(1700);
+      }
+    }, 0.45);
+  }
+</script>

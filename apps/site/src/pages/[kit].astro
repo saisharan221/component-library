@@ -10,43 +10,48 @@ import Disclosure from "@/components/ui/Disclosure.astro";
 import CodeBlock from "@/components/ui/CodeBlock.astro";
 import Tabs from "@/components/ui/Tabs.astro";
 import KitDemo from "@/components/islands/KitDemo.tsx";
+import { buttonRow, input } from "@/lib/styles";
 export function getStaticPaths() {
   return [{ params: { kit: "_kit" } }];
 }
-const sections = ["Buttons", "Chips", "Tabs", "Segmented control and toast", "Cards", "Disclosure", "Code block", "Keys, badges, tooltip"];
+const sections = ["Buttons", "Sizes", "Toggles and toast", "Chips", "Tabs", "Input", "Cards", "Disclosure", "Code block", "Keys, badges, tooltip"];
 ---
 <Base title="UI kit" noindex>
-  <div class="frame space-y-14 py-16">
-    <header class="space-y-2">
-      <p class="label-mono">Internal</p>
-      <h1 class="text-4xl font-semibold">UI kit</h1>
-      <p class="text-sm text-fg-muted">Toggle the theme in the header to check light mode.</p>
+  <div class="frame space-y-16 py-16">
+    <header>
+      <p class="meta-label">Internal</p>
+      <h1 class="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl" data-split>UI kit</h1>
     </header>
-    <section class="space-y-4"><h2 class="label-mono">{sections[0]}</h2>
-      <div class="flex flex-wrap items-center gap-2">
-        <Button variant="primary">Primary</Button><Button>Secondary</Button><Button variant="ghost">Ghost</Button><Button variant="accent">Accent</Button>
-        <Button variant="primary" size="lg" iconRight="arrowRight">Large</Button><Button size="sm" icon="copy">Small</Button>
-        <Button iconOnly icon="star" label="Shortlist" /><Button iconOnly icon="copy" variant="secondary" label="Copy" /><Button disabled>Disabled</Button>
+    <section class="space-y-5"><h2 class="meta-label">{sections[0]}</h2>
+      <div class={buttonRow}>
+        <Button variant="accent" iconRight="arrowRight">Accent</Button><Button variant="primary">Primary</Button><Button>Secondary</Button><Button variant="outline">Outline</Button><Button variant="ghost">Ghost</Button><Button disabled>Disabled</Button>
+        <Button iconOnly icon="star" label="Shortlist" /><Button iconOnly icon="copy" variant="secondary" label="Copy" />
       </div>
     </section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[1]}</h2>
+    <section class="space-y-5"><h2 class="meta-label">{sections[1]}</h2>
+      <div class={buttonRow}>
+        <Button size="sm" icon="copy">Small</Button><Button icon="copy">Medium</Button><Button size="lg" variant="primary" iconRight="arrowRight">Large</Button><Button size="xl" variant="accent" iconRight="arrowRight">Extra large</Button>
+      </div>
+    </section>
+    <section class="space-y-5"><h2 class="meta-label">{sections[2]}</h2><KitDemo client:load /></section>
+    <section class="space-y-5"><h2 class="meta-label">{sections[3]}</h2>
       <div class="flex flex-wrap gap-2"><Chip active count={1240}>All</Chip><Chip count={320}>shadcn registry</Chip><Chip count={48}>npm package</Chip><Chip count={12}>HTML/CSS</Chip></div>
     </section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[2]}</h2>
+    <section class="space-y-5"><h2 class="meta-label">{sections[4]}</h2>
       <Tabs tabs={[{ label: "Components", href: "#", count: 12000, active: true }, { label: "Compare", href: "#", count: 24 }, { label: "About", href: "#" }]} />
     </section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[3]}</h2><KitDemo client:load /></section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[4]}</h2>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <Card class="p-5"><p class="font-medium">Static card</p><p class="mt-1 text-sm text-fg-muted">One line at most.</p></Card>
-        <Card href="#" class="p-5"><p class="font-medium">Interactive card</p><p class="mt-1 text-sm text-fg-muted">Hover me.</p></Card>
-        <div class="tile p-5"><p class="font-medium">Tile</p><p class="mt-1 text-sm text-fg-muted">14px radius.</p></div>
+    <section class="space-y-5"><h2 class="meta-label">{sections[5]}</h2><input type="search" placeholder="Search libraries" class={`${input} max-w-sm`} /></section>
+    <section class="space-y-5"><h2 class="meta-label">{sections[6]}</h2>
+      <div data-stagger class="grid gap-5 sm:grid-cols-3">
+        <Card class="p-6"><p class="font-medium">Static card</p><p class="mt-1 text-sm text-fg-muted">One line at most.</p></Card>
+        <Card href="#" class="p-6"><p class="font-medium">Interactive card</p><p class="mt-1 text-sm text-fg-muted">Hover me.</p></Card>
+        <div class="tile p-6"><p class="font-medium">Tile</p><p class="mt-1 text-sm text-fg-muted">Tile radius.</p></div>
       </div>
     </section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[5]}</h2><Disclosure summary="Details"><p class="text-sm text-fg-muted">Hidden until asked for.</p></Disclosure></section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[6]}</h2><CodeBlock label="Install" code="npx shadcn@latest add @magicui/hyper-text-demo" /></section>
-    <section class="space-y-4"><h2 class="label-mono">{sections[7]}</h2>
-      <div class="flex flex-wrap items-center gap-3"><Kbd>⌘</Kbd><Kbd>K</Kbd><Badge>MIT</Badge><Badge tone="ok">passing</Badge><Badge tone="warn">review</Badge><Badge tone="accent">featured</Badge><span data-tip="A CSS tooltip" tabindex="0" class="text-sm text-fg-muted underline decoration-dotted">Hover for tooltip</span></div>
+    <section class="space-y-5"><h2 class="meta-label">{sections[7]}</h2><Disclosure summary="Details"><p class="text-sm text-fg-muted">Hidden until asked for.</p></Disclosure></section>
+    <section class="max-w-xl space-y-5"><h2 class="meta-label">{sections[8]}</h2><CodeBlock label="Install" code="npx shadcn@latest add @magicui/hyper-text-demo" /></section>
+    <section class="space-y-5"><h2 class="meta-label">{sections[9]}</h2>
+      <div class="flex flex-wrap items-center gap-3"><Kbd>⌘</Kbd><Kbd>K</Kbd><Badge>MIT</Badge><Badge tone="ok">passing</Badge><Badge tone="warn">review</Badge><Badge tone="accent">featured</Badge><span data-tip="A CSS tooltip" tabindex="0" class="text-sm text-fg-muted underline decoration-line-strong underline-offset-4">Hover for tooltip</span></div>
     </section>
   </div>
 </Base>

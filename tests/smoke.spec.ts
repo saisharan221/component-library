@@ -6,17 +6,20 @@ const root = path.resolve(import.meta.dirname, "..");
 const libraries = JSON.parse(fs.readFileSync(path.join(root, "packages/registry/data/libraries.json"), "utf8"));
 const compare = JSON.parse(fs.readFileSync(path.join(root, "packages/registry/data/compare.json"), "utf8"));
 const liveFrames = (page: Page) => page.locator("iframe[src]").count();
+// A frame only fades in once the preview has rendered and reported its height, so this proves the
+// component actually loaded (a blocked script leaves the frame empty but still counted above).
+const renderedFrames = (page: Page) => page.locator("iframe[src].opacity-100").count();
 
 test.describe("landing", () => {
-  test("renders the hero, real numbers and a reactive floating tile", async ({ page }) => {
+  test("renders the hero wall, the live compare board and real numbers", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("compared side by side");
     await expect(page.locator('[data-stat="Libraries indexed"] [data-value]')).toHaveAttribute("data-value", String(libraries.length));
     await expect(page.locator('[data-stat="Compare pages"] [data-value]')).toHaveAttribute("data-value", String(compare.sets.length));
-    const tile = page.locator('[data-tile="date"]').first();
-    await expect(tile).toHaveAttribute("data-state", "idle");
-    await tile.hover();
-    await expect(tile).toHaveAttribute("data-state", "active");
+    await expect(page.locator("[data-hero-wall] .hero-wall-tile").first()).toBeAttached();
+    const board = page.locator('section[aria-labelledby="board-title"] .hero-board');
+    await expect(board.locator("[data-entry]")).toHaveCount(4);
+    await expect(board.getByRole("link", { name: "Full comparison" })).toHaveAttribute("href", "/compare/date-picker");
   });
 
   test("stage Open all brings at least 3 date pickers live", async ({ page }) => {
@@ -26,7 +29,36 @@ test.describe("landing", () => {
     await open.click();
     await expect.poll(() => liveFrames(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(3);
     expect(await liveFrames(page)).toBeLessThanOrEqual(4);
+    await expect.poll(() => renderedFrames(page), { timeout: 15_000 }).toBeGreaterThanOrEqual(3);
     await expect(open).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test.describe("drag the line", () => {
+  test("loads two live previews and the divider follows the keyboard", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-swipe-frame]").scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator("[data-swipe] iframe[data-loaded]").count(), { timeout: 15_000 }).toBe(2);
+    const handle = page.locator("[data-handle]");
+    await handle.focus();
+    await page.keyboard.press("End");
+    await expect(handle).toHaveAttribute("aria-valuenow", "100");
+    await page.keyboard.press("ArrowLeft");
+    await expect(handle).toHaveAttribute("aria-valuenow", "96");
+  });
+});
+
+test.describe("feature tour", () => {
+  test("choosing a feature shows its panel and stops the tour", async ({ page }) => {
+    await page.goto("/");
+    const tab = page.getByRole("tab", { name: /Measured, not marketed/ });
+    await tab.scrollIntoViewIfNeeded();
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#tour-panel-facts")).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("tab", { name: /Shortlist and share/ })).toBeFocused();
+    await expect(page.locator("#tour-panel-shortlist")).toBeVisible();
   });
 });
 
@@ -40,18 +72,16 @@ test.describe("compare/date-picker", () => {
     expect(html).toContain("About this comparison");
   });
 
-  test("Desktop/Phone, preview mode, filters and the live budget", async ({ page }) => {
+  test("Phone and Dark toggles, filters and the live budget", async ({ page }) => {
     await page.goto("/compare/date-picker");
     const firstTile = page.locator("[data-entry]").first();
     await firstTile.hover();
     await expect(firstTile).toContainText("768px");
-    await page.getByRole("radio", { name: "Phone" }).first().click();
+    await page.getByRole("button", { name: "Phone", exact: true }).first().click();
     await expect(page).toHaveURL(/view=phone/);
     await firstTile.hover();
     await expect(firstTile).toContainText("390px");
-    await page.getByRole("button", { name: /^View/ }).click();
-    await page.getByRole("radio", { name: /Previews in dark mode/ }).click();
-    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Dark", exact: true }).first().click();
     await expect(page).toHaveURL(/mode=dark/);
     await expect.poll(async () => (await page.locator("iframe[src]").first().getAttribute("src")) ?? "").toContain("mode=dark");
     const all = await page.locator("[data-entry]").count();

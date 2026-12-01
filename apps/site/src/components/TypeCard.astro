@@ -1,0 +1,121 @@
+---
+// A comparison as a card: up to four libraries' versions stacked; moving the pointer across it scrubs
+// between them. `feature` makes it the large spotlight card.
+import { avatar } from "@/lib/styles";
+import { cx } from "@/lib/cx";
+import { previewUrl } from "@/lib/catalog";
+import type { TypeCard as Card } from "@/lib/compare";
+interface Props { set: { type: string; label: string; entries: string[]; card: Card }; eager?: boolean; feature?: boolean; class?: string }
+const { set: s, eager = false, feature = false, class: extra = "" } = Astro.props;
+const frames = s.card.frames;
+const shown = s.card.marks.slice(0, feature ? 6 : 4);
+const initials = (name: string) => name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+---
+<a href={`/compare/${s.type}`} class={cx("type-card group flex flex-col rounded-card outline-offset-4", feature && "type-card-feature", extra)} data-type-card data-name={`${s.label} ${s.type}`.toLowerCase()}>
+  <div class="type-stage relative aspect-[16/10] flex-1 overflow-hidden rounded-card bg-stage shadow-tile" style={frames[0]?.tone ? `background-color:${frames[0].tone}` : undefined} data-frames={frames.length}>
+    {frames.map((f, j) => (
+      <img
+        src={previewUrl(f.src)}
+        alt={j === 0 ? `${s.label} from ${f.library}` : ""}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        width="640"
+        height="400"
+        data-frame={j}
+        data-library={f.library}
+        class="type-frame absolute inset-0 size-full object-cover"
+        style={f.tone ? `background-color:${f.tone}` : undefined}
+      />
+    ))}
+    {frames.length > 0 && <span class="type-lib pointer-events-none absolute bottom-3 left-3 inline-flex h-7 items-center rounded-full bg-bg/80 px-3 text-xs font-medium text-fg backdrop-blur-md" data-type-lib>{frames[0].library}</span>}
+  </div>
+  <div class="mt-3 flex items-center gap-3 px-1 sm:mt-3.5">
+    <h3 class:list={["min-w-0 flex-1 truncate font-medium text-fg-muted transition-colors group-hover:text-fg", feature ? "text-xl tracking-[-0.02em] text-fg" : "text-sm sm:text-ui"]}>{s.label}</h3>
+    <span class="flex shrink-0 items-center max-sm:hidden" aria-label={`${s.card.marks.length} libraries`}>
+      <span class="flex -space-x-2">
+        {shown.map((m) => (m.logo ? <img src={m.logo} alt="" width="28" height="28" loading="lazy" class={avatar} title={m.name} /> : <span class={`${avatar} flex items-center justify-center font-mono text-2xs text-fg-muted`} title={m.name}>{initials(m.name)}</span>))}
+      </span>
+      {s.card.marks.length > shown.length && <span class="ml-1.5 font-mono text-2xs text-fg-subtle tabular-nums">+{s.card.marks.length - shown.length}</span>}
+    </span>
+  </div>
+</a>
+
+<style>
+  /* One frame visible at a time; the others wait underneath and fade in as the pointer moves. */
+  .type-frame {
+    opacity: 0;
+    transition: opacity 0.28s ease, scale 0.6s var(--ease-out);
+  }
+  .type-frame[data-frame="0"],
+  .type-frame[data-on] {
+    opacity: 1;
+  }
+  .type-stage[data-scrubbing] .type-frame[data-frame="0"]:not([data-on]) {
+    opacity: 0;
+  }
+  .type-stage {
+    transition: box-shadow 0.3s ease, translate 0.3s var(--ease-out);
+  }
+  .type-lib {
+    opacity: 0;
+    translate: 0 4px;
+    transition: opacity 0.2s ease, translate 0.2s ease;
+  }
+  @media (hover: hover) {
+    .type-card:hover .type-stage {
+      box-shadow: var(--shadow-lift);
+      translate: 0 -2px;
+    }
+    .type-card:hover .type-frame {
+      scale: 1.025;
+    }
+    .type-card:hover .type-lib {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .type-card:focus-visible .type-lib {
+    opacity: 1;
+    translate: 0 0;
+  }
+  /* The spotlight card: its stage grows to fill the space next to the smaller cards. */
+  .type-card-feature .type-stage {
+    aspect-ratio: auto;
+    min-height: 16rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .type-stage,
+    .type-card:hover .type-stage {
+      translate: none;
+    }
+    .type-card:hover .type-frame {
+      scale: none;
+    }
+  }
+</style>
+<script>
+  // Scrub: the pointer's horizontal position across a card picks which library's version shows.
+  for (const card of document.querySelectorAll<HTMLElement>("[data-type-card]")) {
+    const stage = card.querySelector<HTMLElement>(".type-stage")!;
+    const frames = [...stage.querySelectorAll<HTMLImageElement>("[data-frame]")];
+    const label = stage.querySelector<HTMLElement>("[data-type-lib]");
+    if (frames.length < 2) continue;
+    let current = 0;
+    const show = (i: number) => {
+      if (i === current && stage.hasAttribute("data-scrubbing")) return;
+      current = i;
+      stage.setAttribute("data-scrubbing", "");
+      frames.forEach((f, j) => f.toggleAttribute("data-on", j === i));
+      if (label) label.textContent = frames[i].dataset.library ?? "";
+      stage.style.backgroundColor = frames[i].style.backgroundColor;
+    };
+    card.addEventListener("pointerenter", () => frames.forEach((f) => (f.loading = "eager")), { once: true });
+    card.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = stage.getBoundingClientRect();
+      show(Math.min(frames.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * frames.length))));
+    });
+    card.addEventListener("pointerleave", () => show(0));
+  }
+
+</script>

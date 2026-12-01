@@ -12,13 +12,11 @@ export default function ShortlistTray() {
   return (
     <a
       href={shortlistHref(ids)}
-      className="glass fixed right-5 bottom-5 z-[70] flex h-11 items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium text-fg animate-[pop-in_0.3s_var(--ease-bounce)] hover:brightness-110"
+      className="glass fixed right-6 bottom-6 z-[70] flex h-12 items-center gap-2.5 rounded-full pr-5 pl-4 text-sm font-medium text-fg transition-transform duration-200 animate-[pop-in_0.3s_var(--ease-bounce)] hover:-translate-y-0.5"
     >
-      <span className="flex size-7 items-center justify-center rounded-full bg-star/15 text-star">
-        <Icon name="star" size={14} filled />
-      </span>
+      <Icon name="star" size={16} filled className="text-star" />
       Shortlist
-      <span className="font-mono text-xs text-fg-muted tabular-nums">{ids.length}</span>
+      <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-2xs font-medium text-accent-fg tabular-nums">{ids.length}</span>
     </a>
   );
 }

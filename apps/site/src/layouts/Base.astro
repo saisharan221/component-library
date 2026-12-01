@@ -59,6 +59,10 @@ const og = new URL(ogImage ?? ogPath, SITE_URL).toString();
     <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} blog`} href="/blog/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <script is:inline>
+      // Entrance animations hide their elements under .js until lib/reveal.ts runs; if it never
+      // does (blocked script, old browser), the class comes off and everything simply shows.
+      document.documentElement.classList.add("js");
+      setTimeout(function () { if (!window.__reveal) document.documentElement.classList.remove("js"); }, 2500);
       // Apply the stored theme before first paint. Dark is the default.
       try {
         if (localStorage.getItem("cc:theme") === "light") document.documentElement.dataset.theme = "light";
@@ -77,8 +81,7 @@ const og = new URL(ogImage ?? ogPath, SITE_URL).toString();
     <slot name="head" />
   </head>
   <body class:list={["relative overflow-x-clip", chrome === "platform" && "platform"]}>
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">Skip to content</a>
-    {chrome === "site" && <div aria-hidden="true" class="frame-lines" />}
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-item focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">Skip to content</a>
     {chrome === "platform" && <Rail />}
     <Header chrome={chrome} />
     <main id="main" class:list={["relative z-10", mainClass]}>
@@ -91,6 +94,8 @@ const og = new URL(ogImage ?? ogPath, SITE_URL).toString();
     <script>
       // One delegated handler for every [data-copy] button on the page.
       import { copyText } from "@/lib/store";
+      import { initReveal } from "@/lib/reveal";
+      initReveal();
       // Thumbnails follow the site theme: dark by default, light ones swap in on light mode.
       const syncThumbs = () => {
         const light = document.documentElement.dataset.theme === "light";

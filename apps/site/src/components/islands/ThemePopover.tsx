@@ -88,7 +88,7 @@ export function ThemeControls({ value, onChange }: { value: PreviewTheme | null;
                 aria-label={p.name}
                 aria-pressed={draft.hue === p.hue}
                 onClick={() => update({ hue: p.hue, chroma: p.chroma })}
-                className="size-7 rounded-full shadow-[inset_0_0_0_1px_var(--line-strong)] transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-fg aria-pressed:ring-offset-2 aria-pressed:ring-offset-bg-raised"
+                className="size-7 rounded-full transition-transform hover:scale-110 aria-pressed:ring-2 aria-pressed:ring-fg aria-pressed:ring-offset-2 aria-pressed:ring-offset-bg-raised"
                 style={{ background: `oklch(${PRIMARY_L} ${p.chroma} ${p.hue})` }}
               />
             ))}

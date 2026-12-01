@@ -1,0 +1,225 @@
+---
+// Drag the line: the same component from two libraries, both live, stacked in one frame. The line
+// clips the top preview, and clipping also limits where clicks land, so each side stays usable.
+// The first time the frame is seen, the line sweeps once to show what it does.
+import Icon from "../ui/Icon.astro";
+import { button, chip } from "@/lib/styles";
+export interface SwipeSide { library: string; logo: string | null; src: string; height: number; tone: string; href: string }
+export interface SwipePair { type: string; label: string; count: number; a: SwipeSide; b: SwipeSide }
+interface Props { pairs: SwipePair[] }
+const { pairs } = Astro.props;
+const first = pairs[0];
+const frameH = (p: SwipePair) => Math.max(p.a.height, p.b.height) + 96;
+---
+<section class="frame py-16 md:py-28" aria-labelledby="swipe-title" data-swipe data-pairs={JSON.stringify(pairs)}>
+  <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+    <div>
+      <h2 id="swipe-title" class="section-title" data-split>Drag the line.</h2>
+      <p class="mt-5 max-w-md text-lg leading-relaxed text-fg-muted" data-reveal data-reveal-delay="0.2">Two libraries in one frame, both live. Use either side.</p>
+    </div>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Component" data-reveal data-reveal-delay="0.3">
+      {pairs.map((p, i) => (
+        <button type="button" class={chip(false, "aria-pressed:bg-primary aria-pressed:text-primary-fg")} aria-pressed={i === 0 ? "true" : "false"} data-pair={i}>{p.label}</button>
+      ))}
+    </div>
+  </div>
+
+  <div class="swipe" style={`--pos: 50%; --h: ${frameH(first)}px`} data-reveal="lead" data-swipe-frame>
+    <div class="swipe-side swipe-b" style={`background:${first.b.tone}`}>
+      <iframe title={`${first.b.library} ${first.label.toLowerCase()}, live`} sandbox="allow-scripts allow-same-origin" loading="lazy" style={`--own:${first.b.height}px`} data-side="b"></iframe>
+    </div>
+    <div class="swipe-side swipe-a" style={`background:${first.a.tone}`}>
+      <iframe title={`${first.a.library} ${first.label.toLowerCase()}, live`} sandbox="allow-scripts allow-same-origin" loading="lazy" style={`--own:${first.a.height}px`} data-side="a"></iframe>
+    </div>
+    {(["a", "b"] as const).map((side) => (
+      <a href={first[side].href} class:list={["swipe-label", side === "a" ? "left-4" : "right-4"]} data-label={side}>
+        {first[side].logo ? <img src={first[side].logo} alt="" width="24" height="24" class="size-6 rounded-full bg-surface-2 object-cover" /> : null}
+        <span>{first[side].library}</span>
+      </a>
+    ))}
+    <div class="swipe-handle" role="slider" tabindex="0" aria-label="Divider between the two libraries" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-handle>
+      <span class="swipe-knob"><Icon name="chevronRight" size={14} class="rotate-180" /><Icon name="chevronRight" size={14} /></span>
+    </div>
+  </div>
+  <div class="mt-6 flex justify-end" data-reveal data-reveal-delay="0.1">
+    <a href={`/compare/${first.type}`} class={button("ghost", "md", "sm:-mr-4.5")} data-swipe-all>Compare all {first.count}<Icon name="arrowRight" size={15} /></a>
+  </div>
+</section>
+<style>
+  .swipe {
+    position: relative;
+    height: min(var(--h), 70svh);
+    min-height: 18rem;
+    overflow: hidden;
+    border-radius: var(--radius-stage);
+    background: var(--stage);
+    box-shadow: var(--shadow-lift);
+    transition: height 0.5s cubic-bezier(0.77, 0, 0.175, 1);
+  }
+  .swipe-side {
+    position: absolute;
+    inset: 0;
+    transition: background-color 0.4s ease;
+  }
+  /* The top side is cut at the line; the cut also limits where its clicks land. */
+  .swipe-a {
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+  .swipe-side iframe {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 760px;
+    border: 0;
+    top: max(0px, calc((min(var(--h), 70svh) - var(--own)) / 2 - 16px));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .swipe-side iframe[data-loaded] {
+    opacity: 1;
+  }
+  .swipe-label {
+    position: absolute;
+    bottom: 1rem;
+    z-index: 3;
+    display: inline-flex;
+    height: 2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0 0.875rem 0 0.375rem;
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    color: var(--fg);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    backdrop-filter: blur(12px);
+    transition: background-color 0.2s ease;
+    &:hover {
+      background: var(--bg);
+    }
+  }
+  .swipe-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    z-index: 4;
+    width: 44px;
+    translate: -50% 0;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      translate: -50% 0;
+      background: var(--accent);
+      box-shadow: 0 0 24px color-mix(in oklab, var(--accent) 70%, transparent);
+    }
+  }
+  .swipe-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    height: 2.5rem;
+    width: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-fg);
+    translate: -50% -50%;
+    box-shadow: var(--shadow-accent);
+    transition: scale 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .swipe-handle:active .swipe-knob,
+  .swipe-handle:focus-visible .swipe-knob {
+    scale: 1.1;
+  }
+</style>
+<script>
+  import { animate } from "motion";
+  import { EASE_IN_OUT, onceInView, reduceMotion } from "@/lib/reveal";
+  import type { SwipePair } from "./SwipeCompare.astro";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-swipe]")) {
+    const pairs = JSON.parse(root.dataset.pairs ?? "[]") as SwipePair[];
+    const frame = root.querySelector<HTMLElement>("[data-swipe-frame]")!;
+    const handle = root.querySelector<HTMLElement>("[data-handle]")!;
+    const frames = { a: root.querySelector<HTMLIFrameElement>('iframe[data-side="a"]')!, b: root.querySelector<HTMLIFrameElement>('iframe[data-side="b"]')! };
+    const labels = { a: root.querySelector<HTMLAnchorElement>('[data-label="a"]')!, b: root.querySelector<HTMLAnchorElement>('[data-label="b"]')! };
+    const all = root.querySelector<HTMLAnchorElement>("[data-swipe-all]")!;
+    let pos = 50;
+    let intro: { stop: () => void } | null = null;
+    const setPos = (p: number) => {
+      pos = Math.max(0, Math.min(100, p));
+      frame.style.setProperty("--pos", `${pos}%`);
+      handle.setAttribute("aria-valuenow", String(Math.round(pos)));
+    };
+    const load = (i: number) => {
+      const p = pairs[i];
+      frame.style.setProperty("--h", `${Math.max(p.a.height, p.b.height) + 96}px`);
+      for (const side of ["a", "b"] as const) {
+        const s = p[side];
+        const f = frames[side];
+        f.removeAttribute("data-loaded");
+        f.style.setProperty("--own", `${s.height}px`);
+        f.parentElement!.style.background = s.tone;
+        f.title = `${s.library} ${p.label.toLowerCase()}, live`;
+        f.src = s.src;
+        labels[side].href = s.href;
+        labels[side].innerHTML = `${s.logo ? `<img src="${s.logo}" alt="" width="24" height="24" class="size-6 rounded-full bg-surface-2 object-cover" />` : ""}<span></span>`;
+        labels[side].querySelector("span")!.textContent = s.library;
+      }
+      all.href = `/compare/${p.type}`;
+      all.firstChild!.textContent = `Compare all ${p.count}`;
+    };
+    for (const f of Object.values(frames)) f.addEventListener("load", () => f.setAttribute("data-loaded", ""));
+
+    // The previews load only once the frame is near; the intro sweep then shows what the line does.
+    onceInView(frame, () => {
+      load(0);
+      if (reduceMotion()) return;
+      intro = animate(50, [50, 74, 28, 50], { duration: 2.6, delay: 0.9, ease: EASE_IN_OUT, onUpdate: setPos });
+    }, 0.3);
+
+    const fromEvent = (e: PointerEvent) => {
+      const r = frame.getBoundingClientRect();
+      return ((e.clientX - r.left) / r.width) * 100;
+    };
+    handle.addEventListener("pointerdown", (e) => {
+      intro?.stop();
+      intro = null;
+      handle.setPointerCapture(e.pointerId);
+      setPos(fromEvent(e));
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (handle.hasPointerCapture(e.pointerId)) setPos(fromEvent(e));
+    });
+    handle.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 10 : 4;
+      const next = { ArrowLeft: pos - step, ArrowRight: pos + step, Home: 0, End: 100 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      // Stop the intro first: stopping reports its current value, which would undo the key.
+      intro?.stop();
+      intro = null;
+      setPos(next);
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>("[data-pair]")) {
+      b.addEventListener("click", () => {
+        for (const o of root.querySelectorAll<HTMLButtonElement>("[data-pair]")) o.setAttribute("aria-pressed", String(o === b));
+        intro?.stop();
+        intro = null;
+        load(Number(b.dataset.pair));
+        if (!reduceMotion()) animate(pos, 50, { duration: 0.5, ease: EASE_IN_OUT, onUpdate: setPos });
+        else setPos(50);
+      });
+    }
+  }
+</script>

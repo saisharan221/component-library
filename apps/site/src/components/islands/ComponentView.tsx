@@ -1,13 +1,12 @@
-// Component page stage: one big live preview (lazy) with Desktop/Phone, Light/Dark, Reload and a
-// Preview/Code toggle. Code is fetched from the preview origin and always copied with its credit header.
+// Component page stage: one big live preview (lazy) with a Phone toggle, Light/Dark, Reload and
+// Preview/Code tabs. Code is fetched from the preview origin and always copied with its credit header.
 import { useEffect, useRef, useState } from "react";
 import { FRAME_HEIGHT, MIN_STAGE, VIEW_WIDTH, type CompareEntry } from "@/lib/compare-types";
 import { bundleSource, creditHeader, type SourceFile } from "@/lib/credit";
 import { copyText, toast } from "@/lib/store";
-import { iconButton } from "@/lib/styles";
+import { button, iconButton, toggle } from "@/lib/styles";
 import { cx } from "@/lib/cx";
 import { Icon } from "./Icon";
-import { SegmentedControl } from "./SegmentedControl";
 
 type View = "desktop" | "phone";
 type Mode = "dark" | "light";
@@ -82,35 +81,49 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
     }
   };
 
+  const tabs: { value: Tab; label: string; icon: "eye" | "code" }[] = [
+    { value: "preview", label: "Preview", icon: "eye" },
+    { value: "code", label: "Code", icon: "code" },
+  ];
+
   return (
-    <div className="overflow-hidden rounded-[var(--radius-stage)] bg-surface shadow-[var(--shadow-tile)]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line p-2.5">
-        <SegmentedControl label="View" value={tab} onChange={setTab} options={[{ value: "preview", label: "Preview", icon: "eye" }, { value: "code", label: "Code", icon: "code" }]} />
+    <div className="min-w-0">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1" role="group" aria-label="View">
+          {tabs.map((t) => (
+            <button key={t.value} type="button" aria-pressed={tab === t.value} onClick={() => setTab(t.value)} className={cx("inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors", tab === t.value ? "bg-surface-2 text-fg" : "text-fg-muted hover:text-fg")}>
+              <Icon name={t.icon} size={15} />
+              {t.label}
+            </button>
+          ))}
+        </div>
         {tab === "preview" && (
-          <>
-            <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
-            <div className="ml-auto flex items-center gap-1">
-              <button type="button" className={iconButton("ghost", "md")} aria-pressed={mode === "light"} aria-label={mode === "dark" ? "Light mode" : "Dark mode"} title={mode === "dark" ? "Light" : "Dark"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
-                <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
-              </button>
-              <button type="button" className={iconButton("ghost", "md")} aria-label="Reload preview" title="Reload" onClick={() => setNonce((n) => n + 1)}>
-                <Icon name="reload" size={16} />
-              </button>
-              <a className={iconButton("ghost", "md")} href={`${previewOrigin}/${e.path}?mode=${mode}`} target="_blank" rel="noopener" aria-label="Open preview in a new tab" title="Open in new tab">
-                <Icon name="external" size={16} />
-              </a>
-            </div>
-          </>
+          <div className="ml-auto flex items-center gap-2">
+            <button type="button" className={toggle(view === "phone", "md")} aria-pressed={view === "phone"} onClick={() => setView(view === "phone" ? "desktop" : "phone")} data-tip="Preview at 390px">
+              <Icon name="phone" size={15} />
+              Phone
+            </button>
+            <button type="button" className={iconButton(mode === "dark" ? "primary" : "secondary", "md")} aria-pressed={mode === "dark"} aria-label="Dark preview" data-tip={mode === "dark" ? "Dark preview on" : "Dark preview"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
+              <Icon name="moon" size={16} />
+            </button>
+            <button type="button" className={iconButton("ghost", "md")} aria-label="Reload preview" data-tip="Reload" onClick={() => setNonce((n) => n + 1)}>
+              <Icon name="reload" size={16} />
+            </button>
+            <a className={iconButton("ghost", "md")} href={`${previewOrigin}/${e.path}?mode=${mode}`} target="_blank" rel="noopener" aria-label="Open preview in a new tab" data-tip="Open in new tab">
+              <Icon name="external" size={16} />
+            </a>
+          </div>
         )}
         {tab === "code" && (
-          <button type="button" className={iconButton("ghost", "md", "ml-auto")} aria-label="Copy all files with credit" title="Copy all" onClick={copyAll}>
-            <Icon name="copy" size={16} />
+          <button type="button" className={button("secondary", "md", "ml-auto")} onClick={copyAll} data-tip="Every file, with the credit header">
+            <Icon name="copy" size={15} />
+            Copy all
           </button>
         )}
       </div>
 
       <div ref={stageRef} className={cx(tab !== "preview" && "hidden")}>
-        <div className="group/stage relative overflow-hidden bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420, backgroundColor: e.tone?.[mode] }}>
+        <div className="group/stage relative overflow-hidden rounded-stage bg-stage shadow-tile transition-[height] duration-300 ease-out motion-reduce:transition-none" style={{ height: stageHeight || 420, backgroundColor: e.tone?.[mode] }}>
           <img
             src={`${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`}
             alt=""
@@ -123,38 +136,40 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
               ref={frameRef}
               src={src}
               title={`${e.library} ${e.title}, live preview`}
-              sandbox="allow-scripts"
+              // Previews live on their own origin, so allow-same-origin keeps that origin (module scripts,
+              // storage, origin-checked height messages) without giving the frame access to this page.
+              sandbox="allow-scripts allow-same-origin"
               className={cx("absolute origin-top-left border-0 transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}
               style={{ top, width: logical, height: FRAME_HEIGHT, transform: `scale(${scale})`, left: width ? (width - logical * scale) / 2 : 0 }}
             />
           )}
-          <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted opacity-0 backdrop-blur-md transition-opacity group-hover/stage:opacity-100">
+          <span className="pointer-events-none absolute right-4 bottom-4 rounded-full bg-bg/75 px-2.5 py-1 font-mono text-2xs text-fg-muted opacity-0 backdrop-blur-md transition-opacity group-hover/stage:opacity-100">
             {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
           </span>
         </div>
       </div>
 
       {tab === "code" && (
-        <div className="min-h-[420px] bg-stage">
+        <div className="min-h-[420px] overflow-hidden rounded-stage bg-surface">
           {!files && <p className="p-6 text-sm text-fg-subtle">Loading code…</p>}
           {files && (
             <>
-              <div className="flex gap-1 overflow-x-auto border-b border-line px-2 pt-2" role="tablist">
+              <div className="flex gap-1.5 overflow-x-auto px-3 pt-3 [scrollbar-width:none]" role="group" aria-label="Files">
                 {files.map((f, i) => (
-                  <button key={f.path} type="button" role="tab" aria-selected={i === fileIndex} onClick={() => setFileIndex(i)} className={cx("h-8 shrink-0 rounded-t-[8px] px-3 font-mono text-[12px] transition-colors", i === fileIndex ? "bg-surface text-fg" : "text-fg-subtle hover:text-fg-muted")}>
+                  <button key={f.path} type="button" aria-pressed={i === fileIndex} onClick={() => setFileIndex(i)} className={cx("h-8 shrink-0 rounded-full px-3.5 font-mono text-xs transition-colors", i === fileIndex ? "bg-surface-3 text-fg" : "text-fg-subtle hover:bg-surface-2 hover:text-fg-muted")}>
                     {f.path.split("/").pop()}
                   </button>
                 ))}
               </div>
               <div className="relative">
-                <pre className="max-h-[560px] overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-fg">
+                <pre className="max-h-[560px] overflow-auto p-5 pr-16 font-mono text-meta leading-relaxed text-fg">
                   <code>
                     <span className="text-fg-subtle">{creditHeader(credit, lang)}</span>
                     {"\n"}
                     {files[fileIndex]?.content}
                   </code>
                 </pre>
-                <button type="button" className={iconButton("secondary", "sm", "absolute top-3 right-3")} aria-label="Copy this file with credit" onClick={() => copyText(creditHeader(credit, lang) + "\n" + files[fileIndex].content, "File copied with credit")}>
+                <button type="button" className={iconButton("secondary", "sm", "absolute top-4 right-4")} aria-label="Copy this file with credit" title="Copy this file" onClick={() => copyText(creditHeader(credit, lang) + "\n" + files[fileIndex].content, "File copied with credit")}>
                   <Icon name="copy" size={15} />
                 </button>
               </div>

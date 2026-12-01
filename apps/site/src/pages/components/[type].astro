@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button.astro";
 import Chip from "@/components/ui/Chip.astro";
 import { ADAPTER_LABEL, compareSet, library, previews, typeLabel, type Adapter } from "@/lib/catalog";
 import { breadcrumbs } from "@/lib/seo";
+import { buttonRow } from "@/lib/styles";
 
 export function getStaticPaths() {
   const types = [...new Set(previews().map((p) => p.componentType))].filter((t) => t !== "other");
@@ -27,44 +28,43 @@ const prims = new Map<string, number>();
 for (const p of list) for (const x of p.facts.primitives) prims.set(x, (prims.get(x) ?? 0) + 1);
 ---
 <Base noindex={list.length < 3} title={`${label} components`} description={`${list.length} ${label.toLowerCase()} components from ${libs.size} libraries, live, with install commands and licences.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"], [label, `/components/${type}`]])]}>
-  <div class="dusk-wash" aria-hidden="true"></div>
-  <div class="frame relative pt-12">
-    <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb"><a href="/components" class="hover:text-fg-muted">Components</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span></nav>
-    <div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="frame pt-12">
+    <nav class="mb-8 flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb"><a href="/components" class="transition-colors hover:text-fg">Components</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span></nav>
+    <div class="flex flex-wrap items-end justify-between gap-6">
       <div>
-        <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}</h1>
-        <p class="mt-3 text-[15px] text-fg-muted">{list.length} from {libs.size} libraries</p>
+        <h1 class="text-4xl font-medium tracking-[-0.04em] sm:text-5xl" data-split>{label}</h1>
+        <p class="mt-3 flex gap-x-5 text-ui text-fg-muted"><span><span class="text-fg tabular-nums">{list.length}</span> components</span><span><span class="text-fg tabular-nums">{libs.size}</span> libraries</span></p>
       </div>
-      {set && <Button href={`/compare/${type}`} variant="primary" icon="layers" size="lg">Compare {set.entries.length}</Button>}
+      {set && <div class={buttonRow}><Button href={`/compare/${type}`} variant="accent" icon="expand" size="lg" data-tip="Side by side, live">Compare {set.entries.length}</Button></div>}
     </div>
     {adapters.length > 1 && (
-      <div class="mt-6 flex flex-wrap gap-2" id="type-filters">
+      <div class="mt-8 flex flex-wrap gap-2" id="type-filters" role="group" aria-label="Filter by source">
         <Chip active data-adapter="all" count={list.length}>All</Chip>
         {adapters.map((a) => <Chip data-adapter={a} count={list.filter((p) => p.adapter === a).length}>{ADAPTER_LABEL[a]}</Chip>)}
       </div>
     )}
   </div>
-  <div class="frame mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="type-grid">
-    {list.map((p, i) => <div data-card-adapter={p.adapter}><PreviewCard p={p} eager={i < 8} /></div>)}
+  <div class="frame mt-10 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="type-grid">
+    {list.map((p, i) => <div data-card-adapter={p.adapter} class="min-w-0"><PreviewCard p={p} eager={i < 8} /></div>)}
   </div>
-  <section class="frame mt-24 max-w-3xl border-t border-line pt-10 text-[14px] leading-relaxed text-fg-muted">
+  <section class="frame mt-28 max-w-3xl text-sm leading-relaxed text-fg-muted">
     <h2 class="mb-3 text-lg font-semibold tracking-[-0.02em] text-fg">About {label.toLowerCase()} components</h2>
-    <p>{list.length} {label.toLowerCase()} components from {libs.size} libraries, each rendered from its own source in its default styling.{prims.size ? ` ${[...prims.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} build on ${k}`).join(", ")}.` : ""} {set ? <>See them <a class="text-fg underline decoration-line-strong underline-offset-4" href={`/compare/${type}`}>side by side on the compare page</a>.</> : null}</p>
+    <p>{list.length} {label.toLowerCase()} components from {libs.size} libraries, each rendered from its own source in its default styling.{prims.size ? ` ${[...prims.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} build on ${k}`).join(", ")}.` : ""} {set ? <>See them <a class="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent" href={`/compare/${type}`}>side by side on the compare page</a>.</> : null}</p>
   </section>
 </Base>
 <script>
+  import { chip, chipCount } from "@/lib/styles";
   const chips = [...document.querySelectorAll<HTMLButtonElement>("#type-filters [data-adapter]")];
   const cards = [...document.querySelectorAll<HTMLElement>("#type-grid [data-card-adapter]")];
-  for (const chip of chips)
-    chip.addEventListener("click", () => {
-      const a = chip.dataset.adapter;
+  for (const el of chips)
+    el.addEventListener("click", () => {
+      const a = el.dataset.adapter;
       for (const c of chips) {
-        const on = c === chip;
+        const on = c === el;
         c.setAttribute("aria-pressed", String(on));
-        c.classList.toggle("bg-fg", on);
-        c.classList.toggle("text-fg-inverse", on);
-        c.classList.toggle("bg-surface", !on);
-        c.classList.toggle("text-fg-muted", !on);
+        c.className = chip(on);
+        const count = c.querySelector("span");
+        if (count) count.className = chipCount(on);
       }
       for (const card of cards) card.hidden = a !== "all" && card.dataset.cardAdapter !== a;
     });

@@ -1,0 +1,154 @@
+---
+// Pick a component: types grouped the way people look for them; hovering one shows three real
+// previews of it from different libraries. Every chip is a link, so it works without JS and on touch.
+import Icon from "../ui/Icon.astro";
+import { button, chip } from "@/lib/styles";
+import { previewUrl, type Preview } from "@/lib/catalog";
+import type { TypeGroup } from "@/lib/groups";
+export interface ExplorerType { type: string; label: string; count: number; libraries: number; picks: Preview[] }
+interface Props { groups: { group: TypeGroup; items: ExplorerType[] }[]; total: number }
+const { groups, total } = Astro.props;
+const all = groups.flatMap((g) => g.items);
+// The hero already shows date pickers, so the explorer opens on the next type.
+const first = all.find((t) => t.type !== "date-picker") ?? all[0];
+---
+<section class="frame py-16 md:py-24" aria-labelledby="explore-title" data-explorer>
+  <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <h2 id="explore-title" class="section-title" data-split>Pick a component.</h2>
+    <a href="/compare" class={button("ghost", "md", "max-sm:-ml-4.5 sm:-mr-4.5")}>All {total} comparisons<Icon name="arrowRight" size={15} /></a>
+  </div>
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] lg:gap-16">
+    <div class="relative" data-explorer-chips>
+      <span class="explorer-pill" aria-hidden="true" data-explorer-pill></span>
+      <div class="space-y-8" data-stagger>
+      {groups.map(({ group, items }) => (
+        <div>
+          <h3 class="meta-label mb-3.5">{group.label}</h3>
+          <div class="flex flex-wrap gap-2">
+            {items.map((t) => (
+              <a href={`/compare/${t.type}`} data-type={t.type} data-active={t === first ? "true" : undefined} class={chip(false, "relative z-10 data-[active=true]:bg-transparent data-[active=true]:text-primary-fg")}>
+                {t.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      ))}
+      </div>
+    </div>
+    <div class="min-w-0" data-reveal="lead">
+      <a href={`/compare/${first.type}`} class="group/stage relative block aspect-[16/10.3] overflow-hidden rounded-stage bg-surface" data-explorer-stage aria-label={`Compare ${first.label.toLowerCase()}`}>
+        {all.map((t) => (
+          <div class="explorer-layer absolute inset-0 grid grid-cols-2 grid-rows-2 gap-3 p-3" data-layer={t.type} data-active={t === first ? "true" : undefined} aria-hidden={t === first ? undefined : "true"}>
+            {t.picks.slice(0, 4).map((p, j) => (
+              <div class="explorer-tile relative overflow-hidden rounded-tile" style={`--j:${j};background-color:${p.tone?.light ?? "var(--stage)"}`}>
+                <img src={previewUrl(p.cards.light)} alt={t === first ? `${p.credit.library} ${t.label.toLowerCase()}` : ""} loading="lazy" decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-700 ease-[var(--ease-hero)] group-hover/stage:scale-[1.03]" />
+                <span class="absolute bottom-2.5 left-2.5 rounded-full bg-bg/80 px-2.5 py-1 text-2xs font-medium text-fg backdrop-blur-md">{p.credit.library}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </a>
+      <div class="mt-5 flex items-center justify-between gap-4 px-1">
+        <div class="min-w-0">
+          <p class="truncate text-xl font-semibold tracking-[-0.025em]" data-explorer-label>{first.label}</p>
+          <p class="mt-1 text-meta text-fg-subtle" data-explorer-meta>{first.count} compared live</p>
+        </div>
+        <a href={`/compare/${first.type}`} class={button("primary", "md")} data-explorer-go>Compare<Icon name="arrowRight" size={15} /></a>
+      </div>
+    </div>
+  </div>
+  <script is:inline type="application/json" data-explorer-data set:html={JSON.stringify(Object.fromEntries(all.map((t) => [t.type, { label: t.label, meta: `${t.count} compared live` }])))}></script>
+</section>
+<style>
+  /* Layers crossfade; their tiles settle in one after another (event-driven, on hover or focus). */
+  .explorer-layer {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease-hero);
+  }
+  .explorer-layer[data-active="true"] {
+    opacity: 1;
+  }
+  .explorer-tile {
+    transform: translateY(8px) scale(0.985);
+    transition: transform 0.6s var(--ease-hero) calc(var(--j) * 0.06s);
+  }
+  .explorer-layer[data-active="true"] .explorer-tile {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .explorer-tile {
+      transform: none;
+    }
+  }
+  /* One highlight that travels between chips, so the eye follows the choice. */
+  /* Until the pill has arrived, the active chip carries its own fill. */
+  [data-explorer-chips]:not([data-pill-ready]) [data-type][data-active="true"] {
+    background: var(--primary);
+  }
+  .explorer-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    pointer-events: none;
+    opacity: 0;
+  }
+</style>
+<script>
+  import { animate } from "motion";
+  import { onceInView, reduceMotion } from "@/lib/reveal";
+  const root = document.querySelector<HTMLElement>("[data-explorer]");
+  if (root) {
+    const column = root.querySelector<HTMLElement>("[data-explorer-chips]")!;
+    const pill = root.querySelector<HTMLElement>("[data-explorer-pill]")!;
+    // Measured once the chips have settled (their entrance has ended), relative to the column.
+    let ready = false;
+    const place = (chip: HTMLElement, instant = false) => {
+      if (!ready) return;
+      const c = column.getBoundingClientRect();
+      const r = chip.getBoundingClientRect();
+      const to = { x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height };
+      animate(pill, to, instant || reduceMotion() ? { duration: 0 } : { type: "spring", duration: 0.45, bounce: 0.15 });
+    };
+    const activeChip = () => root.querySelector<HTMLElement>('[data-type][data-active="true"]');
+    // The pill arrives after the chips have cascaded in.
+    onceInView(column, () => setTimeout(() => {
+      ready = true;
+      const a = activeChip();
+      if (!a) return;
+      place(a, true);
+      column.dataset.pillReady = "";
+      animate(pill, { opacity: 1 }, { duration: 0 });
+    }, reduceMotion() ? 0 : 1300), 0.1);
+    new ResizeObserver(() => { const a = activeChip(); if (a) place(a, true); }).observe(column);
+    const data = JSON.parse(root.querySelector("[data-explorer-data]")?.textContent ?? "{}") as Record<string, { label: string; meta: string }>;
+    const stage = root.querySelector<HTMLAnchorElement>("[data-explorer-stage]")!;
+    const go = root.querySelector<HTMLAnchorElement>("[data-explorer-go]")!;
+    const label = root.querySelector<HTMLElement>("[data-explorer-label]")!;
+    const meta = root.querySelector<HTMLElement>("[data-explorer-meta]")!;
+    const show = (type: string) => {
+      const d = data[type];
+      if (!d) return;
+      for (const el of root.querySelectorAll<HTMLElement>("[data-type]")) {
+        el.dataset.active = String(el.dataset.type === type);
+        if (el.dataset.type === type) place(el);
+      }
+      for (const el of root.querySelectorAll<HTMLElement>("[data-layer]")) {
+        const on = el.dataset.layer === type;
+        el.dataset.active = String(on);
+        el.setAttribute("aria-hidden", String(!on));
+      }
+      stage.href = go.href = `/compare/${type}`;
+      stage.setAttribute("aria-label", `Compare ${d.label.toLowerCase()}`);
+      label.textContent = d.label;
+      meta.textContent = d.meta;
+    };
+    for (const el of root.querySelectorAll<HTMLElement>("[data-type]")) {
+      el.addEventListener("pointerenter", () => show(el.dataset.type!));
+      el.addEventListener("focus", () => show(el.dataset.type!));
+    }
+  }
+</script>

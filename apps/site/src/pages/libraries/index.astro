@@ -6,7 +6,7 @@ import Icon from "@/components/ui/Icon.astro";
 import LibraryMark from "@/components/LibraryMark.astro";
 import { ADAPTER_LABEL, compact, domainOf, libraries, licenceLabel, previewUrl, previewsFor } from "@/lib/catalog";
 import { absolute, breadcrumbs } from "@/lib/seo";
-import { input, segment, segmented } from "@/lib/styles";
+import { button, input, toggle } from "@/lib/styles";
 
 const libs = libraries().map((l) => {
   const previews = previewsFor(l.slug);
@@ -31,50 +31,51 @@ const featuredOrder = [...libs].sort((a, b) => Number(b.l.featured) - Number(a.l
 const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
 ---
 <Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]]), { "@context": "https://schema.org", "@type": "ItemList", name: "UI component libraries", numberOfItems: libs.length, itemListElement: featuredOrder.map(({ l }, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absolute(`/libraries/${l.slug}`) })) }]}>
-  <div class="dusk-wash" aria-hidden="true"></div>
-  <div class="frame relative grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
+  <div class="frame grid gap-10 pt-12 lg:grid-cols-[15rem_1fr] xl:gap-14">
     <div id="lib-filters" class="group lg:contents">
-    <button type="button" id="lib-filters-toggle" aria-expanded="false" aria-controls="lib-aside" class="flex h-10 w-full items-center justify-between rounded-[11px] bg-surface px-3.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] lg:hidden">Search and filters<Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-data-[open]:rotate-180" /></button>
-    <aside id="lib-aside" class="mt-3 max-lg:hidden max-lg:group-data-[open]:block lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
+    <button type="button" id="lib-filters-toggle" aria-expanded="false" aria-controls="lib-aside" class={button("secondary", "md", "w-full justify-between lg:hidden")}><span class="flex items-center gap-2"><Icon name="filter" size={15} />Search and filters</span><Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-data-[open]:rotate-180" /></button>
+    <aside id="lib-aside" class="mt-4 max-lg:hidden max-lg:group-data-[open]:block lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:mt-0 lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1 lg:pb-8" aria-label="Filters">
       <label class="relative block">
         <span class="sr-only">Search libraries</span>
-        <Icon name="search" size={15} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
-        <input id="lib-q" type="search" placeholder="Search libraries" class={`${input} pl-9`} autocomplete="off" />
-      </label>
-      <div class={`${segmented} mt-3 w-full`} role="radiogroup" aria-label="Layout">
-        <button type="button" role="radio" data-layout="grid" aria-checked="true" class={`${segment(true)} flex-1 justify-center`}><Icon name="grid" size={14} />Grid</button>
-        <button type="button" role="radio" data-layout="list" aria-checked="false" class={`${segment(false)} flex-1 justify-center`}><Icon name="list" size={14} />List</button>
-      </div>
-      <label class="mt-3 flex h-9 items-center gap-2 rounded-[11px] bg-surface px-3 text-sm text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]">
-        <span>Sort</span>
-        <select id="lib-sort" class="min-w-0 flex-1 cursor-pointer bg-transparent text-fg outline-none">
-          {sorts.map(([v, label]) => <option value={v}>{label}</option>)}
-        </select>
+        <Icon name="search" size={16} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-fg-subtle" />
+        <input id="lib-q" type="search" placeholder="Search libraries" class={`${input} pl-10`} autocomplete="off" />
       </label>
       {groups.filter((g) => g.options.length).map((g) => (
-        <details class="group/f mt-5" open={g.key === "has" || g.key === "adapter"}>
-          <summary class="mb-1.5 flex cursor-pointer list-none items-center justify-between font-mono text-xs tracking-[0.04em] text-fg-muted uppercase hover:text-fg [&::-webkit-details-marker]:hidden">{g.title}<Icon name="chevronDown" size={13} class="transition-transform group-open/f:rotate-180" /></summary>
-          {g.options.map(([value, label, n]) => (
-            <label class="flex h-8 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:text-fg">
-              <input type="checkbox" data-filter={g.key} value={value} class="size-3.5 rounded accent-[var(--accent)]" />
-              <span class="flex-1 truncate">{label}</span>
-              <span class="font-mono text-[11px] text-fg-subtle tabular-nums">{compact(n)}</span>
-            </label>
-          ))}
+        <details class="group/f mt-7" open={g.key === "has" || g.key === "adapter"}>
+          <summary class="mb-2 flex cursor-pointer list-none items-center justify-between px-3 meta-label transition-colors hover:text-fg-muted [&::-webkit-details-marker]:hidden">{g.title}<Icon name="chevronDown" size={13} class="transition-transform duration-200 group-open/f:rotate-180" /></summary>
+          <div class="space-y-0.5">
+            {g.options.map(([value, label, n]) => (
+              <label class="flex h-9 cursor-pointer items-center gap-3 rounded-full px-3 text-sm text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:bg-surface has-[:checked]:text-fg">
+                <input type="checkbox" data-filter={g.key} value={value} class="size-4 shrink-0 cursor-pointer accent-[var(--accent)]" />
+                <span class="flex-1 truncate">{label}</span>
+                <span class="font-mono text-2xs text-fg-subtle tabular-nums">{compact(n)}</span>
+              </label>
+            ))}
+          </div>
         </details>
       ))}
     </aside>
     </div>
 
-    <section aria-labelledby="libs-title">
-      <div class="mb-6 flex items-end justify-between gap-4">
+    <section aria-labelledby="libs-title" class="min-w-0">
+      <div class="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-5">
         <div>
-          <h1 id="libs-title" class="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Libraries</h1>
-          <p class="mt-2 flex gap-x-4 text-sm text-fg-muted"><span><span id="lib-count">{libs.length}</span> libraries</span><span>{totalPreviews} live previews</span></p>
+          <h1 id="libs-title" class="text-4xl font-medium tracking-[-0.04em] sm:text-5xl" data-split>Libraries</h1>
+          <p class="mt-3 flex gap-x-5 text-ui text-fg-muted"><span><span id="lib-count" class="text-fg tabular-nums">{libs.length}</span> libraries</span><span><span class="text-fg tabular-nums">{totalPreviews.toLocaleString("en")}</span> live previews</span></p>
         </div>
-        <button type="button" id="lib-reset" hidden class="text-[13px] text-fg-subtle underline-offset-4 hover:text-fg hover:underline">Clear filters</button>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" id="lib-reset" hidden class={button("ghost", "md")}>Clear filters</button>
+          <label class="relative flex h-10 cursor-pointer items-center gap-2 rounded-full bg-surface pr-10 pl-4 text-sm text-fg-muted transition-colors hover:bg-surface-2">
+            <span>Sort</span>
+            <select id="lib-sort" class="cursor-pointer appearance-none bg-transparent font-medium text-fg outline-none">
+              {sorts.map(([v, label]) => <option value={v}>{label}</option>)}
+            </select>
+            <Icon name="chevronDown" size={15} class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-fg-subtle" />
+          </label>
+          <button type="button" id="lib-layout" aria-pressed="false" class={toggle(false, "md")} data-tip="Show as a list"><Icon name="list" size={15} />List</button>
+        </div>
       </div>
-      <ul id="lib-grid" data-layout="grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 data-[layout=list]:grid-cols-1 data-[layout=list]:gap-2">
+      <ul id="lib-grid" data-layout="grid" data-stagger class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 data-[layout=list]:grid-cols-1 data-[layout=list]:gap-2">
         {featuredOrder.map(({ l, previews, prims }, i) => (
           <li
             data-lib
@@ -90,33 +91,45 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
             data-items={l.itemCount ?? 0}
             data-previews={previews.length}
             data-title={l.name.toLowerCase()}
-            class="[contain-intrinsic-size:auto_300px] [content-visibility:auto]"
+            class="[contain-intrinsic-size:auto_320px] [content-visibility:auto]"
           >
-            <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-4 [[data-layout=list]_&]:py-3">
-              <div class="flex min-w-0 items-center gap-3 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
-                <LibraryMark slug={l.slug} size={36} />
+            <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-card bg-surface p-5 shadow-tile transition-colors duration-200 hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-5 [[data-layout=list]_&]:px-4 [[data-layout=list]_&]:py-3.5">
+              <div class="flex min-w-0 items-center gap-3.5 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
+                <LibraryMark slug={l.slug} size={40} />
                 <div class="min-w-0">
-                  <h2 class="truncate text-[15px] font-semibold tracking-[-0.01em]">{l.name}</h2>
-                  <p class="truncate text-xs text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>
+                  <h2 class="truncate text-ui font-semibold tracking-[-0.015em]">{l.name}</h2>
+                  <p class="truncate text-meta text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>
                 </div>
               </div>
-              {l.description && <p class="mt-3 line-clamp-2 min-h-[2.8rem] text-sm leading-[1.4rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
-              <p class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[13px] text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:pt-0">
+              {l.description && <p class="mt-3.5 line-clamp-2 min-h-11 text-sm leading-[1.375rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
+              {previews.length > 0 && (
+                <div class="mt-4 grid grid-cols-3 gap-2 [[data-layout=list]_&]:hidden" aria-hidden="true">
+                  {previews.slice(0, 3).map((p) => (
+                    <div class="tone-stage aspect-[16/10] overflow-hidden rounded-item bg-stage shadow-tile" style={p.tone ? `--tone-dark:${p.tone.dark};--tone-light:${p.tone.light}` : undefined}>
+                      <img src={previewUrl(p.cards.light)} alt="" loading="lazy" decoding="async" width="320" height="200" class="size-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p class="mt-auto flex items-center gap-x-4 overflow-hidden pt-4 text-meta whitespace-nowrap text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:shrink-0 [[data-layout=list]_&]:pt-0">
                 {l.itemCount ? <span>{compact(l.itemCount)} components</span> : <span>{ADAPTER_LABEL[l.adapter]}</span>}
-                {previews.length > 0 && <span class="text-fg-muted">{previews.length} previews</span>}
-                <span class="max-w-[11rem] truncate">{licenceLabel(l)}</span>
-                {l.framework !== "react" && <span>{l.framework}</span>}
+                {previews.length > 0 && <span class="text-fg-muted">{previews.length} live</span>}
+                <span class="min-w-0 truncate">{licenceLabel(l)}</span>
+                {l.framework !== "react" && <span>{l.framework[0].toUpperCase() + l.framework.slice(1)}</span>}
               </p>
             </a>
           </li>
         ))}
       </ul>
-      <p id="lib-empty" hidden class="py-20 text-center text-sm text-fg-subtle">No libraries match these filters.</p>
+      <div id="lib-empty" hidden class="rounded-card bg-surface py-20 text-center">
+        <p class="text-ui text-fg-muted">No libraries match these filters.</p>
+      </div>
     </section>
   </div>
 </Base>
 
 <script>
+  import { toggle } from "@/lib/styles";
   // URL-synced filtering over server-rendered cards: ?q=&sort=&layout=&adapter=a,b&...
   const grid = document.getElementById("lib-grid")!;
   const cards = [...grid.querySelectorAll<HTMLElement>("[data-lib]")];
@@ -126,7 +139,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
   const reset = document.getElementById("lib-reset")!;
   const boxes = [...document.querySelectorAll<HTMLInputElement>("[data-filter]")];
   const sortSelect = document.getElementById("lib-sort") as HTMLSelectElement;
-  const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")].filter((b) => b.tagName === "BUTTON");
+  const layoutButton = document.getElementById("lib-layout") as HTMLButtonElement;
   let sort = "featured";
   let layout = "grid";
 
@@ -165,12 +178,8 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
     empty.hidden = shown > 0;
     grid.dataset.layout = layout;
     sortSelect.value = sort;
-    for (const b of layoutButtons) {
-      const on = b.dataset.layout === layout;
-      b.setAttribute("aria-checked", String(on));
-      b.className = b.className.replace(/\b(bg-surface-3|text-fg|shadow-\[[^\]]+\]|text-fg-muted|hover:text-fg)\b/g, "").trim();
-      b.classList.add(...(on ? ["bg-surface-3", "text-fg"] : ["text-fg-muted", "hover:text-fg"]));
-    }
+    layoutButton.setAttribute("aria-pressed", String(layout === "list"));
+    layoutButton.className = toggle(layout === "list", "md");
     const next = new URLSearchParams();
     if (q.value.trim()) next.set("q", q.value.trim());
     if (sort !== "featured") next.set("sort", sort);
@@ -182,7 +191,7 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
   q.addEventListener("input", apply);
   boxes.forEach((b) => b.addEventListener("change", apply));
   sortSelect.addEventListener("change", () => ((sort = sortSelect.value), apply()));
-  layoutButtons.forEach((b) => b.addEventListener("click", () => ((layout = b.dataset.layout!), apply())));
+  layoutButton.addEventListener("click", () => ((layout = layout === "list" ? "grid" : "list"), apply()));
   reset.addEventListener("click", () => {
     q.value = "";
     boxes.forEach((b) => (b.checked = false));
@@ -190,12 +199,12 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
   });
   // Phones: results first; filters open on demand (always shown on desktop, purely by CSS).
   const filtersEl = document.getElementById("lib-filters")!;
-  const toggle = document.getElementById("lib-filters-toggle")!;
+  const filtersButton = document.getElementById("lib-filters-toggle")!;
   const setOpen = (on: boolean) => {
     filtersEl.toggleAttribute("data-open", on);
-    toggle.setAttribute("aria-expanded", String(on));
+    filtersButton.setAttribute("aria-expanded", String(on));
   };
-  toggle.addEventListener("click", () => setOpen(!filtersEl.hasAttribute("data-open")));
+  filtersButton.addEventListener("click", () => setOpen(!filtersEl.hasAttribute("data-open")));
   if (location.search) setOpen(true);
   apply();
 </script>

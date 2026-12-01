@@ -1,25 +1,111 @@
 ---
+// Site footer: a way onward from every page (top comparisons and libraries, the full map), and the
+// switchboard: the wordmark spelled by a wall of toggle switches you can play (lib/switchboard.ts).
 import Logo from "./Logo.astro";
-import { GITHUB_REPO } from "../../../../site.config.ts";
-const cols = [
-  { title: "Browse", links: [["Compare", "/compare"], ["Libraries", "/libraries"], ["Blog", "/blog"]] },
-  { title: "How it works", links: [["Methodology", "/about/methodology"], ["Licence policy", "/about/methodology#licences"], ["About", "/about"]] },
-  { title: "Authors", links: [["Opt out or correct", "/about/opt-out"], ["Source on GitHub", `https://github.com/${GITHUB_REPO}`]] },
+import Icon from "./ui/Icon.astro";
+import ThemeToggle from "./islands/ThemeToggle.tsx";
+import { iconButton, kbd } from "@/lib/styles";
+import { compareSets, libraries, previews, previewsFor } from "@/lib/catalog";
+import { dataDate } from "@/lib/text";
+import { boardSize } from "@/lib/switchboard";
+import { GITHUB_REPO, SITE_NAME } from "../../../../site.config.ts";
+
+const LEAD = ["date-picker", "data-table", "combobox", "dialog", "toast", "command-menu", "select", "button"];
+const sets = compareSets();
+const popular = LEAD.map((t) => sets.find((s) => s.type === t)).filter((s): s is NonNullable<typeof s> => Boolean(s)).slice(0, 6);
+const libs = libraries();
+const topLibs = libs
+  .filter((l) => l.featured)
+  .map((l) => ({ l, n: previewsFor(l.slug).length }))
+  .sort((a, b) => b.n - a.n || a.l.name.localeCompare(b.l.name))
+  .slice(0, 6);
+const previewCount = previews().length;
+const updated = new Date(dataDate()).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" });
+
+const cols: { title: string; links: [string, string][]; more?: [string, string] }[] = [
+  { title: "Compare", links: popular.map((s) => [s.label, `/compare/${s.type}`]), more: [`All ${sets.length}`, "/compare"] },
+  { title: "Libraries", links: topLibs.map(({ l }) => [l.name, `/libraries/${l.slug}`]), more: [`All ${libs.length}`, "/libraries"] },
+  { title: "Browse", links: [["Components", "/components"], ["Libraries", "/libraries"], ["Shortlist", "/shortlist"], ["Blog", "/blog"], ["RSS", "/blog/rss.xml"]] },
+  { title: "About", links: [["About", "/about"], ["Methodology", "/about/methodology"], ["Licence policy", "/about/methodology#licences"], ["Opt out or correct", "/about/opt-out"], ["llms.txt", "/llms.txt"]] },
+];
+// One word per line, so the switches stay large enough to read as switches.
+const markWords = SITE_NAME.split(/(?<=[a-z])(?=[A-Z])/);
+const board = boardSize(markWords);
+const stats: [number, string][] = [
+  [libs.length, "libraries"],
+  [previewCount, "live previews"],
+  [sets.length, "comparisons"],
 ];
 ---
-<footer class="relative z-10 mt-32 border-t border-line">
-  <div class="frame grid gap-10 py-14 sm:grid-cols-[1.4fr_repeat(3,1fr)]">
-    <div class="space-y-3">
+<footer class="relative mt-36 pb-10" data-footer>
+  <div class="frame">
+    <div class="flex flex-wrap items-center justify-between gap-6">
       <Logo />
-      <p class="max-w-64 text-[13px] leading-relaxed text-fg-subtle">Not affiliated with any listed library. Each component is shown in its own styling, with credit and licence.</p>
-    </div>
-    {cols.map((c) => (
-      <div>
-        <h2 class="mb-3 label-mono tracking-[0.04em]">{c.title}</h2>
-        <ul class="space-y-2">
-          {c.links.map(([label, href]) => <li><a href={href} class="text-sm text-fg-muted transition-colors hover:text-fg">{label}</a></li>)}
-        </ul>
+      <div class="flex items-center gap-2.5">
+        <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="flex h-11 w-[19rem] max-w-full items-center gap-3 rounded-full bg-surface px-4.5 text-sm text-fg-subtle shadow-tile transition-colors hover:bg-surface-2 hover:text-fg-muted max-sm:w-full">
+          <Icon name="search" size={16} />
+          <span>Search {previewCount.toLocaleString("en")} previews</span>
+          <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
+        </button>
+        <a href={`https://github.com/${GITHUB_REPO}`} class={iconButton("secondary", "md", "max-sm:hidden")} aria-label="Source on GitHub" data-tip="Source on GitHub"><Icon name="github" size={17} /></a>
+        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-2 max-sm:hidden"><ThemeToggle client:idle /></span>
       </div>
-    ))}
+    </div>
+
+    <div class="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,13rem)]">
+      {cols.map((c) => (
+        <nav aria-label={c.title}>
+          <h2 class="meta-label mb-6">{c.title}</h2>
+          <ul class="space-y-3.5">
+            {c.links.map(([label, href]) => <li><a href={href} class="footer-link text-ui text-fg-muted">{label}</a></li>)}
+            {c.more && <li><a href={c.more[1]} class="group inline-flex items-center gap-1.5 text-ui font-medium text-accent-ink transition-colors hover:text-fg">{c.more[0]}<Icon name="arrowRight" size={14} class="transition-transform duration-200 group-hover:translate-x-0.5" /></a></li>}
+          </ul>
+        </nav>
+      ))}
+      <div class="col-span-2 flex gap-10 sm:col-span-4 lg:col-span-1 lg:flex-col lg:gap-7">
+        {stats.map(([n, label]) => (
+          <p class="flex flex-col">
+            <span class="text-3xl leading-none font-semibold tracking-tight text-fg tabular-nums">{n.toLocaleString("en")}</span>
+            <span class="mt-2 text-meta text-fg-subtle">{label}</span>
+          </p>
+        ))}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="switchboard-wrap mt-24">
+    <div class="mb-4 flex items-baseline justify-between gap-4 px-0.5">
+      <p class="meta-label">Every switch is live</p>
+      <p class="meta-label tabular-nums" data-switch-count>{(board.cols * board.rows).toLocaleString("en")} switches</p>
+    </div>
+    <canvas class="switchboard block w-full touch-none" style={`aspect-ratio: ${board.cols} / ${board.rows}`} data-switchboard data-words={JSON.stringify(markWords)} aria-hidden="true"></canvas>
+  </div>
+
+  <div class="frame mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-meta text-fg-subtle">
+    <p>Updated {updated}</p>
+    <p>Not affiliated with any listed library</p>
   </div>
 </footer>
+<style>
+  .footer-link {
+    transition: color 0.2s ease;
+    &:hover {
+      color: var(--fg);
+    }
+  }
+  /* Wider than the text frame, so the switches are big enough to read as switches. */
+  .switchboard-wrap {
+    width: min(100% - var(--frame-x), 108rem);
+    margin-inline: auto;
+  }
+  .switchboard {
+    cursor: pointer;
+  }
+</style>
+<script>
+  import { mountSwitchboard } from "@/lib/switchboard";
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-switchboard]");
+  const count = document.querySelector<HTMLElement>("[data-switch-count]");
+  if (canvas) mountSwitchboard(canvas, JSON.parse(canvas.dataset.words ?? "[]"), (n) => count && (count.textContent = `${n.toLocaleString("en")} flipped`));
+</script>

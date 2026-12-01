@@ -1,18 +1,25 @@
 ---
-// Thumbnail card for one previewed component (21st.dev / devlibraries grid). Dark thumbnails by
-// default; the light ones swap in when the site is in light mode.
+// One previewed component in a grid (21st.dev / devlibraries). The thumbnail is the object: it sits
+// on the page, painted in the preview's own background, with the name and one meta line under it.
+// No card around it, so a grid reads as the components themselves.
+import LibraryMark from "./LibraryMark.astro";
 import { ADAPTER_LABEL, previewUrl, typeLabel, type Preview } from "@/lib/catalog";
 interface Props { p: Preview; eager?: boolean; showLibrary?: boolean }
 const { p, eager = false, showLibrary = true } = Astro.props;
+const meta = [
+  showLibrary ? p.title : p.title.toLowerCase() !== typeLabel(p.componentType).toLowerCase() ? typeLabel(p.componentType) : null,
+  p.adapter !== "registry" ? ADAPTER_LABEL[p.adapter] : null,
+].filter(Boolean);
 ---
-<a href={`/c/${p.id}`} class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
-  <div class="tone-stage relative m-2 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage" style={p.tone ? `--tone-dark:${p.tone.dark};--tone-light:${p.tone.light}` : undefined}>
-    <img src={previewUrl(p.cards.light)} alt={`${p.credit.library} ${p.title}`} loading={eager ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+<a href={`/c/${p.id}`} class="group flex min-w-0 flex-col gap-3.5 rounded-card">
+  <div class="tone-stage relative aspect-[16/10] overflow-hidden rounded-card bg-stage shadow-tile transition-shadow duration-300 ease-out group-hover:shadow-lift" style={p.tone ? `--tone-dark:${p.tone.dark};--tone-light:${p.tone.light}` : undefined}>
+    <img src={previewUrl(p.cards.light)} alt={`${p.credit.library} ${p.title}`} loading={eager ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover text-transparent transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
   </div>
-  <div class="flex items-center gap-2 px-4 pt-1 pb-3.5">
+  <div class="flex min-w-0 items-center gap-2.5 px-1">
+    {showLibrary && <LibraryMark slug={p.lib} size={22} />}
     <div class="min-w-0 flex-1">
-      <h3 class="truncate text-[15px] font-medium text-fg">{showLibrary ? p.credit.library : p.title}</h3>
-      <p class="flex gap-x-3 truncate text-[13px] text-fg-subtle">{(showLibrary || p.title.toLowerCase() !== typeLabel(p.componentType).toLowerCase()) && <span class="truncate">{showLibrary ? p.title : typeLabel(p.componentType)}</span>}{p.adapter !== "registry" && <span class="shrink-0">{ADAPTER_LABEL[p.adapter]}</span>}</p>
+      <h3 class="truncate text-ui font-medium text-fg">{showLibrary ? p.credit.library : p.title}</h3>
+      {meta.length > 0 && <p class="flex gap-x-3 truncate text-meta text-fg-subtle">{meta.map((m, i) => <span class:list={["truncate", i > 0 && "shrink-0"]}>{m}</span>)}</p>}
     </div>
   </div>
 </a>

@@ -15,8 +15,8 @@ function root() {
   while (!fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) dir = path.dirname(dir);
   return dir;
 }
-const fontDir = path.join(root(), "apps/site/node_modules/@fontsource/geist/files");
-const fonts = [500, 600, 700].map((weight) => ({ name: "Geist", weight: weight as 500 | 600 | 700, style: "normal" as const, data: fs.readFileSync(path.join(fontDir, `geist-latin-${weight}-normal.woff`)) }));
+const fontDir = path.join(root(), "apps/site/node_modules/@fontsource/manrope/files");
+const fonts = [500, 600, 700].map((weight) => ({ name: "Manrope", weight: weight as 500 | 600 | 700, style: "normal" as const, data: fs.readFileSync(path.join(fontDir, `manrope-latin-${weight}-normal.woff`)) }));
 
 /** A preview-origin relative path (e.g. "magicui/thumbs/x-card-dark.webp") as a PNG data URI. */
 export async function thumbData(rel: string): Promise<string | null> {
@@ -40,14 +40,14 @@ export interface OgCard {
 }
 
 export async function renderOg({ eyebrow, title, sub, thumbs = [] }: OgCard): Promise<Buffer> {
+  // The mark: two components side by side, one picked (cobalt). Mirrors components/Mark.astro.
   const mark = h(
     "div",
-    { display: "flex", position: "relative", width: 30, height: 30 },
-    h("div", { position: "absolute", left: 0, top: 0, width: 17, height: 17, borderRadius: 5, border: `2px solid ${OG.muted}`, opacity: 0.5 }),
-    h("div", { position: "absolute", left: 6, top: 6, width: 17, height: 17, borderRadius: 5, border: `2px solid ${OG.muted}`, opacity: 0.8 }),
-    h("div", { position: "absolute", left: 12, top: 12, width: 17, height: 17, borderRadius: 5, backgroundImage: `linear-gradient(135deg, ${OG.magenta}, ${OG.amber})` }),
+    { display: "flex", position: "relative", width: 34, height: 34 },
+    h("div", { position: "absolute", left: 3, top: 4, width: 13, height: 26, borderRadius: 7, backgroundColor: OG.fg }),
+    h("div", { position: "absolute", left: 18, top: 4, width: 13, height: 26, borderRadius: 7, backgroundColor: OG.accent }),
   );
-  const img = (src: string): Node => ({ type: "img", props: { src, width: 228, height: 142, style: { width: 228, height: 142, borderRadius: 14, border: `1px solid ${OG.line}`, objectFit: "cover" } } });
+  const img = (src: string): Node => ({ type: "img", props: { src, width: 228, height: 142, style: { width: 228, height: 142, borderRadius: 18, objectFit: "cover" } } });
   const rows = [thumbs.slice(0, 2), thumbs.slice(2, 4)].filter((r) => r.length);
   const mosaic = thumbs.length
     ? h("div", { display: "flex", flexDirection: "column", gap: 14, flexShrink: 0 }, ...rows.map((r) => h("div", { display: "flex", gap: 14 }, ...r.map(img))))
@@ -63,9 +63,10 @@ export async function renderOg({ eyebrow, title, sub, thumbs = [] }: OgCard): Pr
       flexDirection: "column",
       padding: 64,
       backgroundColor: OG.bg,
-      backgroundImage: `linear-gradient(180deg, ${OG.bg} 0%, ${OG.bg} 42%, ${OG.ink} 60%, ${OG.plum} 80%, ${OG.amber} 100%)`,
+      // The site's horizon light, rising from the bottom centre; the rest stays near-black.
+      backgroundImage: `radial-gradient(60% 55% at 50% 100%, ${OG.ice}38 0%, ${OG.accent}55 30%, ${OG.indigo}26 58%, ${OG.bg}00 85%)`,
       color: OG.fg,
-      fontFamily: "Geist",
+      fontFamily: "Manrope",
     },
     h(
       "div",
@@ -73,13 +74,13 @@ export async function renderOg({ eyebrow, title, sub, thumbs = [] }: OgCard): Pr
       h(
         "div",
         { display: "flex", flexDirection: "column", flex: 1, minWidth: 0 },
-        h("div", { fontSize: 22, fontWeight: 500, color: OG.muted, letterSpacing: 1, textTransform: "uppercase" }, eyebrow),
-        h("div", { fontSize: title.length > 34 ? 58 : 72, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2.6, marginTop: 18 }, title),
+        h("div", { fontSize: 22, fontWeight: 500, color: OG.accentInk }, eyebrow),
+        h("div", { fontSize: title.length > 34 ? 58 : 72, fontWeight: 600, lineHeight: 1.02, letterSpacing: -1.6, marginTop: 18 }, title),
         sub ? h("div", { fontSize: 28, fontWeight: 500, color: OG.muted, marginTop: 22, lineHeight: 1.3 }, sub) : null,
       ),
       mosaic,
     ),
-    h("div", { display: "flex", alignItems: "center", gap: 14, marginTop: "auto" }, mark, h("div", { fontSize: 26, fontWeight: 600, letterSpacing: -0.5 }, SITE_NAME)),
+    h("div", { display: "flex", alignItems: "center", gap: 14, marginTop: "auto" }, mark, h("div", { fontSize: 26, fontWeight: 600, letterSpacing: -0.2 }, SITE_NAME)),
   );
   const svg = await satori(tree as unknown as React.ReactNode, { width: W, height: H, fonts });
   return sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();

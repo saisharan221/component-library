@@ -36,19 +36,19 @@ const blogLd = {
     {post.jsonLdScript && <script type="application/ld+json" set:html={post.jsonLdScript} />}
   </Fragment>
   <article class="frame max-w-[44rem] py-16 md:py-20">
-    <a href="/blog" class="mb-8 inline-flex items-center gap-1.5 text-[13px] text-fg-subtle hover:text-fg-muted"><Icon name="arrowRight" size={13} class="rotate-180" />Blog</a>
-    <p class="label-mono flex flex-wrap gap-x-3"><span>{formatDate(post.date)}</span><span>{readingMinutes(post.contentHtml)} min read</span>{byline(post) && <span>{byline(post)}</span>}</p>
-    <h1 class="mt-4 text-[clamp(2rem,4.6vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">{post.postTitle}</h1>
-    {img && <img src={img} alt={post.featuredImage?.alt ?? ""} width={post.featuredImage?.width ?? 1200} height={post.featuredImage?.height ?? 630} class="mt-10 aspect-[1200/630] w-full rounded-[var(--radius-card)] object-cover" />}
+    <a href="/blog" class="mb-10 inline-flex items-center gap-1.5 text-meta text-fg-subtle transition-colors hover:text-fg"><Icon name="arrowRight" size={13} class="rotate-180" />Blog</a>
+    <p class="meta-label flex flex-wrap gap-x-4"><span>{formatDate(post.date)}</span><span>{readingMinutes(post.contentHtml)} min read</span>{byline(post) && <span>{byline(post)}</span>}</p>
+    <h1 class="mt-4 text-[clamp(2rem,4.6vw,3rem)] leading-[1.05] font-medium tracking-[-0.04em] text-balance" data-split>{post.postTitle}</h1>
+    {img && <img src={img} alt={post.featuredImage?.alt ?? ""} width={post.featuredImage?.width ?? 1200} height={post.featuredImage?.height ?? 630} class="mt-10 aspect-[1200/630] w-full rounded-card object-cover" />}
     <div class="prose-cc mt-10" set:html={post.contentHtml} />
   </article>
-  <section class="frame max-w-[44rem] border-t border-line pt-10" aria-labelledby="related">
-    <h2 id="related" class="mb-4 label-mono">Compare live</h2>
-    <div class="grid gap-3 sm:grid-cols-3">
+  <section class="frame mt-8 max-w-[44rem]" aria-labelledby="related">
+    <h2 id="related" class="mb-5 meta-label">Compare live</h2>
+    <div data-stagger class="grid gap-3 sm:grid-cols-3">
       {related.map((s) => (
-        <a href={`/compare/${s.type}`} class="group flex items-center justify-between rounded-[var(--radius-tile)] bg-surface px-4 py-3.5 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
-          <span><span class="block text-sm font-medium">{s.label}</span><span class="text-xs text-fg-subtle">{s.entries.length} libraries</span></span>
-          <Icon name="arrowRight" size={15} class="text-fg-subtle transition-transform group-hover:translate-x-0.5" />
+        <a href={`/compare/${s.type}`} class="group flex items-center justify-between rounded-card bg-surface px-5 py-4 shadow-tile transition-colors hover:bg-surface-2">
+          <span><span class="block text-ui font-medium">{s.label}</span><span class="text-meta text-fg-subtle">{s.entries.length} libraries</span></span>
+          <Icon name="arrowRight" size={15} class="text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
         </a>
       ))}
     </div>

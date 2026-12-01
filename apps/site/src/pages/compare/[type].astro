@@ -1,9 +1,12 @@
 ---
 import Base from "@/layouts/Base.astro";
 import CompareGrid from "@/components/islands/CompareGrid.tsx";
+import Icon from "@/components/ui/Icon.astro";
 import { compareSets, preview, previewUrl } from "@/lib/catalog";
 import { aboutLines, toEntry } from "@/lib/compare";
+import { TYPE_GROUPS, typeGroup } from "@/lib/groups";
 import { absolute, breadcrumbs } from "@/lib/seo";
+import { avatar, chip } from "@/lib/styles";
 import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
 
 export function getStaticPaths() {
@@ -12,7 +15,8 @@ export function getStaticPaths() {
 const { set } = Astro.props;
 const entries = set.entries.map((id) => toEntry(preview(id)!));
 const label = set.label;
-const libCount = new Set(entries.map((e) => e.lib)).size;
+const libs = [...new Map(entries.map((e) => [e.lib, e])).values()];
+const libCount = libs.length;
 const about = aboutLines(entries, label);
 const title = `${label}: ${libCount} libraries compared live`;
 const description = `${libCount} ${label.toLowerCase()} components from different libraries, live and side by side, with licence, install command and measured facts for each.`;
@@ -38,28 +42,73 @@ const jsonLd = [
     })),
   },
 ];
-const firstThumb = entries[0] ? previewUrl(entries[0].thumbs.dark) : undefined;
+const firstThumb = entries[0] ? previewUrl(entries[0].thumbs.light) : undefined;
+// Who's in this comparison: the libraries' own marks, so the header shows the field at a glance.
+const marks = libs.filter((e) => e.logo).slice(0, 5);
+// Next door: the other comparisons in this type's group, for moving sideways without going back.
+const group = TYPE_GROUPS.find((g) => g.id === typeGroup(set.type));
+const siblings = group ? compareSets().filter((s) => s.type !== set.type && typeGroup(s.type) === group.id) : [];
+// At a glance: four measured facts about this field, each with the library it comes from.
+const sized = entries.filter((e) => e.sizeKB).sort((a, b) => a.sizeKB! - b.sizeKB!);
+const lightest = sized[0];
+const tally = new Map<string, number>();
+for (const e of entries) for (const p of e.facts.primitives.length ? e.facts.primitives : [e.adapter === "html" ? "No JavaScript" : "Plain React"]) tally.set(p, (tally.get(p) ?? 0) + 1);
+const [base, baseCount] = [...tally].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+const open = entries.filter((e) => /MIT|Apache|BSD|ISC|MPL/i.test(e.licence)).length;
+const glance = [
+  { value: String(libCount), label: "Libraries, live", note: "Open any or all at once" },
+  lightest && { value: `${lightest.sizeKB} KB`, label: "Lightest", note: lightest.library },
+  base && { value: `${baseCount} of ${entries.length}`, label: "Most common base", note: base },
+  { value: `${open} of ${entries.length}`, label: "Open-source licence", note: "MIT, Apache, BSD and similar" },
+].filter((x): x is { value: string; label: string; note: string } => Boolean(x));
 ---
 <Base title={title} description={description} jsonLd={jsonLd}>
   <link slot="head" rel="preconnect" href={PREVIEW_ORIGIN} />
   {firstThumb && <link slot="head" rel="preload" as="image" href={firstThumb} />}
-  <section class="relative">
-    <div class="dusk-glow" style="--glow-h: 17rem; opacity: 0.6" aria-hidden="true"></div>
-    <div class="frame relative pt-10 pb-4">
-      <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb">
-        <a href="/compare" class="hover:text-fg-muted">Compare</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span>
-      </nav>
-      <h1 class="flex flex-wrap items-baseline gap-x-4 text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}<span class="text-[15px] font-normal tracking-normal text-fg-muted">{libCount} libraries</span></h1>
+  <section class="frame pt-10 pb-10 sm:pt-14">
+    <nav class="flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
+      <a href="/compare" class="transition-colors hover:text-fg">Compare</a>
+      <Icon name="chevronRight" size={13} />
+      <span class="text-fg-muted">{label}</span>
+    </nav>
+    <div class="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <h1 class="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl" data-split>{label}</h1>
+      <div class="flex items-center gap-3 pb-1">
+        <span class="flex -space-x-2" aria-hidden="true">
+          {marks.map((e) => <img src={e.logo!} alt="" width="28" height="28" class={avatar} title={e.library} />)}
+        </span>
+        <span class="text-ui text-fg-muted"><span class="font-medium text-fg tabular-nums">{libCount}</span> libraries</span>
+      </div>
     </div>
+  </section>
+  <section class="frame pb-12" aria-label="At a glance">
+    <dl class="grid grid-cols-2 gap-3 lg:grid-cols-4" data-stagger>
+      {glance.map((g) => (
+        <div class="glance-cell flex flex-col rounded-card bg-surface p-5">
+          <dt class="meta-label order-2 mt-3">{g.label}</dt>
+          <dd class="order-1 text-3xl leading-none font-medium tracking-tight text-fg tabular-nums">{g.value}</dd>
+          <dd class="order-3 mt-1 truncate text-meta text-fg-subtle">{g.note}</dd>
+        </div>
+      ))}
+    </dl>
   </section>
   <div class="frame relative">
     <CompareGrid client:load entries={entries} typeLabel={label} previewOrigin={PREVIEW_ORIGIN} />
   </div>
-  <section class="frame mt-24 grid gap-8 border-t border-line pt-12 md:grid-cols-[14rem_1fr]" aria-labelledby="about">
-    <h2 id="about" class="text-lg font-semibold tracking-[-0.02em]">About this comparison</h2>
-    <div class="max-w-2xl space-y-2.5 text-[14px] leading-relaxed text-fg-muted">
+  <section class="frame mt-32 grid gap-x-12 gap-y-6 md:grid-cols-[14rem_1fr]" aria-labelledby="about">
+    <h2 id="about" class="text-xl font-semibold tracking-[-0.025em]">About this comparison</h2>
+    <div class="max-w-2xl space-y-3 text-sm leading-relaxed text-fg-muted">
       {about.map((line) => <p>{line}</p>)}
-      <p>Entries are ordered featured first, then by registry ranking, then by name. We never rank by taste. <a href="/about/methodology" class="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">How we build and measure previews</a>.</p>
+      <p>Entries are ordered featured first, then by registry ranking, then by name. We never rank by taste. <a href="/about/methodology" class="text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent">How we build and measure previews</a>.</p>
     </div>
   </section>
+  {siblings.length > 0 && (
+    <nav class="frame mt-20 grid gap-x-12 gap-y-6 md:grid-cols-[14rem_1fr]" aria-labelledby="more">
+      <h2 id="more" class="text-xl font-semibold tracking-[-0.025em]">More {group!.label.toLowerCase()}</h2>
+      <div class="flex flex-wrap gap-2.5">
+        {siblings.map((s) => <a href={`/compare/${s.type}`} class={chip(false)}>{s.label}<Icon name="arrowRight" size={13} class="text-fg-subtle" /></a>)}
+        <a href="/compare" class={chip(false, "text-fg")}>All comparisons</a>
+      </div>
+    </nav>
+  )}
 </Base>

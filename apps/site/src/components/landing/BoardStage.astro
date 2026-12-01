@@ -1,0 +1,21 @@
+---
+// The product, live: date pickers from different libraries side by side, on a panel of blue fluid
+// light, as frosted glass. Heading on the page, the board on the media.
+import CompareGrid from "../islands/CompareGrid.tsx";
+import type { CompareEntry } from "@/lib/compare-types";
+import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
+interface Props { entries: CompareEntry[]; total: number }
+const { entries, total } = Astro.props;
+---
+<section class="frame py-16 md:py-24" aria-labelledby="board-title">
+  <div class="mb-12 grid gap-6 lg:grid-cols-2 lg:items-end">
+    <h2 id="board-title" class="section-title" data-split>Same component.<br />Different libraries.</h2>
+    <p class="max-w-md text-lg leading-relaxed text-fg-muted lg:justify-self-end" data-reveal data-reveal-delay="0.2">Open them all at once and use each one live, in its own sandbox. Phone and dark mode, one click.</p>
+  </div>
+  <div class="board-media theme-dark" data-reveal="lead">
+    <img src="/media/fluid-1.webp" alt="" loading="lazy" decoding="async" class="board-fluid" />
+    <div class="hero-board">
+      <CompareGrid client:visible entries={entries} typeLabel="Date picker" previewOrigin={PREVIEW_ORIGIN} variant="stage" stageTitle="Date pickers" fullHref="/compare/date-picker" stageCount={total} />
+    </div>
+  </div>
+</section>

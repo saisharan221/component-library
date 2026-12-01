@@ -1,26 +1,67 @@
 ---
-// Hero: HextaUI's dusk glow and frame lines, Libraries.dev's floating live tiles, UI Arc's air.
-import Button from "../ui/Button.astro";
-import FloatingTiles from "./FloatingTiles.tsx";
-interface Props { libraryCount: number; previewCount: number; tileCounts: Record<string, number> }
-const { libraryCount, previewCount, tileCounts } = Astro.props;
+// Hero: the library as one image. Copy on the left; on the right a wall of real component previews,
+// tilted into a plane and drifting slowly, with a glossy fluid tile every four. Its edges dissolve in
+// gradual blur. Hovering stops the drift and names the library under the pointer. The copy layer
+// passes the pointer through, so every visible tile responds.
+import Icon from "../ui/Icon.astro";
+import { button, buttonRow } from "@/lib/styles";
+import { previewUrl, type Preview } from "@/lib/catalog";
+interface Props { libraryCount: number; previewCount: number; tiles: Preview[] }
+const { libraryCount, previewCount, tiles } = Astro.props;
+// Five columns of exactly eight tiles each (equal lengths, so every column loops seamlessly at the same
+// percentage), filled round-robin with real previews; three fluid tiles take a slot in alternate
+// columns so two are never neighbours. Each column is drawn three times for the loop.
+const COLS = 5;
+const PER_COL = 8;
+type Tile = { kind: "ui"; src: string; tone: string; label: string } | { kind: "fluid"; src: string };
+const columns: Tile[][] = Array.from({ length: COLS }, (_, c) =>
+  Array.from({ length: PER_COL }, (_, r) => {
+    const p = tiles[(r * COLS + c) % tiles.length];
+    return { kind: "ui", src: previewUrl(p.cards.light), tone: p.tone?.light ?? "#fff", label: p.credit.library };
+  }),
+);
+[[0, 1], [2, 5], [4, 3]].forEach(([c, at], k) => (columns[c][at] = { kind: "fluid", src: `/media/fluid-${k + 1}.webp` }));
 ---
-<section class="relative isolate overflow-hidden">
-  <div class="dusk-glow" style="--glow-h: 100%" aria-hidden="true"></div>
-  <div class="frame relative flex min-h-[min(620px,calc(100svh-var(--header-h)-14rem))] flex-col items-center justify-center pt-14 pb-10 text-center md:pt-16 md:pb-10">
-    <FloatingTiles client:visible counts={tileCounts} />
-    <p class="reveal glass relative z-10 mb-6 inline-flex h-9 items-center rounded-full px-4 text-sm font-medium text-fg tabular-nums" style="--reveal-delay: 0s">
-      {previewCount.toLocaleString("en")} live previews
-    </p>
-    <h1 class="reveal relative z-10 max-w-[15ch] text-[clamp(2.5rem,6.2vw,4.5rem)] leading-[1] font-semibold tracking-[-0.045em]" style="--reveal-delay: 0.06s">
-      Every component, compared side by side.
-    </h1>
-    <p class="reveal relative z-10 mt-6 max-w-[34rem] text-[clamp(1.0625rem,1.8vw,1.25rem)] leading-relaxed text-fg/80 [text-shadow:0_1px_12px_var(--dusk-ink)]" style="--reveal-delay: 0.14s">
-      From {libraryCount} libraries. Free, no signup.
-    </p>
-    <div class="reveal relative z-10 mt-9 flex flex-wrap items-center justify-center gap-2.5" style="--reveal-delay: 0.22s">
-      <Button href="/compare/date-picker" variant="primary" size="lg" iconRight="arrowRight" class="h-12 px-6 text-base">Compare date pickers</Button>
-      <Button href="/compare" size="lg" variant="ghost" class="h-12 px-5 text-base text-fg/85">All comparisons</Button>
+<section class="hero relative isolate overflow-hidden" aria-labelledby="hero-title" data-hero>
+  <div class="hero-wall" aria-hidden="true" data-hero-wall>
+    <div class="hero-wall-plane">
+      {columns.map((col, c) => (
+        <div class="hero-wall-col" style={`--dur:${110 + c * 12}s;--offset:${c % 2 ? -14 : 0}%`}>
+          {[0, 1, 2].map(() => col.map((t) => (
+            <div class:list={["hero-wall-tile", t.kind === "fluid" && "hero-wall-tile-fluid"]} style={t.kind === "ui" ? `background:${t.tone}` : undefined}>
+              <img src={t.src} alt="" loading="lazy" decoding="async" width="320" height="200" />
+              {t.kind === "ui" && <span class="hero-wall-cap">{t.label}</span>}
+            </div>
+          )))}
+        </div>
+      ))}
+    </div>
+    <div class="hero-wall-blur hero-wall-blur-1"></div>
+    <div class="hero-wall-blur hero-wall-blur-2"></div>
+  </div>
+
+  <div class="frame pointer-events-none relative z-10">
+    <div class="hero-copy pointer-events-auto flex w-fit flex-col items-start">
+      <a href="/components" class="group mb-8 inline-flex h-9 items-center gap-2 rounded-full bg-surface pr-3 pl-4 text-meta font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg" data-reveal="fade" data-reveal-delay="0.1">
+        <span><span class="text-fg tabular-nums">{previewCount.toLocaleString("en")}</span> live previews</span>
+        <Icon name="arrowRight" size={13} class="transition-transform duration-200 group-hover:translate-x-0.5" />
+      </a>
+      <h1 id="hero-title" class="hero-title" data-split data-reveal-delay="0.15">
+        <span class="block whitespace-nowrap">Every component,</span><span class="block lg:whitespace-nowrap">compared side by side.</span>
+      </h1>
+      <p class="mt-7 max-w-[26rem] text-lg leading-relaxed text-fg-muted" data-reveal data-reveal-delay="0.45">
+        Live previews from {libraryCount} libraries, in one place. Free, no signup.
+      </p>
+      <div class={`mt-10 ${buttonRow}`} data-reveal data-reveal-delay="0.6">
+        <a href="/compare" class={button("primary", "xl")}>Start comparing<Icon name="arrowRight" size={18} /></a>
+        <a href="/libraries" class={button("secondary", "xl")}>Browse libraries</a>
+      </div>
     </div>
   </div>
 </section>
+<script>
+  // The drift runs only while the wall is on screen.
+  for (const wall of document.querySelectorAll<HTMLElement>("[data-hero-wall]")) {
+    new IntersectionObserver(([e]) => wall.toggleAttribute("data-paused", !e.isIntersecting)).observe(wall);
+  }
+</script>

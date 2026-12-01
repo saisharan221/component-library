@@ -1,0 +1,416 @@
+---
+// Built for choosing: one stage instead of a row of cards. Four things the site does, listed on the
+// left; the stage on the right is a soft white-and-cobalt light (the brand mark, blurred) with a glass panel on it,
+// and the panel becomes the selected feature, working. It advances on its own until you choose.
+// Real thumbnails, real install command, real measured facts.
+import Icon from "../ui/Icon.astro";
+import { button, toggle } from "@/lib/styles";
+import { previewUrl } from "@/lib/catalog";
+
+export interface FactRow { library: string; built: string; files: number; packages: number; kb: number | null }
+interface Props {
+  viewer: { library: string; title: string; href: string; light: string; dark: string; phone: string; toneLight: string; toneDark: string; ratio: number; phoneRatio: number };
+  credit: { library: string; author: string | null; licence: string; install: string; source: string | null; title: string };
+  shortlist: { name: string; logo: string | null }[];
+  facts: FactRow[];
+}
+const { viewer, credit, shortlist, facts } = Astro.props;
+const maxKb = Math.max(...facts.map((f) => f.kb ?? 0), 1);
+const minKb = Math.min(...facts.filter((f) => f.kb).map((f) => f.kb!));
+const fnName = credit.title.replace(/[^A-Za-z0-9 ]/g, "").replace(/(?:^|\s)(\w)/g, (_, c: string) => c.toUpperCase()).replace(/\s/g, "") || "Component";
+const tabs = [
+  { id: "views", title: "Light, dark and phone", copy: "Every preview, checked all three ways." },
+  { id: "credit", title: "Credited on every copy", copy: "Library, author and licence travel with the code." },
+  { id: "facts", title: "Measured, not marketed", copy: "What it's built on, what it adds, and its size." },
+  { id: "shortlist", title: "Shortlist and share", copy: "Star a few. Send one link." },
+];
+---
+<section class="frame py-16 md:py-28" aria-labelledby="features-title" data-tour>
+  <h2 id="features-title" class="section-title mb-14 max-w-[12ch]" data-split>Built for choosing.</h2>
+  <div class="grid gap-8 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-12">
+    <div class="flex flex-col gap-1.5" role="tablist" aria-label="Features" aria-orientation="vertical" data-stagger>
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`tour-tab-${t.id}`} aria-controls={`tour-panel-${t.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} class="tour-tab" data-tab={t.id}>
+          <span class="tour-num" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" /><circle cx="18" cy="18" r="16" class="tour-ring" pathLength="100" /></svg><span>{i + 1}</span></span>
+          <span class="min-w-0 text-left">
+            <span class="block text-lg font-medium tracking-[-0.02em] text-fg">{t.title}</span>
+            <span class="tour-copy text-ui leading-snug text-fg-muted"><span class="min-h-0">{t.copy}</span></span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="tour-stage theme-dark" data-reveal="lead">
+      <img src="/media/slabs-soft.webp" alt="" loading="lazy" decoding="async" class="tour-photo" />
+      <div class="tour-shade" aria-hidden="true"></div>
+
+      <!-- Light, dark and phone -->
+      <div class="tour-panel" id="tour-panel-views" role="tabpanel" aria-labelledby="tour-tab-views" data-panel="views" data-viewer data-mode="light">
+        <div class="tour-glass flex items-center justify-between gap-3 px-4 py-3">
+          <p class="truncate text-meta text-fg-muted">{viewer.title} <span class="text-fg-subtle">from {viewer.library}</span></p>
+          <div class="flex shrink-0 gap-1.5" role="group" aria-label="Preview as">
+            {(["light", "dark", "phone"] as const).map((m) => (
+              <button type="button" data-view={m} aria-pressed={m === "light" ? "true" : "false"} class={toggle(false, "sm", "capitalize aria-pressed:bg-primary aria-pressed:text-primary-fg aria-pressed:hover:bg-primary/88")}>
+                <Icon name={m === "light" ? "sun" : m === "dark" ? "moon" : "phone"} size={13} /><span class="max-sm:sr-only">{m}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <a href={viewer.href} class="viewer-stage relative mt-3 block" aria-label={`${viewer.library} ${viewer.title}`}>
+          <div class="viewer-desk" style={`--r:${viewer.ratio}`}>
+            <img src={previewUrl(viewer.light)} alt="" loading="lazy" decoding="async" class="viewer-img" data-shot="light" style={`background:${viewer.toneLight}`} />
+            <img src={previewUrl(viewer.dark)} alt="" loading="lazy" decoding="async" class="viewer-img" data-shot="dark" style={`background:${viewer.toneDark}`} />
+          </div>
+          <div class="viewer-phone" style={`--r:${viewer.phoneRatio};background:${viewer.toneLight}`}>
+            <img src={previewUrl(viewer.phone)} alt="" loading="lazy" decoding="async" class="w-full" />
+          </div>
+        </a>
+      </div>
+
+      <!-- Credited on every copy -->
+      <div class="tour-panel" id="tour-panel-credit" role="tabpanel" aria-labelledby="tour-tab-credit" data-panel="credit" hidden>
+        <div class="tour-glass p-5 sm:p-6">
+          <pre class="overflow-hidden font-mono text-meta leading-relaxed text-fg-muted"><code><span class="code-line block text-fg-subtle">/**</span><span class="code-line block text-fg-subtle"> * {credit.title} from {credit.library}</span>{credit.author && <span class="code-line block text-fg-subtle"> * Author: {credit.author}</span>}<span class="code-line block"> * Licence: <span class="text-accent-ink">{credit.licence}</span></span>{credit.source && <span class="code-line block text-fg-subtle"> * Source: {credit.source}</span>}<span class="code-line block text-fg-subtle"> */</span><span class="code-line mt-3 block"><span class="text-accent-ink">export function</span> <span class="text-fg">{fnName}</span>() {"{"}</span><span class="code-line block pl-4"><span class="text-accent-ink">return</span> &lt;<span class="text-fg">Calendar</span> mode="single" /&gt;</span><span class="code-line block">{"}"}</span></code></pre>
+        </div>
+        <div class="tour-glass mt-3 flex items-center gap-3 p-2 pl-4">
+          <code class="min-w-0 flex-1 truncate font-mono text-xs text-fg-muted" title={credit.install}>{credit.install}</code>
+          <button type="button" class={button("primary", "sm")} data-copy={credit.install} data-copy-toast="Install command copied"><Icon name="copy" size={14} />Copy</button>
+        </div>
+      </div>
+
+      <!-- Measured, not marketed -->
+      <div class="tour-panel" id="tour-panel-facts" role="tabpanel" aria-labelledby="tour-tab-facts" data-panel="facts" hidden>
+        <div class="tour-glass overflow-x-auto p-5 sm:p-6">
+          <table class="w-full min-w-[30rem] text-left text-sm">
+            <thead>
+              <tr class="meta-label">
+                <th class="pb-3 font-normal">Date picker</th>
+                <th class="pb-3 font-normal">Built on</th>
+                <th class="pb-3 text-right font-normal">Files</th>
+                <th class="w-[36%] pb-3 pl-6 font-normal">Size, gzipped</th>
+              </tr>
+            </thead>
+            <tbody>
+              {facts.map((f) => (
+                <tr>
+                  <td class="py-2 font-medium text-fg">{f.library}</td>
+                  <td class="py-2 text-fg-muted">{f.built}</td>
+                  <td class="py-2 text-right text-fg-muted tabular-nums">{f.files}</td>
+                  <td class="py-2 pl-6">
+                    <div class="flex items-center gap-3">
+                      <div class="h-2 flex-1 rounded-full bg-white/8">
+                        <div class:list={["fact-bar h-2 rounded-full", f.kb === minKb ? "bg-accent" : "bg-fg-subtle"]} style={`--w:${Math.max(4, ((f.kb ?? 0) / maxKb) * 100)}%`}></div>
+                      </div>
+                      <span class="w-12 text-right font-mono text-xs text-fg-muted tabular-nums">{f.kb ? `${f.kb} KB` : "n/a"}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <a href="/compare/date-picker" class={button("secondary", "md", "mt-3 bg-black/35 text-white backdrop-blur-xl hover:bg-black/50")}>See all date pickers<Icon name="arrowRight" size={15} /></a>
+      </div>
+
+      <!-- Shortlist and share -->
+      <div class="tour-panel" id="tour-panel-shortlist" role="tabpanel" aria-labelledby="tour-tab-shortlist" data-panel="shortlist" data-shortlist-demo hidden>
+        <ul class="tour-glass space-y-1.5 p-2">
+          {shortlist.map((l, i) => (
+            <li class="flex h-14 items-center gap-3 rounded-tile pr-2 pl-2 transition-colors hover:bg-white/5">
+              {l.logo ? <img src={l.logo} alt="" width="36" height="36" loading="lazy" class="size-9 rounded-full bg-surface-3 object-cover" /> : <span class="flex size-9 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-fg-muted">{l.name.slice(0, 2)}</span>}
+              <span class="flex-1 truncate text-sm font-medium">{l.name}</span>
+              <button type="button" class="star-btn flex size-9 items-center justify-center rounded-full text-fg-subtle transition-colors hover:text-fg" aria-pressed={i < 2 ? "true" : "false"} aria-label={`Star ${l.name}`}>
+                <Icon name="star" size={17} filled />
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p class="tour-glass mt-3 flex items-center gap-2.5 px-4 py-3 text-meta text-fg-muted">
+          <Icon name="link" size={14} class="text-fg-subtle" />
+          <span class="truncate font-mono text-xs">/shortlist?items=<span class="text-fg" data-shortlist-count>2</span></span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  /* ---------- The list ---------- */
+  .tour-tab {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    border-radius: var(--radius-tile);
+    padding: 1rem 1.125rem;
+    text-align: left;
+    transition: background-color 0.25s ease;
+    &:hover {
+      background: var(--surface);
+    }
+    &[aria-selected="true"] {
+      background: var(--surface);
+    }
+  }
+  .tour-copy {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: 0;
+    transition: grid-template-rows 0.35s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease, margin 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+    overflow: hidden;
+  }
+  .tour-tab[aria-selected="true"] .tour-copy {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 0.375rem;
+  }
+  /* The number sits in a ring that fills while this step is on show (auto-advance). */
+  .tour-num {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-meta);
+    font-weight: 600;
+    color: var(--fg-muted);
+    & svg {
+      position: absolute;
+      inset: 0;
+      rotate: -90deg;
+      fill: none;
+      stroke-width: 2.5;
+    }
+    & circle:first-child {
+      stroke: var(--surface-3);
+    }
+  }
+  .tour-ring {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  .tour-tab[aria-selected="true"] .tour-num {
+    color: var(--fg);
+  }
+
+  /* ---------- The stage ---------- */
+  .tour-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 34rem;
+    border-radius: var(--radius-stage);
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 3.5rem);
+    box-shadow: var(--shadow-lift);
+  }
+  .tour-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tour-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(90% 80% at 50% 50%, oklch(0.12 0.03 268 / 10%), oklch(0.12 0.03 268 / 50%));
+  }
+  .tour-panel {
+    grid-area: 1 / 1;
+    width: min(100%, 38rem);
+    color: var(--fg);
+  }
+  .tour-panel[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+  /* Glass, as on the hero board: the photo shows through, a lit rim on top. */
+  .tour-glass {
+    border-radius: var(--radius-card);
+    background: oklch(0.16 0.012 268 / 58%);
+    backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 12%), 0 24px 60px -24px oklch(0 0 0 / 60%);
+  }
+
+  /* Viewer: the desktop shot and the phone share the stage; switching morphs between them. */
+  .viewer-stage {
+    height: 22rem;
+  }
+  .viewer-desk,
+  .viewer-phone {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    overflow: hidden;
+    transition: opacity 0.5s var(--ease-hero), transform 0.6s var(--ease-hero);
+  }
+  .viewer-desk {
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: var(--r);
+    border-radius: var(--radius-tile);
+    transform: translateX(-50%);
+    box-shadow: 0 30px 60px -30px oklch(0 0 0 / 60%);
+  }
+  .viewer-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: opacity 0.45s var(--ease-hero);
+  }
+  [data-mode="light"] [data-shot="dark"],
+  [data-mode="dark"] [data-shot="light"] {
+    opacity: 0;
+  }
+  .viewer-phone {
+    width: 12rem;
+    max-height: 100%;
+    border-radius: 1.75rem;
+    transform: translateX(-50%) translateY(10%) scale(0.92);
+    opacity: 0;
+    box-shadow: 0 30px 60px -30px oklch(0 0 0 / 60%);
+    padding-top: 1.25rem;
+  }
+  [data-mode="phone"] .viewer-desk {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.94);
+  }
+  [data-mode="phone"] .viewer-phone {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+
+  .star-btn[aria-pressed="true"] {
+    color: var(--accent-ink);
+  }
+  .star-btn[aria-pressed="false"] :global(svg) {
+    fill: none;
+  }
+  .fact-bar {
+    width: var(--w);
+    transform-origin: left;
+  }
+</style>
+<script>
+  import { animate } from "motion";
+  import { EASE_OUT, onceInView, reduceMotion, waveDelay } from "@/lib/reveal";
+
+  const STEP = 6.5; // seconds each feature stays on show while the tour runs on its own
+  for (const tour of document.querySelectorAll<HTMLElement>("[data-tour]")) {
+    const tabs = [...tour.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+    const panels = new Map([...tour.querySelectorAll<HTMLElement>("[data-panel]")].map((p) => [p.dataset.panel!, p]));
+    let current = tabs[0].dataset.tab!;
+    let auto = !reduceMotion();
+    let ring: { stop: () => void } | null = null;
+    let timer = 0;
+    let visible = false;
+
+    // What each panel does when it comes on: the feature, playing once.
+    const play: Record<string, (p: HTMLElement) => void> = {
+      views: (p) => {
+        const set = (mode: string) => {
+          p.dataset.mode = mode;
+          for (const b of p.querySelectorAll<HTMLButtonElement>("[data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === mode));
+        };
+        set("light");
+        if (!auto) return;
+        setTimeout(() => current === "views" && set("dark"), 1700);
+        setTimeout(() => current === "views" && set("phone"), 3600);
+      },
+      credit: (p) => p.querySelectorAll<HTMLElement>(".code-line").forEach((l, i) => animate(l, { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] }, { duration: 0.5, delay: 0.15 + i * 0.08, ease: EASE_OUT })),
+      facts: (p) => p.querySelectorAll<HTMLElement>(".fact-bar").forEach((b, i) => animate(b, { scaleX: [0, 1] }, { type: "spring", duration: 0.9, bounce: 0.15, delay: 0.15 + waveDelay(i, 0.07) })),
+      shortlist: (p) => p.querySelectorAll<HTMLElement>('.star-btn[aria-pressed="true"]').forEach((s, i) => animate(s, { scale: [0.6, 1], rotate: [-25, 0] }, { type: "spring", duration: 0.6, bounce: 0.45, delay: 0.25 + i * 0.18 })),
+    };
+
+    const show = (id: string, focus = false) => {
+      const prev = panels.get(current)!;
+      const next = panels.get(id)!;
+      for (const t of tabs) {
+        const on = t.dataset.tab === id;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      if (id !== current) {
+        if (reduceMotion()) {
+          prev.hidden = true;
+          next.hidden = false;
+        } else {
+          animate(prev, { opacity: 0, y: -12, filter: "blur(6px)" }, { duration: 0.25, ease: EASE_OUT }).then(() => (prev.hidden = true));
+          next.hidden = false;
+          animate(next, { opacity: [0, 1], y: [16, 0], filter: ["blur(8px)", "blur(0px)"] }, { duration: 0.6, delay: 0.12, ease: EASE_OUT });
+        }
+      }
+      current = id;
+      play[id]?.(next);
+      runRing();
+    };
+
+    // The ring around the active number fills over STEP seconds, then the tour moves on.
+    const runRing = () => {
+      ring?.stop();
+      clearTimeout(timer);
+      for (const r of tour.querySelectorAll<SVGCircleElement>(".tour-ring")) r.style.strokeDashoffset = "100";
+      if (!auto || !visible) return;
+      const r = tabs.find((t) => t.dataset.tab === current)!.querySelector<SVGCircleElement>(".tour-ring")!;
+      ring = animate(r, { strokeDashoffset: [100, 0] }, { duration: STEP, ease: "linear" });
+      timer = window.setTimeout(() => {
+        const i = tabs.findIndex((t) => t.dataset.tab === current);
+        show(tabs[(i + 1) % tabs.length].dataset.tab!);
+      }, STEP * 1000);
+    };
+    // Any choice by the reader ends the tour: from then on it's theirs.
+    const stopAuto = () => {
+      auto = false;
+      runRing();
+    };
+
+    for (const t of tabs) {
+      t.addEventListener("click", () => { stopAuto(); show(t.dataset.tab!); });
+      t.addEventListener("keydown", (e) => {
+        const i = tabs.indexOf(t);
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        stopAuto();
+        show(tabs[(to + tabs.length) % tabs.length].dataset.tab!, true);
+      });
+    }
+    for (const p of panels.values()) p.addEventListener("pointerdown", stopAuto);
+    for (const b of tour.querySelectorAll<HTMLButtonElement>("[data-view]")) b.addEventListener("click", () => {
+      const p = b.closest<HTMLElement>("[data-viewer]")!;
+      p.dataset.mode = b.dataset.view!;
+      for (const o of p.querySelectorAll<HTMLButtonElement>("[data-view]")) o.setAttribute("aria-pressed", String(o === b));
+    });
+    const demo = tour.querySelector<HTMLElement>("[data-shortlist-demo]");
+    if (demo) {
+      const count = demo.querySelector<HTMLElement>("[data-shortlist-count]")!;
+      const stars = [...demo.querySelectorAll<HTMLButtonElement>(".star-btn")];
+      for (const s of stars)
+        s.addEventListener("click", () => {
+          s.setAttribute("aria-pressed", String(s.getAttribute("aria-pressed") !== "true"));
+          count.textContent = String(stars.filter((x) => x.getAttribute("aria-pressed") === "true").length);
+        });
+    }
+
+    // The tour only runs while it can be seen; it starts by playing the first feature.
+    new IntersectionObserver(([e]) => {
+      const was = visible;
+      visible = e.isIntersecting;
+      if (visible && !was) runRing();
+      if (!visible) { ring?.stop(); clearTimeout(timer); }
+    }, { threshold: 0.4 }).observe(tour.querySelector(".tour-stage")!);
+    onceInView(tour, () => play[current]?.(panels.get(current)!), 0.4);
+  }
+</script>

@@ -2,10 +2,11 @@
 // Browse hub: one row per component type (devlibraries' home rows), each with "See all".
 import Base from "@/layouts/Base.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
-import Chip from "@/components/ui/Chip.astro";
 import Icon from "@/components/ui/Icon.astro";
 import { compareSet, library, previews, typeLabel } from "@/lib/catalog";
 import { breadcrumbs } from "@/lib/seo";
+import { button, chip, chipCount } from "@/lib/styles";
+import { groupTypes } from "@/lib/groups";
 
 const all = previews();
 const byType = new Map<string, typeof all>();
@@ -28,33 +29,71 @@ const rows = [...byType.entries()]
     return { type, list, libs: seen.size, show: [...spread, ...list.filter((p) => !spread.includes(p))].slice(0, 6) };
   })
   .sort((a, b) => (LEAD.includes(a.type) ? LEAD.indexOf(a.type) : 99) - (LEAD.includes(b.type) ? LEAD.indexOf(b.type) : 99) || b.libs - a.libs);
+const libCount = new Set(all.map((p) => p.lib)).size;
+// Rows grouped the way people look for them (lib/groups.ts), most-searched first within a group.
+const grouped = groupTypes(rows).map((g) => ({ ...g, items: [...g.items].sort((a, b) => rows.indexOf(a) - rows.indexOf(b)) }));
 ---
-<Base title="Components" description={`${all.length} live UI component previews from ${new Set(all.map((p) => p.lib)).size} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
-  <div class="dusk-wash" aria-hidden="true"></div>
-  <div class="frame relative pt-12">
-    <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Components</h1>
-    <p class="mt-3 flex gap-x-4 text-[15px] text-fg-muted"><span>{all.length} live previews</span><span>{rows.length} types</span></p>
-    <div class="mt-6 flex flex-wrap gap-2">
-      {rows.map((r) => <Chip href={`/components/${r.type}`} count={r.list.length}>{typeLabel(r.type)}</Chip>)}
-    </div>
+<Base title="Components" description={`${all.length} live UI component previews from ${libCount} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
+  <div class="frame pt-12">
+    <h1 class="text-4xl font-medium tracking-[-0.04em] sm:text-5xl" data-split>Components</h1>
+    <p class="mt-3 flex gap-x-5 text-ui text-fg-muted"><span><span class="text-fg tabular-nums">{all.length.toLocaleString("en")}</span> live previews</span><span><span class="text-fg tabular-nums">{rows.length}</span> types</span><span><span class="text-fg tabular-nums">{libCount}</span> libraries</span></p>
   </div>
-  <div class="frame mt-14 space-y-16">
-    {rows.map((r, i) => (
-      <section aria-labelledby={`row-${r.type}`}>
-        <div class="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <h2 id={`row-${r.type}`} class="text-2xl font-semibold tracking-[-0.03em]">{typeLabel(r.type)}</h2>
-            <p class="mt-1 text-[13px] text-fg-subtle">{r.list.length} from {r.libs} libraries</p>
-          </div>
-          <div class="flex items-center gap-4 text-sm">
-            {compareSet(r.type) && <a href={`/compare/${r.type}`} class="hidden items-center gap-1.5 font-medium text-accent hover:underline sm:flex"><Icon name="layers" size={14} />Compare</a>}
-            <a href={`/components/${r.type}`} class="flex items-center gap-1 font-medium text-fg-muted hover:text-fg">See all<Icon name="arrowRight" size={14} /></a>
-          </div>
-        </div>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {r.show.map((p) => <PreviewCard p={p} eager={i < 2} />)}
+  <nav class="sticky top-[var(--header-h)] z-30 mt-8 bg-bg/85 py-3 backdrop-blur-xl" aria-label="Component groups">
+    <div class="frame flex gap-2 overflow-x-auto [scrollbar-width:none]" id="group-nav">
+      {grouped.map(({ group, items }, i) => (
+        <a href={`#${group.id}`} data-group-link={group.id} class={chip(i === 0)} aria-current={i === 0 ? "true" : undefined}>
+          {group.label}
+          <span class={chipCount(i === 0)}>{items.length}</span>
+        </a>
+      ))}
+    </div>
+  </nav>
+  <div class="frame mt-10 space-y-24">
+    {grouped.map(({ group, items }, gi) => (
+      <section id={group.id} data-group={group.id} class="scroll-mt-[calc(var(--header-h)+5rem)]" aria-labelledby={`g-${group.id}`}>
+        <h2 id={`g-${group.id}`} class="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]">{group.label}<span class="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">{items.length}</span></h2>
+        <div class="space-y-16">
+          {items.map((r, ri) => (
+            <section aria-labelledby={`row-${r.type}`}>
+              <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h3 id={`row-${r.type}`} class="text-xl font-semibold tracking-[-0.025em]">{typeLabel(r.type)}</h3>
+                  <p class="mt-1 text-meta text-fg-subtle">{r.list.length} from {r.libs} libraries</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  {compareSet(r.type) && <a href={`/compare/${r.type}`} class={button("secondary", "sm")} data-tip="Side by side"><Icon name="expand" size={14} />Compare</a>}
+                  <a href={`/components/${r.type}`} class={button("ghost", "sm")}>See all<Icon name="arrowRight" size={14} /></a>
+                </div>
+              </div>
+              <div data-stagger class="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-4">
+                {r.show.slice(0, 4).map((p) => <PreviewCard p={p} eager={gi === 0 && ri < 2} />)}
+              </div>
+            </section>
+          ))}
         </div>
       </section>
     ))}
   </div>
 </Base>
+<script>
+  import { chip, chipCount } from "@/lib/styles";
+  // The group chip for the section in view is lit, so you always know where you are in the hub.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-group-link]")];
+  const setActive = (id: string) => {
+    for (const a of links) {
+      const on = a.dataset.groupLink === id;
+      a.className = chip(on);
+      a.toggleAttribute("aria-current", on);
+      a.querySelector("span")!.className = chipCount(on);
+      if (on) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (hit) setActive((hit.target as HTMLElement).dataset.group!);
+    },
+    { rootMargin: "-30% 0px -60% 0px" },
+  );
+  document.querySelectorAll<HTMLElement>("[data-group]").forEach((s) => io.observe(s));
+</script>

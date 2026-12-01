@@ -23,7 +23,7 @@ export default function Toaster() {
       {items.map((t) => (
         <div
           key={t.id}
-          className={`flex h-10 items-center gap-2 rounded-full bg-surface-2 px-4 text-[13px] font-medium text-fg shadow-[var(--shadow-pop)] transition-all duration-300 ${t.leaving ? "translate-y-2 opacity-0" : "animate-[toast-in_0.35s_var(--ease-bounce)]"}`}
+          className={`flex h-10 items-center gap-2 rounded-full bg-surface-2 px-4 text-meta font-medium text-fg shadow-pop transition-all duration-300 ${t.leaving ? "translate-y-2 opacity-0" : "animate-[toast-in_0.35s_var(--ease-bounce)]"}`}
         >
           {t.tone === "ok" && <Icon name="check" size={15} className="text-ok" />}
           {t.message}

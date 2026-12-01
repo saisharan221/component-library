@@ -1,15 +1,25 @@
 ---
+// The scale of the index. Each number rolls into place like an odometer as it comes into view.
 interface Props { stats: { label: string; value: number }[] }
 const { stats } = Astro.props;
 const fmt = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000).toLocaleString("en")}K` : n.toLocaleString("en"));
 ---
-<section class="frame py-20 md:py-28" aria-label="In numbers">
-  <dl class="grid grid-cols-2 gap-y-10 md:grid-cols-4">
-    {stats.map((s, i) => (
-      <div class:list={["flex flex-col gap-2 px-1 md:px-8", i > 0 && "md:border-l md:border-line"]} data-stat={s.label}>
-        <dt class="label-mono order-2">{s.label}</dt>
-        <dd class="order-1 text-[clamp(2.5rem,5vw,3.75rem)] leading-none font-semibold tracking-[-0.05em] tabular-nums" data-value={s.value}>{fmt(s.value)}</dd>
+<section class="frame py-12 md:py-16" aria-label="In numbers">
+  <dl class="grid grid-cols-2 gap-x-8 gap-y-14 md:grid-cols-4" data-stagger>
+    {stats.map((s) => (
+      <div class="flex flex-col gap-4" data-stat={s.label}>
+        <dt class="meta-label order-2">{s.label}</dt>
+        <dd class="proof-num order-1 tabular-nums" data-value={s.value} data-odometer>{fmt(s.value)}</dd>
       </div>
     ))}
   </dl>
 </section>
+<style>
+  .proof-num {
+    font-size: clamp(3rem, 7vw, 5.75rem);
+    line-height: 0.9;
+    font-weight: 500;
+    letter-spacing: -0.06em;
+    color: var(--fg);
+  }
+</style>

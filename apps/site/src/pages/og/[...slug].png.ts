@@ -24,7 +24,7 @@ export async function GET({ props }: { props: { kind: string; key?: string } }) 
   } else if (props.kind === "library") {
     const l = libraries().find((x) => x.slug === props.key)!;
     const list = previewsFor(l.slug);
-    card = { eyebrow: licenceLabel(l), title: l.name, sub: `${list.length} live previews${l.itemCount ? ` · ${compact(l.itemCount)} items` : ""}`, thumbs: await thumbsOf(list.map((p) => p.cards.light)) };
+    card = { eyebrow: licenceLabel(l), title: l.name, sub: `${list.length} live previews${l.itemCount ? `, ${compact(l.itemCount)} items` : ""}`, thumbs: await thumbsOf(list.map((p) => p.cards.light)) };
   } else if (props.kind === "home") {
     const all = previews();
     const seen = new Set<string>();

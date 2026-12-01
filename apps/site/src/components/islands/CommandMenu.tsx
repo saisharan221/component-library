@@ -114,16 +114,16 @@ export default function CommandMenu() {
   let n = -1;
   return (
     <div className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-[12vh]" onKeyDown={onKeyDown}>
-      <div className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-[2px] animate-[fade-in_0.15s_ease]" onClick={hide} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label="Search" className="relative w-full max-w-[640px] overflow-hidden rounded-[var(--radius-card)] bg-bg-raised shadow-[var(--shadow-pop)] animate-[pop-in_0.22s_var(--ease-out)]">
-        <div className="flex h-14 items-center gap-3 border-b border-line px-4">
+      <div className="absolute inset-0 bg-[var(--scrim)] backdrop-blur-sm animate-[fade-in_0.15s_ease]" onClick={hide} aria-hidden="true" />
+      <div role="dialog" aria-modal="true" aria-label="Search" className="relative w-full max-w-[640px] overflow-hidden rounded-card bg-bg-raised shadow-pop animate-[pop-in_0.22s_var(--ease-out)]">
+        <div className="p-2 pb-0"><div className="flex h-13 items-center gap-3 rounded-full bg-surface px-4.5">
           <Icon name="search" size={18} className="text-fg-subtle" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search components, libraries, compare pages"
-            className="h-full flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-subtle"
+            className="h-full flex-1 bg-transparent text-ui text-fg outline-none placeholder:text-fg-subtle"
             role="combobox"
             aria-expanded="true"
             aria-controls="cmdk-list"
@@ -132,14 +132,14 @@ export default function CommandMenu() {
             spellCheck={false}
           />
           <span className={kbd}>esc</span>
-        </div>
+        </div></div>
         <div ref={listRef} id="cmdk-list" role="listbox" className="max-h-[min(60vh,520px)] overflow-y-auto overscroll-contain p-2">
           {!index && <p className="px-3 py-6 text-center text-sm text-fg-subtle">Loading index…</p>}
           {index && query.trim() && !flat.length && <p className="px-3 py-6 text-center text-sm text-fg-subtle">No matches for “{query.trim()}”</p>}
           {index && !query.trim() && !flat.length && <p className="px-3 py-6 text-center text-sm text-fg-subtle">Try “date picker”, “Aceternity” or “MUI”</p>}
           {groups.map((g) => (
             <div key={g.kind + ("label" in g ? "r" : "")} role="group" aria-label={"label" in g ? String(g.label) : KIND_LABEL[g.kind]} className="mb-1">
-              <div className="px-3 pt-2 pb-1 label-mono">{"label" in g ? String(g.label) : KIND_LABEL[g.kind]}</div>
+              <div className="px-3 pt-3 pb-1.5 meta-label">{"label" in g ? String(g.label) : KIND_LABEL[g.kind]}</div>
               {g.hits.map((h) => {
                 n++;
                 const i = n;
@@ -156,21 +156,26 @@ export default function CommandMenu() {
                       e.preventDefault();
                       go(h);
                     }}
-                    className={`flex h-12 items-center gap-3 rounded-[12px] px-3 transition-colors ${i === active ? "bg-surface-2" : ""}`}
+                    className={`flex h-14 items-center gap-3 rounded-tile px-3 transition-colors ${i === active ? "bg-surface" : ""}`}
                   >
-                    <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] bg-surface text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]">
+                    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-item bg-surface text-fg-muted">
                       {h.thumb ? <img src={h.thumb} alt="" className="size-full object-cover" loading="lazy" /> : <Icon name={h.kind === "compare" ? "layers" : h.kind === "library" ? "book" : h.kind === "component" ? "grid" : "arrowRight"} size={15} />}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-fg">{h.title}</span>
                       {h.sub && <span className="block truncate text-xs text-fg-subtle">{h.sub}</span>}
                     </span>
-                    {i === active && <Icon name="arrowRight" size={15} className="text-fg-subtle" />}
+                    {i === active && <span className={kbd}>↵</span>}
                   </a>
                 );
               })}
             </div>
           ))}
+        </div>
+        <div className="flex items-center gap-5 px-5 pt-1 pb-3.5 text-xs text-fg-subtle max-sm:hidden" aria-hidden="true">
+          <span className="flex items-center gap-1.5"><span className={kbd}>↑</span><span className={kbd}>↓</span>Move</span>
+          <span className="flex items-center gap-1.5"><span className={kbd}>↵</span>Open</span>
+          <span className="ml-auto flex items-center gap-1.5"><span className={kbd}>⌘</span><span className={kbd}>K</span>Toggle</span>
         </div>
       </div>
     </div>

@@ -1,16 +1,17 @@
 ---
 import Base from "@/layouts/Base.astro";
 import Button from "@/components/ui/Button.astro";
+import { buttonRow } from "@/lib/styles";
 ---
 <Base title="Not found" noindex chrome="site">
-  <section class="relative overflow-hidden">
-    <div class="dusk-wash"></div>
-    <div class="frame relative flex min-h-[60vh] flex-col items-center justify-center gap-5 text-center">
-      <p class="label-mono">404</p>
-      <h1 class="text-5xl font-semibold tracking-[-0.035em] sm:text-6xl">Nothing here</h1>
-      <div class="flex gap-2">
-        <Button href="/compare" variant="primary" iconRight="arrowRight">Compare components</Button>
-        <Button data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" icon="search">Search</Button>
+  <section class="relative isolate overflow-hidden">
+    <div class="spotlight" style="--pool-y: 62%" aria-hidden="true"></div>
+    <div class="frame relative flex min-h-[70vh] flex-col items-center justify-center gap-6 text-center">
+      <p class="meta-label">404</p>
+      <h1 class="text-5xl font-medium tracking-[-0.045em] sm:text-7xl" data-split>Nothing here</h1>
+      <div class={`${buttonRow} mt-4 justify-center`}>
+        <Button href="/compare" variant="accent" size="lg" iconRight="arrowRight">Compare components</Button>
+        <Button size="lg" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" icon="search">Search</Button>
       </div>
     </div>
   </section>

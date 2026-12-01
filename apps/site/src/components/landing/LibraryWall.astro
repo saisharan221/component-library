@@ -1,26 +1,50 @@
 ---
-// Featured library names in a quiet grid; hovering reveals what each brings. Names only, no logos.
-import type { Library } from "@/lib/catalog";
-interface Props { libs: { l: Library; previews: number }[] }
-const { libs } = Astro.props;
+// The libraries: real marks and names, each a way in. The wall sits in the dark and a light follows
+// the pointer across it, lifting the marks it passes; counts show on hover.
+import Icon from "../ui/Icon.astro";
+import { button } from "@/lib/styles";
+interface Props { libs: { slug: string; name: string; logo: string | null; previews: number }[]; total: number }
+const { libs, total } = Astro.props;
 ---
-<section class="frame py-20 md:py-28" aria-labelledby="wall-title">
-  <div class="mb-10 flex flex-wrap items-end justify-between gap-4">
-    <h2 id="wall-title" class="text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold tracking-[-0.04em]">The libraries</h2>
-    <a href="/libraries" class="text-sm font-medium text-fg-muted hover:text-fg">All libraries</a>
+<section class="frame py-16 md:py-24" aria-labelledby="wall-title">
+  <div class="mb-12 flex flex-wrap items-end justify-between gap-6">
+    <h2 id="wall-title" class="section-title" data-split>The libraries.</h2>
+    <a href="/libraries" class={button("ghost", "md", "max-sm:-ml-4.5 sm:-mr-4.5")}>All {total}<Icon name="arrowRight" size={15} /></a>
   </div>
-  <ul class="grid grid-cols-2 border-t border-l border-line sm:grid-cols-3 lg:grid-cols-5">
-    {libs.map(({ l, previews }) => (
-      <li class="border-r border-b border-line">
-        <a href={`/libraries/${l.slug}`} class="wall-cell group relative flex h-24 flex-col justify-center px-5 transition-colors hover:bg-surface">
-          <span class="truncate text-[15px] font-medium tracking-[-0.01em] text-fg-muted transition-colors group-hover:text-fg">{l.name}</span>
-          <span class="wall-meta font-mono text-[11px] text-fg-subtle">{previews ? `${previews} live` : `${l.itemCount ?? 0} items`}</span>
+  <ul class="wall relative grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6" data-stagger data-wall>
+    {libs.map((l) => (
+      <li class="max-sm:nth-[n+13]:hidden">
+        <a href={`/libraries/${l.slug}`} class="wall-cell group flex h-20 items-center gap-3 rounded-tile bg-surface px-4 transition-colors duration-200 hover:bg-surface-2">
+          {l.logo ? <img src={l.logo} alt="" width="36" height="36" loading="lazy" decoding="async" class="size-9 shrink-0 rounded-item bg-surface-2 object-cover transition-transform duration-300 ease-[var(--ease-bounce)] group-hover:scale-110" /> : <span class="flex size-9 shrink-0 items-center justify-center rounded-item bg-surface-2 text-sm font-semibold text-fg-muted">{l.name.slice(0, 1)}</span>}
+          <span class="min-w-0">
+            <span class="block truncate text-sm font-medium text-fg">{l.name}</span>
+            <span class="wall-meta block font-mono text-2xs text-fg-subtle">{l.previews} live</span>
+          </span>
         </a>
       </li>
     ))}
   </ul>
 </section>
 <style>
+  /* The light: a soft pool under the pointer that brightens the cells it crosses (two CSS vars,
+     set on pointermove; the cells read them, nothing repaints while the pointer is still). */
+  .wall-cell {
+    position: relative;
+    isolation: isolate;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: radial-gradient(16rem 16rem at var(--lx, -50rem) var(--ly, -50rem), color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+  }
+  .wall:hover .wall-cell::before {
+    opacity: 1;
+  }
   .wall-meta {
     max-height: 0;
     opacity: 0;
@@ -30,6 +54,24 @@ const { libs } = Astro.props;
   .wall-cell:focus-visible .wall-meta {
     max-height: 1.2em;
     opacity: 1;
-    margin-top: 0.25rem;
+    margin-top: 0.125rem;
   }
 </style>
+<script>
+  // Each cell gets the pointer position in its own coordinates, so one light spans the whole wall.
+  for (const wall of document.querySelectorAll<HTMLElement>("[data-wall]")) {
+    if (!matchMedia("(hover: hover)").matches) continue;
+    const cells = [...wall.querySelectorAll<HTMLElement>(".wall-cell")];
+    let raf = 0;
+    wall.addEventListener("pointermove", (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        for (const c of cells) {
+          const r = c.getBoundingClientRect();
+          c.style.setProperty("--lx", `${e.clientX - r.left}px`);
+          c.style.setProperty("--ly", `${e.clientY - r.top}px`);
+        }
+      });
+    });
+  }
+</script>

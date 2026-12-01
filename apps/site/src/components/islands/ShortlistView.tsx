@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { CompareEntry } from "@/lib/compare-types";
 import { copyText, shortlist } from "@/lib/store";
-import { button } from "@/lib/styles";
+import { button, buttonRow } from "@/lib/styles";
 import { Icon } from "./Icon";
 import CompareGrid from "./CompareGrid";
 
@@ -43,10 +43,10 @@ export default function ShortlistView({ previewOrigin }: { previewOrigin: string
 
   if (!entries.length) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-[var(--radius-card)] py-24 text-center hairline">
-        <span className="flex size-12 items-center justify-center rounded-full bg-surface text-fg-subtle"><Icon name="star" size={20} /></span>
-        <p className="text-[15px] text-fg-muted">Star components on any compare page to collect them here.</p>
-        <a href="/compare" className={button("primary", "md")}>Browse comparisons<Icon name="arrowRight" size={15} /></a>
+      <div className="flex flex-col items-center gap-5 rounded-stage bg-surface px-6 py-24 text-center">
+        <Icon name="star" size={28} className="text-fg-subtle" />
+        <p className="max-w-sm text-ui text-fg-muted">Star components on any compare page to collect them here.</p>
+        <a href="/compare" className={button("accent", "lg", "mt-2")}>Browse comparisons<Icon name="arrowRight" size={16} /></a>
       </div>
     );
   }
@@ -54,14 +54,14 @@ export default function ShortlistView({ previewOrigin }: { previewOrigin: string
   const installs = entries.filter((e) => e.adapter !== "html").map((e) => `# ${e.library}: ${e.title} (${e.licence})\n${e.install}`).join("\n\n");
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        <button type="button" className={button("primary", "md")} onClick={() => copyText(location.href, "Shortlist link copied")}>
+      <div className={`${buttonRow} mb-8`}>
+        <button type="button" className={button("primary", "md")} onClick={() => copyText(location.href, "Shortlist link copied")} data-tip="Share these picks">
           <Icon name="link" size={15} />
           Copy link
         </button>
-        <button type="button" className={button("secondary", "md")} onClick={() => copyText(installs, `${entries.length} install commands copied`)} disabled={!installs}>
+        <button type="button" className={button("secondary", "md")} onClick={() => copyText(installs, `${entries.length} install commands copied`)} disabled={!installs} data-tip="Every install command, with credit">
           <Icon name="terminal" size={15} />
-          Copy all install commands
+          Copy installs
         </button>
         <button type="button" className={button("ghost", "md", "ml-auto")} onClick={() => shortlist.replace(saved.filter((id) => !ids.includes(id)))}>
           <Icon name="trash" size={15} />

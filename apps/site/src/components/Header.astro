@@ -1,7 +1,7 @@
 ---
 import Logo from "./Logo.astro";
 import Icon from "./ui/Icon.astro";
-import { kbd } from "@/lib/styles";
+import { button, iconButton, kbd, menuItem } from "@/lib/styles";
 import { cx } from "@/lib/cx";
 import ThemeToggle from "./islands/ThemeToggle.tsx";
 import ShortlistButton from "./islands/ShortlistButton.tsx";
@@ -11,40 +11,43 @@ const { chrome = "site" } = Astro.props;
 const path = Astro.url.pathname;
 const nav = [
   { label: "Compare", href: "/compare" },
+  { label: "Components", href: "/components" },
   { label: "Libraries", href: "/libraries" },
   { label: "Blog", href: "/blog" },
 ];
+const search = "window.dispatchEvent(new CustomEvent('cc:search'))";
 ---
-<header class="sticky top-0 z-50 border-b border-line bg-bg/72 backdrop-blur-xl backdrop-saturate-150">
-  <div class="frame relative flex h-[var(--header-h)] items-center gap-3 sm:gap-6">
-    <Logo class={chrome === "platform" ? "lg:hidden" : ""} />
-    <nav class:list={["hidden items-center gap-1 md:flex", chrome === "platform" && "lg:hidden"]} aria-label="Main">
+<header class="sticky top-0 z-50 bg-bg/75 backdrop-blur-xl backdrop-saturate-150">
+  <div class="frame relative flex h-[var(--header-h)] items-center gap-3 sm:gap-8">
+    <Logo class={chrome === "platform" ? "shrink-0 lg:hidden" : "shrink-0"} />
+    <nav class:list={["hidden items-center gap-0.5 lg:flex", chrome === "platform" && "lg:hidden"]} aria-label="Main">
       {nav.map((n) => {
         const active = path === n.href || path.startsWith(n.href + "/");
-        return <a href={n.href} aria-current={active ? "page" : undefined} class={cx("rounded-[10px] px-3 py-1.5 text-sm font-medium transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}>{n.label}</a>;
+        return <a href={n.href} aria-current={active ? "page" : undefined} class={cx("rounded-full px-3.5 py-2 text-sm font-medium transition-colors", active ? "bg-surface text-fg" : "text-fg-muted hover:text-fg")}>{n.label}</a>;
       })}
     </nav>
     {chrome === "platform" && (
-      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="absolute left-1/2 hidden h-10 w-[min(28rem,40vw)] -translate-x-1/2 items-center gap-2.5 rounded-full bg-surface px-4 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted lg:flex">
-        <Icon name="search" size={16} />
+      <button type="button" data-search-trigger onclick={search} class="absolute left-1/2 hidden h-11 w-[min(30rem,40vw)] -translate-x-1/2 items-center gap-3 rounded-full bg-surface px-4.5 text-sm text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg-muted lg:flex">
+        <Icon name="search" size={17} />
         <span>Search components and libraries</span>
         <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
       </button>
     )}
-    <div class="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class:list={["group mr-1 hidden h-9 w-60 items-center gap-2 rounded-full bg-surface px-3.5 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted sm:flex", chrome === "platform" && "lg:hidden"]}>
-        <Icon name="search" size={15} />
+    <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <button type="button" data-search-trigger onclick={search} class:list={["group hidden h-10 w-52 items-center gap-2.5 rounded-full bg-surface px-4 text-sm text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg-muted", chrome === "site" && "xl:flex"]}>
+        <Icon name="search" size={16} />
         <span>Search</span>
         <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
       </button>
-      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="flex size-9 items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg sm:hidden" aria-label="Search"><Icon name="search" size={17} /></button>
+      <button type="button" data-search-trigger onclick={search} class={iconButton("ghost", "md", chrome === "platform" ? "lg:hidden" : "xl:hidden")} aria-label="Search"><Icon name="search" size={18} /></button>
       <ShortlistButton client:idle />
       <span class="max-sm:hidden"><ThemeToggle client:idle /></span>
-      <details class="relative md:hidden">
-        <summary class="flex size-9 cursor-pointer list-none items-center justify-center rounded-[11px] text-fg-muted hover:bg-surface-2 hover:text-fg [&::-webkit-details-marker]:hidden" aria-label="Menu"><Icon name="menu" size={18} /></summary>
-        <div class="absolute right-0 top-11 w-44 rounded-[14px] bg-bg-raised p-1.5 shadow-[var(--shadow-pop)]">
-          {nav.map((n) => <a href={n.href} class="block rounded-[10px] px-3 py-2 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg">{n.label}</a>)}
-          <div class="mt-1 flex items-center justify-between border-t border-line px-3 pt-2 text-sm text-fg-muted sm:hidden">Theme<ThemeToggle client:idle /></div>
+      {chrome === "site" && <a href="/compare" class={button("secondary", "md", "max-xl:hidden")}>Start comparing</a>}
+      <details class="relative lg:hidden">
+        <summary class={iconButton("ghost", "md", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")} aria-label="Menu"><Icon name="menu" size={18} /></summary>
+        <div class="absolute right-0 top-12 w-52 rounded-tile bg-bg-raised p-2 shadow-pop">
+          {nav.map((n) => <a href={n.href} class={menuItem}>{n.label}</a>)}
+          <div class="mt-2 flex items-center justify-between rounded-item bg-surface px-3 py-1 text-sm text-fg-muted sm:hidden">Theme<ThemeToggle client:idle /></div>
         </div>
       </details>
     </div>

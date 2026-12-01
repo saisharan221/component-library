@@ -4,17 +4,37 @@ export interface QA { q: string; a: string }
 interface Props { items: QA[] }
 const { items } = Astro.props;
 ---
-<section class="frame grid gap-10 py-20 md:grid-cols-[18rem_1fr] md:py-28" aria-labelledby="faq-title">
-  <h2 id="faq-title" class="text-[clamp(1.75rem,3.4vw,2.75rem)] font-semibold tracking-[-0.04em]">Questions</h2>
-  <div class="divide-y divide-[var(--line)] border-y border-line">
+<section class="frame grid gap-10 py-16 md:py-24 lg:grid-cols-[minmax(0,20rem)_1fr] lg:gap-16" aria-labelledby="faq-title">
+  <div>
+    <h2 id="faq-title" class="section-title lg:sticky lg:top-[calc(var(--header-h)+2rem)]" data-split>Questions.</h2>
+  </div>
+  <div class="space-y-2" data-stagger>
     {items.map((it) => (
-      <details class="group">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16px] font-medium tracking-[-0.01em] text-fg [&::-webkit-details-marker]:hidden">
+      <details class="faq group rounded-tile bg-surface transition-colors duration-200 open:bg-surface-2 hover:bg-surface-2">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 text-base font-medium tracking-[-0.01em] text-fg [&::-webkit-details-marker]:hidden">
           {it.q}
-          <Icon name="chevronDown" size={18} class="shrink-0 text-fg-subtle transition-transform duration-300 group-open:rotate-180" />
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-fg-muted transition-transform duration-300 ease-[var(--ease-hero)] group-open:rotate-45 group-open:bg-accent group-open:text-accent-fg">
+            <Icon name="x" size={14} class="rotate-45" />
+          </span>
         </summary>
-        <p class="max-w-2xl pb-6 text-[15px] leading-relaxed text-fg-muted">{it.a}</p>
+        <p class="max-w-2xl px-6 pb-6 text-ui leading-relaxed text-fg-muted">{it.a}</p>
       </details>
     ))}
   </div>
 </section>
+<style>
+  /* Smooth open where supported (details content animates its height); instant elsewhere. */
+  @media (prefers-reduced-motion: no-preference) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition: block-size 0.4s cubic-bezier(0.77, 0, 0.175, 1), content-visibility 0.4s allow-discrete;
+    }
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+</style>

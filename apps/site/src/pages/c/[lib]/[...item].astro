@@ -9,6 +9,7 @@ import { ADAPTER_LABEL, compareSet, library, previews, previewsFor, typeLabel, u
 import { toEntry } from "@/lib/compare";
 import { factsLine } from "@/lib/compare-types";
 import { absolute, breadcrumbs } from "@/lib/seo";
+import { button, card } from "@/lib/styles";
 import { PREVIEW_ORIGIN } from "../../../../../../site.config.ts";
 
 export function getStaticPaths() {
@@ -41,58 +42,57 @@ const title = uniqueTitle(p);
 const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.author ? ` by ${e.author}` : ""}. Live preview, install command and source. ${e.licence}.`;
 ---
 <Base title={title} description={description} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"], [e.library, e.libraryUrl], [e.title, e.componentUrl]]), { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: title, description, url: absolute(e.componentUrl), codeRepository: e.homepage ?? undefined, license: e.licence, programmingLanguage: e.adapter === "html" ? "HTML" : "TypeScript", author: e.author ? { "@type": "Person", name: e.author } : undefined }]}>
-  <div class="frame pt-10">
-    <nav class="mb-6 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb">
-      <a href="/libraries" class="hover:text-fg-muted">Libraries</a><span aria-hidden="true">/</span>
-      <a href={e.libraryUrl} class="hover:text-fg-muted">{e.library}</a><span aria-hidden="true">/</span>
+  <div class="frame pt-12">
+    <nav class="mb-8 flex min-w-0 items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
+      <a href="/libraries" class="transition-colors hover:text-fg">Libraries</a><span aria-hidden="true">/</span>
+      <a href={e.libraryUrl} class="transition-colors hover:text-fg">{e.library}</a><span aria-hidden="true">/</span>
       <span class="truncate text-fg-muted">{e.title}</span>
     </nav>
-    <div class="grid gap-8 lg:grid-cols-[17rem_1fr] xl:grid-cols-[18rem_1fr]">
-      <div class="space-y-6 lg:pt-2">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-12">
+      <div class="flex min-w-0 flex-col gap-7 lg:pt-1">
         <div>
-          <a href={e.libraryUrl} class="inline-flex items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg"><LibraryMark slug={p.lib} size={22} />{e.library}</a>
-          <h1 class="mt-1 text-4xl leading-tight font-semibold tracking-[-0.04em]">{e.title}</h1>
-          <p class="mt-2 flex gap-x-3 text-sm text-fg-subtle"><span>{label}</span><span>{ADAPTER_LABEL[e.adapter]}</span></p>
+          <a href={e.libraryUrl} class="inline-flex items-center gap-2.5 text-sm font-medium text-fg-muted transition-colors hover:text-fg"><LibraryMark slug={p.lib} size={24} />{e.library}</a>
+          <h1 class="mt-3 text-4xl leading-[1.05] font-medium tracking-[-0.04em]" data-split>{e.title}</h1>
+          <p class="mt-3 flex flex-wrap gap-x-4 text-sm text-fg-subtle"><span>{label}</span><span>{ADAPTER_LABEL[e.adapter]}</span><span>{e.licence}</span></p>
         </div>
-        <p class="flex flex-wrap gap-x-3 text-[13px] text-fg-muted">{factsLine(e).map((part) => <span>{part}</span>)}</p>
+        <p class="flex flex-wrap gap-x-4 gap-y-1 text-meta text-fg-muted">{factsLine(e).map((part) => <span>{part}</span>)}</p>
         <ComponentActions client:idle entry={e} previewOrigin={PREVIEW_ORIGIN} />
         {set && (
-          <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} data-tip={`Side by side with other ${label.toLowerCase()}s`} class="group inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg">
-            Compare {set.entries.length - (set.entries.includes(p.id) ? 1 : 0)}
-            <Icon name="arrowRight" size={14} class="transition-transform group-hover:translate-x-0.5" />
+          <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} data-tip={`Side by side with other ${label.toLowerCase()}s`} class={button("secondary", "md", "w-full")}>
+            <Icon name="expand" size={15} />Compare {set.entries.length - (set.entries.includes(p.id) ? 1 : 0)}
           </a>
         )}
       </div>
       <ComponentView client:load entry={e} previewOrigin={PREVIEW_ORIGIN} />
     </div>
 
-    <section class="mt-16 grid gap-10 border-t border-line pt-10 md:grid-cols-[1fr_22rem]" aria-labelledby="about">
+    <section class="mt-24 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,1fr)_24rem]" aria-labelledby="about">
       <div>
-        <h2 id="about" class="mb-3 text-lg font-semibold tracking-[-0.02em]">About</h2>
-        <p class="max-w-2xl text-[14px] leading-relaxed text-fg-muted">{p.description ?? `${e.title} is a ${label.toLowerCase()} from ${e.library}.`} Rendered from {e.library}'s own source in its default styling. Copied code keeps a header with the library, author, licence and source.</p>
-        {lib?.homepage && <a href={lib.homepage} class="mt-4 inline-flex items-center gap-1 text-sm text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">{e.library} documentation <Icon name="arrowUpRight" size={13} /></a>}
+        <h2 id="about" class="mb-4 text-2xl font-semibold tracking-[-0.03em]">About</h2>
+        <p class="max-w-2xl text-ui leading-relaxed text-fg-muted">{p.description ?? `${e.title} is a ${label.toLowerCase()} from ${e.library}.`} Rendered from {e.library}'s own source in its default styling. Copied code keeps a header with the library, author, licence and source.</p>
+        {lib?.homepage && <a href={lib.homepage} class={button("ghost", "md", "mt-5 -ml-4")}>{e.library} docs<Icon name="arrowUpRight" size={14} /></a>}
       </div>
-      <dl class="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-2.5 text-sm">
+      <dl class={card(false, "grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 p-6 text-sm")}>
         {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="break-words text-fg">{v}</dd></>))}
       </dl>
     </section>
 
     {sameType.length > 0 && p.componentType !== "other" && (
-      <section class="mt-16" aria-labelledby="same-type">
-        <div class="mb-4 flex items-baseline justify-between">
-          <h2 id="same-type" class="text-lg font-semibold tracking-[-0.02em]">Other {label.toLowerCase()}s</h2>
-          {set && <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} class="text-sm text-fg-muted hover:text-fg">Compare all</a>}
+      <section class="mt-24" aria-labelledby="same-type">
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <h2 id="same-type" class="text-2xl font-semibold tracking-[-0.03em]">Other {label.toLowerCase()}s</h2>
+          {set && <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} class={button("ghost", "sm")}>Compare all<Icon name="arrowRight" size={14} /></a>}
         </div>
-        <div class="grid gap-4 sm:grid-cols-3">{sameType.map((o) => <PreviewCard p={o} />)}</div>
+        <div data-stagger class="grid gap-x-5 gap-y-9 sm:grid-cols-3">{sameType.map((o) => <PreviewCard p={o} />)}</div>
       </section>
     )}
     {others.length > 0 && (
-      <section class="mt-16" aria-labelledby="more">
-        <div class="mb-4 flex items-baseline justify-between">
-          <h2 id="more" class="text-lg font-semibold tracking-[-0.02em]">More from {e.library}</h2>
-          <a href={e.libraryUrl} class="text-sm text-fg-muted hover:text-fg">See all</a>
+      <section class="mt-20" aria-labelledby="more">
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <h2 id="more" class="text-2xl font-semibold tracking-[-0.03em]">More from {e.library}</h2>
+          <a href={e.libraryUrl} class={button("ghost", "sm")}>See all<Icon name="arrowRight" size={14} /></a>
         </div>
-        <div class="grid gap-4 sm:grid-cols-3">{others.map((o) => <PreviewCard p={o} showLibrary={false} />)}</div>
+        <div data-stagger class="grid gap-x-5 gap-y-9 sm:grid-cols-3">{others.map((o) => <PreviewCard p={o} showLibrary={false} />)}</div>
       </section>
     )}
   </div>

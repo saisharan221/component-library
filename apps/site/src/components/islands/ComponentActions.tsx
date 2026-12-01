@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CompareEntry } from "@/lib/compare-types";
 import { bundleSource, type SourceFile } from "@/lib/credit";
 import { copyText, shortlist, toast } from "@/lib/store";
-import { button, iconButton } from "@/lib/styles";
+import { button, iconButton, menuItem } from "@/lib/styles";
 import { Icon } from "./Icon";
 
 /** Primary actions on a component page: Copy install, Copy code, Copy for Claude, Shortlist. */
@@ -49,29 +49,29 @@ export default function ComponentActions({ entry: e, previewOrigin }: { entry: C
 
   const primary = () => (e.adapter === "html" ? withFiles((f) => copyText(bundleSource(credit, f, "html"), "HTML copied with credit")) : copyText(e.install, "Install command copied"));
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1.5">
-        <code className="min-w-0 flex-1 truncate rounded-[11px] bg-stage px-3 py-2.5 font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]" title={e.install}>{e.install}</code>
-        <button type="button" className={iconButton(picked ? "secondary" : "ghost", "md", picked ? "text-star" : "")} aria-pressed={picked} aria-label={picked ? "Remove from shortlist" : "Shortlist"} onClick={() => toast(shortlist.toggle(e.id) ? "Shortlisted" : "Removed", "ok")}>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-2">
+        <code className="min-w-0 flex-1 truncate rounded-full bg-surface px-4 py-3 font-mono text-xs text-fg-muted" title={e.install}>{e.install}</code>
+        <button type="button" className={iconButton("secondary", "md", picked ? "text-star" : "")} aria-pressed={picked} aria-label={picked ? "Remove from shortlist" : "Shortlist"} data-tip={picked ? "Shortlisted" : "Shortlist"} onClick={() => toast(shortlist.toggle(e.id) ? "Shortlisted" : "Removed", "ok")}>
           <Icon name="star" size={16} filled={picked} />
         </button>
       </div>
-      <div className="relative flex" ref={menuRef}>
-        <button type="button" className={button("primary", "md", "flex-1 rounded-r-none")} disabled={busy} onClick={primary}>
-          <Icon name={e.adapter === "html" ? "code" : "terminal"} size={15} />
+      <div className="relative flex gap-2" ref={menuRef}>
+        <button type="button" className={button("accent", "lg", "flex-1")} disabled={busy} onClick={primary}>
+          <Icon name={e.adapter === "html" ? "code" : "terminal"} size={16} />
           {e.adapter === "html" ? "Copy HTML" : "Copy install"}
         </button>
-        <button type="button" className={button("primary", "md", "rounded-l-none border-l border-primary-fg/15 px-2.5")} aria-label="More copy options" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-          <Icon name="chevronDown" size={15} />
+        <button type="button" className={iconButton("secondary", "lg")} aria-label="More copy options" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <Icon name="chevronDown" size={16} className={`transition-transform duration-200 ${menu ? "rotate-180" : ""}`} />
         </button>
         {menu && (
-          <div role="menu" className="absolute top-11 right-0 left-0 z-20 rounded-[14px] bg-bg-raised p-1.5 shadow-[var(--shadow-pop)] animate-[pop-in_0.15s_var(--ease-out)]">
+          <div role="menu" className="absolute top-14 right-0 left-0 z-20 rounded-tile bg-bg-raised p-1.5 shadow-pop animate-[pop-in_0.15s_var(--ease-out)]">
             {e.adapter !== "html" && (
-              <button type="button" role="menuitem" className="flex h-9 w-full items-center gap-2 rounded-[10px] px-2.5 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={() => { setMenu(false); withFiles((f) => copyText(bundleSource(credit, f, lang), "Code copied with credit")); }}>
+              <button type="button" role="menuitem" className={menuItem} onClick={() => { setMenu(false); withFiles((f) => copyText(bundleSource(credit, f, lang), "Code copied with credit")); }}>
                 <Icon name="code" size={15} />Copy code
               </button>
             )}
-            <button type="button" role="menuitem" className="flex h-9 w-full items-center gap-2 rounded-[10px] px-2.5 text-sm text-fg-muted hover:bg-surface-2 hover:text-fg" onClick={() => { setMenu(false); withFiles((f) => copyText(forClaude(f), "Prompt copied for Claude")); }}>
+            <button type="button" role="menuitem" className={menuItem} onClick={() => { setMenu(false); withFiles((f) => copyText(forClaude(f), "Prompt copied for Claude")); }}>
               <Icon name="sparkle" size={15} />Copy for Claude
             </button>
           </div>

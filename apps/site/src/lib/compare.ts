@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { ADAPTER_LABEL, library, licenceLabel, logoUrl, type Preview } from "./catalog";
 import type { CompareEntry } from "./compare-types";
 import { plural } from "./compare-types";
@@ -56,4 +58,55 @@ export function aboutLines(entries: CompareEntry[], label: string): string[] {
   const taller = entries.filter((e) => e.height.phone > e.height.desktop * 1.3).length;
   if (taller) lines.push(`${taller} of ${n} grow noticeably taller at phone width (390px).`);
   return lines;
+}
+
+// ---- Compare explorer: which thumbnails represent a type ----
+
+// Card thumbnails live next to the manifest; their byte size is a cheap proxy for how much a
+// thumbnail shows (a lone "Add" button compresses to under 1 KB, a filled table to 10 KB+).
+function previewsDist(start = process.cwd()): string {
+  let dir = start;
+  while (!fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
+    const up = path.dirname(dir);
+    if (up === dir) return path.join(start, "apps/previews/dist");
+    dir = up;
+  }
+  return path.join(dir, "apps/previews/dist");
+}
+const DIST = previewsDist();
+const cardBytes = (rel: string) => {
+  const file = path.join(DIST, rel);
+  return fs.existsSync(file) ? fs.statSync(file).size : 0;
+};
+
+/** Relative luminance of a CSS hex/rgb colour, 0 (black) to 1 (white); unknown counts as light. */
+function luminance(colour: string | undefined): number {
+  if (!colour) return 1;
+  const hex = colour.match(/^#([0-9a-f]{6})$/i)?.[1];
+  const rgb = hex ? [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) : colour.match(/\d+(\.\d+)?/g)?.slice(0, 3).map(Number);
+  if (!rgb || rgb.length < 3) return 1;
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export interface TypeFrame { src: string; tone: string; library: string }
+export interface TypeCard { frames: TypeFrame[]; marks: { name: string; logo: string | null }[] }
+
+/** The thumbnails and library marks that stand for one compare set on the explorer. Frames are the
+ *  richest light-mode cards that exist, one per library, keeping the set's own order among equals. */
+export function typeCard(entries: Preview[], frames = 4): TypeCard {
+  const scored = entries
+    .map((p, i) => ({ p, i, bytes: cardBytes(p.cards.light), light: luminance(p.tone?.light) > 0.6 }))
+    .filter((x) => x.bytes > 0);
+  const rich = scored.filter((x) => x.light && x.bytes >= 1800);
+  const pool = (rich.length >= 2 ? rich : scored).sort((a, b) => b.bytes - a.bytes);
+  const seen = new Set<string>();
+  const picked = pool.filter((x) => !seen.has(x.p.lib) && seen.add(x.p.lib)).slice(0, frames).sort((a, b) => a.i - b.i);
+  return {
+    frames: picked.map(({ p }) => ({ src: p.cards.light, tone: p.tone?.light ?? "", library: p.credit.library })),
+    marks: [...new Map(entries.map((p) => [p.lib, { name: p.credit.library, logo: logoUrl(p.lib) }])).values()],
+  };
 }
