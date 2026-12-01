@@ -1,15 +1,6 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/geist-mono";
 @import "@cc/ui/tokens.css";
 
 @source "../../../../packages/ui/src";
-
-@layer base {
-  html {
-    color-scheme: dark;
-  }
-
-  body {
-    @apply bg-bg text-fg antialiased;
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-}

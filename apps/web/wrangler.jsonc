@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "compare-components-web",
+  "name": "kesai-web",
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
@@ -8,7 +8,7 @@
     "enabled": true
   },
   "vars": {
-    "SITE_NAME": "CompareComponents"
+    "SITE_NAME": "Kesai"
   }
   // Supabase Postgres via Hyperdrive (connection pooling at the edge).
   // Create with: wrangler hyperdrive create compare-db --connection-string="<supabase pooler url>"

@@ -1,4 +1,4 @@
-# CompareComponents
+# Kesai
 
 A searchable directory of open-source UI component libraries with live, side-by-side previews of the
 same component type across libraries.

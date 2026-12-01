@@ -16,8 +16,11 @@
     "@cc/db": "workspace:*",
     "@cc/ui": "workspace:*",
     "@clerk/tanstack-react-start": "catalog:",
+    "@fontsource-variable/geist-mono": "catalog:",
+    "@fontsource-variable/manrope": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
+    "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
