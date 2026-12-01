@@ -1,0 +1,1 @@
+[{"name":"ai-sdk","type":"registry:file","title":"Pastecn AI SDK Tools","description":"AI SDK tools for creating and reading pastecn snippets","dependencies":["ai","zod"],"registryDependencies":[],"categories":[],"fileCount":1,"role":"other","componentType":"other"}]

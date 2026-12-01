@@ -1,0 +1,1 @@
+[{"name":"pie-menu","type":"registry:ui","title":"Pie Menu","description":"A radial menu with press-drag-release selection, keyboard support, and enter and exit animations.","dependencies":["radix-ui"],"registryDependencies":["utils"],"categories":[],"fileCount":6,"role":"ui","componentType":"other"}]

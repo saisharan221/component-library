@@ -1,0 +1,1 @@
+[{"name":"gradient-button","type":"registry:component","title":"Gradient Button","description":"A button with a customizable two-color gradient background, built on top of shadcn/ui's Button.","dependencies":[],"registryDependencies":["button"],"categories":[],"fileCount":1,"role":"ui","componentType":"background"}]

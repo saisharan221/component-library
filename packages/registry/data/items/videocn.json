@@ -1,0 +1,1 @@
+[{"name":"player","type":"registry:ui","title":"Video Player","description":"Le lecteur vidéo complet : socle, contrôles, chapitres et sous-titres.","dependencies":["cn","shaka-player","lucide-react"],"registryDependencies":["@shadcn/button"],"categories":[],"fileCount":30,"role":"ui","componentType":"other"}]

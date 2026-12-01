@@ -1,0 +1,1 @@
+[{"name":"date-range-picker","type":"registry:component","title":"Date Range Picker","description":"Compound component date range picker suite.","dependencies":["react-date-range-picker-headless","@floating-ui/react","clsx","tailwind-merge"],"registryDependencies":[],"categories":[],"fileCount":44,"role":"ui","componentType":"date-picker"}]

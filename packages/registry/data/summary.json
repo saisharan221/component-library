@@ -1,0 +1,121 @@
+{
+ "libraries": 637,
+ "registriesIngested": 575,
+ "itemsIndexed": 118988,
+ "byStatus": {
+  "healthy": 502,
+  "degraded": 48,
+  "n/a": 54,
+  "observing": 20,
+  "unlisted": 12,
+  "unavailable": 1
+ },
+ "byAdapter": {
+  "registry": 583,
+  "index-only": 14,
+  "source": 25,
+  "npm": 10,
+  "html": 5
+ },
+ "byFramework": {
+  "react": 631,
+  "svelte": 2,
+  "vue": 3,
+  "solid": 1
+ },
+ "byLicenceClass": {
+  "osi": 421,
+  "not-stated": 194,
+  "allowlisted": 8,
+  "other": 14
+ },
+ "topLicences": [
+  [
+   "MIT",
+   398
+  ],
+  [
+   "unknown",
+   194
+  ],
+  [
+   "Apache-2.0",
+   15
+  ],
+  [
+   "other",
+   10
+  ],
+  [
+   "MIT + Commons Clause",
+   7
+  ],
+  [
+   "AGPL-3.0",
+   4
+  ],
+  [
+   "Commons Clause (other)",
+   4
+  ],
+  [
+   "GPL-3.0",
+   1
+  ]
+ ],
+ "types": {
+  "other": 545,
+  "card": 360,
+  "button": 353,
+  "loader": 304,
+  "switch": 298,
+  "badge": 296,
+  "tabs": 294,
+  "input": 293,
+  "text-effect": 285,
+  "slider": 275,
+  "dialog": 274,
+  "accordion": 272,
+  "navbar": 270,
+  "data-table": 262,
+  "command-menu": 248,
+  "toast": 247,
+  "select": 244,
+  "tooltip": 243,
+  "chart": 241,
+  "avatar": 240,
+  "carousel": 233,
+  "checkbox": 226,
+  "drawer": 223,
+  "calendar": 215,
+  "popover": 208,
+  "dropdown-menu": 203,
+  "textarea": 201,
+  "combobox": 195,
+  "background": 189,
+  "sidebar": 169,
+  "otp-input": 167,
+  "stepper": 165,
+  "chat": 165,
+  "file-upload": 158,
+  "marquee": 154,
+  "timeline": 153,
+  "date-picker": 147,
+  "pricing": 134,
+  "hero": 132,
+  "footer": 121,
+  "rating": 121,
+  "kanban": 89
+ },
+ "previewable": 425,
+ "ingestFailures": [
+  "blockus: registry index not found",
+  "hugeicons-animated-vue: registry index not found",
+  "keyline: registry index not found",
+  "n3wth: registry index not found",
+  "phucbm: registry index not found",
+  "registrydirectory: registry index not found",
+  "stacklyui: registry index not found"
+ ],
+ "generatedAt": "2026-12-01T02:06:38.786Z"
+}

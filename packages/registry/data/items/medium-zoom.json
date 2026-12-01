@@ -1,0 +1,1 @@
+[{"name":"image-zoom","type":"registry:ui","title":"Image Zoom","description":"An accessible React image zoom powered by medium-zoom, with keyboard controls and theme-aware styling.","dependencies":["medium-zoom@^1.1.2"],"registryDependencies":[],"categories":[],"fileCount":2,"role":"ui","componentType":"other"}]

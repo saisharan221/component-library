@@ -1,0 +1,1 @@
+[{"name":"credit-card","type":"registry:ui","title":"Credit Card","description":"Credit & debit card preview for payment forms: live brand detection, 3D CVC flip, themeable variants.","dependencies":["crd-ui"],"registryDependencies":[],"categories":[],"fileCount":1,"role":"ui","componentType":"card"}]

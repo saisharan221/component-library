@@ -1,0 +1,1 @@
+[{"name":"claude-spinner","type":"registry:ui","title":"Claude Spinner","description":"A reverse-engineered recreation of the Claude Code CLI's terminal spinner — animated glyph, status label, elapsed time, and token counter.","dependencies":[],"registryDependencies":[],"categories":["effects"],"fileCount":1,"role":"ui","componentType":"loader"}]

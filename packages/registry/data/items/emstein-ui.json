@@ -1,0 +1,1 @@
+[{"name":"table","type":"registry:component","title":"Table","description":"A virtualized shadcn-compatible table with sorting, resizing, and optional selection.","dependencies":["@tanstack/react-table","@tanstack/react-virtual","lucide-react"],"registryDependencies":["checkbox"],"categories":[],"fileCount":1,"role":"ui","componentType":"data-table"}]

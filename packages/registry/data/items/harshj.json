@@ -1,0 +1,1 @@
+[{"name":"transfer-list","type":"registry:ui","title":"Transfer List","description":"A dual-listbox for moving items between two lists, with search, check-all and keyboard support.","dependencies":["lucide-react"],"registryDependencies":["button","checkbox","input"],"categories":[],"fileCount":1,"role":"ui","componentType":"other"}]

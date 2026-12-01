@@ -1,0 +1,5098 @@
+{
+ "000h-cojeev": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/luv-jeri/cojeev-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "01orbital": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "0nlytype": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/luv-jeri/0nlyType/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "1st-pouf": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/moji2002/1st-pouf/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "23rd": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/radiumcoders/23rd.dev/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "3d-viewer": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "7ovr": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "8bitcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/TheOrcDev/8bitcn-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "8starlabs-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/8starlabs/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "aayurt": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aayurt/8848-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "abui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/antoniobrandao/abui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "abushaidislam": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/abushaidislam/Qodewk/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "aceternity": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "affectui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/flohoeller/affectui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "afterglow": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/thebuilder/afterglow/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "afterglowui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "agentblog": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/goldk3y/agentblog/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "agentcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/agentcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "agentfaces": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "agents-ui": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/livekit/agents/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ai-elements": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ai2": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ai2design/ai2-registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "aicanvas": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aicanvas-me/aicanvas/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "akoder": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AdityaKodez/adityaojha/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "akssoraui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "alexandrejoly": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AlexDemzz/alexandrejoly.me/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "algolia": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/algolia/sitesearch/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "amap": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/hustcc/amapcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "amarjay-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "amicro": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "amplo": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/TheAleSch/amplo-picker/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "animata": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/codse/animata/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "animate-ui": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/imskyleen/animate-ui/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "animateicons": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Avijit07x/animateicons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ant-design": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ant-design/ant-design/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ark-cn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/RajaARK99/ark-cn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "asanshay": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ashutoshdm1": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "assistant-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/assistant-ui/assistant-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "astryx": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/meta/astryx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "atelier": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/whatisjery/atelier-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "atomloader": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/HimanshuTamoli24/loader/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "atroui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/atroui/atroui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "audio-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ouestlabs/audio-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "audiocn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/audiocn/ui/blob/main/license.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "audiocn-solid": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/jhomra21/audiocn-solid/blob/main/license.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "auth0": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/auth0/auth0-cli/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "autoform": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vantezzen/autoform/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "avara-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AlgorizeTech/Avara-UI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "avertra-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "awwwardedui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/SimonAmable/awwwardedui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "axicharts": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "babelize": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/babelize/babelize-elements/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "balick": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Balick/balick-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ballmac": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vamsiy78/ballmac-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "baraile-loader": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "basecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/akash3444/basecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "baselayer": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/zwgnr/BaseLayer/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bash": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "beadkit": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "beamline": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dprvda/beamline/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "beautifului": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "bencho": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/cabralorenzo/bencho/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "benday": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/KacemMathlouthi/benday/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "beste-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/beste-co/beste-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "better-auth-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/better-auth-ui/better-auth-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "better-upload": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Nic13Gamer/better-upload/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "beui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/starc007/beui-native/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bevel": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/hiteshbandhu/bevel/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "billingsdk": {
+  "licence": "GPL-3.0",
+  "licenceName": "GPL-3.0",
+  "class": "osi",
+  "evidence": "https://github.com/dodopayments/billingsdk/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bits-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/huntabyte/bits-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "bjork-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "bklit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bklit/bklit-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "blobatar": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Alain00/blobatar/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "blobz": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/lirena00/blobz/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "blockforge": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "blocks-so": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ephraimduncan/blocks/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "blockus": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/shadcnblocks/shadcn-ui-blocks/blob/master/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "blode": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mblode/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "board-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/BoardUI/boardui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "boldkit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ANIBIT14/boldkit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bollard": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Tusharkhadde/Bollard-UI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "brainless": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/theswerd/brainless/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bricked": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "brio": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "brut-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/devkit-labs/brut-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "bundui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bundui/components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "buzzform": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/buildnbuzz/buzzform/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "c15t": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/c15t/c15t/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "calendarcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "caliper": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sarmaasis/caliperui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "calmui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/akash3444/calmui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "canvas-ui": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/DavidHDev/canvas-ui/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "carbon": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/carbon-design-system/carbon/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cardcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/alibey-10/cardcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "chakra-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/chakra-ui/chakra-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "chamaac": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/amarnathdhumal/chamaacui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "channel3": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/channel3-ai/channel3-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "chartory": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/chartory/charts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "chartslibraryui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/chartslibraryui/chartslibraryui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "chatcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "chewypixel": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "clerk": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/clerk/clerk-docs/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "cligentic": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Railly/cligentic/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cloudlet": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Meerzus/cloudlet/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "clover-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/purposewalks9/cloverui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cnippet": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/cnippet-dev/ui-cnippet/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cnippet-blocks": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "cognicatch": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "colorshot": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rishimohan/colorshot/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "commercn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/Logging-Studio/Commercn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "componentry": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/harshjdhv/componentry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "constella": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aayushbtw/constella/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "contentbit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/agonist/contentbit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "coolicons": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/krystonschwarze/coolicons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "copybook": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/neon-solutions/copybook/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "corecn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "corr": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "corsair-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/KevinGirelli/corsair-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cortexcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "crafterui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/SriSomanaath/crafterui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "craftui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "crd-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/JuandaGarcia/crd-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "creance": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/amitshrivastavaa/creance/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "creative-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/krutikkkkkkkkk/creative-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "crucible": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "csvjetty": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "cubby-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/joncoronel/cubby-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cue": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "cuelark": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/cuelark/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cult-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nolly-studio/cult-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "cupertinoui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "d2": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rajaaltus/d2studio-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "daisyui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/saadeghi/daisyui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dashboardblocks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/LGLabGreg/dashboardblocks/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dashboardcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/NoahGdev/dashboardcn/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dashral": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/hasral/dashral/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "data-table-filters": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/openstatusHQ/data-table-filters/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "davinciui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sorkhademanthan/davinciui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "delego": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Delego-Dev/registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "delta": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "delta-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/harishravit/delta-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "dentil": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dentil-ui/dentil/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "designali": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "detent": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ds-spec/detent-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "devl": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sean-brydon/devl.dev/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "devsloka": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/devsloka/ui-devsloka/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dgit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dgitco/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "diarmuradi": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "diceui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sadmann7/diceui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "diklein": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/diklein/dkproductcard/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dimaac": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ding": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/YusufCeng1z/ding/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "docscn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ruiyuwg/docscn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dominik-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mezotv/portfolio/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "doodle-icons": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/oreo-design/doodle-icons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dot": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "dotgrain": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/SachPlayZ/dotgrain/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dotmatrix": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/zzzzshawn/matrix/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "doto-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/MrRealORG/doto-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dresscode": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/LinMonkey/dresscode/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "drift-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/drift-ui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dsikeres1": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dsikeres1/react-date-range-picker/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "dualkit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dualkit/dualkit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "eased": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/easedui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "easeout": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Darshh09/easeout-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "easeui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rjcuff/easeui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "easyui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Surajmaurya1/easyui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ecomcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/its-Inbarajan/ecomcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "efferd": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "einui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/einui/einui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "eldoraui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/karthikmudunuri/eldoraui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "elements": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/crafter-station/elements/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "elsecase": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/heysinghaaa/Elsecase/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "emblor": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/JaleelB/emblor/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "emend": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "emoji-components": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/BrianHung/emoji-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "emstein-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/remembertochangelater/openui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ephemera": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kerrshift/ephemera/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ericts": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/EricTsai83/ericts-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "esuiss": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/e-suiss/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "evergreen": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/segmentio/evergreen/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "evilcharts": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/legions-developer/evilcharts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "exabase": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "extend": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/extend-hq/ui/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fab-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/triatetarta/fab-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fable-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shobky/fable-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "facade": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/facade-ui/facade-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "facadeui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "fancy": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/danielpetho/fancy/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fancy-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/RamaHerbin/fancy-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fewtone": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/FewTone/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fibo": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "flagcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadi-almilhem/flagcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "flightcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ridemountainpig/flightcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "flowbite": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/themesberg/flowbite/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "flowbite-react": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/themesberg/flowbite-react/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "flowkit-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vzkiss/flowkit-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "flowui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/KushalXCoder/flowui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "fluent2-react-kit": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "fluid": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "flx": {
+  "licence": "AGPL-3.0",
+  "licenceName": "AGPL-3.0",
+  "class": "osi",
+  "evidence": "https://github.com/felipemenezes098/ui-flx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "forgeui": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/AmanShakya0018/forgeui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "formcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/alibey-10/formcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "formetry": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "formscn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/AbdullahMukadam/formscn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "frame": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/BeibeiZhang/frame-design-system/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "frame12": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "framecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/framecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "furin": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "gaia": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/theexperiencecompany/gaia/blob/master/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "gamekitui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/slarity/gamekit-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gamifykit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/gamifykit/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gammaui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mazyar-kawa/gamma-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gauge-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/thordursk/gauge-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gc-solid": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "gestalt": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/pinterest/gestalt/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "getitdone": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/getitdone-gmbh/kette-design-community/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "geturui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "glass-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/crenspire/glass-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "glasscn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kostyniuk/glasscn-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "glassyui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/alexburlis/glassyui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "glassyui-native": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/alexburlis/glassyui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "glint-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/gabbygab18/glint-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "goodui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/emrahsinekli/goodui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gooseui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/goosen-x/gooseui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gotipe": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/veniameen/gotipe/blob/main/LICENSE-COMMERCIAL",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "gpt-vis": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/antvis/GPT-Vis/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gridcn": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/DammersCode/gridcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "grommet": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/grommet/grommet/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "grootstudio": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Subhadipjana95/Groot-Studio/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "gtm": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/gigacatalyst/pumpgtm/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "gymnopedies": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ha-components": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/jchu634/ha-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hairline": {
+  "licence": "OFL-1.1",
+  "licenceName": "OFL-1.1",
+  "class": "other",
+  "evidence": "https://github.com/Hairline-UI/inrond/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "harshj": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "hazeglow": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/hazeglow/hazeglow/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "headless-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/tailwindlabs/headlessui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "heatmap": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "herocn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Maqed/herocn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "heroicons-animated": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Aniket-508/heroicons-animated/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "heroui": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/heroui-inc/heroui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hextaui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/preetsuthar17/hextaui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hexui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "hirael": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/MohammadShehadeh/hirael/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "honestui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/honestui/honestui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hover-dev": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "hugeicons-animated": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/enesgules/hugeicons-animated/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hugeicons-animated-vue": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "hyperblur": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Hyperblur/Hyperblur/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "hyperui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/markmead/hyperui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "iandefined": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/iandefined/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ibiui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "iconaut": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/iconaut-design/icons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "iconiq": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/edwinvakayil/iconiq/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ikada": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sproutboat/ikada/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ikas": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ilinxa": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ilinxa/pro-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "illos": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/navedux/illos-skills/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "indiacn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/krishnaagarwal1506/Indiacn-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "initium": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "inspira-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "intentui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "interior": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ddoemonn/interior/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "isometric": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Abhishek-Mallick/Isometric/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "jakub-antalik-components": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "joyco": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/joyco-studio/hub/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "jpmarques": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/joaopmarques/pie-menu/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "json-view-cn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "jyotirmoydas": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/JyotirmoyDas05/portfolio/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kanpeki": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/fellipeutaka/kanpeki/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kapwa": {
+  "licence": "CC0-1.0",
+  "licenceName": "CC0-1.0",
+  "class": "osi",
+  "evidence": "https://github.com/bettergovph/kapwa/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "karaui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kamisama-v0/Karaui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kashi": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Sepantapouya/Kashi/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "katok-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/froggy1014/katok-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kaui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/khanhanhtr00/kaui-shadcn-registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "kavynui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "keyframery": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/keyframery/keyframery/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "keyframeui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "keyline": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/keyline-icons/keyline-icons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "keyline-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nityam2002/keyline-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kibo-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcnblocks/kibo/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kind-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kind-ui/agent-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kinematic": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Soumyadas15/kinematic/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kinetic": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/jay15git/Kinetic/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kinetics": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/ckissi/kinetics/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "kino": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/LGLabGreg/kino/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "klar": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/klar-run/klar/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "klarhimmel": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "knock-codes": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "knot-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "knowns-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/knowns-dev/knowns-ui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "kobra": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "kokonutui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kokonut-labs/kokonutui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "krave-docs": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "kumo-shadcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "launchui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/launch-ui/launch-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "layish": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/LayishSieger/registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "layout-kit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/csikie/layout-kit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "lema-ds": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "lens-blocks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/iPaulPro/lens-blocks/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "libraries-dev": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Jakubantalik/Libraries.dev/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "limeplay": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/WINOFFRG/limeplay/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "liquefy-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "liquid-charts": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "liquid-glass": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bilalgursen/liquid-glass/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "liquikit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aggarwal-h/liquikit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "litt": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "lmscn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/SiphoChris/lmscn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "loading-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/turbostarter/loading-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "localmode": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/LocalMode-AI/LocalMode/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "logoforge": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/terravidhal/logoforge/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "lucide-animated": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/pqoqubbw/icons/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "lytenyte": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/1771-Technologies/lytenyte/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "magicui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/magicuidesign/magicui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "maily-to": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/arikchakma/maily.to/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mangacn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Romcharted/mangacn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "manifest": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mnfst/manifest-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mantine": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mantinedev/mantine/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mapcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AnmolSaini16/mapcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "materialcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/guillermo-rebolledo/materialcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mcpblocks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/contursofran/mcpblocks/blob/master/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mebius": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "mediadrop": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/autorender/react-mediadrop/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "medium-zoom": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/francoischalifour/medium-zoom/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mekai-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mekai-ui/mekai-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mewo": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/xmustafa5/mewo-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "microinteractions": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/juandinella/microinteractions.dev/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "microkit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/henriquegpb/microkit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "minidev": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/amankaushik481/minidev-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mischief": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Tinkerers-Labs/mischief-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "miseui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "mizzle": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "mksingh": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/MKSinghDev/typesense-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "moduix-react": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Blinks44/moduix/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "morphiq": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "motion-primitives": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ibelick/motion-primitives/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "motion-lexicon": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/krisyangdev/motionboard/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "motiq": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/RMahammad/motiq/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "motokoui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/motoko-ui/motokoui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "moumenlab": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/moumen-soliman/lab/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "movin": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "mozaika": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "mui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mui/material-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "mui-treasury": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/siriwatknp/mui-treasury/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "n3wth": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/n3wth/personal-site/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ncdai": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ncdai/chanhdai.com/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ndeko": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/NdekoCode/ndekoui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nekode": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rifkiahmadfahrezi/nekode-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "neobrutal-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/andongmin94/neobrutal-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "neobrutalism": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ekmas/neobrutalism-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "neon-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/neondatabase/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nested-motion": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "neumorphism-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "newtui": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/wolfstar-project/newt-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nextui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/tini-coder/nextui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nexus-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/victorcodess/nexus-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nightmarquee": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "niko-table": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Semkoo/niko-table-registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nordaun": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nordaun/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nostalgia-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/giorgioliapakis/nostalgia-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "notionic": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nublson/notionic/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "notra": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ns-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nikolas-sapa/ns-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nteract": {
+  "licence": "BSD-3-Clause",
+  "licenceName": "BSD-3-Clause",
+  "class": "osi",
+  "evidence": "https://github.com/nteract/nteract/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nuqs": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/47ng/nuqs/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "nusaiba": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "nuxt-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/nuxt/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "odysseyui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/Shr3kx/OdysseyUI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ogimagecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/ogimagecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "oidc": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ombak": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/arishrdi/ombak-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "onchain-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/GavinJaynes/onchain-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "opaline": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/deepraj21/opaline/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "openmirai": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/openmirai/mirai-intl/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "openstatus": {
+  "licence": "AGPL-3.0",
+  "licenceName": "AGPL-3.0",
+  "class": "osi",
+  "evidence": "https://github.com/openstatusHQ/openstatus/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "optics": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AgusMayol/optics/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "orbit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kiwicom/orbit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "organui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/organui/organui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "coss": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/cosscom/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "originkit": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "oui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mw10013/oui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ouro": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ourostack/ouro-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "overtrue": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pacekit": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/paceui/community/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "paceui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/paceui/community/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "paceui-gsap": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/paceui/community/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "paddle": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/PaddleHQ/paddle-mobile-web-payments-starter/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "paletteui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pane": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/denizisikzero/pane/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "panelo": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/raycanvas-ai/paneloui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "panelui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/panel-ui/PanelUI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pantoken": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/thedannywahl/pantoken/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "park-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/chakra-ui/park-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pastaui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/syeddhasnainn/pastaui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pastecn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "paykit-sdk": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/payrouteshq/paykit-sdk/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "payload-components": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Ducksss/payload-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pdfx": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/akii09/pdfx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "persianlabsui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/persianlabs/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pestoui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/pestoui/pestoui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "photocn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rbbydotdev/photocn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "phucbm": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/phucbm/clyrics/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pinfold": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/IndranilBhattacharya/pinfold/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pipecat": {
+  "licence": "BSD-2-Clause",
+  "licenceName": "BSD-2-Clause",
+  "class": "osi",
+  "evidence": "https://github.com/pipecat-ai/pipecat-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pixel-openspace": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/leduss/pixel-openspace/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pixelact-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "plate": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/udecode/plate/blob/next/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "plopui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Snorlark/plop-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "plotcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/CodeWithEswar/plotcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pluginui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pmndrs": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "predict": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "preline": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "prequelui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/prequelui/prequelui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "prequelui-animate": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/prequelui/prequelui-animate/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "preskok": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/GregorGabric/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "prestige": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vora-aryan/Prestige-UI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "primereact": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/primefaces/primereact/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "prompt-kit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ibelick/prompt-kit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "prosekit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/prosekit/prosekit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "pulld": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "pure-react-carousel": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/express-labs/pure-react-carousel/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "qrdx": {
+  "licence": "AGPL-3.0",
+  "licenceName": "AGPL-3.0",
+  "class": "osi",
+  "evidence": "https://github.com/qrdxinc/qrdx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "quill": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "quiz-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/kalpovskii/quiz-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "radix-themes": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/radix-ui/themes/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "radix-shadcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ramonclaudio-coderabbit": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "rawkitui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "react-aria-components": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/adobe/react-spectrum/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-bits": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/DavidHDev/react-bits/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-aria": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/adobe/react-spectrum/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-chartjs-2": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/reactchartjs/react-chartjs-2/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-konva": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/konvajs/react-konva/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-parallax-tilt": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mkosir/react-parallax-tilt/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-slot": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/sina-byn/react-slot/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "react-spaces": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aeagle/react-spaces/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-toolbox": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/react-toolbox/react-toolbox/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-virtualized": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bvaughn/react-virtualized/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react-window": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bvaughn/react-window/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "react95-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/react95-io/React95/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "reactdrops": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/crisjavr/reactdrops/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "reactframe": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/AhmetLoca/reactframe-public/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "reacthive": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "registrydirectory": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rbadillap/registry.directory/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "relic-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/relicui/relic-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "remocn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Remocn/remocn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "republic": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rm-sjent/republic-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "rescript-shadcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "retab": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sacha-ichbiah/retab-ui/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "retroui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/neobrutalism/neobrutalism/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "reui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/keenthemes/reui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "riff": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "roiui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/preetecool/roi-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "rowpine": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/rowpine/rowpine/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ruixen-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/raycanvas-ai/ruixen.com/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "saastro": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sans": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/sansalgo/bee/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "satoriui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sc1m": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/maaraquel08/sc1m/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "scrimui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/jackyrwj/scrim-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "scrollfx": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/DhruvilChauahan0210/scrollfx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "scrolltide": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "searchkit": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/searchkit/searchkit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "sekei": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sekeidesign/shad-fx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "sevenui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sf-fleet-hud": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn-admin-kit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/marmelab/shadcn-admin-kit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-dashboard": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcndashboard/shadcndashboard/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-editor": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn-multi-select-component": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sersavan/shadcn-multi-select-component/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-space": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcnspace/shadcnspace/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-studio": {
+  "licence": "Commons Clause (other)",
+  "licenceName": "Commons Clause (other)",
+  "class": "other",
+  "evidence": "https://github.com/shadcnstudio/shadcn-studio/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn-svelte": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/huntabyte/shadcn-svelte/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn-table": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/anindosarker/shadcn-table/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-ui-blocks": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn-ui-expansions": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/hsuanyi-chou/shadcn-ui-expansions/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcn-vue": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/unovue/shadcn-vue/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-ui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcnblocks": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/shadcnblocks/shadcn-ui-blocks/blob/master/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcncraft": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcndesign": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcnhooks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Debbl/shadcn-hooks/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcnloaders": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcnmaps": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/LGLabGreg/shadcnmaps/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shadcnstore": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcnstore/shadcn-dashboard-landing-template/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcnui-blocks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/akash3444/calmui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shadcnuikit": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bundui/shadcn-ui-kit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shaderscn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mnove/shaderscn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shipwithamir": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shitui": {
+  "licence": "Commons Clause (other)",
+  "licenceName": "Commons Clause (other)",
+  "class": "other",
+  "evidence": "https://github.com/Codewithswappy/ShitUI/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shivraj-roy": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shivraj-roy/typifyy/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "shoogle": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shover": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/shailesh43/Shover-Dump/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "shuip": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/plvo/shuip/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "signoff-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/dgesteves/signoff-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "silicon-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "simple-ai": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Alwurts/simple-ai/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "siteplane": {
+  "licence": "other",
+  "licenceName": "Siteplane UI License",
+  "class": "allowlisted",
+  "evidence": "https://github.com/LukasvanUden/siteplane-ui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "skecher-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/CoDesign-Spa27/skecher-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "skiper-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "skrewww": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/usmanfarooqi88/skrewwwDS/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "slide-cn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/prithvi-rajan-222/slide-cn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "slidecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/slidecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "smoothui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/educlopez/smoothui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "snapcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/snapcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "solaceui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "soldevelo": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/SolDevelo/soldevelo-registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "solid-bits": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sona-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "soonish": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/rushikeshmahajann/soonish/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "soralabs": {
+  "licence": "Commons Clause (other)",
+  "licenceName": "Commons Clause (other)",
+  "class": "other",
+  "evidence": "https://github.com/SoraLabsOSS/ui/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sortui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sortui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "soundcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kapishdima/soundcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "soundza": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/soundza/soundkit/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "spaceui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/usespaceui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "spark-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/codeweb-dev/spark-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "spectrumui": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/arihantcodes/spectrum-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "spell": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/xxtomm/spell-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "spotcheck": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ssych": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/savvasicevs/ssych-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "stacklyui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "starck": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Soren-Starck/starck-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "starseam": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/astroicers/starseam/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "stealth": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "stepper": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "stepperize": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/damianricobelli/stepperize/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "stickies": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/getmurmur/stickies/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "studio-blocks": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/arhamkhnz/studio-blocks/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "styleseed": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/bitjaru/styleseed/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "styleui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/heyfabrika/styleui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "stylexui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "sudokw": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sudo-kw/GPUIXUI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "sunui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/SunZhi-Will/sunui-design/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "supabase": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/supabase/supabase/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "sureui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/aidankmcalister/sureui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "svelte-bits": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/DavidHDev/svelte-bits/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "svg-scroll-draw": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/DhruvilChauahan0210/ink-scroll/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "svgl": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/pheralb/svgl/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "swiftui-flx": {
+  "licence": "AGPL-3.0",
+  "licenceName": "AGPL-3.0",
+  "class": "osi",
+  "evidence": "https://github.com/felipemenezes098/swiftui-flx/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "synccn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/synccn-ui/synccn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "syntax-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/SyntaxUI/syntaxui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "systaliko-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/YoucefBnm/Systaliko-UI/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tablecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/sadmann7/tablecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tactile": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/cipriantitire/tactile-ui-free/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tailark": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tailgrids": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/TailGrids/tailgrids/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tailwind-admin": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Tailwind-Admin/free-tailwind-admin-dashboard-template/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "taut-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Williamlp-dev/taut-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tealmac": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/productapp264/tealmac-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tentui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/sourabhs701/tentui.com/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tenvell": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/raven-ai-esh/tenvell/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "termcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/shadcn-labs/termcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "terrae": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/alamenai/terrae/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tessli": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Online-Scope-Lab/tessli/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tetra-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Liamandrew/tetra-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "text-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/joelachance/text-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "thegridcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/educlopez/thegridcn-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "themesdev": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/themesdev/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "threecn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ln-dev7/threecn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tile-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "toc-cn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "toggles": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/AlfieJones/theme-toggles/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tokenui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/gmlnchv/tokenui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tomei": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/zubeyranwar/tomei/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tonic": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tool-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/assistant-ui/assistant-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "transitions-dev": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/Jakubantalik/transitions.dev/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "tremor": {
+  "licence": "Apache-2.0",
+  "licenceName": "Apache-2.0",
+  "class": "osi",
+  "evidence": "https://github.com/tremorlabs/tremor/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "trophy-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/trophyso/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tuiparts": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/tuiparts/tuiparts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "turbopills-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "turn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mtauhidul/turnui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tween-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/StaticMania/tween-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "tweenly": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mirukullacode/Tweenly/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "twelfth": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/twelfth-ai/catman-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "typedora-ui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "uai": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/victor-teles/uai/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uiarc": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kuratlielia/arc-library/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ui-layouts": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ui-layouts/uilayouts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ui-patterns": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "ui-shrushank": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Shrootiiii/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "ui95": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Roho7/ui95/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uiable": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/codedthemes/uiable/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uibrik": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Malay146/uibrik/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uicapsule": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/kyh/uicapsule/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uiception": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/jefferypippitt/uiception/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uiloft": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "uiset": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/superzero11/uiset/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uitripled": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "uiverse": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/uiverse-io/galaxy/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uniquel": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "unlumen-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/leovvx/unlumen-ui-docs/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "untitleduico-react": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/untitleduico/react/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "upfork": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/upfork-dev/free-components/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uploadcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/uploadcn/uploadcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "uselayouts": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/iurvish/uselayouts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "usva": {
+  "licence": "MIT + Commons Clause",
+  "licenceName": "MIT + Commons Clause",
+  "class": "allowlisted",
+  "evidence": "https://github.com/matt-pasek/usva/blob/main/LICENSE.md",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "utilcn": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": "https://github.com/BrennenRocks/utilcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "uui": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "vadivam": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/praveenjuge/vadivam/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "vectorstudio-ir": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vectorstudio-ir/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "velobits": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/VeloBits/velobits-UI/blob/develop/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "velora": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/ColorlibHQ/velora-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "venusui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Armaan42/venusui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "vernostudio": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/verno-studio/website/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "viberdy": {
+  "licence": "Commons Clause (other)",
+  "licenceName": "Commons Clause (other)",
+  "class": "other",
+  "evidence": "https://github.com/viberdy-dev/ui/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "videocn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/romain-cll/videocn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "videojs": {
+  "licence": "other",
+  "licenceName": "other",
+  "class": "other",
+  "evidence": "https://github.com/videojs/skills/blob/main/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "vilqor": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "vip-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/thevipinmishra/vip-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "visant": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "visited-map": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/crashncrow/shadcn-visited-map/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "vllnt-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/vllnt/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "voraui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/josealbertoruizr/voraui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "vue-bits": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "wa-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/froggy1014/wa-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "washiveil": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/tochny/washiveil/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "watermelon": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/WatermelonCorp/watermelon-platform/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "waves-cn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Ziane-Badreddine/waves-cn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "wds": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/WebDevSimplified/wds-shadcn-registry/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "weinc": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "wensity": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "whiskeyjack": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "wick-charts": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/mo4islona/wick-charts/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "wideset": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "wigggle-ui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/wigggle-ui/ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "wisty": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/wisty-labs/wisty-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "wxcn": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/maxffarrell/wxcn/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "xevrion": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/xevrion/ui-lab/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "yiui": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/Travins/yi-ui/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "yukihi": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/yukihito-jokyu/design-system/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "zenoadmin": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "zippystarter": {
+  "licence": "unknown",
+  "licenceName": "unknown",
+  "class": "not-stated",
+  "evidence": null,
+  "checked": "2026-12-01",
+  "previewable": false
+ },
+ "zriz": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/pqoqubbw/zriz/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ },
+ "zyx1121": {
+  "licence": "MIT",
+  "licenceName": "MIT",
+  "class": "osi",
+  "evidence": "https://github.com/zyx-tw/www/blob/HEAD/LICENSE",
+  "checked": "2026-12-01",
+  "previewable": true
+ }
+}
