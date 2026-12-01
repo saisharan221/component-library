@@ -34,6 +34,9 @@ pnpm wp:up                 # :8088 (WordPress)
 04:15 05.7: design review done through Part 12 (3 rounds).
 04:15 after Part 12: open-state thumbnails for 108 overlay previews (date pickers show the open calendar); compare tiles open themselves when live.
 04:15 11.1–11.2: smoke suite 12/12 pass (landing, compare, libraries, library + component with credit header, ⌘K, blog, 404); link check 0 broken of 86,727 internal links; keyboard: arrows move between tiles, Enter goes live, Esc closes all.
+04:16 04 acceptance: 35 compare pages (≥20), date picker 16 entries across registry/npm/HTML, facts in server HTML, Open all ≥3 live, ≤4 iframes, shortlist URL round-trip; all thumbnails <120 KB.
+04:16 07 acceptance: /libraries lists 637 with URL-synced filters/sort; Aceternity, Magic UI, MUI, Uiverse pages exist; copied code starts with the credit header (smoke test); thin library pages noindex and out of the sitemap.
+04:16 03 acceptance so far: 1,967 passing previews from 131 libraries (119 registry, 8 npm, 4 HTML incl. Uiverse); median second-preview size 2 KB gzipped; every manifest entry has credit + licence.
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).

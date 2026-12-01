@@ -17,24 +17,24 @@
 - Calmer than the landing page: brand gradient only as an accent.
 
 ## Tasks
-- [ ] 07.0 **`/components` browse hub:** all previewed components in the 21st-style grid, with type tabs and chips (with counts) and adapter/framework filters. One sub-page per type (`/components/[type]`) with a short SEO intro **below** the grid, linking prominently to `/compare/[type]`.
-- [ ] 07.1 **`/libraries`:**
+- [x] 07.0 **`/components` browse hub:** all previewed components in the 21st-style grid, with type tabs and chips (with counts) and adapter/framework filters. One sub-page per type (`/components/[type]`) with a short SEO intro **below** the grid, linking prominently to `/compare/[type]`.
+- [x] 07.1 **`/libraries`:**
   - **Filters:** has previews, adapter (shadcn registry / npm / HTML / list-only), framework (React/Vue/Svelte/Solid), licence, pricing (free/paid/mixed), primitives (Radix/Base UI/React Aria/Ark).
   - **Sort:** featured, ranking, items, name.
   - **Card:** name, one-line description, item count, preview count, licence, framework, a thumbnail strip (if previewed), or their OG image (`index-only`, hot-linked with attribution).
   - **URL-synced filter state.**
-- [ ] 07.2 **`/libraries/[lib]`:**
+- [x] 07.2 **`/libraries/[lib]`:**
   - **Header:** name, description, links (site, repo), licence, health status (for registry libraries), adapter, framework, pricing.
   - **Setup:** for registry libraries, the `components.json` registries snippet and the first install command; for npm, `npm i` plus the provider snippet; for HTML, how to include the CSS.
   - **Previewed components:** a grid of thumbnails → component pages.
   - **All items:** a searchable list (name, type, install command) of everything in their registry, previewed or not.
   - **"Compare this library's X with others"** links.
   - **Thin-content guard:** `noindex` when the library has fewer than 3 previews (still listed in `/libraries`).
-- [ ] 07.3 **`/c/[lib]/[item]`** (only for previewed items):
+- [x] 07.3 **`/c/[lib]/[item]`** (only for previewed items):
   - Live preview with Desktop/Phone and dark toggles (lazy).
   - Install command and "Copy code". The source comes from the manifest file list and opens with a header comment naming the library, author, licence and source URL.
   - Facts line plus Details, "Compare with other <type>s", a shortlist star, and credit.
-- [ ] 07.4 **Index-only libraries** appear in `/libraries` and get a library page with links and the OG image, but no component pages.
+- [x] 07.4 **Index-only libraries** appear in `/libraries` and get a library page with links and the OG image, but no component pages.
 
 ## Acceptance
 - `/libraries` lists at least 450 libraries; filters and sort work and sync to the URL.
