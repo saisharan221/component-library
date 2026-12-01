@@ -140,9 +140,5 @@ add_action(
 	3
 );
 
-/* Meta saved after the status change (REST writes meta after wp_insert_post)
- * is covered too: a published post whose content or meta changes later in the
- * same request has already dispatched; a later request dispatches again. */
-
 /* Small hardening for a CMS-only host. */
 add_filter( 'xmlrpc_enabled', '__return_false' );

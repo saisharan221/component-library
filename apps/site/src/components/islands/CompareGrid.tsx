@@ -1,0 +1,455 @@
+// The compare grid (Part 04): the same component from many libraries, side by side.
+// Behaviour ported from the approved prototype (apps/previews/site/compare/date-picker):
+// Desktop/Phone scaled to fit with a width + zoom badge, Open all / Close all over postMessage,
+// dark mode reloads previews with ?mode=dark, a shared animated row height from reported heights,
+// and a shortlist whose state lives in the URL (?view=&mode=&pick=&only=).
+// At this scale tiles start as thumbnails and only a few go live at once (see live-frames.ts).
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { FRAME_HEIGHT, MIN_STAGE, THUMB_CAPTURE_WIDTH, VIEW_WIDTH, factsLine, type CompareEntry } from "@/lib/compare-types";
+import { acquire, liveCount, releaseSlot, subscribe as subscribeLive, unpinAll } from "@/lib/live-frames";
+import { copyText, shortlist, toast } from "@/lib/store";
+import { button, chip, chipCount, iconButton } from "@/lib/styles";
+import { bundleSource } from "@/lib/credit";
+import { cx } from "@/lib/cx";
+import { Icon } from "./Icon";
+import { SegmentedControl } from "./SegmentedControl";
+import ThemePopover, { encodeTheme, type PreviewTheme } from "./ThemePopover";
+
+type View = "desktop" | "phone";
+type Mode = "dark" | "light";
+type Filter = "all" | "registry" | "npm" | "html";
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "registry", label: "shadcn registry" },
+  { value: "npm", label: "npm package" },
+  { value: "html", label: "HTML/CSS" },
+];
+
+interface Props {
+  entries: CompareEntry[];
+  typeLabel: string;
+  previewOrigin: string;
+}
+
+function readUrl() {
+  if (typeof window === "undefined") return { view: "desktop" as View, mode: "dark" as Mode, pick: [] as string[], only: false, filter: "all" as Filter };
+  const p = new URLSearchParams(location.search);
+  return {
+    view: (p.get("view") === "phone" ? "phone" : "desktop") as View,
+    mode: (p.get("mode") === "light" ? "light" : "dark") as Mode,
+    pick: (p.get("pick") ?? "").split(",").filter(Boolean),
+    only: p.get("only") === "1",
+    filter: (["registry", "npm", "html"].includes(p.get("filter") ?? "") ? p.get("filter") : "all") as Filter,
+  };
+}
+
+const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export default function CompareGrid({ entries, typeLabel, previewOrigin }: Props) {
+  const initial = useMemo(readUrl, []);
+  const [view, setView] = useState<View>(initial.view);
+  const [mode, setMode] = useState<Mode>(initial.mode);
+  const [only, setOnly] = useState(initial.only);
+  const [filter, setFilter] = useState<Filter>(initial.filter);
+  const [theme, setTheme] = useState<PreviewTheme | null>(null);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const [openAll, setOpenAll] = useState<number>(0); // bump to request "open" in live tiles
+  const [hydrated, setHydrated] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const saved = shortlist.use();
+  const live = useSyncExternalStore(subscribeLive, liveCount, () => 0);
+
+  // Picks from a shared link join the visitor's shortlist, so the link round-trips.
+  useEffect(() => {
+    const missing = initial.pick.filter((id) => !shortlist.has(id) && entries.some((e) => e.id === id));
+    if (missing.length) shortlist.replace([...shortlist.get(), ...missing]);
+    setHydrated(true);
+  }, []);
+
+  const picks = useMemo(() => new Set(entries.filter((e) => saved.includes(e.id)).map((e) => e.id)), [saved, entries]);
+  const counts = useMemo(() => {
+    const c: Record<Filter, number> = { all: entries.length, registry: 0, npm: 0, html: 0 };
+    for (const e of entries) if (e.adapter in c) c[e.adapter as Filter]++;
+    return c;
+  }, [entries]);
+  const visible = entries.filter((e) => (filter === "all" || e.adapter === filter) && (!only || picks.has(e.id)));
+
+  // URL state, so any view can be shared.
+  useEffect(() => {
+    if (!hydrated) return;
+    const next = new URLSearchParams();
+    if (view !== "desktop") next.set("view", view);
+    if (mode !== "dark") next.set("mode", mode);
+    if (filter !== "all") next.set("filter", filter);
+    if (picks.size) next.set("pick", [...picks].join(","));
+    if (only) next.set("only", "1");
+    history.replaceState(null, "", `${location.pathname}${next.size ? `?${next}` : ""}${location.hash}`);
+  }, [view, mode, filter, picks, only, hydrated]);
+
+  // Heights reported by live previews (cmp:height); thumbnails fall back to the gate's measurement.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== previewOrigin || event.data?.type !== "cmp:height") return;
+      const frame = [...(gridRef.current?.querySelectorAll("iframe") ?? [])].find((f) => f.contentWindow === event.source);
+      const id = frame?.closest<HTMLElement>("[data-entry]")?.dataset.entry;
+      if (id) setHeights((h) => (h[`${id}:${view}`] === event.data.height ? h : { ...h, [`${id}:${view}`]: event.data.height }));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [previewOrigin, view]);
+
+  // One shared stage height keeps every fact row aligned across the grid.
+  const content = Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE, ...visible.map((e) => heights[`${e.id}:${view}`] ?? e.height[view] ?? MIN_STAGE)));
+
+  const post = useCallback((type: "cmp:open" | "cmp:close") => {
+    // Opening a picker focuses inside its iframe, which scrolls the page; keep the reader in place.
+    const y = window.scrollY;
+    const hold = () => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+    window.addEventListener("scroll", hold);
+    setTimeout(() => window.removeEventListener("scroll", hold), 500);
+    for (const frame of gridRef.current?.querySelectorAll<HTMLIFrameElement>("iframe[src]") ?? []) frame.contentWindow?.postMessage({ type }, previewOrigin);
+  }, [previewOrigin]);
+
+  const doOpenAll = () => {
+    setOpenAll((n) => n + 1); // visible tiles go live (within the budget), then open once ready
+    toast(`Opening ${Math.min(4, visible.length)} live previews`);
+  };
+  const doCloseAll = () => {
+    post("cmp:close");
+    unpinAll();
+  };
+
+  const copyLink = () => {
+    const url = new URL(location.href);
+    copyText(url.toString(), picks.size ? `Link copied with ${picks.size} picks` : "Link copied");
+  };
+
+  const themeParam = theme ? encodeTheme(theme) : null;
+
+  return (
+    <div
+      onKeyDown={(e) => {
+        if (e.key === "Escape") doCloseAll();
+      }}
+    >
+      {/* Controls: one quiet row, sticky under the header. */}
+      <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 px-[var(--frame-x)] py-3 backdrop-blur-xl">
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
+          <button type="button" className={button("secondary", "md")} aria-pressed={mode === "light"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
+            <Icon name={mode === "dark" ? "sun" : "moon"} size={15} />
+            {mode === "dark" ? "Light" : "Dark"}
+          </button>
+          <div className="mx-1 hidden h-5 w-px bg-line sm:block" />
+          <button type="button" className={button("secondary", "md")} onClick={doOpenAll}>
+            <Icon name="expand" size={15} />
+            Open all
+          </button>
+          <button type="button" className={button("ghost", "md")} onClick={doCloseAll}>
+            <Icon name="collapse" size={15} />
+            Close all
+          </button>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemePopover value={theme} onChange={setTheme} />
+            <button type="button" className={button("ghost", "md")} aria-pressed={only} onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
+              <Icon name="star" size={15} filled={only} className={only ? "text-star" : ""} />
+              Shortlist only
+              <span className="font-mono text-xs text-fg-subtle tabular-nums">{picks.size}</span>
+            </button>
+            <button type="button" className={button("primary", "md")} onClick={copyLink}>
+              <Icon name="link" size={15} />
+              Copy link
+            </button>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by source">
+          {FILTERS.filter((f) => f.value === "all" || counts[f.value]).map((f) => (
+            <button key={f.value} type="button" aria-pressed={filter === f.value} className={chip(filter === f.value)} onClick={() => setFilter(f.value)}>
+              {f.label}
+              <span className={chipCount(filter === f.value)}>{counts[f.value]}</span>
+            </button>
+          ))}
+          {theme && <span className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[13px] font-medium text-accent"><Icon name="sparkle" size={14} />Previewing in your theme</span>}
+          <span className={cx("font-mono text-[11px] text-fg-subtle tabular-nums", !theme && "ml-auto")} aria-live="polite">{live}/4 live</span>
+        </div>
+      </div>
+
+      <div
+        ref={gridRef}
+        role="list"
+        aria-label={`${typeLabel} previews`}
+        // Desktop previews need room (768px logical); phone previews (390px) pack denser.
+        className={cx("grid grid-cols-1 gap-5", view === "desktop" ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
+        onKeyDown={(e) => gridKeys(e, gridRef.current)}
+      >
+        {visible.map((e, i) => (
+          <Tile
+            key={e.id}
+            entry={e}
+            index={i}
+            view={view}
+            mode={mode}
+            content={content}
+            picked={picks.has(e.id)}
+            previewOrigin={previewOrigin}
+            themeParam={e.adapter === "registry" ? themeParam : null}
+            themeOn={Boolean(theme)}
+            openSignal={openAll}
+            onOpen={post}
+            typeLabel={typeLabel}
+          />
+        ))}
+      </div>
+      {!visible.length && (
+        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-card)] py-20 text-center hairline">
+          <p className="text-sm text-fg-muted">{only ? "Nothing shortlisted here yet." : "No entries for this filter."}</p>
+          <button type="button" className={button("secondary", "sm")} onClick={() => { setOnly(false); setFilter("all"); }}>Show all</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Arrow keys move between tiles; Enter goes live and focuses the preview; Esc (handled above) closes all. */
+function gridKeys(e: React.KeyboardEvent, grid: HTMLElement | null) {
+  const tiles = [...(grid?.querySelectorAll<HTMLElement>("[data-entry]") ?? [])];
+  const current = (e.target as HTMLElement).closest<HTMLElement>("[data-entry]");
+  if (!current || e.target !== current) return;
+  const i = tiles.indexOf(current);
+  const cols = Math.max(1, Math.round((grid?.clientWidth ?? 1) / (current.clientWidth || 1)));
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols }[e.key];
+  if (next !== undefined && tiles[next]) {
+    e.preventDefault();
+    tiles[next].focus();
+  }
+}
+
+interface TileProps {
+  entry: CompareEntry;
+  index: number;
+  view: View;
+  mode: Mode;
+  content: number;
+  picked: boolean;
+  previewOrigin: string;
+  themeParam: string | null;
+  themeOn: boolean;
+  openSignal: number;
+  onOpen: (type: "cmp:open" | "cmp:close") => void;
+  typeLabel: string;
+}
+
+function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel }: TileProps) {
+  const ref = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [live, setLive] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [width, setWidth] = useState(0);
+  const pendingOpen = useRef(false);
+
+  const goLive = useCallback((pinned = false) => {
+    if (!ref.current) return false;
+    const ok = acquire(e.id, ref.current, () => { setLive(false); setReady(false); }, pinned);
+    if (ok) setLive(true);
+    return ok;
+  }, [e.id]);
+
+  useEffect(() => () => releaseSlot(e.id), [e.id]);
+
+  // Live after 600ms in view (budget permitting), or right away on hover, focus or tap.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (entry.isIntersecting && entry.intersectionRatio > 0.5) timer = setTimeout(() => goLive(), 600);
+    }, { threshold: [0, 0.5, 1] });
+    io.observe(el);
+    return () => { io.disconnect(); clearTimeout(timer); };
+  }, [goLive]);
+
+  // Stage width → scale.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const ro = new ResizeObserver(() => setWidth(stage.clientWidth));
+    ro.observe(stage);
+    setWidth(stage.clientWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  // "Open all": visible tiles go live (pinned), then open once the preview says it's ready.
+  useEffect(() => {
+    if (!openSignal || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    if (!goLive(true)) return;
+    pendingOpen.current = true;
+    if (ready) {
+      frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, previewOrigin);
+      pendingOpen.current = false;
+    }
+  }, [openSignal]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== frameRef.current?.contentWindow || event.data?.type !== "cmp:ready") return;
+      setReady(true);
+      if (pendingOpen.current) {
+        pendingOpen.current = false;
+        setTimeout(() => frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, previewOrigin), 120);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [previewOrigin]);
+
+  const logical = VIEW_WIDTH[view];
+  const scale = width ? Math.min(1, width / logical) : 1;
+  const params = new URLSearchParams({ mode });
+  if (themeParam) params.set("theme", themeParam);
+  const src = `${previewOrigin}/${e.path}?${params}`;
+  // Phone thumbnails are captured at 390px; desktop at 1024px and centred, so crop to 768 logical.
+  const thumb = `${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`;
+  const thumbWidth = view === "phone" ? logical * scale : THUMB_CAPTURE_WIDTH * scale;
+  const stageHeight = Math.round(content * scale);
+  const parts = factsLine(e);
+  const [copying, setCopying] = useState(false);
+
+  const copyCode = async () => {
+    setCopying(true);
+    try {
+      const res = await fetch(`${previewOrigin}/${e.sourceFile}`);
+      const data = (await res.json()) as { files: { path: string; content: string }[] };
+      await copyText(bundleSource({ library: e.library, author: e.author, licence: e.licence, source: e.homepage, item: e.title }, data.files, e.adapter === "html" ? "html" : "js"), "Code copied with credit");
+    } catch {
+      toast("Couldn't load the code. Try the component page.");
+    } finally {
+      setCopying(false);
+    }
+  };
+
+  return (
+    <article
+      ref={ref}
+      role="listitem"
+      tabIndex={0}
+      data-entry={e.id}
+      aria-label={`${e.library}: ${e.title}`}
+      onPointerEnter={() => goLive()}
+      onFocus={(ev) => ev.target === ev.currentTarget && goLive()}
+      onKeyDown={(ev) => {
+        if (ev.key === "Enter" && ev.target === ev.currentTarget) {
+          ev.preventDefault();
+          goLive(true);
+          setTimeout(() => frameRef.current?.focus(), 50);
+        }
+      }}
+      className="group/tile flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] outline-none transition-shadow focus-visible:shadow-[var(--shadow-tile),0_0_0_2px_var(--accent)]"
+    >
+      <header className="flex items-start gap-3 px-4 pt-4 pb-3">
+        <div className="min-w-0 flex-1">
+          <a href={e.libraryUrl} className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-fg hover:underline">{e.library}</a>
+          <p className="mt-0.5 truncate text-xs text-fg-subtle">
+            <a href={e.componentUrl} className="hover:text-fg-muted">{e.title}</a>
+            <span aria-hidden="true"> · </span>
+            {e.adapterLabel}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-pressed={picked}
+          aria-label={picked ? `Remove ${e.library} from shortlist` : `Shortlist ${e.library}`}
+          onClick={() => {
+            const on = shortlist.toggle(e.id);
+            toast(on ? `${e.library} shortlisted` : `${e.library} removed`, on ? "ok" : "default");
+          }}
+          className={iconButton("ghost", "sm", picked ? "text-star" : "")}
+        >
+          <Icon name="star" size={16} filled={picked} />
+        </button>
+      </header>
+
+      <div
+        ref={stageRef}
+        className="relative mx-2 overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none"
+        style={{ height: stageHeight || MIN_STAGE }}
+      >
+        {/* The thumbnail stays underneath, so swapping to live never flashes. */}
+        <img
+          src={thumb}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className={cx("pointer-events-none absolute top-0 max-w-none select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
+          style={{ width: thumbWidth || "100%", left: width ? (width - thumbWidth) / 2 : 0 }}
+        />
+        {live && (
+          <iframe
+            ref={frameRef}
+            src={src}
+            title={`${e.library} ${typeLabel.toLowerCase()}, live preview`}
+            sandbox="allow-scripts"
+            loading="eager"
+            className={cx("absolute top-0 origin-top-left border-0 transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}
+            style={{ width: logical, height: FRAME_HEIGHT, transform: `scale(${scale})`, left: width ? Math.max(0, (width - logical * scale) / 2) : 0 }}
+          />
+        )}
+        <span className="pointer-events-none absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted backdrop-blur-md">
+          <span className={cx("size-1.5 rounded-full", live && ready ? "bg-ok" : "bg-fg-subtle/60")} aria-hidden="true" />
+          {logical}px{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ""}
+        </span>
+        {themeOn && e.adapter !== "registry" && (
+          <span className="absolute top-2 left-2 rounded-full bg-bg/80 px-2 py-0.5 text-[11px] text-fg-muted backdrop-blur-md">Theme preview not available</span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-fg-muted">
+          {parts.map((p, i) => (
+            <span key={p} className="flex items-center gap-1.5">
+              {i > 0 && <span className="text-fg-subtle" aria-hidden="true">·</span>}
+              {p}
+            </span>
+          ))}
+        </p>
+        <details className="group text-[13px]">
+          <summary className="flex w-fit cursor-pointer list-none items-center gap-1 font-medium text-fg-subtle hover:text-fg-muted [&::-webkit-details-marker]:hidden">
+            <Icon name="chevronRight" size={13} className="transition-transform group-open:rotate-90" />
+            Details
+          </summary>
+          <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-1.5 text-fg-muted">
+            <dt className="text-fg-subtle">Engine</dt>
+            <dd>{e.facts.engines.join(", ") || "None"}</dd>
+            <dt className="text-fg-subtle">Packages</dt>
+            <dd className="break-words">{e.facts.packages.length ? e.facts.packages.map((p) => `${p}${e.facts.versions[p] ? `@${e.facts.versions[p]}` : ""}`).join(", ") : "None"}</dd>
+            <dt className="text-fg-subtle">Size</dt>
+            <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
+            <dt className="text-fg-subtle">Licence</dt>
+            <dd>{e.licence}{e.author ? ` · ${e.author}` : ""}</dd>
+          </dl>
+        </details>
+        <div className="mt-auto flex items-center gap-1.5">
+          <code className="min-w-0 flex-1 truncate rounded-[10px] bg-stage px-3 py-2 font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]" title={e.install}>
+            {e.install}
+          </code>
+          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy install command" title="Copy install" data-copy={e.install} data-copy-toast="Install command copied">
+            <Icon name="terminal" size={15} />
+          </button>
+          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy code with credit" title="Copy code" onClick={copyCode} disabled={copying}>
+            <Icon name="code" size={15} />
+          </button>
+        </div>
+        {e.homepage && (
+          <a href={e.homepage} className="flex w-fit items-center gap-1 text-xs text-fg-subtle hover:text-fg-muted">
+            {new URL(e.homepage).hostname.replace(/^www\./, "")}
+            <Icon name="arrowUpRight" size={12} />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,52 @@
+---
+// Browse hub: one row per component type (devlibraries' home rows), each with "See all".
+import Base from "@/layouts/Base.astro";
+import PreviewCard from "@/components/PreviewCard.astro";
+import Chip from "@/components/ui/Chip.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { compareSet, previews, typeLabel } from "@/lib/catalog";
+import { breadcrumbs } from "@/lib/seo";
+
+const all = previews();
+const byType = new Map<string, typeof all>();
+for (const p of all) {
+  if (p.componentType === "other") continue;
+  byType.set(p.componentType, [...(byType.get(p.componentType) ?? []), p]);
+}
+// Rows ordered by how many libraries contribute, so the richest comparisons lead.
+const rows = [...byType.entries()]
+  .map(([type, list]) => {
+    const seen = new Set<string>();
+    const spread = list.filter((p) => !seen.has(p.lib) && seen.add(p.lib)); // one per library first
+    return { type, list, libs: seen.size, show: [...spread, ...list.filter((p) => !spread.includes(p))].slice(0, 6) };
+  })
+  .sort((a, b) => b.libs - a.libs);
+---
+<Base title="Components" description={`${all.length} live UI component previews from ${new Set(all.map((p) => p.lib)).size} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
+  <div class="frame pt-12">
+    <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Components</h1>
+    <p class="mt-3 text-[15px] text-fg-muted">{all.length} live previews · {rows.length} types</p>
+    <div class="mt-6 flex flex-wrap gap-2">
+      {rows.map((r) => <Chip href={`/components/${r.type}`} count={r.list.length}>{typeLabel(r.type)}</Chip>)}
+    </div>
+  </div>
+  <div class="frame mt-14 space-y-16">
+    {rows.map((r, i) => (
+      <section aria-labelledby={`row-${r.type}`}>
+        <div class="mb-4 flex items-end justify-between gap-4">
+          <div>
+            <h2 id={`row-${r.type}`} class="text-2xl font-semibold tracking-[-0.03em]">{typeLabel(r.type)}</h2>
+            <p class="mt-1 text-[13px] text-fg-subtle">{r.list.length} from {r.libs} libraries</p>
+          </div>
+          <div class="flex items-center gap-4 text-sm">
+            {compareSet(r.type) && <a href={`/compare/${r.type}`} class="hidden items-center gap-1.5 font-medium text-accent hover:underline sm:flex"><Icon name="layers" size={14} />Compare</a>}
+            <a href={`/components/${r.type}`} class="flex items-center gap-1 font-medium text-fg-muted hover:text-fg">See all<Icon name="arrowRight" size={14} /></a>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {r.show.map((p) => <PreviewCard p={p} eager={i < 2} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>

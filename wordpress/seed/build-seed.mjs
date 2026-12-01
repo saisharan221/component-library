@@ -49,7 +49,10 @@ const stage = (r) => (/^(install|build|gate)\b/.exec(r)?.[1] ?? "build");
 const byStage = {};
 for (const r of failures) byStage[stage(r)] = (byStage[stage(r)] ?? 0) + 1;
 const blank = failures.filter((r) => /blank/.test(r)).length;
-const uncaught = failures.filter((r) => /uncaught error/.test(r)).length;
+const uncaughtList = failures.filter((r) => /uncaught error/.test(r));
+const uncaught = uncaughtList.length;
+const missingProps = uncaughtList.filter((r) => /Cannot read properties of undefined|is not iterable|Cannot convert undefined or null/.test(r)).length;
+const missingProvider = uncaughtList.filter((r) => /must be used (within|inside)|Provider|No \w+ config found/i.test(r)).length;
 const noFile = failures.filter((r) => /no component file/.test(r)).length;
 const resolveFail = failures.filter((r) => /resolve|Can't resolve|failed to resolve/i.test(r)).length;
 const nextOnly = failures.filter((r) => /next\//.test(r)).length;
@@ -76,6 +79,7 @@ const dpRdp = dp.filter((i) => has(i, "react-day-picker"));
 const dpIntl = dp.filter((i) => has(i, "@internationalized/date"));
 const dpDateFns = dp.filter((i) => has(i, "date-fns"));
 const dpCustom = dp.filter((i) => !has(i, "react-day-picker") && !has(i, "@internationalized/date"));
+const medKB = (arr) => median(arr.map((i) => i.size?.incrementalGzipKB ?? 0));
 const dpPrim = {};
 for (const i of dp) for (const p of i.facts?.primitives?.length ? i.facts.primitives : ["none"]) dpPrim[p] = (dpPrim[p] ?? 0) + 1;
 const dpIncr = dp.map((i) => i.size?.incrementalGzipKB ?? 0);
@@ -187,8 +191,8 @@ const post2 = {
 <h2>Where previews fail</h2>
 <p>Of the ${fmt(failed)} failures, ${stageLine.replace(/^(\d+) at/, "$1 happened at")}. That split matters: an install failure is the registry and the CLI disagreeing, a build failure is a missing file or import, and a gate failure is code that compiled and still did not work.</p>
 <ul>
-  <li><strong>Blank renders (${blank}).</strong> ${blank >= uncaught ? "The most common symptom at the gate. " : ""}The component mounted, threw nothing and drew nothing visible. Usually it expects a parent it never got: a provider, a sized container, a stylesheet that defines its colours, or a trigger that has to be clicked before anything appears.</li>
-  <li><strong>Uncaught errors (${uncaught}).</strong> Mostly components reading context or props that only exist inside the author's own demo page, such as a theme object, a router or a list of items passed in from outside.</li>
+  <li><strong>Blank renders (${blank}).</strong> ${blank >= uncaught ? "The most common symptom at the gate. " : ""}The component mounted, threw nothing and drew nothing visible. Typical causes are a parent it never got (a provider or a sized container), a stylesheet that defines its colours, or content that only appears after a click or a scroll.</li>
+  <li><strong>Uncaught errors (${uncaught}).</strong> ${missingProps} of these are the same mistake in different clothes: <code>Cannot read properties of undefined</code> on <code>.split</code>, <code>.length</code> or <code>.map</code>. The component expects data, such as a list of items or a string of text, that the author's demo page passes in and the component itself does not default. ${missingProvider ? `Another ${missingProvider} ${missingProvider === 1 ? "needs" : "need"} a provider that the docs page wraps around it.` : ""}</li>
   <li><strong>Install failures (${installFail}).</strong> The shadcn CLI could not resolve an item or its dependencies. Often the registry points at a version or a file that has moved${noFile ? `, and in ${noFile} cases the item installed but contained no component file at all` : ""}.</li>
   <li><strong>Build failures (${byStage.build ?? 0}).</strong> ${resolveFail ? `${resolveFail} were imports that could not be resolved` : "Mostly imports that could not be resolved"}${nextOnly ? `, including components that import from <code>next/</code> and only work inside a Next.js app` : ""}.</li>
 </ul>
@@ -200,13 +204,14 @@ const post2 = {
 <p>A component that looks self-contained on a docs site may lean on things the docs page provides: a provider high in the tree, a global stylesheet, a fixed container size, sample data. When we render it alone, those assumptions show up as blank frames and context errors. If you are evaluating a library, try a component in an empty page before you commit to it.</p>
 
 <h2>Lesson 3: size is mostly shared code</h2>
-<p>Across the previews that passed, the median first page from a library weighs <strong>${numbers.medianTotalGzipKB} KB gzipped</strong>, but the median extra cost of each further component from the same library is <strong>${numbers.medianIncrementalGzipKB} KB</strong>. ${pct(under150, incr.length)}% of components add less than 150 KB. In other words, React and the library's shared pieces dominate; the component itself is usually small. ${noPackages} of the ${fmt(passed)} passing components add no npm packages at all, and the median component adds ${numbers.medianFilesAdded} files to your project.</p>
+<p>Across the previews that passed, a whole preview page, including the framework and the library's shared code, has a median size of <strong>${numbers.medianTotalGzipKB} KB gzipped</strong>. The median extra cost of a component on top of that shared code is <strong>${numbers.medianIncrementalGzipKB} KB</strong>. ${pct(under150, incr.length)}% of components add less than 150 KB. In other words, shared code dominates; the component itself is usually small. ${noPackages} of the ${fmt(passed)} passing components add no npm packages at all, and the median component adds ${numbers.medianFilesAdded} files to your project.</p>
 
-<h2>Lesson 4: the primitives are converging</h2>
-<p>Most components sit on a headless primitive layer rather than reinventing focus management and keyboard handling. Among passing previews: ${primRank
+<h2>Lesson 4: most components are not built on primitives</h2>
+<p>It is easy to assume every component sits on Radix UI or a similar headless layer. Among the ${fmt(passed)} passing previews, ${fmt(primCount.none ?? 0)} use no primitive library at all. Many of those are visual pieces (text effects, backgrounds, animated icons) that need no focus management. Of the rest: ${primRank
+    .filter(([p]) => p !== "none")
     .slice(0, 4)
-    .map(([p, n]) => `${p === "none" ? "no primitive library" : p} ${n}`)
-    .join(", ")}. ${motion} use Motion for animation. Knowing the primitive tells you a lot about accessibility and about how a component will behave next to the rest of your UI.</p>
+    .map(([p, n]) => `${p} ${n}`)
+    .join(", ")}. ${motion} use Motion for animation. For interactive components such as menus, dialogs and date pickers, the primitive tells you a lot about keyboard and screen reader support, so check it before you adopt one.</p>
 
 <h2>What we do about it</h2>
 <p>Every failure is logged with its symptom. Libraries that need a stylesheet or a provider get a small override file, and the pipeline retries once on its own after reading the library's installation guide. Anything that still fails stays off the site rather than showing you a broken preview. If your library is on that list, the fix is usually one line in its docs: say what to import, and what to wrap your app in.</p>
@@ -227,14 +232,14 @@ const post3 = {
   },
   image: { file: "date-pickers.png", alt: `${SITE_NAME} card: date pickers compared` },
   content: `
-<p>Open a dozen date pickers side by side and they look like the same component: a field, a popover, a month grid. We built <strong>${dp.length} date pickers from ${dpLibs} libraries</strong>, installed each with its own registry and measured what it adds to a project. Underneath the familiar calendar there are a few genuinely different designs, and they matter more than the styling.</p>
+<p>Open a dozen date pickers side by side and they look like the same component: a field, a popover, a month grid. We built <strong>${dp.length} date pickers from ${dpLibs === dp.length ? `${dpLibs} libraries, one from each` : `${dpLibs} libraries`}</strong>, installed each with its own registry and measured what it adds to a project. Underneath the familiar calendar there are a few genuinely different designs, and they matter more than the styling.</p>
 
 <h2>1. The calendar engine</h2>
 <p>The biggest difference is who does the date maths and draws the grid.</p>
 <ul>
-  <li><strong>react-day-picker (${dpRdp.length} of ${dp.length}).</strong> The default in shadcn's own calendar, and so the most common by far (${listLibs(dpRdp)} and others). You get a mature, well-tested grid with range and multiple selection. Restyling it means styling its class names.</li>
-  <li><strong>@internationalized/date (${dpIntl.length}).</strong> The React Aria approach${dpIntl.length ? ` (${listLibs(dpIntl)})` : ""}. Dates are calendar-aware objects rather than JavaScript <code>Date</code>s, which handles time zones and non-Gregorian calendars properly and makes the code heavier.</li>
-  <li><strong>Custom or native (${dpCustom.length}).</strong> ${listLibs(dpCustom)} and others draw their own grid or build on the browser's native date input. These are often the smallest and the most opinionated; check keyboard and screen reader support yourself.</li>
+  <li><strong>react-day-picker (${dpRdp.length} of ${dp.length}).</strong> The engine behind shadcn's own calendar, and the most common calendar library here (${listLibs(dpRdp)} and others). You get a mature grid with single, range and multiple selection; restyling it means styling its class names. Median extra size: ${medKB(dpRdp)} KB.</li>
+  <li><strong>@internationalized/date (${dpIntl.length}).</strong> The React Aria approach${dpIntl.length ? ` (${listLibs(dpIntl)})` : ""}. Dates are calendar-aware objects rather than JavaScript <code>Date</code>s, which handles time zones and non-Gregorian calendars properly. Median extra size: ${medKB(dpIntl)} KB.</li>
+  <li><strong>Their own logic, or the native input (${dpCustom.length}).</strong> ${listLibs(dpCustom)} and others ship their own calendar code or build on the browser's native date input. This group is the most varied, from a few lines around <code>&lt;input type="date"&gt;</code> to a complete design-system calendar, so check keyboard and screen reader support yourself. Median extra size: ${medKB(dpCustom)} KB.</li>
 </ul>
 <p>${dpDateFns.length} of the ${dp.length} also pull in <code>date-fns</code> for formatting and parsing.</p>
 
@@ -252,7 +257,11 @@ const post3 = {
     .slice(-3)
     .reverse()
     .map((i) => `${kb(i)} (${esc(libName(i))})`)
-    .join(", ")}. The heavy end usually brings an animation library or a full internationalised date stack along.</p>
+    .join(", ")}. What the heaviest bring along: ${dpSmall
+    .slice(-3)
+    .reverse()
+    .map((i) => `${esc(libName(i))} (${(i.facts?.engines ?? []).length ? i.facts.engines.join(" and ") : "no date or animation engine"}; ${(i.facts?.packages ?? []).length} npm packages, ${i.facts?.filesAdded ?? 0} files)`)
+    .join("; ")}.</p>
 
 <h2>4. How much code you take on</h2>
 <p>With registry components, the code becomes yours. The median date picker drops <strong>${median(dpFiles)} files</strong> into your project, but the range runs from ${Math.min(...dpFiles)} to ${Math.max(...dpFiles)}. A single file is easy to read and adapt; dozens of files mean you are adopting a slice of someone's design system.</p>
@@ -304,6 +313,8 @@ fs.mkdirSync(path.join(SEED, "images"), { recursive: true });
 await card(post1.image, post1.title, post1.category, "#7c9cff");
 await card(post2.image, post2.title, post2.category, "#4fd1a5");
 await card(post3.image, post3.title, post3.category, "#ffb454");
+// Card for the 4th post, which publish-test-post.mjs uploads over REST the way Videntic does.
+await card({ file: "copy-paste-or-npm.png" }, "Copy and paste or npm install?", "Guides", "#f78fb3");
 
 const posts = [post1, post2, post3].map((p) => ({ ...p, content: p.content.trim() + "\n" }));
 fs.writeFileSync(path.join(SEED, "posts.json"), JSON.stringify({ numbers, posts }, null, 2) + "\n");

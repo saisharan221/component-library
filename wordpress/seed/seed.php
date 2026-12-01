@@ -122,6 +122,11 @@ foreach ( $data['posts'] as $p ) {
 	WP_CLI::log( ( $found ? 'updated    ' : 'created    ' ) . "{$p['slug']} (#$id)" );
 }
 
+// Category used by the REST-published 4th post (publish-test-post.mjs); Authors cannot create terms.
+if ( ! term_exists( 'Guides', 'category' ) ) {
+	wp_insert_term( 'Guides', 'category' );
+}
+
 // The default "Hello world!" post is not part of the blog.
 $hello = get_posts( array( 'name' => 'hello-world', 'post_type' => 'post', 'numberposts' => 1 ) );
 if ( $hello ) {

@@ -31,7 +31,7 @@ function spread(items, cap, perType = {}) {
 // --------------------------------------------------------------------------------------------
 // Uiverse (github.com/uiverse-io/galaxy, MIT): one file per element, HTML plus a <style> block.
 const UIVERSE_TYPES = { Buttons: "button", Cards: "card", Checkboxes: "checkbox", Inputs: "input", "Toggle-switches": "switch", loaders: "loader", Tooltips: "tooltip", Notifications: "toast", Patterns: "background" };
-const UIVERSE_QUOTA = { button: 60, switch: 40, loader: 50, card: 35, input: 35, checkbox: 30, tooltip: 20, toast: 10, background: 20 };
+const UIVERSE_QUOTA = { button: 60, switch: 40, loader: 70, card: 35, input: 35, checkbox: 30, tooltip: 20, toast: 10, background: 25 };
 
 export function uiverse(repo, cap = 300) {
   const items = [];
@@ -60,6 +60,7 @@ export function uiverse(repo, cap = 300) {
         description: `${label} by ${author} on Uiverse.io${tags.length ? ` (${tags.join(", ")})` : ""}. Source: github.com/uiverse-io/galaxy/blob/main/${folder}/${f}`,
         html: html.trim(),
         css: css.trim(),
+        wrapClass: type === "background" ? "cmp-pattern" : "",
         sources: [
           { path: "index.html", content: html.trim() },
           { path: "style.css", content: css.trim() },
@@ -100,7 +101,8 @@ export function hyperui(repo, cap = 80) {
       const doc = fs.readFileSync(path.join(dir, f), "utf8");
       const darkFile = path.join(dir, f.replace(".html", "-dark.html"));
       const light = body(doc);
-      if (!light || /<img|<script/i.test(light.html)) continue; // remote photos break offline previews
+      // Remote photos break offline previews; small inline scripts (modals, tabs) are part of the component.
+      if (!light || /<img|<script[^>]*\ssrc=/i.test(light.html)) continue;
       const dark = fs.existsSync(darkFile) ? body(fs.readFileSync(darkFile, "utf8")) : null;
       const title = (doc.match(/<title>([^<]*)<\/title>/)?.[1] ?? "").split(" - ")[0].trim();
       const group = cat.split("/")[1].replace(/-/g, " ");

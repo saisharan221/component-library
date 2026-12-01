@@ -1,0 +1,113 @@
+# Spec 10.1: rebuild the component previews and deploy them to their own origin
+# (Cloudflare Pages project on previews.<domain>). Written, not activated: every job
+# is skipped until the repo variable DEPLOY_ENABLED is 'true'. See docs/GOING_LIVE.md.
+name: Build previews
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # weekly, Monday 03:17 UTC
+  push:
+    branches: [main]
+    paths:
+      - "apps/previews/**"
+      - "packages/registry/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-previews
+  cancel-in-progress: false # a half-finished run still leaves resumable status files in the cache
+
+jobs:
+  build:
+    name: Ingest and build previews
+    # Building only makes sense when the result is deployed.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Site config from repo variables (unset ones fall back to site.config.ts)
+        env:
+          VARS: ${{ toJSON(vars) }}
+        run: node -e 'const v = JSON.parse(process.env.VARS); for (const k of ["SITE_URL", "PREVIEW_ORIGIN", "WP_API_URL", "SITE_NAME"]) if (v[k]) require("fs").appendFileSync(process.env.GITHUB_ENV, k + "=" + v[k] + "\n");'
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium for the quality gate
+        run: pnpm --filter previews exec playwright install --with-deps chromium
+
+      # Resumable: per-library status files, work dirs and the last dist are cached,
+      # so finished libraries are skipped and only changed ones rebuild.
+      - name: Restore preview cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .overnight/previews
+            apps/previews/.work
+            apps/previews/dist
+            ~/.npm
+          key: previews-${{ hashFiles('packages/registry/curated.json', 'apps/previews/template/package-lock.json', 'apps/previews/overrides/**') }}-${{ github.run_id }}
+          restore-keys: |
+            previews-${{ hashFiles('packages/registry/curated.json', 'apps/previews/template/package-lock.json', 'apps/previews/overrides/**') }}-
+            previews-
+
+      - name: Ingest registries
+        run: pnpm data:ingest
+
+      - name: Build previews
+        run: pnpm previews:build
+
+      - name: Cloudflare Pages headers (CORS for the site, immutable hashed assets)
+        run: |
+          site_origin="$(node --no-warnings -e 'import("./site.config.ts").then((c) => console.log(new URL(c.SITE_URL).origin))')"
+          cat > apps/previews/dist/_headers <<EOF
+          /*
+            Access-Control-Allow-Origin: ${site_origin}
+            X-Robots-Tag: noindex
+          /*/assets/*
+            Cache-Control: public, max-age=31536000, immutable
+          /manifest.json
+            Cache-Control: public, max-age=300
+          EOF
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: previews-dist
+          path: apps/previews/dist
+          retention-days: 3
+
+  deploy:
+    name: Deploy previews to Cloudflare
+    needs: build
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - name: Site config from repo variables (unset ones fall back to site.config.ts)
+        env:
+          VARS: ${{ toJSON(vars) }}
+        run: node -e 'const v = JSON.parse(process.env.VARS); for (const k of ["SITE_URL", "PREVIEW_ORIGIN", "WP_API_URL", "SITE_NAME"]) if (v[k]) require("fs").appendFileSync(process.env.GITHUB_ENV, k + "=" + v[k] + "\n");'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: previews-dist
+          path: dist
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT_PREVIEWS }} --branch=main --commit-dirty=true

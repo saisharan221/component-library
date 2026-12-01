@@ -2,6 +2,7 @@
 import "@/styles/global.css";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import Rail from "@/components/Rail.astro";
 import CommandMenu from "@/components/islands/CommandMenu.tsx";
 import Toaster from "@/components/islands/Toaster.tsx";
 import ShortlistTray from "@/components/islands/ShortlistTray.tsx";
@@ -56,10 +57,11 @@ const og = new URL(ogImage ?? `/og${path === "/" || !path ? "/index" : path}.png
     {jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
     <slot name="head" />
   </head>
-  <body class="relative overflow-x-clip">
+  <body class:list={["relative overflow-x-clip", chrome === "platform" && "platform"]}>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[10px] focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">Skip to content</a>
     {chrome === "site" && <div aria-hidden="true" class="frame-lines" />}
-    <Header />
+    {chrome === "platform" && <Rail />}
+    <Header chrome={chrome} />
     <main id="main" class:list={["relative z-10", mainClass]}>
       <slot />
     </main>
@@ -70,6 +72,16 @@ const og = new URL(ogImage ?? `/og${path === "/" || !path ? "/index" : path}.png
     <script>
       // One delegated handler for every [data-copy] button on the page.
       import { copyText } from "@/lib/store";
+      // Thumbnails follow the site theme: dark by default, light ones swap in on light mode.
+      const syncThumbs = () => {
+        const light = document.documentElement.dataset.theme === "light";
+        for (const img of document.querySelectorAll<HTMLImageElement>("img[data-light]")) {
+          const want = light ? img.dataset.light! : img.dataset.dark!;
+          if (want && img.getAttribute("src") !== want) img.src = want;
+        }
+      };
+      syncThumbs();
+      window.addEventListener("cc:theme", syncThumbs);
       document.addEventListener("click", (e) => {
         const el = (e.target as HTMLElement).closest<HTMLElement>("[data-copy]");
         if (!el) return;

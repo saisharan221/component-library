@@ -6,7 +6,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { PREVIEW_ORIGIN } from "../../../../site.config.ts";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../../..");
+// Bundled build code runs from apps/site/dist, so find the workspace root by walking up from cwd.
+function findRoot(start = process.cwd()): string {
+  let dir = start;
+  while (!fs.existsSync(path.join(dir, "pnpm-workspace.yaml"))) {
+    const up = path.dirname(dir);
+    if (up === dir) throw new Error("workspace root not found from " + start);
+    dir = up;
+  }
+  return dir;
+}
+const ROOT = findRoot();
 const DATA = path.join(ROOT, "packages/registry/data");
 const MANIFEST = path.join(ROOT, "apps/previews/dist/manifest.json");
 
@@ -58,6 +68,8 @@ export interface Preview {
   adapter: Adapter;
   path: string;
   thumbs: { light: string; dark: string; phone: string };
+  /** Content-cropped 16:10 thumbnails for cards (apps/previews/pipeline/cards.mjs). */
+  cards: { light: string; dark: string };
   height: { desktop: number; phone: number };
   facts: Facts;
   size?: { totalGzipKB: number; incrementalGzipKB: number };
@@ -117,7 +129,7 @@ interface ManifestLib {
   adapter: Adapter;
   status: string;
   credit: Credit;
-  items: Record<string, Omit<Preview, "id" | "lib" | "item" | "adapter" | "credit"> & { title: string | null }>;
+  items: Record<string, Omit<Preview, "id" | "lib" | "item" | "adapter" | "credit" | "cards"> & { title: string | null }>;
 }
 
 export const previews = () =>
@@ -134,6 +146,7 @@ export const previews = () =>
           title: p.title ?? humanize(item),
           adapter: m.adapter,
           credit: m.credit,
+          cards: { light: p.thumbs.light.replace(/-light\.webp$/, "-card-light.webp"), dark: p.thumbs.dark.replace(/-dark\.webp$/, "-card-dark.webp") },
         });
       }
     }

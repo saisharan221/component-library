@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+html, body { margin: 0; background: #ffffff; color: #09090b; }
+html.dark, html.dark body { background: #09090b; color: #fafafa; }
+.cmp-stage { display: flex; justify-content: center; align-items: flex-start; padding: 32px; box-sizing: border-box; width: 100%; }

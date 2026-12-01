@@ -1,0 +1,18 @@
+---
+// Thumbnail card for one previewed component (21st.dev / devlibraries grid). Dark thumbnails by
+// default; the light ones swap in when the site is in light mode.
+import { ADAPTER_LABEL, previewUrl, typeLabel, type Preview } from "@/lib/catalog";
+interface Props { p: Preview; eager?: boolean; showLibrary?: boolean }
+const { p, eager = false, showLibrary = true } = Astro.props;
+---
+<a href={`/c/${p.id}`} class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
+  <div class="relative m-2 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage">
+    <img src={previewUrl(p.cards.dark)} data-dark={previewUrl(p.cards.dark)} data-light={previewUrl(p.cards.light)} alt={`${p.credit.library} ${p.title}`} loading={eager ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+  </div>
+  <div class="flex items-center gap-2 px-4 pt-1 pb-3.5">
+    <div class="min-w-0 flex-1">
+      <h3 class="truncate text-sm font-medium text-fg">{p.title}</h3>
+      <p class="truncate text-xs text-fg-subtle">{showLibrary ? `${p.credit.library} · ` : ""}{typeLabel(p.componentType)}{p.adapter !== "registry" ? ` · ${ADAPTER_LABEL[p.adapter]}` : ""}</p>
+    </div>
+  </div>
+</a>

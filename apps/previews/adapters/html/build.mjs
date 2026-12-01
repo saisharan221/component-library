@@ -15,10 +15,11 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 export const LIBS = {
   uiverse: {
     repo: "galaxy",
-    extract: (r) => sources.uiverse(r, 300),
+    extract: (r) => sources.uiverse(r, 340),
+    capPassing: 300, // oversample, then keep the first 300 that pass the gate
     licence: { spdx: "MIT", evidence: "https://github.com/uiverse-io/galaxy/blob/main/LICENSE" },
     tailwind: null, // every chosen item carries its own CSS
-    bg: ["#ffffff", "#18181b"],
+    bg: ["#e8e8e8", "#212121"], // the neutral greys uiverse.io shows its elements on
     install: () => "Copy the HTML and CSS (no package)",
   },
   hyperui: {
@@ -56,7 +57,7 @@ const BASE_CSS = ([light, dark]) => `
 html,body{margin:0;min-height:100%;background:var(--cmp-bg)}
 body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .cmp-stage{display:flex;justify-content:center;align-items:flex-start;padding:32px;box-sizing:border-box;width:100%}
-.cmp-stage>.cmp-fill{width:100%}
+.cmp-stage>.cmp-pattern{width:100%;height:320px;overflow:hidden;border-radius:12px}
 `;
 
 async function tailwind(slug, lib, items) {
@@ -72,9 +73,11 @@ async function tailwind(slug, lib, items) {
 }
 
 function page(slug, lib, it, { name }) {
-  const darkSwap = it.darkHtml
-    ? `<template id="cmp-dark">${it.darkHtml}</template><script>if(document.documentElement.classList.contains("dark")){var t=document.getElementById("cmp-dark");document.getElementById("cmp-item").innerHTML=t.innerHTML}</script>`
-    : "";
+  // Light/dark twins: both kept as templates, the matching one is written into the parser stream
+  // (document.write) so the component's own inline scripts still run.
+  const markup = it.darkHtml
+    ? `<template id="cmp-light">${it.html}</template><template id="cmp-dark">${it.darkHtml}</template><script>document.write(document.getElementById(document.documentElement.classList.contains("dark") ? "cmp-dark" : "cmp-light").innerHTML)</script>`
+    : it.html;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -85,8 +88,7 @@ function page(slug, lib, it, { name }) {
 ${HEAD()}${lib.headExtra ? `    ${lib.headExtra}\n` : ""}    <link rel="stylesheet" href="../assets/${slug}.css" />
 ${it.css ? `    <style>\n${it.css}\n    </style>\n` : ""}  </head>
   <body>
-    <div id="root"><main class="cmp-stage"><div id="cmp-item" class="${esc(it.wrapClass ?? "")}">${it.html}</div></main></div>
-    ${darkSwap}
+    <div id="root"><main class="cmp-stage"><div id="cmp-item" class="${esc(it.wrapClass ?? "")}">${markup}</div></main></div>
 ${it.needsCally ? `    <script type="module" src="../assets/cally.js"></script>\n` : ""}${lib.vendorScript ? `    <script src="../assets/${slug}.js"></script>\n` : ""}    <script src="../assets/bridge.js"></script>
   </body>
 </html>
@@ -128,7 +130,7 @@ export async function buildHtmlLibrary(slug, gate) {
       },
     };
   });
-  return gateAndRecord({ gate, slug, adapter: "html", items: ready, licence: lib.licence.spdx, notes: { licenceEvidence: lib.licence.evidence, sourceCommit: await headCommit(repo) }, concurrency: 4, started });
+  return gateAndRecord({ gate, slug, adapter: "html", items: ready, licence: lib.licence.spdx, notes: { licenceEvidence: lib.licence.evidence, sourceCommit: await headCommit(repo) }, concurrency: 4, started, capPassing: lib.capPassing });
 }
 
 async function headCommit(repo) {

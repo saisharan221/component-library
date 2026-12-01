@@ -1,0 +1,87 @@
+{
+ "generatedAt": "2026-12-01T02:23:49.983Z",
+ "sets": [
+  {
+   "type": "button",
+   "label": "Button",
+   "entries": [
+    "coss/button",
+    "8bitcn/button",
+    "shadcn/button",
+    "audio-ui/button",
+    "yukihi/button",
+    "taut-ui/p-button-1",
+    "oui/oui-button-demo",
+    "wigggle-ui/button",
+    "calmui/kbd-03",
+    "bollard/two-step-button",
+    "bevel/icon-key-demo",
+    "boldkit/button",
+    "pestoui/button",
+    "kashi/button",
+    "blode/button",
+    "wisty/button"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 16,
+   "available": 25
+  },
+  {
+   "type": "date-picker",
+   "label": "Date picker",
+   "entries": [
+    "watermelon/date-picker-1",
+    "astryx/example-date-input-formats",
+    "siteplane/date-picker-demo",
+    "ballmac/date-picker-demo",
+    "hextaui/date-picker-demo",
+    "coss/p-date-picker-1",
+    "beui/date-range-picker",
+    "affectui/date-picker",
+    "8bitcn/date-picker",
+    "uiarc/date-picker",
+    "ant-design/date-picker",
+    "mantine/date-picker",
+    "mui/date-picker",
+    "000h-cojeev/date-picker",
+    "uiable/date-picker-dob",
+    "esuiss/date-picker-demo"
+   ],
+   "adapters": [
+    "registry",
+    "npm"
+   ],
+   "libraryCount": 16,
+   "available": 53
+  },
+  {
+   "type": "text-effect",
+   "label": "Text effect",
+   "entries": [
+    "animate-ui/icons-lucide-book-text",
+    "siteplane/kbd-group-example",
+    "ballmac/rich-text-editor-demo",
+    "hextaui/input-group-text",
+    "spectrumui/text-states-demo",
+    "magicui/hyper-text-demo",
+    "eldoraui/fade-text-demo",
+    "fancy/typewriter-demo",
+    "kokonutui/cradle-text",
+    "shadcnblocks/slide-text-button",
+    "coolicons/text",
+    "000h-cojeev/warp-text",
+    "vadivam/book-text",
+    "iconaut/scan-text",
+    "logoforge/glitch",
+    "uiable/typewriter"
+   ],
+   "adapters": [
+    "registry"
+   ],
+   "libraryCount": 16,
+   "available": 32
+  }
+ ]
+}

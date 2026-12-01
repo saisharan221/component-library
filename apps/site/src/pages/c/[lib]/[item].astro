@@ -1,0 +1,85 @@
+---
+import Base from "@/layouts/Base.astro";
+import ComponentView from "@/components/islands/ComponentView.tsx";
+import ComponentActions from "@/components/islands/ComponentActions.tsx";
+import PreviewCard from "@/components/PreviewCard.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { ADAPTER_LABEL, compareSet, library, previews, previewsFor, typeLabel } from "@/lib/catalog";
+import { toEntry } from "@/lib/compare";
+import { factsLine } from "@/lib/compare-types";
+import { absolute, breadcrumbs } from "@/lib/seo";
+import { PREVIEW_ORIGIN } from "../../../../../../site.config.ts";
+
+export function getStaticPaths() {
+  return previews().map((p) => ({ params: { lib: p.lib, item: p.item }, props: { p } }));
+}
+const { p } = Astro.props;
+const e = toEntry(p);
+const lib = library(p.lib);
+const set = compareSet(p.componentType);
+const label = typeLabel(p.componentType);
+const others = previewsFor(p.lib).filter((x) => x.id !== p.id).slice(0, 3);
+const meta: [string, string | null][] = [
+  ["Library", e.library],
+  ["Author", e.author],
+  ["Type", label],
+  ["Licence", e.licence],
+  ["Source", e.adapterLabel],
+  ["Packages", e.facts.packages.length ? e.facts.packages.map((x) => `${x}${e.facts.versions[x] ? `@${e.facts.versions[x]}` : ""}`).join(", ") : "None"],
+  ["Built on", e.facts.primitives.join(", ") || null],
+  ["Engine", e.facts.engines.join(", ") || null],
+  ["Files", e.facts.filesAdded ? String(e.facts.filesAdded) : null],
+  ["Preview size", e.sizeKB ? `${e.sizeKB} KB gzipped` : null],
+];
+const title = `${e.title} by ${e.library}`;
+const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.author ? ` by ${e.author}` : ""}. Live preview, install command and source. ${e.licence}.`;
+---
+<Base title={title} description={description} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"], [e.library, e.libraryUrl], [e.title, e.componentUrl]]), { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: title, description, url: absolute(e.componentUrl), codeRepository: e.homepage ?? undefined, license: e.licence, programmingLanguage: e.adapter === "html" ? "HTML" : "TypeScript", author: e.author ? { "@type": "Person", name: e.author } : undefined }]}>
+  <div class="frame pt-10">
+    <nav class="mb-6 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb">
+      <a href="/libraries" class="hover:text-fg-muted">Libraries</a><span aria-hidden="true">/</span>
+      <a href={e.libraryUrl} class="hover:text-fg-muted">{e.library}</a><span aria-hidden="true">/</span>
+      <span class="truncate text-fg-muted">{e.title}</span>
+    </nav>
+    <div class="grid gap-8 lg:grid-cols-[20rem_1fr]">
+      <div class="space-y-6 lg:pt-2">
+        <div>
+          <a href={e.libraryUrl} class="text-sm font-medium text-fg-muted hover:text-fg">{e.library}</a>
+          <h1 class="mt-1 text-3xl font-semibold tracking-[-0.035em]">{e.title}</h1>
+          <p class="mt-2 text-sm text-fg-subtle">{label} · {ADAPTER_LABEL[e.adapter]}</p>
+        </div>
+        <p class="flex flex-wrap gap-x-1.5 text-[13px] text-fg-muted">{factsLine(e).map((part, i) => <span>{i > 0 && <span class="mr-1.5 text-fg-subtle">·</span>}{part}</span>)}</p>
+        <ComponentActions client:idle entry={e} previewOrigin={PREVIEW_ORIGIN} />
+        {set && (
+          <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} class="group flex items-center gap-3 rounded-[var(--radius-tile)] bg-surface p-3 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
+            <span class="flex size-9 items-center justify-center rounded-[10px] bg-accent-soft text-accent"><Icon name="layers" size={17} /></span>
+            <span class="flex-1 text-sm font-medium">Compare with {set.entries.length - (set.entries.includes(p.id) ? 1 : 0)} other {label.toLowerCase()}s</span>
+            <Icon name="arrowRight" size={15} class="text-fg-subtle transition-transform group-hover:translate-x-0.5" />
+          </a>
+        )}
+      </div>
+      <ComponentView client:load entry={e} previewOrigin={PREVIEW_ORIGIN} />
+    </div>
+
+    <section class="mt-16 grid gap-10 border-t border-line pt-10 md:grid-cols-[1fr_22rem]" aria-labelledby="about">
+      <div>
+        <h2 id="about" class="mb-3 text-lg font-semibold tracking-[-0.02em]">About</h2>
+        <p class="max-w-2xl text-[14px] leading-relaxed text-fg-muted">{p.description ?? `${e.title} is a ${label.toLowerCase()} from ${e.library}.`} Rendered from {e.library}'s own source in its default styling. Copied code keeps a header with the library, author, licence and source.</p>
+        {lib?.homepage && <a href={lib.homepage} class="mt-4 inline-flex items-center gap-1 text-sm text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">{e.library} documentation <Icon name="arrowUpRight" size={13} /></a>}
+      </div>
+      <dl class="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-2 text-[13px]">
+        {meta.filter(([, v]) => v).map(([k, v]) => (<><dt class="text-fg-subtle">{k}</dt><dd class="break-words text-fg-muted">{v}</dd></>))}
+      </dl>
+    </section>
+
+    {others.length > 0 && (
+      <section class="mt-16" aria-labelledby="more">
+        <div class="mb-4 flex items-baseline justify-between">
+          <h2 id="more" class="text-lg font-semibold tracking-[-0.02em]">More from {e.library}</h2>
+          <a href={e.libraryUrl} class="text-sm text-fg-muted hover:text-fg">See all</a>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">{others.map((o) => <PreviewCard p={o} showLibrary={false} />)}</div>
+      </section>
+    )}
+  </div>
+</Base>

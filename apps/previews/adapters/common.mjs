@@ -91,7 +91,7 @@ export async function pool(items, n, fn) {
  * Gate every built page of a library and write its status file in the build.mjs shape.
  * items: [{ name, componentType, title, description, install, facts, sources: [{path, content}] }]
  */
-export async function gateAndRecord({ gate, slug, adapter, items, licence, notes, concurrency = 3, started = Date.now() }) {
+export async function gateAndRecord({ gate, slug, adapter, items, licence, notes, concurrency = 3, started = Date.now(), capPassing = Infinity }) {
   const lib = loadLibrary(slug);
   const libDir = path.join(DIST, slug);
   fs.mkdirSync(path.join(libDir, "thumbs"), { recursive: true });
@@ -131,6 +131,15 @@ export async function gateAndRecord({ gate, slug, adapter, items, licence, notes
       gatedAt: new Date().toISOString(),
     };
   });
+  // Oversampled sources keep only the first capPassing passing items (in extraction order).
+  let kept = 0;
+  for (const it of items) {
+    const s = status.items[it.name];
+    if (s?.status !== "passed" || ++kept <= capPassing) continue;
+    const file = safeName(it.name);
+    for (const f of [`p/${file}.html`, `src/${file}.json`, `thumbs/${file}-light.webp`, `thumbs/${file}-dark.webp`, `thumbs/${file}-phone.webp`]) fs.rmSync(path.join(libDir, f), { force: true });
+    delete status.items[it.name];
+  }
   // Sizes again: removing failed pages changes which assets are shared.
   const after = measureSizes(libDir);
   for (const [name, s] of Object.entries(status.items)) if (s.status === "passed") s.size = after[safeName(name)] ?? s.size;

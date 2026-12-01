@@ -1,0 +1,66 @@
+---
+import Base from "@/layouts/Base.astro";
+import CompareGrid from "@/components/islands/CompareGrid.tsx";
+import { compareSets, preview, previewUrl } from "@/lib/catalog";
+import { aboutLines, toEntry } from "@/lib/compare";
+import { absolute, breadcrumbs } from "@/lib/seo";
+import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
+
+export function getStaticPaths() {
+  return compareSets().map((set) => ({ params: { type: set.type }, props: { set } }));
+}
+const { set } = Astro.props;
+const entries = set.entries.map((id) => toEntry(preview(id)!));
+const label = set.label;
+const libCount = new Set(entries.map((e) => e.lib)).size;
+const about = aboutLines(entries, label);
+const title = `${label}: ${libCount} libraries compared live`;
+const description = `${libCount} ${label.toLowerCase()} components from different libraries, live and side by side, with licence, install command and measured facts for each.`;
+const jsonLd = [
+  breadcrumbs([["Home", "/"], ["Compare", "/compare"], [label, `/compare/${set.type}`]]),
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: title,
+    numberOfItems: entries.length,
+    itemListElement: entries.map((e, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "SoftwareSourceCode",
+        name: `${e.library} ${e.title}`,
+        url: absolute(e.componentUrl),
+        codeRepository: e.homepage ?? undefined,
+        license: e.licence,
+        programmingLanguage: e.adapter === "html" ? "HTML" : "TypeScript",
+        author: e.author ? { "@type": "Person", name: e.author } : undefined,
+      },
+    })),
+  },
+];
+const firstThumb = entries[0] ? previewUrl(entries[0].thumbs.dark) : undefined;
+---
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <link slot="head" rel="preconnect" href={PREVIEW_ORIGIN} />
+  {firstThumb && <link slot="head" rel="preload" as="image" href={firstThumb} />}
+  <section class="relative">
+    <div class="dusk-wash"></div>
+    <div class="frame relative pt-14 pb-6">
+      <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb">
+        <a href="/compare" class="hover:text-fg-muted">Compare</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span>
+      </nav>
+      <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}</h1>
+      <p class="mt-3 text-[15px] text-fg-muted">{entries.length} live, from {libCount} libraries. Each in its own styling.</p>
+    </div>
+  </section>
+  <div class="frame relative">
+    <CompareGrid client:load entries={entries} typeLabel={label} previewOrigin={PREVIEW_ORIGIN} />
+  </div>
+  <section class="frame mt-24 grid gap-8 border-t border-line pt-12 md:grid-cols-[14rem_1fr]" aria-labelledby="about">
+    <h2 id="about" class="text-lg font-semibold tracking-[-0.02em]">About this comparison</h2>
+    <div class="max-w-2xl space-y-2.5 text-[14px] leading-relaxed text-fg-muted">
+      {about.map((line) => <p>{line}</p>)}
+      <p>Entries are ordered featured first, then by registry ranking, then by name. We never rank by taste. <a href="/about/methodology" class="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-fg">How we build and measure previews</a>.</p>
+    </div>
+  </section>
+</Base>

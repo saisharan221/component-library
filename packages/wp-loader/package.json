@@ -1,0 +1,22 @@
+{
+  "name": "wp-loader",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Astro Content Layer loader for the headless WordPress blog: fetches posts, maps Videntic/Yoast SEO meta, sanitises HTML, downloads featured images.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "sanitize-html": "^2.18.2"
+  }
+}

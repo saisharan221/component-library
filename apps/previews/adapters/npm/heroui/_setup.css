@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+html, body { margin: 0; background: var(--background); color: var(--foreground); }
+.cmp-stage { display: flex; justify-content: center; align-items: flex-start; padding: 32px; box-sizing: border-box; width: 100%; }

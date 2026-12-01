@@ -1,0 +1,65 @@
+---
+import Base from "@/layouts/Base.astro";
+import PreviewCard from "@/components/PreviewCard.astro";
+import Button from "@/components/ui/Button.astro";
+import Chip from "@/components/ui/Chip.astro";
+import { ADAPTER_LABEL, compareSet, previews, typeLabel, type Adapter } from "@/lib/catalog";
+import { breadcrumbs } from "@/lib/seo";
+
+export function getStaticPaths() {
+  const types = [...new Set(previews().map((p) => p.componentType))].filter((t) => t !== "other");
+  return types.map((type) => ({ params: { type } }));
+}
+const { type } = Astro.params;
+const label = typeLabel(type);
+const list = previews()
+  .filter((p) => p.componentType === type)
+  .sort((a, b) => a.credit.library.localeCompare(b.credit.library) || a.item.localeCompare(b.item));
+const libs = new Set(list.map((p) => p.lib));
+const adapters = [...new Set(list.map((p) => p.adapter))] as Adapter[];
+const set = compareSet(type);
+const prims = new Map<string, number>();
+for (const p of list) for (const x of p.facts.primitives) prims.set(x, (prims.get(x) ?? 0) + 1);
+---
+<Base title={`${label} components`} description={`${list.length} ${label.toLowerCase()} components from ${libs.size} libraries, live, with install commands and licences.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"], [label, `/components/${type}`]])]}>
+  <div class="frame pt-12">
+    <nav class="mb-4 flex items-center gap-1.5 text-[13px] text-fg-subtle" aria-label="Breadcrumb"><a href="/components" class="hover:text-fg-muted">Components</a><span aria-hidden="true">/</span><span class="text-fg-muted">{label}</span></nav>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}</h1>
+        <p class="mt-3 text-[15px] text-fg-muted">{list.length} from {libs.size} libraries</p>
+      </div>
+      {set && <Button href={`/compare/${type}`} variant="primary" icon="layers" size="lg">Compare {set.entries.length} side by side</Button>}
+    </div>
+    {adapters.length > 1 && (
+      <div class="mt-6 flex flex-wrap gap-2" id="type-filters">
+        <Chip active data-adapter="all" count={list.length}>All</Chip>
+        {adapters.map((a) => <Chip data-adapter={a} count={list.filter((p) => p.adapter === a).length}>{ADAPTER_LABEL[a]}</Chip>)}
+      </div>
+    )}
+  </div>
+  <div class="frame mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" id="type-grid">
+    {list.map((p, i) => <div data-card-adapter={p.adapter}><PreviewCard p={p} eager={i < 8} /></div>)}
+  </div>
+  <section class="frame mt-24 max-w-3xl border-t border-line pt-10 text-[14px] leading-relaxed text-fg-muted">
+    <h2 class="mb-3 text-lg font-semibold tracking-[-0.02em] text-fg">About {label.toLowerCase()} components</h2>
+    <p>{list.length} {label.toLowerCase()} components from {libs.size} libraries, each rendered from its own source in its default styling.{prims.size ? ` ${[...prims.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} build on ${k}`).join(", ")}.` : ""} {set ? <>See them <a class="text-fg underline decoration-line-strong underline-offset-4" href={`/compare/${type}`}>side by side on the compare page</a>.</> : null}</p>
+  </section>
+</Base>
+<script>
+  const chips = [...document.querySelectorAll<HTMLButtonElement>("#type-filters [data-adapter]")];
+  const cards = [...document.querySelectorAll<HTMLElement>("#type-grid [data-card-adapter]")];
+  for (const chip of chips)
+    chip.addEventListener("click", () => {
+      const a = chip.dataset.adapter;
+      for (const c of chips) {
+        const on = c === chip;
+        c.setAttribute("aria-pressed", String(on));
+        c.classList.toggle("bg-fg", on);
+        c.classList.toggle("text-fg-inverse", on);
+        c.classList.toggle("bg-surface", !on);
+        c.classList.toggle("text-fg-muted", !on);
+      }
+      for (const card of cards) card.hidden = a !== "all" && card.dataset.cardAdapter !== a;
+    });
+</script>

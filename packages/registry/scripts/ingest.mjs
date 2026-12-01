@@ -268,6 +268,7 @@ await Promise.all(
           }
         }
         lib.author = meta.owner?.login;
+        if (!lib.description && meta.description) lib.description = String(meta.description).trim();
       }
     }
     if (known) Object.assign(lib, { licence: known.licence, licenceEvidence: known.evidence });

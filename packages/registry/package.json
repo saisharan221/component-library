@@ -6,6 +6,7 @@
     "./data/*": "./data/*"
   },
   "scripts": {
-    "ingest": "node scripts/ingest.mjs"
+    "ingest": "node scripts/ingest.mjs",
+    "compare": "node scripts/compare.mjs"
   }
 }

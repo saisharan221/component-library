@@ -260,3 +260,22 @@
 ::view-transition-new(root) {
   animation-duration: 0.35s;
 }
+
+/* Rail tooltips open to the right instead of above. */
+.rail-tip[data-tip]::after {
+  left: calc(100% + 10px);
+  bottom: auto;
+  top: 50%;
+  translate: -4px -50%;
+}
+.rail-tip[data-tip]:hover::after,
+.rail-tip[data-tip]:focus-visible::after {
+  translate: 0 -50%;
+}
+/* Platform pages: content shifts right of the rail and the frame widens a little. */
+.platform {
+  @media (min-width: 64rem) {
+    --frame-w: min(100% - var(--frame-x) * 2, 84rem);
+    padding-left: 4rem;
+  }
+}

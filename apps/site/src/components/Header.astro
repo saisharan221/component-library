@@ -6,6 +6,8 @@ import { cx } from "@/lib/cx";
 import ThemeToggle from "./islands/ThemeToggle.tsx";
 import ShortlistButton from "./islands/ShortlistButton.tsx";
 
+interface Props { chrome?: "site" | "platform" }
+const { chrome = "site" } = Astro.props;
 const path = Astro.url.pathname;
 const nav = [
   { label: "Compare", href: "/compare" },
@@ -14,16 +16,23 @@ const nav = [
 ];
 ---
 <header class="sticky top-0 z-50 border-b border-line bg-bg/72 backdrop-blur-xl backdrop-saturate-150">
-  <div class="frame flex h-[var(--header-h)] items-center gap-6">
-    <Logo />
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+  <div class="frame relative flex h-[var(--header-h)] items-center gap-6">
+    <Logo class={chrome === "platform" ? "lg:hidden" : ""} />
+    <nav class:list={["hidden items-center gap-1 md:flex", chrome === "platform" && "lg:hidden"]} aria-label="Main">
       {nav.map((n) => {
         const active = path === n.href || path.startsWith(n.href + "/");
         return <a href={n.href} aria-current={active ? "page" : undefined} class={cx("rounded-[10px] px-3 py-1.5 text-sm font-medium transition-colors", active ? "text-fg" : "text-fg-muted hover:text-fg")}>{n.label}</a>;
       })}
     </nav>
+    {chrome === "platform" && (
+      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="absolute left-1/2 hidden h-10 w-[min(28rem,40vw)] -translate-x-1/2 items-center gap-2.5 rounded-full bg-surface px-4 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted lg:flex">
+        <Icon name="search" size={16} />
+        <span>Search components and libraries</span>
+        <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>
+      </button>
+    )}
     <div class="ml-auto flex items-center gap-1">
-      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class="group mr-1 hidden h-9 w-60 items-center gap-2 rounded-full bg-surface px-3.5 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted sm:flex">
+      <button type="button" data-search-trigger onclick="window.dispatchEvent(new CustomEvent('cc:search'))" class:list={["group mr-1 hidden h-9 w-60 items-center gap-2 rounded-full bg-surface px-3.5 text-sm text-fg-subtle shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2 hover:text-fg-muted sm:flex", chrome === "platform" && "lg:hidden"]}>
         <Icon name="search" size={15} />
         <span>Search</span>
         <span class="ml-auto flex gap-1"><kbd class={kbd}>⌘</kbd><kbd class={kbd}>K</kbd></span>

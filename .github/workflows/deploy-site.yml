@@ -1,0 +1,147 @@
+# Spec 10.2: build the Astro site (WordPress posts + registry data + previews manifest),
+# deploy it to Cloudflare Pages, then tell IndexNow which URLs changed.
+# Written, not activated: the deploy job is skipped until DEPLOY_ENABLED is 'true',
+# and scheduled/dispatched builds are skipped too. See docs/GOING_LIVE.md.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [wp-content-changed] # sent by wordpress/mu-plugins/headless.php
+  schedule:
+    - cron: "41 2 * * *" # nightly 02:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true # a newer content change supersedes an older build
+
+jobs:
+  build:
+    name: Build site
+    # Pushes always build (a CI signal on main); cron and WordPress dispatches only matter when deploying.
+    if: ${{ github.event_name == 'push' || vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Site config from repo variables (unset ones fall back to site.config.ts)
+        env:
+          VARS: ${{ toJSON(vars) }}
+        run: node -e 'const v = JSON.parse(process.env.VARS); for (const k of ["SITE_URL", "PREVIEW_ORIGIN", "WP_API_URL", "SITE_NAME"]) if (v[k]) require("fs").appendFileSync(process.env.GITHUB_ENV, k + "=" + v[k] + "\n");'
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The previews manifest is a build output of build-previews.yml, served from the previews origin.
+      - name: Fetch the previews manifest
+        if: ${{ vars.PREVIEW_ORIGIN != '' }}
+        run: |
+          mkdir -p apps/previews/dist
+          curl -fsSL --retry 3 "$PREVIEW_ORIGIN/manifest.json" -o apps/previews/dist/manifest.json
+
+      - name: Build
+        env:
+          WP_READ_USER: ${{ secrets.WP_READ_USER }}
+          WP_READ_APP_PASSWORD: ${{ secrets.WP_READ_APP_PASSWORD }}
+        run: pnpm build
+
+      - name: IndexNow key file
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then printf '%s' "$INDEXNOW_KEY" > "apps/site/dist/$INDEXNOW_KEY.txt"; else echo "INDEXNOW_KEY not set"; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: apps/site/dist
+          retention-days: 3
+
+  deploy:
+    name: Deploy to Cloudflare and notify IndexNow
+    needs: build
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Site config from repo variables (unset ones fall back to site.config.ts)
+        env:
+          VARS: ${{ toJSON(vars) }}
+        run: node -e 'const v = JSON.parse(process.env.VARS); for (const k of ["SITE_URL", "PREVIEW_ORIGIN", "WP_API_URL", "SITE_NAME"]) if (v[k]) require("fs").appendFileSync(process.env.GITHUB_ENV, k + "=" + v[k] + "\n");'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT_SITE }} --branch=main --commit-dirty=true
+
+      # Changed URLs = pages whose HTML hash differs from the last deployed build (kept in the cache).
+      - name: Restore last deployed page hashes
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}
+          restore-keys: indexnow-
+
+      - name: Submit changed URLs to IndexNow
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from "node:fs";
+          import path from "node:path";
+          import crypto from "node:crypto";
+          const site = new URL(process.env.SITE_URL);
+          const key = process.env.INDEXNOW_KEY;
+          const prevFile = ".indexnow/hashes.json";
+          const prev = fs.existsSync(prevFile) ? JSON.parse(fs.readFileSync(prevFile, "utf8")) : {};
+          const next = {};
+          for (const rel of fs.readdirSync("dist", { recursive: true }).map(String)) {
+            if (!rel.endsWith(".html") || rel === "404.html") continue;
+            const html = fs.readFileSync(path.join("dist", rel), "utf8");
+            if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html)) continue;
+            const urlPath = "/" + rel.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "/");
+            next[urlPath] = crypto.createHash("sha256").update(html).digest("hex");
+          }
+          const changed = Object.keys(next).filter((p) => prev[p] !== next[p]).map((p) => new URL(p, site).href);
+          fs.mkdirSync(".indexnow", { recursive: true });
+          fs.writeFileSync(prevFile, JSON.stringify(next));
+          console.log(`${changed.length} changed of ${Object.keys(next).length} pages`);
+          if (!key) { console.log("INDEXNOW_KEY not set: skipped"); process.exit(0); }
+          if (!changed.length) process.exit(0);
+          for (let i = 0; i < changed.length; i += 10000) {
+            const res = await fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify({ host: site.host, key, keyLocation: new URL(`/${key}.txt`, site).href, urlList: changed.slice(i, i + 10000) }),
+            });
+            console.log(`IndexNow: HTTP ${res.status}`);
+            if (res.status >= 400 && res.status !== 429) process.exitCode = 1;
+          }
+          EOF
+
+      - name: Save deployed page hashes
+        if: ${{ success() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow
+          key: indexnow-${{ github.run_id }}

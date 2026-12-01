@@ -1,0 +1,195 @@
+---
+// Libraries index (21st.dev pattern): sidebar with search, view, sort and filters with counts;
+// every library is server-rendered so crawlers see the full list, and a small script filters in place.
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/ui/Icon.astro";
+import LibraryAvatar from "@/components/LibraryAvatar.astro";
+import { ADAPTER_LABEL, compact, domainOf, libraries, licenceLabel, previewUrl, previewsFor } from "@/lib/catalog";
+import { breadcrumbs } from "@/lib/seo";
+import { input, segment, segmented } from "@/lib/styles";
+
+const libs = libraries().map((l) => {
+  const previews = previewsFor(l.slug);
+  const prims = [...new Set(previews.flatMap((p) => p.facts.primitives))];
+  return { l, previews, prims };
+});
+const countBy = (fn: (x: (typeof libs)[number]) => string | string[]) => {
+  const m = new Map<string, number>();
+  for (const x of libs) for (const k of [fn(x)].flat()) if (k) m.set(k, (m.get(k) ?? 0) + 1);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+};
+const groups = [
+  { key: "has", title: "Previews", options: [["yes", "Has live previews", libs.filter((x) => x.previews.length).length]] as [string, string, number][] },
+  { key: "adapter", title: "Source", options: countBy((x) => x.l.adapter).map(([k, n]) => [k, k === "index-only" ? "Listed only" : ADAPTER_LABEL[k as keyof typeof ADAPTER_LABEL] ?? k, n]) as [string, string, number][] },
+  { key: "framework", title: "Framework", options: countBy((x) => x.l.framework).map(([k, n]) => [k, k[0].toUpperCase() + k.slice(1), n]) as [string, string, number][] },
+  { key: "licence", title: "Licence", options: countBy((x) => x.l.licenceClass).map(([k, n]) => [k, { osi: "Open source (OSI)", allowlisted: "Source-available", "not-stated": "Not stated", other: "Other" }[k] ?? k, n]) as [string, string, number][] },
+  { key: "pricing", title: "Pricing", options: countBy((x) => x.l.pricing).map(([k, n]) => [k, { free: "Free", freemium: "Free + paid", unknown: "Unknown" }[k] ?? k, n]) as [string, string, number][] },
+  { key: "prim", title: "Built on", options: countBy((x) => x.prims).map(([k, n]) => [k, k, n]) as [string, string, number][] },
+];
+const sorts = [["featured", "Featured"], ["ranking", "Ranking"], ["items", "Most items"], ["previews", "Most previews"], ["name", "Name"]];
+const featuredOrder = [...libs].sort((a, b) => Number(b.l.featured) - Number(a.l.featured) || b.previews.length - a.previews.length || (b.l.ranking?.score ?? 0) - (a.l.ranking?.score ?? 0) || a.l.name.localeCompare(b.l.name));
+const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
+---
+<Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]])]}>
+  <div class="frame grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
+    <aside class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
+      <label class="relative block">
+        <span class="sr-only">Search libraries</span>
+        <Icon name="search" size={15} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
+        <input id="lib-q" type="search" placeholder="Search libraries" class={`${input} pl-9`} autocomplete="off" />
+      </label>
+      <div class={`${segmented} mt-3 w-full`} role="radiogroup" aria-label="Layout">
+        <button type="button" role="radio" data-layout="grid" aria-checked="true" class={`${segment(true)} flex-1 justify-center`}><Icon name="grid" size={14} />Grid</button>
+        <button type="button" role="radio" data-layout="list" aria-checked="false" class={`${segment(false)} flex-1 justify-center`}><Icon name="list" size={14} />List</button>
+      </div>
+      <p class="mt-6 mb-1.5 label-mono">Sort</p>
+      <div class="flex flex-col" role="radiogroup" aria-label="Sort">
+        {sorts.map(([v, label], i) => <button type="button" role="radio" data-sort={v} aria-checked={i === 0 ? "true" : "false"} class="flex h-8 items-center rounded-[10px] px-2.5 text-left text-[13px] text-fg-muted transition-colors hover:bg-surface hover:text-fg aria-checked:bg-surface-2 aria-checked:text-fg">{label}</button>)}
+      </div>
+      {groups.filter((g) => g.options.length).map((g) => (
+        <fieldset class="mt-6">
+          <legend class="mb-1.5 label-mono">{g.title}</legend>
+          {g.options.map(([value, label, n]) => (
+            <label class="flex h-8 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] text-fg-muted transition-colors hover:bg-surface hover:text-fg has-[:checked]:text-fg">
+              <input type="checkbox" data-filter={g.key} value={value} class="size-3.5 rounded accent-[var(--accent)]" />
+              <span class="flex-1 truncate">{label}</span>
+              <span class="font-mono text-[11px] text-fg-subtle tabular-nums">{compact(n)}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+    </aside>
+
+    <section aria-labelledby="libs-title">
+      <div class="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <h1 id="libs-title" class="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Libraries</h1>
+          <p class="mt-2 text-sm text-fg-muted"><span id="lib-count">{libs.length}</span> of {libs.length} · {totalPreviews} live previews</p>
+        </div>
+        <button type="button" id="lib-reset" hidden class="text-[13px] text-fg-subtle underline-offset-4 hover:text-fg hover:underline">Clear filters</button>
+      </div>
+      <ul id="lib-grid" data-layout="grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 data-[layout=list]:grid-cols-1 data-[layout=list]:gap-2">
+        {featuredOrder.map(({ l, previews, prims }, i) => (
+          <li
+            data-lib
+            data-name={`${l.name} ${l.slug} ${l.namespace ?? ""} ${l.package ?? ""} ${l.author ?? ""}`.toLowerCase()}
+            data-has={previews.length ? "yes" : ""}
+            data-adapter={l.adapter}
+            data-framework={l.framework}
+            data-licence={l.licenceClass}
+            data-pricing={l.pricing}
+            data-prim={prims.join("|")}
+            data-featured-rank={i}
+            data-ranking={l.ranking?.score ?? 0}
+            data-items={l.itemCount ?? 0}
+            data-previews={previews.length}
+            data-title={l.name.toLowerCase()}
+          >
+            <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-4 [[data-layout=list]_&]:py-3">
+              <div class="flex min-w-0 items-center gap-3 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
+                <LibraryAvatar name={l.name} slug={l.slug} />
+                <div class="min-w-0">
+                  <h2 class="truncate text-[15px] font-semibold tracking-[-0.01em]">{l.name}</h2>
+                  <p class="truncate text-xs text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>
+                </div>
+              </div>
+              {l.description && <p class="mt-3 line-clamp-2 min-h-[2.6em] text-[13px] leading-[1.3rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
+              {previews.length > 0 && (
+                <div class="mt-3 grid grid-cols-3 gap-1.5 [[data-layout=list]_&]:hidden">
+                  {previews.slice(0, 3).map((p) => (
+                    <div class="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-stage">
+                      <img src={previewUrl(p.cards.dark)} data-dark={previewUrl(p.cards.dark)} data-light={previewUrl(p.cards.light)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" class="size-full object-cover" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              <p class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-xs text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:pt-0">
+                {l.itemCount ? <span>{compact(l.itemCount)} items</span> : <span>{ADAPTER_LABEL[l.adapter]}</span>}
+                {previews.length > 0 && <span class="text-fg-muted">{previews.length} live</span>}
+                <span>{licenceLabel(l)}</span>
+                {l.framework !== "react" && <span>{l.framework}</span>}
+              </p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p id="lib-empty" hidden class="py-20 text-center text-sm text-fg-subtle">No libraries match these filters.</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  // URL-synced filtering over server-rendered cards: ?q=&sort=&layout=&adapter=a,b&...
+  const grid = document.getElementById("lib-grid")!;
+  const cards = [...grid.querySelectorAll<HTMLElement>("[data-lib]")];
+  const q = document.getElementById("lib-q") as HTMLInputElement;
+  const countEl = document.getElementById("lib-count")!;
+  const empty = document.getElementById("lib-empty")!;
+  const reset = document.getElementById("lib-reset")!;
+  const boxes = [...document.querySelectorAll<HTMLInputElement>("[data-filter]")];
+  const sortButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-sort]")];
+  const layoutButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-layout]")].filter((b) => b.tagName === "BUTTON");
+  let sort = "featured";
+  let layout = "grid";
+
+  const params = new URLSearchParams(location.search);
+  q.value = params.get("q") ?? "";
+  sort = params.get("sort") ?? sort;
+  layout = params.get("layout") === "list" ? "list" : "grid";
+  for (const b of boxes) b.checked = (params.get(b.dataset.filter!) ?? "").split(",").includes(b.value);
+
+  const SORTS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    featured: (a, b) => Number(a.dataset.featuredRank) - Number(b.dataset.featuredRank),
+    ranking: (a, b) => Number(b.dataset.ranking) - Number(a.dataset.ranking),
+    items: (a, b) => Number(b.dataset.items) - Number(a.dataset.items),
+    previews: (a, b) => Number(b.dataset.previews) - Number(a.dataset.previews) || Number(a.dataset.featuredRank) - Number(b.dataset.featuredRank),
+    name: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!),
+  };
+
+  function apply() {
+    const active: Record<string, string[]> = {};
+    for (const b of boxes) if (b.checked) (active[b.dataset.filter!] ??= []).push(b.value);
+    const terms = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const c of cards) {
+      const ok =
+        terms.every((t) => c.dataset.name!.includes(t)) &&
+        Object.entries(active).every(([key, values]) => {
+          const own = (c.dataset[key] ?? "").split("|");
+          return values.some((v) => own.includes(v));
+        });
+      c.hidden = !ok;
+      if (ok) shown++;
+    }
+    const sorted = [...cards].sort(SORTS[sort] ?? SORTS.featured);
+    grid.append(...sorted);
+    countEl.textContent = String(shown);
+    empty.hidden = shown > 0;
+    grid.dataset.layout = layout;
+    for (const b of sortButtons) b.setAttribute("aria-checked", String(b.dataset.sort === sort));
+    for (const b of layoutButtons) {
+      const on = b.dataset.layout === layout;
+      b.setAttribute("aria-checked", String(on));
+      b.className = b.className.replace(/\b(bg-surface-3|text-fg|shadow-\[[^\]]+\]|text-fg-muted|hover:text-fg)\b/g, "").trim();
+      b.classList.add(...(on ? ["bg-surface-3", "text-fg"] : ["text-fg-muted", "hover:text-fg"]));
+    }
+    const next = new URLSearchParams();
+    if (q.value.trim()) next.set("q", q.value.trim());
+    if (sort !== "featured") next.set("sort", sort);
+    if (layout !== "grid") next.set("layout", layout);
+    for (const [k, v] of Object.entries(active)) next.set(k, v.join(","));
+    reset.hidden = !Object.keys(active).length && !q.value.trim();
+    history.replaceState(null, "", `${location.pathname}${next.size ? `?${next}` : ""}`);
+  }
+  q.addEventListener("input", apply);
+  boxes.forEach((b) => b.addEventListener("change", apply));
+  sortButtons.forEach((b) => b.addEventListener("click", () => ((sort = b.dataset.sort!), apply())));
+  layoutButtons.forEach((b) => b.addEventListener("click", () => ((layout = b.dataset.layout!), apply())));
+  reset.addEventListener("click", () => {
+    q.value = "";
+    boxes.forEach((b) => (b.checked = false));
+    apply();
+  });
+  // ?type= from search results: preselect libraries that have that component type.
+  apply();
+</script>
