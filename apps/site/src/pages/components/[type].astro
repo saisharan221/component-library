@@ -3,7 +3,7 @@ import Base from "@/layouts/Base.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
 import Button from "@/components/ui/Button.astro";
 import Chip from "@/components/ui/Chip.astro";
-import { ADAPTER_LABEL, compareSet, previews, typeLabel, type Adapter } from "@/lib/catalog";
+import { ADAPTER_LABEL, compareSet, library, previews, typeLabel, type Adapter } from "@/lib/catalog";
 import { breadcrumbs } from "@/lib/seo";
 
 export function getStaticPaths() {
@@ -11,10 +11,15 @@ export function getStaticPaths() {
   return types.map((type) => ({ params: { type } }));
 }
 const { type } = Astro.params;
+const rankOf = (slug: string) => {
+  const l = library(slug);
+  return (l?.featured ? 1000 : 0) + (l?.ranking?.score ?? 0);
+};
 const label = typeLabel(type);
 const list = previews()
   .filter((p) => p.componentType === type)
-  .sort((a, b) => a.credit.library.localeCompare(b.credit.library) || a.item.localeCompare(b.item));
+  // Featured libraries first, then registry ranking, then name (the compare pages' ordering rule).
+  .sort((a, b) => rankOf(b.lib) - rankOf(a.lib) || a.credit.library.localeCompare(b.credit.library) || a.item.localeCompare(b.item));
 const libs = new Set(list.map((p) => p.lib));
 const adapters = [...new Set(list.map((p) => p.adapter))] as Adapter[];
 const set = compareSet(type);
