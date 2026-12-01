@@ -131,8 +131,14 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
 
   const [opened, setOpened] = useState(false);
   const doOpenAll = () => {
-    setOpenAll((n) => n + 1); // visible tiles go live (within the budget), then open once ready
     setOpened(true);
+    // Bring the grid into view first, so there are visible tiles to open.
+    const grid = gridRef.current;
+    const top = grid?.getBoundingClientRect().top ?? 0;
+    if (grid && top > window.innerHeight * 0.55) {
+      window.scrollBy({ top: top - 140, behavior: reducedMotion() ? "auto" : "smooth" });
+      setTimeout(() => setOpenAll((n) => n + 1), reducedMotion() ? 50 : 450);
+    } else setOpenAll((n) => n + 1); // visible tiles go live (within the budget), then open once ready
   };
   const doCloseAll = () => {
     post("cmp:close");

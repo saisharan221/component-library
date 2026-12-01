@@ -20,6 +20,9 @@ const TYPES = {
   ".woff": "font/woff",
   ".ttf": "font/ttf",
 };
+// The site origin, plus its loopback alias in local dev (localhost ↔ 127.0.0.1).
+const loopback = (o) => o.replace("://localhost", "://127.0.0.1");
+const allowedOrigin = (origin) => (origin && loopback(origin) === loopback(siteOrigin) ? origin : siteOrigin);
 const HASHED = /[.-][A-Za-z0-9_-]{8,}\.(js|css|woff2?|ttf|svg|png|webp)$/;
 
 http
@@ -31,7 +34,8 @@ http
     if (!fs.existsSync(file)) return void res.writeHead(404).end("not found");
     const headers = {
       "content-type": TYPES[path.extname(file)] ?? "application/octet-stream",
-      "access-control-allow-origin": req.headers.origin === siteOrigin ? siteOrigin : siteOrigin,
+      "access-control-allow-origin": allowedOrigin(req.headers.origin),
+      vary: "origin",
       "cache-control": HASHED.test(file) ? "public, max-age=31536000, immutable" : "public, max-age=60",
       "x-content-type-options": "nosniff",
     };

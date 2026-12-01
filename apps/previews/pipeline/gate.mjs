@@ -6,6 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
+import { makeCard } from "./cards.mjs";
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff", ".ttf": "font/ttf", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".json": "application/json", ".mp4": "video/mp4" };
 
@@ -109,6 +110,8 @@ export class Gate {
       sharp(dark.png).resize({ width: 800 }).webp({ quality: 72 }).toFile(`${thumbBase}-dark.webp`),
       sharp(phone.png).webp({ quality: 72 }).toFile(`${thumbBase}-phone.webp`),
     ]);
+    // Content-cropped card thumbnails for browse grids (see cards.mjs).
+    await Promise.all(["light", "dark"].map((m) => makeCard(`${thumbBase}-${m}.webp`, `${thumbBase}-card-${m}.webp`)));
     return { status: "passed", height: { desktop: light.height, phone: phone.height }, ink: Number(light.inked.toFixed(3)) };
   }
 }
