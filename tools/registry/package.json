@@ -1,0 +1,20 @@
+{
+  "name": "@cc/registry-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ingest": "bun run src/ingest.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cc/config": "workspace:*",
+    "@cc/core": "workspace:*",
+    "@cc/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@cc/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

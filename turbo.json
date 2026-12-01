@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalEnv": [
+    "NODE_ENV",
+    "SITE_NAME",
+    "SITE_URL",
+    "PREVIEW_ORIGIN",
+    "CMS_ORIGIN",
+    "DATABASE_URL",
+    "VITE_CLERK_PUBLISHABLE_KEY",
+    "CLERK_SECRET_KEY"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".output/**"]
+    },
+    "@cc/web#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", "src/routeTree.gen.ts"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "@cc/web#typecheck": {
+      "dependsOn": ["^typecheck", "build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}
