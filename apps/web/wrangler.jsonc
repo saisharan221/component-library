@@ -7,17 +7,23 @@
   "observability": {
     "enabled": true
   },
+  "routes": [
+    { "pattern": "kesai.dev", "custom_domain": true },
+    { "pattern": "www.kesai.dev", "custom_domain": true }
+  ],
   "vars": {
-    "SITE_NAME": "Kesai"
+    "SITE_NAME": "Kesai",
+    "SITE_URL": "https://kesai.dev",
+    "PREVIEW_ORIGIN": "https://previews.kesai.dev"
   }
   // Supabase Postgres via Hyperdrive (connection pooling at the edge).
-  // Create with: wrangler hyperdrive create compare-db --connection-string="<supabase pooler url>"
+  // Create with: wrangler hyperdrive create kesai-db --connection-string="<supabase pooler url>"
   // "hyperdrive": [
   //   { "binding": "HYPERDRIVE", "id": "<hyperdrive-id>" }
   // ],
   //
   // Built preview bundles + thumbnails (uploaded by tools/previews).
   // "r2_buckets": [
-  //   { "binding": "PREVIEWS_BUCKET", "bucket_name": "compare-previews" }
+  //   { "binding": "PREVIEWS_BUCKET", "bucket_name": "kesai-previews" }
   // ]
 }
