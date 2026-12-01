@@ -33,3 +33,20 @@ Thumbs.db
 
 # Preview builder scratch
 apps/previews/.work/
+
+# Overnight build
+.work/
+.cache/
+apps/previews/dist/
+.overnight/*
+!.overnight/screens/
+.overnight/screens/*
+!.overnight/screens/*.txt
+!.overnight/design/
+.overnight/design/*
+!.overnight/design/REPORT.md
+wordpress/data/
+test-results/
+playwright-report/
+blob-report/
+.astro/

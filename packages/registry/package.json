@@ -1,0 +1,11 @@
+{
+  "name": "registry",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./data/*": "./data/*"
+  },
+  "scripts": {
+    "ingest": "node scripts/ingest.mjs"
+  }
+}

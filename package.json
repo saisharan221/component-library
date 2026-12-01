@@ -4,5 +4,18 @@
   "private": true,
   "description": "Searchable directory and discovery platform for open-source UI components and libraries.",
   "type": "module",
-  "scripts": {}
+  "scripts": {
+    "dev": "pnpm --filter site dev",
+    "build": "pnpm -r --filter=!previews build",
+    "previews:build": "pnpm --filter previews build",
+    "previews:serve": "pnpm --filter previews serve",
+    "data:ingest": "pnpm --filter registry ingest",
+    "test:smoke": "pnpm --filter tests smoke",
+    "wp:up": "docker compose -f wordpress/docker-compose.yml up -d",
+    "wp:down": "docker compose -f wordpress/docker-compose.yml down"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=24"
+  }
 }
