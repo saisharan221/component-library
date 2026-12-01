@@ -1,23 +1,40 @@
 # Morning report
 
 ## Status (one line)
-In progress.
+Built and verified locally: 637 libraries indexed, 2,150 live previews from 139 libraries, 41 compare pages, headless WordPress blog with 4 posts, SEO/AI files, 12/12 smoke tests passing. Nothing pushed or deployed.
 
 ## How to look at it
 ```
 pnpm i
-pnpm previews:serve        # :4401
-pnpm dev                   # :4321
-pnpm wp:up                 # :8088 (WordPress)
+pnpm previews:serve        # :4401  (previews are already built in apps/previews/dist)
+pnpm dev                   # :4321  (or: pnpm --filter site build && pnpm --filter site preview)
+pnpm wp:up                 # :8088  (WordPress; ./wordpress/setup.sh is idempotent)
+pnpm test:smoke            # 12 Playwright tests (needs :4321 and :4401 running)
+node scripts/check-seo.mjs # sitemap, canonicals, titles, JSON-LD, llms.txt, broken links
 ```
 
 ## Numbers
-- Libraries listed: 637 (583 registry, 25 source, 10 npm, 5 html, 14 index-only)
-- Registries ingested: 575 (7 index failures, see packages/registry/data/summary.json)
-- Items indexed: 118,988
-- Licences: 421 OSI, 8 allowlisted (needs review), 194 not stated, 14 other
+| What | Count |
+|---|---|
+| Libraries listed | 637 (583 shadcn registry, 25 source, 10 npm, 5 HTML, 14 listed only) |
+| Registries ingested | 575 (7 index failures, in packages/registry/data/summary.json) |
+| Items indexed | 118,988 |
+| Libraries previewed | 139 (127 registry, 8 npm, 4 HTML) |
+| Previews passed / failed | 2,150 / 1,862 (failures are hidden, never shown) |
+| Open-state thumbnails | 114 overlay components (date pickers etc. show the open calendar) |
+| Compare pages | 41 (date picker: 16 entries across registry, npm and HTML) |
+| Site pages built | 2,884 (2,378 indexable URLs in the sitemap) |
+| Blog posts | 4 (3 seeded, 1 published over REST like Videntic) |
+| Licences | 421 OSI, 8 allowlisted (needs review), 194 not stated, 14 other |
+| Lighthouse mobile | landing 93/97, compare 93/100, libraries 94/100, component 95/100 (performance/accessibility) |
 
 ## Screenshots
+All in `.overnight/screens/` (list in `index.txt`): 9 pages × dark 1440, light 1440 and dark 390.
+- Landing next to the four references: `.overnight/screens/landing-vs-refs.png`
+- Landing: `landing-dark-1440.png`, `landing-light-1440.png`, `landing-dark-390.png`
+- Compare: `compare-index-*`, `compare-date-picker-*`, `compare-text-effect-*` (visual type)
+- Libraries: `libraries-*`, `library-aceternity-*`; component: `component-*`; blog: `blog-*`, `post-*`
+- Design review (Part 12): `.overnight/design/REPORT.md`, sheets `.overnight/design/<page>-round{1,2,3}.png`
 
 ## Progress log
 02:58 01.1–01.7: done (workspace, site.config.ts, env, Playwright, README; prototype still builds 3 previews)
@@ -37,6 +54,7 @@ pnpm wp:up                 # :8088 (WordPress)
 04:16 04 acceptance: 35 compare pages (≥20), date picker 16 entries across registry/npm/HTML, facts in server HTML, Open all ≥3 live, ≤4 iframes, shortlist URL round-trip; all thumbnails <120 KB.
 04:16 07 acceptance: /libraries lists 637 with URL-synced filters/sort; Aceternity, Magic UI, MUI, Uiverse pages exist; copied code starts with the credit header (smoke test); thin library pages noindex and out of the sitemap.
 04:16 03 acceptance so far: 1,967 passing previews from 131 libraries (119 registry, 8 npm, 4 HTML incl. Uiverse); median second-preview size 2 KB gzipped; every manifest entry has credit + licence.
+04:36 06.5, 11.3–11.5: 27 screenshots + landing-vs-refs in .overnight/screens/, design REPORT linked, previews follow the site theme, MORNING.md finalised.
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).
@@ -56,6 +74,11 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Component route is /c/[lib]/[...item]** because some registries use slashes in item names.
 
 ## Not done and why
+- **Design review bar not reached.** After 3 rounds × 3 critics, scores rose every round (landing 6.1 → 7.3, compare 4.6 → 6.5, platform 4.6 → 6.4) but none reached 8, which the spec allows after round 3. Remaining gaps are listed in .overnight/design/REPORT.md. The top gap (closed overlays) was fixed after the loop.
+- **Previews: 2,150, not the 2,500 stretch.** 150 libraries were tried; 21 libraries ended failed or needs-override (list below). Most per-item failures are honest gate rejections: bare UI components that render nothing without props, Remotion/video items, and items whose registries 404.
+- **02.2 X search** (optional) skipped: no logged-in X session in the preview browser.
+- **No deploy, push, accounts or IndexNow submission** (out of scope tonight). Workflows are written and guarded by vars.DEPLOY_ENABLED.
+- **Phone dark** isn't part of the quality gate (desktop light, desktop dark and phone light are), to save time.
 
 ## Needs a human
 - **Licence review** (allowlisted, previews shown): Animate UI (MIT + Commons Clause), blockus (MIT + Commons Clause), Canvas UI (MIT + Commons Clause), React Bits (MIT + Commons Clause), shadcnblocks (MIT + Commons Clause), Siteplane UI (Siteplane UI License), svelte-bits (MIT + Commons Clause), usva (MIT + Commons Clause)
@@ -63,12 +86,64 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Preline**: npm lists 'MIT and Preline UI Fair Use License' and the repo licence wasn't readable; skipped. Confirm terms to include it.
 - **GitHub secrets/vars for going live**: Sai must add them (Keenan isn't a repo admin). List in docs/GOING_LIVE.md.
 - **Opt-out inbox**: /about/opt-out uses a placeholder mailto (optout@example.com). Set a real address.
+- **Generated copy review**: everything written tonight is listed in content/COPY_NOTES.md (landing, FAQ, about, methodology, blog posts).
+- **Domain and hosting**: SITE_URL / PREVIEW_ORIGIN / WP_API_URL are localhost in site.config.ts (override with env vars in CI).
+- **Canvas UI** (MIT + Commons Clause) was a reference for feel only; no code was copied. HextaUI and Libraries.dev mechanisms are adapted with notices in THIRD_PARTY_NOTICES.md.
+- **Featured libraries without previews**: Aceternity (licence not stated), Tailark, Skiper UI, Kobra, chatcn (no licence found). Confirm terms to enable.
 
 ## Libraries needing an override
 - **Dice UI, Cult UI, Elements**: items list their own components as bare registryDependencies ("kanban"), which the shadcn CLI resolves against shadcn's registry → 404. Fix: a local rewriting registry proxy that maps bare names that exist in the library's own index to its namespace (transitively). 44 items affected so far.
 - **Beautiful UI**: its foundation.css fails Tailwind 4 parsing ('Missing opening {') and needs shadow-plugin. Override file exists (apps/previews/overrides/beautifului.json); needs a CSS fix.
 - **EasyUI, Ruixen (some items)**: registry item URLs 404 upstream (library-side bug).
 
+**Every library that ended failed or needs-override, with its symptom** (from .overnight/previews/<lib>.json):
+- **0nlytype** (failed): 26× build: [@tailwindcss/vite:generate:build] Can't resolve '../styles/
+- **Board UI** (failed): 19× install: The item at https://ui.shadcn.com/r/styles/radix-nova/cx.jso; 2× install: You can also try a previous version to see if that wo
+- **Canvas UI** (needs-override): 2× gate: desktop light: blank (0.0% non-background pixels); 1× install: no component file
+- **EasyUI** (failed): 2× install: You can also try a previous version to see if that works: pn; 1× install: The item at https://easyui.site/activity-heatmap.json 
+- **Kibo UI** (needs-override): 9× gate: desktop light: blank (0.0% non-background pixels); 2× gate: desktop light: uncaught error: Cannot read properties of und
+- **Motion Primitives** (needs-override): 9× gate: desktop light: blank (0.0% non-background pixels); 1× gate: desktop light: uncaught error: Cannot read properties of und
+- **Ruixen UI** (failed): 1× install: You can also try a previous version to see if that works: pn; 1× install: The item at https://ruixen.com/scramble-text-demo.json
+- **agentcn** (failed): 19× install: You can also try a previous version to see if that works: np; 6× install: no component file
+- **chartory** (needs-override): 6× gate: desktop dark: blank (0.0% non-background pixels)
+- **constella** (failed): 2× no component export in components/min-and-max.tsx: ; 2× no component export in components/button.tsx: 
+- **getitdone** (failed): 25× install: You can also try a previous version to see if that works: np
+- **kanpeki** (failed): 23× install: You can also try a previous version to see if that works: np; 1× install: The item at https://kanpeki.vercel.app/r/textfield.js
+- **payload-components** (needs-override): 12× build: [vite:load-fallback] Could not load src/components/Link (imp; 7× build: [vite:load-fallback] Could not load src/components/Media 
+- **prosekit** (failed): 20× build: [@tailwindcss/vite:generate:build] Cannot convert undefined ; 6× install: no component file
+- **remocn** (needs-override): 26× gate: desktop light: uncaught error: No video config found. You ar
+- **shadcn-table** (failed): 24× build: [vite:load-fallback] Could not load src/components/ui/shadcn; 1× gate: desktop light: uncaught error: Cannot read properties of u
+- **snapcn** (needs-override): 8× gate: desktop light: uncaught error: useCurrentFrame() can only be; 4× gate: desktop light: uncaught error: No video config found. You ar
+- **soundcn** (failed): 25× install: no component file
+- **svelte-bits** (failed): 21× install: no component file
+- **termcn** (needs-override): 15× build: node_modules/is-in-ci/index.js (1:8): "env" is not exported ; 9× build: node_modules/@opentui/core/chunk-node-2kafthqr.js (2712:9
+- **vllnt-ui** (failed): 16× build: node_modules/@vllnt/ui/dist/components/toast/toaster.js (10:; 1× build: [vite]: Rollup failed to resolve import "@ui-sdk/react/ac
+
 ## Known bugs
+- **Some registry titles are raw** (e.g. 'DatePicker 1', 'P date picker 1'); we show the registry's own title. Consider a title cleanup pass.
+- **Light previews on a dark stage** (and the reverse) can look harsh for a few libraries, e.g. Astryx's white inputs. A per-item stage tone would fix it (design REPORT gap 2).
+- **Library cards have no logos.** We don't hot-link logos; cards lead with a live thumbnail instead.
+- **The landing rating tile's stars are 15px targets** (Lighthouse target-size, the only remaining accessibility item; score 97).
+- **Blog canonical has no trailing slash** while the WordPress redirect goes to /blog/<slug>/. Harmless locally; align the redirect or trailingSlash before deploy.
+- **Search index is 870 KB** (loaded only when ⌘K first opens). Fine behind gzip, but could be split by kind later.
 
 ## Commits tonight
+```
+e9dbf54 11: final screenshots, previews follow site theme, MORNING.md finalised
+ba55d7a Accessibility and CLS fixes: list semantics, subtle-text contrast, 24px targets, CSS-driven phone filters; registry proxy for bare self-dependencies (Dice UI 0→21 previews)
+3a80f96 Tick verified parts 03, 04, 05, 07
+857b6f0 05.4: ⌘K works before the search island hydrates
+1339928 Open-state previews for overlay components; component route accepts nested item names; QA ticks
+969d64c 11.1: Playwright smoke suite (12 tests pass); stage Open all scrolls into view; preview server allows loopback alias; gate makes card thumbnails
+f7b6310 12: design review loop (3 rounds): one-row compare toolbar, per-row heights, no dot separators, lit hero tiles, fuller thumbnails, leaner platform pages; report and keenan-ui lessons
+0e8760f 06, 09: landing, SEO and AI readiness (JSON-LD, sitemap from HTML, robots, llms.txt, OG images, IndexNow), notices and copy notes
+2363c1d 05.5-05.6, 08.6-08.7: shortlist page, about/methodology/opt-out, blog pages and RSS
+33d90c4 06: landing page (hero with floating live tiles, compare stage, proof, featured comparisons, how it works, library wall, FAQ, closing CTA)
+aaf9e08 03.8, 08.1-08.5, 10: npm/html adapters, headless WordPress + loader, workflows (by subagents, verified)
+5496b6a 04/07: compare grid island, compare index, libraries, library, component and browse pages; card thumbnails
+1cf4564 05.1-05.3: site shell, tokens, UI kit, header/footer, search and shortlist islands
+1c04c2b 03.1-03.7: preview pipeline (worker pool, overrides, multi-page builds, bridge, quality gate)
+c017436 02: data and index (637 libraries, 575 registries, licences, taxonomy)
+e0c394b 01: foundation (workspace, site.config.ts, env, README)
+537b22a chore: add plan, specs and preview prototype
+```

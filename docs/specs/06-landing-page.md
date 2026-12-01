@@ -46,7 +46,7 @@ The references outrank keenan-ui here.
   - lazy-hydrated (`client:visible`)
 - [x] 06.3 **Compare stage:** previews load only after first paint (thumbnails first), never more than 4 live iframes.
 - [x] 06.4 **Copy:** write it (it will be improved later) and list it in `content/COPY_NOTES.md`.
-- [ ] 06.5 **Screenshots** of the result next to the four reference screenshots, saved to `.overnight/screens/landing-vs-refs.png`, for the morning review.
+- [x] 06.5 **Screenshots** of the result next to the four reference screenshots, saved to `.overnight/screens/landing-vs-refs.png`, for the morning review.
 
 ## Acceptance
 - **Mobile Lighthouse** (local): performance at least 90, accessibility at least 95. No layout shift from tiles or previews.

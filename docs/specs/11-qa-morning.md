@@ -12,9 +12,9 @@
   - `/blog` and a post
   - 404
 - [x] 11.2 **Link check** over the built site (no broken internal links). Keyboard pass on a compare page (tab order, focus visible, Esc closes).
-- [ ] 11.3 **Screenshots** in light and dark, at 1440 desktop and 390 phone, into `.overnight/screens/`: landing, `/compare`, `/compare/date-picker`, one visual compare page, `/libraries`, Aceternity's library page, a component page, `/blog`, a post.
+- [x] 11.3 **Screenshots** in light and dark, at 1440 desktop and 390 phone, into `.overnight/screens/`: landing, `/compare`, `/compare/date-picker`, one visual compare page, `/libraries`, Aceternity's library page, a component page, `/blog`, a post.
 - [x] 11.4 Link Part 12's `.overnight/design/REPORT.md` (the design review loop against the inspiration) in `MORNING.md`. Don't redo it here.
-- [ ] 11.5 **Finalise `MORNING.md`.**
+- [x] 11.5 **Finalise `MORNING.md`.**
 
 ## `MORNING.md` structure
 ```

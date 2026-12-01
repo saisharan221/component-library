@@ -39,7 +39,8 @@ function readUrl() {
   const p = new URLSearchParams(location.search);
   return {
     view: (p.get("view") === "phone" ? "phone" : "desktop") as View,
-    mode: (p.get("mode") === "light" ? "light" : "dark") as Mode,
+    // Previews follow the site theme unless the shared link says otherwise.
+    mode: (p.get("mode") ?? (document.documentElement.dataset.theme === "light" ? "light" : "dark")) === "light" ? ("light" as Mode) : ("dark" as Mode),
     pick: (p.get("pick") ?? "").split(",").filter(Boolean),
     only: p.get("only") === "1",
     filter: (["registry", "npm", "html"].includes(p.get("filter") ?? "") ? p.get("filter") : "all") as Filter,
@@ -50,7 +51,13 @@ const reducedMotion = () => typeof window !== "undefined" && matchMedia("(prefer
 
 export default function CompareGrid({ entries, typeLabel, previewOrigin, variant = "page", fullHref }: Props) {
   const stage = variant === "stage";
-  const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: "dark" as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
+  const initial = useMemo(() => (stage ? { view: "desktop" as View, mode: (typeof document !== "undefined" && document.documentElement.dataset.theme === "light" ? "light" : "dark") as Mode, pick: [] as string[], only: false, filter: "all" as Filter } : readUrl()), []);
+  // Switching the site theme switches the previews too.
+  useEffect(() => {
+    const onTheme = (ev: Event) => setMode((ev as CustomEvent).detail === "light" ? "light" : "dark");
+    window.addEventListener("cc:theme", onTheme);
+    return () => window.removeEventListener("cc:theme", onTheme);
+  }, []);
   const [view, setView] = useState<View>(initial.view);
   const [mode, setMode] = useState<Mode>(initial.mode);
   const [only, setOnly] = useState(initial.only);
@@ -83,7 +90,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
     if (!hydrated || stage) return;
     const next = new URLSearchParams();
     if (view !== "desktop") next.set("view", view);
-    if (mode !== "dark") next.set("mode", mode);
+    if (mode !== (document.documentElement.dataset.theme === "light" ? "light" : "dark")) next.set("mode", mode);
     if (filter !== "all") next.set("filter", filter);
     if (picks.size) next.set("pick", [...picks].join(","));
     if (only) next.set("only", "1");

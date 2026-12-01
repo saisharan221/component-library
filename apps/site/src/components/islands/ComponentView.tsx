@@ -17,6 +17,13 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
   const [tab, setTab] = useState<Tab>("preview");
   const [view, setView] = useState<View>("desktop");
   const [mode, setMode] = useState<Mode>("dark");
+  // Follow the site theme (initially and when it changes).
+  useEffect(() => {
+    if (document.documentElement.dataset.theme === "light") setMode("light");
+    const onTheme = (ev: Event) => setMode((ev as CustomEvent).detail === "light" ? "light" : "dark");
+    window.addEventListener("cc:theme", onTheme);
+    return () => window.removeEventListener("cc:theme", onTheme);
+  }, []);
   const [nonce, setNonce] = useState(0);
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);
