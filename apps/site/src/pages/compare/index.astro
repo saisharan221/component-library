@@ -4,7 +4,10 @@ import { ADAPTER_LABEL, compareSets, preview, previewUrl } from "@/lib/catalog";
 import { breadcrumbs } from "@/lib/seo";
 import Icon from "@/components/ui/Icon.astro";
 
-const sets = [...compareSets()].sort((a, b) => b.entries.length - a.entries.length || a.label.localeCompare(b.label));
+// Most-searched comparisons lead (PLAN.md), then by entry count.
+const LEAD = ["date-picker", "data-table", "combobox", "dialog", "toast", "command-menu", "text-effect", "button"];
+const rank = (t: string) => (LEAD.includes(t) ? LEAD.indexOf(t) : LEAD.length);
+const sets = [...compareSets()].sort((a, b) => rank(a.type) - rank(b.type) || b.entries.length - a.entries.length || a.label.localeCompare(b.label));
 const total = sets.reduce((n, s) => n + s.entries.length, 0);
 ---
 <Base title="Compare components" description={`${sets.length} component types, each compared live across libraries: ${sets.slice(0, 6).map((s) => s.label.toLowerCase()).join(", ")} and more.`} jsonLd={[breadcrumbs([["Home", "/"], ["Compare", "/compare"]])]}>

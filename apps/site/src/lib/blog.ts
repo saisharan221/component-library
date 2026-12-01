@@ -37,6 +37,8 @@ export function posts(): Promise<BlogPost[]> {
   return cache;
 }
 
+/** Account names that aren't a byline (the local install's admin user). */
+export const byline = (p: BlogPost) => (p.author && !/^(admin|administrator|wordpress)$/i.test(p.author) ? p.author : null);
 export const imageUrl = (p: BlogPost) => (p.featuredImage?.file ? `/blog/media/${p.featuredImage.file}` : null);
 export const readingMinutes = (html: string) => Math.max(1, Math.round(html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 220));
 export const formatDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
