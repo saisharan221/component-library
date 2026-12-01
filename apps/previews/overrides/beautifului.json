@@ -1,0 +1,5 @@
+{
+  "setupItems": ["foundation"],
+  "indexCss": "@import \"./app/beautifui/foundation.css\";\n@source \".\";\n",
+  "note": "Beautiful UI's 'foundation' registry:style item is its whole design system (tokens, @theme, base). Install it first and use it instead of shadcn's theme."
+}

@@ -1,0 +1,15 @@
+    <script>
+      // ?mode=dark and ?theme=<base64 JSON of CSS variables> apply before first paint.
+      (function () {
+        var p = new URLSearchParams(location.search);
+        var root = document.documentElement;
+        if (p.get("mode") === "dark") root.classList.add("dark");
+        var theme = p.get("theme");
+        if (theme) {
+          try {
+            var vars = JSON.parse(atob(theme.replace(/-/g, "+").replace(/_/g, "/")));
+            for (var k in vars) if (/^--[a-z0-9-]+$/i.test(k) && typeof vars[k] === "string" && vars[k].length < 80) root.style.setProperty(k, vars[k]);
+          } catch (e) {}
+        }
+      })();
+    </script>

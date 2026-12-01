@@ -7056,7 +7056,8 @@
    ],
    "paceui-gsap": [
     "ai-modal-selector",
-    "ai-modal-ability-selector"
+    "ai-modal-ability-selector",
+    "ai-token-counter"
    ],
    "pane": [
     "dialog"
@@ -8054,7 +8055,7 @@
     "example-editing-crud-modal"
    ]
   },
-  "itemCount": 1469,
+  "itemCount": 1470,
   "libraryCount": 274
  },
  "drawer": {
@@ -18029,6 +18030,7 @@
     "button-slot",
     "button-soap-film",
     "button-spray",
+    "button-counter",
     "button-seal",
     "button-bubble",
     "button-fill",
@@ -19268,6 +19270,7 @@
     "border-button",
     "button-link",
     "copy-button",
+    "counter-button",
     "expand-button",
     "fold-button",
     "gleam-button",
@@ -19440,6 +19443,7 @@
     "button-button-standard-6",
     "button-button-standard-7",
     "code-block-code-block-copy-1",
+    "counter-counter-1",
     "emoji-picker-emoji-picker-different-variants",
     "field-field-toggles-3",
     "form-form-advanced-4",
@@ -19974,6 +19978,7 @@
     "button-group-file-attachment",
     "button-group-follower-count",
     "button-group-icon-actions",
+    "button-group-like-counter",
     "button-group-share-caption",
     "button-group-vertical-list",
     "button-star-count",
@@ -20817,7 +20822,7 @@
     "example-row-actions-buttons"
    ]
   },
-  "itemCount": 3708,
+  "itemCount": 3712,
   "libraryCount": 353
  },
  "input": {
@@ -20834,6 +20839,7 @@
     "input-demo",
     "input-group",
     "input-group-demo",
+    "input-group-title-counter",
     "input-login-email-password-01",
     "input-login-magic-link-01",
     "input-login-passkey-01"
@@ -23552,7 +23558,7 @@
     "step-3-set-new-password"
    ]
   },
-  "itemCount": 2142,
+  "itemCount": 2143,
   "libraryCount": 293
  },
  "textarea": {
@@ -44332,6 +44338,7 @@
     "application-pro-stat-cards-forecast-stat-card",
     "application-pro-stat-cards-funnel-stat-card",
     "application-pro-stat-cards-kpi-cards-row",
+    "application-pro-stat-cards-live-counter-card",
     "application-pro-stat-cards-metric-with-target-card",
     "application-pro-stat-cards-multi-metric-card",
     "application-pro-stat-cards-north-star-metric-card",
@@ -46511,7 +46518,7 @@
     "card"
    ]
   },
-  "itemCount": 4410,
+  "itemCount": 4411,
   "libraryCount": 360
  },
  "avatar": {
@@ -49295,6 +49302,7 @@
     "badge-badge-standard-3",
     "badge-badge-standard-4",
     "badge-badge-standard-5",
+    "counter-counter-5",
     "credit-card-credit-card-chip-1",
     "label-label-standard-4",
     "list-panel-list-with-badge",
@@ -49903,7 +49911,7 @@
     "badge"
    ]
   },
-  "itemCount": 1426,
+  "itemCount": 1427,
   "libraryCount": 296
  },
  "tooltip": {
@@ -58509,7 +58517,6 @@
    ],
    "01orbital": [
     "blog-04",
-    "input-group-title-counter",
     "text",
     "text-demo",
     "text-lead-standfirst",
@@ -58557,8 +58564,7 @@
     "text-animation-blur-fade-in-demo",
     "text-generate-typewriter",
     "features-with-hover-and-text-animation",
-    "text-highlight-illustration",
-    "speed-counter"
+    "text-highlight-illustration"
    ],
    "affectui": [
     "text-field",
@@ -58605,7 +58611,6 @@
     "animated-counter-silk-obsidian",
     "animated-counter-edge-void",
     "animated-counter-edge-obsidian",
-    "gooey-counter-gooey",
     "gooey-text-selection-share-gooey",
     "horizontal-scroll-text-animation",
     "horizontal-text-animation",
@@ -58676,8 +58681,6 @@
    ],
    "avara-ui": [
     "circular-text",
-    "counter",
-    "counter-section",
     "text-animation"
    ],
    "bash": [
@@ -58692,7 +58695,6 @@
    ],
    "bevel": [
     "text-field",
-    "number-wheel-demo",
     "text-field-demo",
     "text-field-demo-search"
    ],
@@ -58703,7 +58705,6 @@
     "text-diff"
    ],
    "bricked": [
-    "counter",
     "typewriter"
    ],
    "calmui": [
@@ -58800,15 +58801,7 @@
     "text-video-mask"
    ],
    "designali": [
-    "counter-number",
     "typewriter",
-    "counter-number-default",
-    "counter-number-currency",
-    "counter-number-custom",
-    "counter-number-decimal",
-    "counter-number-percentage",
-    "counter-number-prefix",
-    "counter-number-seperator",
     "typewriter-01",
     "typewriter-02",
     "typewriter-03",
@@ -58867,15 +58860,11 @@
     "blog15",
     "changelog6",
     "chat5",
-    "comingsoon21",
     "cta24",
     "faq59",
     "feature334",
-    "gallery7",
-    "realestate57",
     "stats2",
-    "terminal1",
-    "workflow22"
+    "terminal1"
    ],
    "beui": [
     "text-scramble",
@@ -58901,16 +58890,13 @@
     "animated-text",
     "animated-gradient-text",
     "text-morph-animation",
-    "text-gradient-scroll",
-    "counter-animation"
+    "text-gradient-scroll"
    ],
    "buzzform": [
     "text"
    ],
    "caliper": [
     "animated-counter",
-    "bead-counter",
-    "char-counter",
     "diff-text",
     "sparkle-text"
    ],
@@ -59146,9 +59132,7 @@
     "sfx-glitch",
     "streaming-text",
     "text-shimmer",
-    "token-counter",
-    "typewriter",
-    "upstash-counter"
+    "typewriter"
    ],
    "ericts": [
     "text-morph",
@@ -59249,8 +59233,7 @@
     "gradient-text-flow",
     "typewriter",
     "word-rotate",
-    "animated-counter",
-    "flip-counter"
+    "animated-counter"
    ],
    "frame": [
     "text-button"
@@ -59314,7 +59297,6 @@
     "gradient-text",
     "scramble-text",
     "text-morph",
-    "counter-up",
     "text",
     "streaming-text",
     "typing-indicator"
@@ -59322,8 +59304,7 @@
    "gooseui": [
     "glitch-text",
     "highlight-text",
-    "rotating-text",
-    "stat-counter"
+    "rotating-text"
    ],
    "grootstudio": [
     "gradient-text-fill",
@@ -59356,7 +59337,6 @@
    ],
    "hextaui": [
     "aspect-ratio-text-content",
-    "field-counter",
     "input-group-text",
     "scroll-area-text"
    ],
@@ -59394,7 +59374,6 @@
     "text-scramble-center",
     "typewriter-human",
     "typewriter-swap",
-    "social-share-counter",
     "text-block-wipe",
     "text-cipher-lock",
     "text-weight-wave",
@@ -59434,7 +59413,6 @@
     "bg-glitch-letters",
     "button-glitch-hover",
     "button-stacked-text",
-    "waitlist-counter",
     "notfound-glitch"
    ],
    "iandefined": [
@@ -59598,14 +59576,7 @@
    ],
    "kavynui": [
     "text-scramble",
-    "shimmer-text",
-    "dial-counter"
-   ],
-   "keyframeui": [
-    "counter-curtain",
-    "counter-curtain-demo",
-    "counter-curtain-launch-demo",
-    "counter-curtain-editorial-demo"
+    "shimmer-text"
    ],
    "kind-ui": [
     "typing-indicator",
@@ -59664,7 +59635,6 @@
     "text"
    ],
    "lema-ds": [
-    "ds-counter",
     "ds-rich-text-editor",
     "ds-text-rotator",
     "ds-text-scramble",
@@ -59765,7 +59735,6 @@
     "dither-text-demo"
    ],
    "mangacn": [
-    "impact-counter",
     "typing-bubble",
     "vertical-text"
    ],
@@ -59781,8 +59750,7 @@
     "circular-text",
     "echo-text",
     "stroke-text",
-    "highlighter-text",
-    "rolling-counter"
+    "highlighter-text"
    ],
    "mewo": [
     "text-shimmer",
@@ -59805,7 +59773,6 @@
     "hyper-text",
     "morphing-text",
     "sparkles-text",
-    "stats-counter",
     "text-reveal",
     "text-scramble",
     "typing-text",
@@ -59833,8 +59800,7 @@
     "shimmer-text",
     "split-text",
     "streaming-text",
-    "typewriter-text",
-    "view-counter"
+    "typewriter-text"
    ],
    "mizzle": [
     "typing-indicator",
@@ -59891,7 +59857,6 @@
     "decrypt-text"
    ],
    "movin": [
-    "button-counter",
     "button-morph-text",
     "button-particle-text",
     "button-glitch",
@@ -59966,7 +59931,6 @@
     "retro-streaming-text"
    ],
    "ns-ui": [
-    "counter-carry-ripple",
     "text-card-flick",
     "text-decrypt",
     "text-ekg-baseline",
@@ -60054,7 +60018,6 @@
     "card-text-features-decision-record-3"
    ],
    "paceui": [
-    "motion-ai-token-counter",
     "motion-reveal-text",
     "motion-scramble-text",
     "motion-squash-text",
@@ -60062,7 +60025,6 @@
     "motion-draw-line-text",
     "motion-mouse-wave-text",
     "motion-text-fall-button",
-    "gsap-ai-token-counter",
     "gsap-reveal-text",
     "gsap-scramble-text",
     "gsap-squash-text",
@@ -60070,11 +60032,9 @@
     "gsap-draw-line-text",
     "gsap-mouse-wave-text",
     "gsap-text-fall-button",
-    "gsap-github-star-counter",
     "gsap-distort-text"
    ],
    "pacekit": [
-    "motion-ai-token-counter",
     "motion-reveal-text",
     "motion-scramble-text",
     "motion-squash-text",
@@ -60082,7 +60042,6 @@
     "motion-draw-line-text",
     "motion-mouse-wave-text",
     "motion-text-fall-button",
-    "gsap-ai-token-counter",
     "gsap-reveal-text",
     "gsap-scramble-text",
     "gsap-squash-text",
@@ -60090,19 +60049,16 @@
     "gsap-draw-line-text",
     "gsap-mouse-wave-text",
     "gsap-text-fall-button",
-    "gsap-github-star-counter",
     "gsap-distort-text"
    ],
    "paceui-gsap": [
-    "ai-token-counter",
     "reveal-text",
     "scramble-text",
     "squash-text",
     "bouncing-text",
     "draw-line-text",
     "mouse-wave-text",
-    "text-fall-button",
-    "github-star-counter"
+    "text-fall-button"
    ],
    "pane": [
     "text"
@@ -60129,7 +60085,6 @@
    ],
    "prequelui": [
     "blur-in-text",
-    "kpi-counter",
     "text-reveal",
     "typing-headline"
    ],
@@ -60149,12 +60104,8 @@
     "prequel-file-text-duotone",
     "prequel-file-text-color",
     "prequel-file-text-emoji",
-    "kpi-counter",
-    "linear-kpi-counter",
     "lucide-file-text",
     "tabler-file-text",
-    "phosphor-arrow-counter-clockwise",
-    "phosphor-arrows-counter-clockwise",
     "phosphor-file-text",
     "phosphor-clipboard-text",
     "heroicons-document-text"
@@ -60180,53 +60131,28 @@
    "prosekit": [
     "react-example-text-align",
     "react-example-text-color",
-    "react-example-word-counter",
     "react-sample-sample-doc-text-align",
     "react-sample-sample-doc-text-color",
-    "react-sample-sample-doc-word-counter",
-    "react-ui-word-counter",
     "preact-example-text-align",
     "preact-example-text-color",
-    "preact-example-word-counter",
     "preact-sample-sample-doc-text-align",
     "preact-sample-sample-doc-text-color",
-    "preact-sample-sample-doc-word-counter",
-    "preact-ui-word-counter",
     "vue-example-text-align",
     "vue-example-text-color",
-    "vue-example-word-counter",
     "vue-sample-sample-doc-text-align",
     "vue-sample-sample-doc-text-color",
-    "vue-sample-sample-doc-word-counter",
-    "vue-ui-word-counter",
     "svelte-example-text-align",
     "svelte-example-text-color",
-    "svelte-example-word-counter",
     "svelte-sample-sample-doc-text-align",
     "svelte-sample-sample-doc-text-color",
-    "svelte-sample-sample-doc-word-counter",
-    "svelte-ui-word-counter",
     "solid-example-text-align",
     "solid-example-text-color",
-    "solid-example-word-counter",
     "solid-sample-sample-doc-text-align",
-    "solid-sample-sample-doc-text-color",
-    "solid-sample-sample-doc-word-counter",
-    "solid-ui-word-counter"
+    "solid-sample-sample-doc-text-color"
    ],
    "pulld": [
     "fit-text",
-    "char-counter",
     "highlight-text"
-   ],
-   "react-bits": [
-    "Counter-JS-CSS",
-    "Counter-JS-TW",
-    "Counter-TS-CSS",
-    "Counter-TS-TW"
-   ],
-   "react95-ui": [
-    "counter"
    ],
    "reactframe": [
     "tilt-text",
@@ -60240,15 +60166,13 @@
     "signal-glitch-title",
     "focus-sweep-text",
     "proximity-weight-text",
-    "extruded-depth-text",
-    "odometer-counter"
+    "extruded-depth-text"
    ],
    "relic-ui": [
     "rewrite-text",
     "deliberate-text",
     "confidence-text",
-    "rune-decode-text",
-    "geiger-counter"
+    "rune-decode-text"
    ],
    "remocn": [
     "shadow-sweep-text",
@@ -60264,10 +60188,8 @@
     "caption-typewriter",
     "caption-scramble",
     "focus-pan-text",
-    "combo-counter",
     "story-text",
     "path-text",
-    "counter-reveal",
     "typing-indicator",
     "icon-file-text"
    ],
@@ -60281,7 +60203,6 @@
    "reui": [
     "c-color-picker-10",
     "c-label-10",
-    "c-label-9",
     "c-separator-5",
     "empty-state-10",
     "rich-text-editor-1",
@@ -60310,18 +60231,13 @@
     "animated-text-12",
     "spinning-text-01",
     "spinning-text-02",
-    "breadcrumb-02",
-    "label-08"
+    "breadcrumb-02"
    ],
    "shadcn-ui-blocks": [
     "application-pro-accessibility-alt-text-review-queue",
     "application-pro-forms-rich-text-form",
-    "application-pro-stat-cards-live-counter-card",
-    "ecommerce-pro-post-purchase-sections-spare-parts-counter",
-    "ecommerce-pro-social-proof-sections-repair-counter-live-band",
     "ecommerce-ecommerce-shipping-returns-full-text",
     "marketing-pro-ctas-plain-text-cta",
-    "marketing-pro-stats-sections-live-counter-band",
     "marketing-pro-stats-sections-milestones-inline-text",
     "marketing-pro-stats-sections-text-stat-sentences",
     "marketing-cta-sections-image-with-text",
@@ -60343,7 +60259,6 @@
     "feature75",
     "feature80",
     "project8b",
-    "counter-button",
     "slide-text-button",
     "typewriter-button",
     "button-button-text-effect-arrow-1",
@@ -60364,17 +60279,6 @@
     "button-button-text-typewriter-4",
     "button-button-text-typewriter-5",
     "button-button-text-typewriter-6",
-    "counter-counter-1",
-    "counter-counter-2",
-    "counter-counter-3",
-    "counter-counter-4",
-    "counter-counter-5",
-    "counter-counter-6",
-    "counter-counter-7",
-    "counter-counter-8",
-    "counter-counter-like-1",
-    "counter-counter-like-2",
-    "counter-counter-like-3",
     "editor-editor-standard-1",
     "emoji-picker-emoji-picker-text-trigger",
     "field-field-text-areas-1",
@@ -60415,22 +60319,12 @@
     "rich-text-toc-aside"
    ],
    "shadcnhooks": [
-    "use-text-selection",
-    "use-counter"
+    "use-text-selection"
    ],
    "shadcnui-blocks": [
     "kbd-04"
    ],
    "shadcnuikit": [
-    "counter1",
-    "counter2",
-    "counter3",
-    "counter4",
-    "counter5",
-    "counter6",
-    "counter7",
-    "counter8",
-    "counter9",
     "rich-text-editor1",
     "rich-text-editor10",
     "rich-text-editor11",
@@ -60589,9 +60483,6 @@
     "shimmer-text",
     "streaming-text"
    ],
-   "styleui": [
-    "counter"
-   ],
    "sudokw": [
     "primitives-text",
     "components-gradient-text",
@@ -60608,7 +60499,6 @@
     "typewriter"
    ],
    "svg-scroll-draw": [
-    "stat-counter-row",
     "headline-text-reveal"
    ],
    "svgl": [
@@ -60668,7 +60558,6 @@
     "motion-primitives-text-effect",
     "motion-primitives-text-scramble",
     "motion-primitives-text-shimmer",
-    "token-counter",
     "text-to-speech"
    ],
    "tailgrids": [
@@ -60688,9 +60577,7 @@
     "animated-gradient-text-demo",
     "animated-gradient-text-demo-2",
     "blur-fade-text-demo",
-    "streaming-text-demo",
-    "button-group-like-counter",
-    "use-counter"
+    "streaming-text-demo"
    ],
    "tentui": [
     "text-scramble",
@@ -60714,7 +60601,6 @@
     "echo-text"
    ],
    "thegridcn": [
-    "stats-counter",
     "text-input"
    ],
    "tonic": [
@@ -60895,19 +60781,13 @@
    ],
    "uitripled": [
     "ai-response-typing-shadcnui",
-    "native-counter-up",
-    "native-counter-up-carbon",
     "native-flip-text",
     "native-flip-text-baseui",
     "native-flip-text-carbon",
     "native-flip-text-shadcnui",
-    "native-likes-counter-baseui",
-    "native-likes-counter-shadcnui",
     "native-typewriter",
     "native-typewriter-baseui",
-    "native-typewriter-shadcnui",
-    "stats-counter-block-baseui",
-    "stats-counter-block-shadcnui"
+    "native-typewriter-shadcnui"
    ],
    "uniquel": [
     "typing-animation"
@@ -61013,21 +60893,17 @@
     "code-snippet-typing-animation-with-syntax-colours",
     "context-cursor-caret-over-text-ring-over-buttons",
     "css-text-effects-and-hover-animations-collection-with-copyable-css-for-every-effect",
-    "currency-total-counter-ticking-dollars-and-cents",
     "data-corruption-text-resolving-into-headline",
     "gradient-border-css-outline-buttons-with-gradient-text",
     "hairline-rule-line-rise-text-reveal",
     "hover-and-focus-glitch-menu-links",
     "ink-bleed-on-paper-text-reveal",
     "letters-rising-with-blur-to-sharp-text-animation",
-    "live-demo-counter-that-ticks-up-now-and-then",
     "outline-text-filling-from-the-baseline-up",
-    "paper-counter-preloader-that-hands-over-to-the-headline",
     "rgb-channel-split-glitch-headline-with-slices",
     "rolling-odometer-number-counter-with-digit-drums",
     "scanner-light-bar-sweep-text-reveal",
     "search-box-placeholder-that-types-product-suggestions",
-    "speedometer-and-rev-counter-pair-in-a-stitched-leather-binnacle-with-a-start-up-needle-sweep-and-a-working-throttle",
     "split-flap-number-counter-with-hinged-digit-leaves",
     "text-roll-button-with-letters-rolling-up",
     "text-shadow-depth-following-a-moving-light",
@@ -61061,16 +60937,11 @@
    "wigggle-ui": [
     "text"
    ],
-   "saastro": [
-    "stats-01"
-   ],
    "xevrion": [
     "text-scramble",
     "typewriter",
     "wave-text",
     "particle-text",
-    "stat-counter",
-    "tally-counter",
     "typing-seismograph",
     "spoiler-text"
    ],
@@ -61104,7 +60975,6 @@
    ],
    "viberdy": [
     "scramble-text",
-    "odometer-counter",
     "typewriter-text",
     "glitch-text-hover",
     "weight-wave-text",
@@ -61113,12 +60983,8 @@
     "weight-slam-text",
     "aurora-drift-text"
    ],
-   "vue-bits": [
-    "Counter"
-   ],
    "svelte-bits": [
     "letter-glitch",
-    "counter",
     "ascii-text",
     "blur-text",
     "circular-text",
@@ -61167,8 +61033,7 @@
     "animated-text-02",
     "animated-text-03",
     "animated-text-04",
-    "animated-text-05",
-    "label-08"
+    "animated-text-05"
    ],
    "atelier": [
     "pixelated-text",
@@ -61234,7 +61099,6 @@
     "scroll-text-rise-demo"
    ],
    "chatcn": [
-    "character-counter",
     "streaming-text",
     "text-thread",
     "shimmer-text"
@@ -61243,12 +61107,6 @@
     "glitch-text",
     "text-scramble-decoder",
     "typewriter-button"
-   ],
-   "bencho": [
-    "rolling-counter"
-   ],
-   "board-ui": [
-    "counter"
    ],
    "beautifului": [
     "stream-text",
@@ -61278,8 +61136,8 @@
     "text"
    ]
   },
-  "itemCount": 2227,
-  "libraryCount": 285
+  "itemCount": 2093,
+  "libraryCount": 277
  },
  "background": {
   "label": "Background",
@@ -62106,6 +61964,7 @@
     "background-ascii-wake",
     "background-lloyd-relax",
     "background-truchet-weave",
+    "counter-carry-ripple",
     "reveal-ripple-tiles",
     "ascii-globe-spin",
     "background-ascii-plasma",
@@ -63045,7 +62904,7 @@
     "example-localization-i18n-bg"
    ]
   },
-  "itemCount": 1382,
+  "itemCount": 1383,
   "libraryCount": 189
  },
  "marquee": {
@@ -75280,6 +75139,7 @@
     "hover-image-links",
     "grid-zoom-image",
     "gooey-waitlist",
+    "speed-counter",
     "matrix-trail",
     "fluid-notch",
     "paper-plane-send",
@@ -75727,6 +75587,7 @@
     "flickering-grid",
     "light-rays",
     "progressive-blur",
+    "gooey-counter-gooey",
     "gooey-pagination-gooey",
     "gooey-share-gooey",
     "gooey-task-list-gooey",
@@ -78485,6 +78346,8 @@
     "color-picker",
     "component-wall",
     "confidential-folder",
+    "counter",
+    "counter-section",
     "cursor-animation",
     "custom-code-block",
     "dashboard",
@@ -78700,6 +78563,7 @@
     "wallet-demo-billing",
     "wallet-demo-usage",
     "amount-demo",
+    "number-wheel-demo",
     "meter-demo",
     "meter-demo-prepaid",
     "stamp-demo",
@@ -79006,6 +78870,7 @@
     "coin-flip",
     "color-picker",
     "countdown",
+    "counter",
     "dice",
     "direction",
     "divider",
@@ -81830,6 +81695,7 @@
     "macbook",
     "gauge",
     "calculation",
+    "counter-number",
     "logos-01",
     "logos-02",
     "logos-03",
@@ -82951,6 +82817,13 @@
     "ipad-08",
     "ipad-09",
     "ipad-10",
+    "counter-number-default",
+    "counter-number-currency",
+    "counter-number-custom",
+    "counter-number-decimal",
+    "counter-number-percentage",
+    "counter-number-prefix",
+    "counter-number-seperator",
     "calculation-01",
     "calculation-02",
     "calculation-03",
@@ -84603,6 +84476,7 @@
     "comingsoon18",
     "comingsoon19",
     "comingsoon20",
+    "comingsoon21",
     "comingsoon22",
     "comingsoon23",
     "comingsoon24",
@@ -85040,6 +84914,7 @@
     "gallery4",
     "gallery5",
     "gallery6",
+    "gallery7",
     "gallery8",
     "gallery12",
     "gallery13",
@@ -85398,6 +85273,7 @@
     "realestate54",
     "realestate55",
     "realestate56",
+    "realestate57",
     "realestate58",
     "realestate59",
     "realestate60",
@@ -85652,6 +85528,7 @@
     "workflow17",
     "workflow19",
     "workflow20",
+    "workflow22",
     "workflow23",
     "workflow24",
     "workflow26",
@@ -86359,6 +86236,7 @@
     "tilt-effect",
     "mouse-trail",
     "animated-beam",
+    "counter-animation",
     "image-comparison",
     "image-reveal",
     "sliding-number",
@@ -86407,6 +86285,7 @@
     "auth-page",
     "bars-morph",
     "battery-meter",
+    "bead-counter",
     "blinds-reveal",
     "blog-grid",
     "blog-post-template",
@@ -86415,6 +86294,7 @@
     "breadcrumb",
     "call-to-action",
     "changelog-template",
+    "char-counter",
     "clip-reveal",
     "contact-section",
     "contact-template",
@@ -90161,6 +90041,7 @@
     "tinte-editor",
     "tinte-logo",
     "together-logo",
+    "token-counter",
     "token-viewer",
     "tool-call",
     "tool-inspector",
@@ -90174,6 +90055,7 @@
     "uploadthing-image-grid",
     "uploadthing-logo",
     "uploadthing-paste",
+    "upstash-counter",
     "upstash-leaderboard",
     "upstash-logo",
     "upstash-ratelimit",
@@ -91563,6 +91445,7 @@
     "keyboard-keys",
     "hold-to-confirm",
     "cursor-trail",
+    "flip-counter",
     "blur-reveal",
     "studio-portfolio",
     "waitlist-launch",
@@ -92261,6 +92144,7 @@
     "progressive-blur",
     "dot-grid",
     "flickering-grid",
+    "counter-up",
     "meter",
     "cell-flash",
     "spinners",
@@ -92334,6 +92218,7 @@
     "rotary-dial",
     "scroll-word-reveal",
     "silhouette-reveal",
+    "stat-counter",
     "theme-transition",
     "use-keyboard-layout",
     "ics",
@@ -94126,6 +94011,7 @@
     "empty-search-results",
     "empty-small",
     "empty-transition",
+    "field-counter",
     "field-custom-validation",
     "field-demo",
     "field-disabled",
@@ -94975,6 +94861,7 @@
     "social-login-icon-fill",
     "social-login-color-wash",
     "social-share-dial",
+    "social-share-counter",
     "social-share-morph",
     "social-follow-count",
     "social-subscribe-bell",
@@ -95173,6 +95060,7 @@
     "how-flow-diagram",
     "download-platforms",
     "download-app-badges",
+    "waitlist-counter",
     "showcase-browser",
     "showcase-device-stack",
     "blog-featured-grid",
@@ -102653,6 +102541,7 @@
     "flip-words",
     "caret-rewrite",
     "highlighter-sweep",
+    "dial-counter",
     "weight-wave",
     "dust-letters",
     "beam-border",
@@ -102753,6 +102642,10 @@
     "pluck-string-changelog-demo",
     "morph-search",
     "morph-search-docs-demo",
+    "counter-curtain",
+    "counter-curtain-demo",
+    "counter-curtain-launch-demo",
+    "counter-curtain-editorial-demo",
     "exploded-ui",
     "exploded-ui-demo",
     "exploded-ui-architecture-demo",
@@ -104347,6 +104240,7 @@
     "ds-contact-form",
     "ds-contact-split",
     "ds-copy-block",
+    "ds-counter",
     "ds-cron-builder",
     "ds-cursor",
     "ds-dashboard",
@@ -106521,6 +106415,7 @@
     "item",
     "kbd",
     "toned-image",
+    "impact-counter",
     "resizable",
     "aspect-ratio",
     "versus-panel",
@@ -106683,6 +106578,7 @@
     "constellation",
     "before-after",
     "animated-list",
+    "rolling-counter",
     "folder",
     "xp-bar",
     "health-bar"
@@ -107027,6 +106923,7 @@
     "soft-stack",
     "split-proof-panel",
     "stack-reveal-story",
+    "stats-counter",
     "status-marketing",
     "sticky-feature-story",
     "terminal",
@@ -107283,6 +107180,7 @@
     "use-view-transition",
     "utils",
     "verification-code",
+    "view-counter",
     "voice-glow",
     "voice-wave"
    ],
@@ -110179,6 +110077,7 @@
     "motion-ai-model-selector",
     "motion-ai-model-ability-selector",
     "motion-ai-response-writer",
+    "motion-ai-token-counter",
     "motion-infinite-scroller",
     "motion-layered-stack",
     "motion-profile-peek",
@@ -110194,9 +110093,11 @@
     "gsap-ai-model-selector",
     "gsap-ai-model-ability-selector",
     "gsap-ai-response-writer",
+    "gsap-ai-token-counter",
     "gsap-swap",
     "gsap-animated-stack",
     "gsap-layered-stack",
+    "gsap-github-star-counter",
     "gsap-rolling-number",
     "gsap-profile-peek",
     "gsap-flip-reveal",
@@ -110252,6 +110153,7 @@
     "motion-ai-model-selector",
     "motion-ai-model-ability-selector",
     "motion-ai-response-writer",
+    "motion-ai-token-counter",
     "motion-infinite-scroller",
     "motion-layered-stack",
     "motion-profile-peek",
@@ -110267,9 +110169,11 @@
     "gsap-ai-model-selector",
     "gsap-ai-model-ability-selector",
     "gsap-ai-response-writer",
+    "gsap-ai-token-counter",
     "gsap-swap",
     "gsap-animated-stack",
     "gsap-layered-stack",
+    "gsap-github-star-counter",
     "gsap-rolling-number",
     "gsap-profile-peek",
     "gsap-flip-reveal",
@@ -110296,6 +110200,7 @@
     "swap",
     "animated-stack",
     "layered-stack",
+    "github-star-counter",
     "profile-peek",
     "flip-reveal",
     "reveal-on-scroll",
@@ -111221,6 +111126,7 @@
     "changelog-section",
     "conversion-funnel",
     "copy-morph",
+    "kpi-counter",
     "live-feed",
     "moving-radio",
     "orbiting-icons",
@@ -111587,6 +111493,7 @@
     "prequel-robot-color",
     "prequel-robot-emoji",
     "file-drop",
+    "kpi-counter",
     "cursor",
     "motion-grid",
     "page-transition",
@@ -111924,6 +111831,7 @@
     "linear-chips",
     "linear-empty",
     "linear-file-drop",
+    "linear-kpi-counter",
     "linear-magnetic",
     "linear-model-picker",
     "linear-resizable",
@@ -112447,7 +112355,9 @@
     "phosphor-caret-up",
     "phosphor-caret-down",
     "phosphor-arrow-clockwise",
+    "phosphor-arrow-counter-clockwise",
     "phosphor-arrows-clockwise",
+    "phosphor-arrows-counter-clockwise",
     "phosphor-arrow-u-up-left",
     "phosphor-arrow-u-up-right",
     "phosphor-arrows-left-right",
@@ -113053,6 +112963,7 @@
     "react-example-user-menu-dynamic",
     "react-example-view-adapter",
     "react-example-virtual-selection-repro",
+    "react-example-word-counter",
     "react-example-yjs",
     "react-sample-define-atom-block",
     "react-sample-katex",
@@ -113085,6 +112996,7 @@
     "react-sample-sample-doc-typography",
     "react-sample-sample-doc-underline",
     "react-sample-sample-doc-view-adapter",
+    "react-sample-sample-doc-word-counter",
     "react-sample-sample-query-users",
     "react-sample-sample-user-data",
     "react-ui-block-handle",
@@ -113096,6 +113008,7 @@
     "react-ui-slash-menu",
     "react-ui-toolbar",
     "react-ui-user-menu",
+    "react-ui-word-counter",
     "preact-example-block-handle",
     "preact-example-blockquote",
     "preact-example-bold",
@@ -113140,6 +113053,7 @@
     "preact-example-user-menu",
     "preact-example-user-menu-dynamic",
     "preact-example-view-adapter",
+    "preact-example-word-counter",
     "preact-example-yjs",
     "preact-sample-define-atom-block",
     "preact-sample-katex",
@@ -113169,6 +113083,7 @@
     "preact-sample-sample-doc-typography",
     "preact-sample-sample-doc-underline",
     "preact-sample-sample-doc-view-adapter",
+    "preact-sample-sample-doc-word-counter",
     "preact-sample-sample-query-users",
     "preact-sample-sample-user-data",
     "preact-ui-block-handle",
@@ -113180,6 +113095,7 @@
     "preact-ui-slash-menu",
     "preact-ui-toolbar",
     "preact-ui-user-menu",
+    "preact-ui-word-counter",
     "vue-example-block-handle",
     "vue-example-blockquote",
     "vue-example-bold",
@@ -113225,6 +113141,7 @@
     "vue-example-user-menu",
     "vue-example-user-menu-dynamic",
     "vue-example-view-adapter",
+    "vue-example-word-counter",
     "vue-example-yjs",
     "vue-sample-define-atom-block",
     "vue-sample-katex",
@@ -113255,6 +113172,7 @@
     "vue-sample-sample-doc-typography",
     "vue-sample-sample-doc-underline",
     "vue-sample-sample-doc-view-adapter",
+    "vue-sample-sample-doc-word-counter",
     "vue-sample-sample-query-users",
     "vue-sample-sample-user-data",
     "vue-ui-block-handle",
@@ -113266,6 +113184,7 @@
     "vue-ui-slash-menu",
     "vue-ui-toolbar",
     "vue-ui-user-menu",
+    "vue-ui-word-counter",
     "lit-example-block-handle",
     "lit-example-code-block",
     "lit-example-full",
@@ -113333,6 +113252,7 @@
     "svelte-example-user-menu",
     "svelte-example-user-menu-dynamic",
     "svelte-example-view-adapter",
+    "svelte-example-word-counter",
     "svelte-example-yjs",
     "svelte-sample-define-atom-block",
     "svelte-sample-katex",
@@ -113363,6 +113283,7 @@
     "svelte-sample-sample-doc-typography",
     "svelte-sample-sample-doc-underline",
     "svelte-sample-sample-doc-view-adapter",
+    "svelte-sample-sample-doc-word-counter",
     "svelte-sample-sample-query-users",
     "svelte-sample-sample-user-data",
     "svelte-ui-block-handle",
@@ -113374,6 +113295,7 @@
     "svelte-ui-slash-menu",
     "svelte-ui-toolbar",
     "svelte-ui-user-menu",
+    "svelte-ui-word-counter",
     "solid-example-block-handle",
     "solid-example-blockquote",
     "solid-example-bold",
@@ -113418,6 +113340,7 @@
     "solid-example-user-menu",
     "solid-example-user-menu-dynamic",
     "solid-example-view-adapter",
+    "solid-example-word-counter",
     "solid-example-yjs",
     "solid-sample-define-atom-block",
     "solid-sample-katex",
@@ -113447,6 +113370,7 @@
     "solid-sample-sample-doc-typography",
     "solid-sample-sample-doc-underline",
     "solid-sample-sample-doc-view-adapter",
+    "solid-sample-sample-doc-word-counter",
     "solid-sample-sample-query-users",
     "solid-sample-sample-user-data",
     "solid-ui-block-handle",
@@ -113458,6 +113382,7 @@
     "solid-ui-slash-menu",
     "solid-ui-toolbar",
     "solid-ui-user-menu",
+    "solid-ui-word-counter",
     "vanilla-example-minimal",
     "vanilla-example-slash-menu",
     "vanilla-ui-slash-menu"
@@ -113496,6 +113421,7 @@
     "recovery-codes",
     "unsaved-changes-guard",
     "idle-timeout",
+    "char-counter",
     "scroll-shadow",
     "terms-scroll-gate",
     "signature-pad",
@@ -114070,6 +113996,10 @@
     "CircularGallery-JS-TW",
     "CircularGallery-TS-CSS",
     "CircularGallery-TS-TW",
+    "Counter-JS-CSS",
+    "Counter-JS-TW",
+    "Counter-TS-CSS",
+    "Counter-TS-TW",
     "DecayCard-JS-CSS",
     "DecayCard-JS-TW",
     "DecayCard-TS-CSS",
@@ -115007,6 +114937,7 @@
     "app-bar",
     "aspect-ratio",
     "breadcrumb",
+    "counter",
     "form",
     "frame",
     "group-box",
@@ -115148,6 +115079,7 @@
     "gravity-letters",
     "ascii-art-title",
     "paper-fold-heading",
+    "odometer-counter",
     "flip-box",
     "image-box",
     "frosted-app-icons",
@@ -115359,6 +115291,7 @@
     "milestone-road",
     "tuning-fork",
     "needle-drop",
+    "geiger-counter",
     "console-fader",
     "morse-key",
     "metronome-pendulum",
@@ -115786,6 +115719,7 @@
     "speedrun-timer",
     "round-slam",
     "level-up",
+    "combo-counter",
     "hook-punch",
     "milestone-roll",
     "duet-split",
@@ -115855,6 +115789,7 @@
     "ring-align",
     "word-stack",
     "split-word",
+    "counter-reveal",
     "slit-scan",
     "moire-reveal",
     "thread-weave",
@@ -116907,6 +116842,7 @@
     "c-label-4",
     "c-label-5",
     "c-label-6",
+    "c-label-9",
     "c-marker-1",
     "c-marker-2",
     "c-marker-3",
@@ -117638,6 +117574,7 @@
     "kbd-08",
     "label-06",
     "label-07",
+    "label-08",
     "label-09",
     "separator-01",
     "separator-02",
@@ -118599,6 +118536,7 @@
     "ecommerce-pro-post-purchase-sections-missed-delivery-playbook",
     "ecommerce-pro-post-purchase-sections-packaging-recycling-guide",
     "ecommerce-pro-post-purchase-sections-packing-slip-explainer",
+    "ecommerce-pro-post-purchase-sections-spare-parts-counter",
     "ecommerce-pro-prebuilt-pages-care-hub-page",
     "ecommerce-pro-prebuilt-pages-contact-page",
     "ecommerce-pro-prebuilt-pages-home-page",
@@ -118815,6 +118753,7 @@
     "ecommerce-pro-social-proof-sections-owner-posts-wall",
     "ecommerce-pro-social-proof-sections-press-mentions-row",
     "ecommerce-pro-social-proof-sections-press-quotes-row",
+    "ecommerce-pro-social-proof-sections-repair-counter-live-band",
     "ecommerce-pro-social-proof-sections-stockist-quotes-row",
     "ecommerce-pro-social-proof-sections-thanks-milestones-band",
     "ecommerce-pro-social-proof-sections-ugc-photo-grid",
@@ -119375,6 +119314,7 @@
     "marketing-pro-stats-sections-dark-stat-band",
     "marketing-pro-stats-sections-growth-story",
     "marketing-pro-stats-sections-inline-stat-strip",
+    "marketing-pro-stats-sections-live-counter-band",
     "marketing-pro-stats-sections-metric-band",
     "marketing-pro-stats-sections-metric-tiles-band",
     "marketing-pro-stats-sections-split-numbers-with-copy",
@@ -121225,6 +121165,15 @@
     "comparison-comparison-handle-1",
     "comparison-comparison-hover-1",
     "comparison-comparison-standard-1",
+    "counter-counter-2",
+    "counter-counter-3",
+    "counter-counter-4",
+    "counter-counter-6",
+    "counter-counter-7",
+    "counter-counter-8",
+    "counter-counter-like-1",
+    "counter-counter-like-2",
+    "counter-counter-like-3",
     "data-toolbar-data-toolbar-columns-1",
     "data-toolbar-data-toolbar-search-1",
     "deck-deck-controlled-1",
@@ -122119,6 +122068,7 @@
     "use-debounce",
     "use-custom-compare-effect",
     "use-creation",
+    "use-counter",
     "use-controllable-value",
     "use-clipboard",
     "use-click-away",
@@ -123322,6 +123272,15 @@
     "cookie-consent6",
     "cookie-consent7",
     "cookie-consent8",
+    "counter1",
+    "counter2",
+    "counter3",
+    "counter4",
+    "counter5",
+    "counter6",
+    "counter7",
+    "counter8",
+    "counter9",
     "divider1",
     "divider10",
     "divider11",
@@ -126533,6 +126492,7 @@
    ],
    "styleui": [
     "animated-list",
+    "counter",
     "notio",
     "axis"
    ],
@@ -126789,6 +126749,7 @@
    ],
    "svg-scroll-draw": [
     "signature-draw",
+    "stat-counter-row",
     "sticky-feature",
     "pinned-feature-tour",
     "horizontal-case-strip",
@@ -127901,6 +127862,7 @@
     "models-4",
     "translation-interface",
     "model-selector",
+    "token-counter",
     "model-training",
     "models",
     "models-2",
@@ -128457,6 +128419,7 @@
     "use-color-scheme",
     "use-controllable-state",
     "use-countdown",
+    "use-counter",
     "use-debounced-callback",
     "use-debounced-value",
     "use-document-title",
@@ -128981,6 +128944,7 @@
     "data-stream",
     "boot-sequence",
     "signal-indicator",
+    "stats-counter",
     "changelog",
     "divider",
     "announcement-bar",
@@ -130430,10 +130394,14 @@
     "multiple-accounts-shadcnui",
     "n8n-workflow-block-baseui",
     "n8n-workflow-block-shadcnui",
+    "native-counter-up",
+    "native-counter-up-carbon",
     "native-delete-baseui",
     "native-delete-shadcnui",
     "native-follow-cursor",
     "native-follow-cursor-carbon",
+    "native-likes-counter-baseui",
+    "native-likes-counter-shadcnui",
     "native-magnetic",
     "native-magnetic-baseui",
     "native-magnetic-carbon",
@@ -130464,6 +130432,8 @@
     "services-grid-block-shadcnui",
     "standard-resume-baseui",
     "standard-resume-shadcnui",
+    "stats-counter-block-baseui",
+    "stats-counter-block-shadcnui",
     "stats-section-baseui",
     "stats-section-shadcnui",
     "stocks-dashboard-shadcnui",
@@ -133527,6 +133497,7 @@
     "crt-monitor-preview-frame-that-warms-up-with-scanlines-a-degauss-wobble-and-a-collapsing-power-off",
     "crt-phosphor-flicker-headline-amber-terminal",
     "css-loaders-and-spinners-collection-with-copyable-html-and-css",
+    "currency-total-counter-ticking-dollars-and-cents",
     "custom-scrollbar-css-collection-with-cross-browser-styles-hidden-scrollbar-and-tailwind",
     "dashboard-layouts-collection-with-ten-copyable-react-tailwind-admin-screens",
     "dawn-blur-fade-word-by-word-reveal",
@@ -133607,6 +133578,7 @@
     "link-underline-sweeping-in-from-the-entry-side",
     "lipstick-shade-picker-with-a-bullet-that-twists-out-of-a-lacquer-and-gold-case-and-swipes-a-swatch-beside-it",
     "liquid-fill-word-rising-to-a-level",
+    "live-demo-counter-that-ticks-up-now-and-then",
     "magnetic-fridge-letters-you-can-drag-across-enamel-that-slide-back-to-spell-the-word",
     "main-slide-with-synced-draggable-thumbnail-strip",
     "marker-highlight-wiping-behind-a-phrase",
@@ -133632,6 +133604,7 @@
     "painted-shop-doorway-that-follows-typed-edits-with-a-roller-that-repaints-the-door-a-sign-that-is-rehung-and-an-opening-clock-that-moves",
     "paper-cheque-payment-form-that-writes-the-payee-amount-in-words-and-signature-in-pen-as-you-type",
     "paper-coffee-cup-name-field-where-a-marker-writes-what-you-type-round-the-cup",
+    "paper-counter-preloader-that-hands-over-to-the-headline",
     "paper-folding-fan-menu-that-unfolds-from-a-brass-rivet-with-links-on-the-pleats",
     "paper-menu-with-a-photo-preview-that-follows-focus",
     "paper-shopping-bag-that-catches-boxed-products-bulges-leans-and-flexes-its-rope-handles",
@@ -133694,6 +133667,7 @@
     "slate-page-that-shrinks-aside-to-uncover-the-menu",
     "sliding-block-puzzle-tray-where-page-sections-are-thick-glazed-tiles-you-slide-to-rearrange-a-homepage-on-a-phone",
     "slow-navy-blob-behind-client-quote",
+    "speedometer-and-rev-counter-pair-in-a-stitched-leather-binnacle-with-a-start-up-needle-sweep-and-a-working-throttle",
     "spice-jar-rack-filter-with-glass-jars-that-turn-behind-a-brass-rail-to-show-their-labels",
     "spirit-level-balance-indicator-with-a-bubble-vial-that-settles-between-two-values",
     "split-columns-slide-in-opposite-directions",
@@ -134038,6 +134012,7 @@
     "features-02",
     "blog-grid-01",
     "newsletter-01",
+    "stats-01",
     "logos-01",
     "separator",
     "label",
@@ -134084,6 +134059,7 @@
     "selection-toolbar",
     "lens-reveal",
     "elastic-string",
+    "stat-counter",
     "leaderboard",
     "rotary-dial",
     "tape-measure",
@@ -134092,6 +134068,7 @@
     "sticky-note-peel",
     "receipt-printer",
     "balance-scale",
+    "tally-counter",
     "ink-well",
     "envelope-send",
     "paper-shredder",
@@ -134776,6 +134753,7 @@
    ],
    "viberdy": [
     "grain-overlay",
+    "odometer-counter",
     "sticky-scroll-stack",
     "morphing-hamburger-icon",
     "liquid-blob-cursor",
@@ -134875,6 +134853,7 @@
     "CodeSlots",
     "ColorBends",
     "CometDial",
+    "Counter",
     "CountUp",
     "Crosshair",
     "CRTWarp",
@@ -135147,6 +135126,7 @@
     "border-glow",
     "bubble-menu",
     "chroma-grid",
+    "counter",
     "drift-wall",
     "flowing-menu",
     "fluid-glass",
@@ -135535,6 +135515,7 @@
     "kbd-07",
     "kbd-08",
     "label-07",
+    "label-08",
     "label-09",
     "questionnaire-01",
     "questionnaire-02",
@@ -136254,6 +136235,7 @@
     "reasoning-effort",
     "mode-switcher",
     "context-chips",
+    "character-counter",
     "use-chatcn-middle-truncate",
     "chatcn-highlighter",
     "use-chatcn-highlight",
@@ -136515,6 +136497,7 @@
     "ascii-wake",
     "context-meter",
     "slingshot",
+    "rolling-counter",
     "folding-bill",
     "emoji-reactions",
     "heat-word",
@@ -136563,6 +136546,7 @@
     "tree-view",
     "radio",
     "divider",
+    "counter",
     "status-dot",
     "breadcrumb",
     "pagination",
@@ -137277,7 +137261,7 @@
     "example-virtualized"
    ]
   },
-  "itemCount": 64204,
+  "itemCount": 64329,
   "libraryCount": 545
  }
 }

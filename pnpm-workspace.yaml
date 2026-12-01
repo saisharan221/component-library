@@ -3,3 +3,7 @@ packages:
   - apps/previews
   - packages/*
   - tests
+
+allowBuilds:
+  sharp: true
+  esbuild: true
