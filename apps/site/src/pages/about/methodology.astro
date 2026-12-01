@@ -1,0 +1,66 @@
+---
+import Base from "@/layouts/Base.astro";
+import { libraries, previews, compareSets } from "@/lib/catalog";
+import { SITE_NAME } from "../../../../../site.config.ts";
+
+const libs = libraries();
+const all = previews();
+const allow = libs.filter((l) => l.licenceClass === "allowlisted");
+const byAdapter = (a: string) => all.filter((p) => p.adapter === a).length;
+const sections = [
+  { id: "inclusion", title: "What gets listed" },
+  { id: "previews", title: "How previews are built" },
+  { id: "facts", title: "What we measure" },
+  { id: "ordering", title: "How entries are ordered" },
+  { id: "licences", title: "Licence policy" },
+  { id: "checked", title: "What we checked before building this" },
+];
+---
+<Base title="Methodology" description={`How ${SITE_NAME} lists libraries, builds live previews from source, measures facts, orders entries and handles licences.`} chrome="site">
+  <div class="frame grid gap-12 py-20 lg:grid-cols-[14rem_1fr]">
+    <nav class="hidden lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:block lg:self-start" aria-label="On this page">
+      <p class="mb-3 label-mono">On this page</p>
+      <ul class="space-y-2 text-sm">{sections.map((s) => <li><a href={`#${s.id}`} class="text-fg-muted hover:text-fg">{s.title}</a></li>)}</ul>
+    </nav>
+    <article class="prose-cc max-w-[42rem]">
+      <p class="label-mono">Methodology</p>
+      <h1>How it works</h1>
+      <p class="lead">Every number on this site comes from building each library's published code. Nothing is hand-ranked.</p>
+
+      <h2 id="inclusion">What gets listed</h2>
+      <ul>
+        <li>Every registry in shadcn's public directory that isn't marked unavailable ({libs.filter((l) => l.adapter === "registry").length} today), plus a hand-picked list of popular npm and HTML libraries.</li>
+        <li>Libraries from the awesome-shadcn-ui and awesome-react-components lists with an open-source licence, a release in the last six months, and at least 1,000 GitHub stars or a place on both lists.</li>
+        <li>Vue, Svelte and Solid libraries and closed or paid kits are listed with a link, without previews.</li>
+      </ul>
+
+      <h2 id="previews">How previews are built</h2>
+      <ol>
+        <li>For each library we create a clean project, install its setup items, then install each component with its own command (<code>npx shadcn add</code> or <code>npm i</code>), exactly as you would.</li>
+        <li>Each component is built into a small page in the library's own styling, with React and shared code loaded once per library.</li>
+        <li>An automated check opens every preview in Chromium at desktop width in light and dark, and at phone width. It must render within 8 seconds, throw no errors, load its fonts and CSS, and not be blank. Previews that fail are hidden, never shown.</li>
+        <li>Previews are served from a separate origin inside sandboxed frames, so one library's CSS can never affect another.</li>
+      </ol>
+      <p>Today: {all.length.toLocaleString("en")} passing previews ({byAdapter("registry")} from shadcn registries, {byAdapter("npm")} from npm packages, {byAdapter("html")} from HTML kits).</p>
+
+      <h2 id="facts">What we measure</h2>
+      <p>For each preview: the headless primitive it's built on (Radix UI, Base UI, React Aria, Ark UI or none), the engines it uses (for example react-day-picker or TanStack Table), the npm packages it adds and their pinned versions, the number of files it adds, and its gzipped size beyond code shared with the rest of the library. Keyboard and accessibility behaviour is shown as the library ships it; we don't score it.</p>
+
+      <h2 id="ordering">How entries are ordered</h2>
+      <p>Featured libraries first, then by the shadcn registry's ranking score, then alphabetically. Featuring is a curation list that is never paid for and never depends on sharing. We never rank by taste.</p>
+
+      <h2 id="licences">Licence policy</h2>
+      <ul>
+        <li>We build previews only from code with a clear open-source (OSI) licence, read from the library's repository and dated on its page.</li>
+        <li>A short, reviewed list of source-available licences that allow use as part of a website is also previewed, with the exact licence name shown{allow.length ? `: ${allow.map((l) => l.name).join(", ")}` : ""}.</li>
+        <li>Libraries without a stated licence are listed as "Licence not stated", without previews.</li>
+        <li>Each library appears in its own styling. The optional "My theme" toggle restyles shadcn registry previews in your colours and is labelled while on. It never changes copied code.</li>
+        <li>Every copy of code starts with a header naming the library, author, licence and source.</li>
+      </ul>
+
+      <h2 id="checked">What we checked before building this</h2>
+      <p>On 1 December 2026 we checked devlibraries.com, 21st.dev, componentlibraries.com, the shadcn registry directory and several link lists. None showed the same component type from several libraries, live, on one page. That is the gap {SITE_NAME} fills.</p>
+      <p>Authors can correct or remove an entry at any time on the <a href="/about/opt-out">opt-out page</a>.</p>
+    </article>
+  </div>
+</Base>

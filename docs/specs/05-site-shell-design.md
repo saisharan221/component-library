@@ -76,8 +76,8 @@ Code lives in `~/Videntic/component-library-refs/` and screenshots in `~/Videnti
   - **Header:** logo placeholder + `SITE_NAME`, nav (Compare, Libraries, Blog), ⌘K search button, theme toggle, shortlist tray button with count.
   - **Footer:** methodology, opt-out, licence policy, GitHub link, "Not affiliated with any listed library".
 - [ ] 05.4 **Search (⌘K):** a build-time index (Pagefind or MiniSearch) over libraries, components and compare types. Keyboard-first, grouped results, and recent searches in `localStorage`.
-- [ ] 05.5 **Global shortlist:** `localStorage`, no account. A floating tray "Shortlist (n)" opens `/shortlist?items=lib/item,…`, which shows the chosen previews side by side, has "Copy link" and "Copy all install commands", and lets you remove items.
-- [ ] 05.6 **Static pages:** `/about`, `/about/methodology` (inclusion rules, how previews are built, measured facts, ordering, licence policy), `/about/opt-out` (mailto placeholder), and a 404.
+- [x] 05.5 **Global shortlist:** `localStorage`, no account. A floating tray "Shortlist (n)" opens `/shortlist?items=lib/item,…`, which shows the chosen previews side by side, has "Copy link" and "Copy all install commands", and lets you remove items.
+- [x] 05.6 **Static pages:** `/about`, `/about/methodology` (inclusion rules, how previews are built, measured facts, ordering, licence policy), `/about/opt-out` (mailto placeholder), and a 404.
 - [ ] 05.7 **Design review** after Parts 04, 06 and 07 exist: screenshot the key pages, run the `keenan-ui` or `impeccable` skill if available, and fix the top 5 issues.
 
 ## Acceptance

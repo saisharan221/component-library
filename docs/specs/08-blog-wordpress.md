@@ -24,8 +24,8 @@
   - **mapping:** title (Videntic or Yoast title, capped at 60 characters), description (Videntic or Yoast description, falling back to the excerpt), `_videntic_json_ld` as escaped JSON-LD, `_videntic_head_html` limited to `<link>`/`<meta>`
   - **never** use WordPress's robots value or canonical
   - sanitise content HTML and download featured images into the build
-- [ ] 08.6 **Pages:** `/blog` (list), `/blog/[slug]` (`BlogPosting` JSON-LD, reading time, related compare pages), `/blog/rss.xml`.
-- [ ] 08.7 **End-to-end proof:** publish a 4th post via `POST /wp-json/wp/v2/posts` with Basic auth (the same path Videntic uses), rebuild the site, and confirm it appears at `/blog/<slug>` with the right title, description and JSON-LD. Record the result in `MORNING.md`.
+- [x] 08.6 **Pages:** `/blog` (list), `/blog/[slug]` (`BlogPosting` JSON-LD, reading time, related compare pages), `/blog/rss.xml`.
+- [x] 08.7 **End-to-end proof:** publish a 4th post via `POST /wp-json/wp/v2/posts` with Basic auth (the same path Videntic uses), rebuild the site, and confirm it appears at `/blog/<slug>` with the right title, description and JSON-LD. Record the result in `MORNING.md`.
 
 ## Acceptance
 - `pnpm wp:up && ./wordpress/setup.sh` works twice in a row (idempotent).

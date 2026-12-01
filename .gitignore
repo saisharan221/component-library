@@ -53,3 +53,6 @@ blob-report/
 
 # Adapter scratch (clones, builds)
 apps/previews/.work-adapters/
+
+# Blog media downloaded from WordPress at build time
+apps/site/public/blog/media/

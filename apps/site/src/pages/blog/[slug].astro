@@ -1,0 +1,56 @@
+---
+import Base from "@/layouts/Base.astro";
+import Icon from "@/components/ui/Icon.astro";
+import { compareSets } from "@/lib/catalog";
+import { formatDate, imageUrl, posts, readingMinutes } from "@/lib/blog";
+import { absolute, breadcrumbs } from "@/lib/seo";
+import { SITE_NAME } from "../../../../../site.config.ts";
+import type { BlogPost } from "wp-loader";
+
+export async function getStaticPaths() {
+  return (await posts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post: BlogPost };
+const text = post.contentHtml.replace(/<[^>]+>/g, " ").toLowerCase();
+// Related compare pages: types the post talks about, else the biggest comparisons.
+const sets = compareSets();
+const mentioned = sets.filter((s) => text.includes(s.label.toLowerCase()));
+const related = (mentioned.length ? mentioned : sets).slice(0, 3);
+const img = imageUrl(post);
+const blogLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  description: post.description,
+  datePublished: post.date,
+  dateModified: post.modified,
+  mainEntityOfPage: absolute(`/blog/${post.slug}`),
+  image: img ? absolute(img) : undefined,
+  author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: SITE_NAME },
+  publisher: { "@type": "Organization", name: SITE_NAME },
+};
+---
+<Base title={post.title} exactTitle description={post.description} canonical={`/blog/${post.slug}`} ogImage={img ?? undefined} chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["Blog", "/blog"], [post.postTitle, `/blog/${post.slug}`]]), blogLd]}>
+  <Fragment slot="head">
+    {post.headTags.filter((t) => !(t.tag === "meta" && /^(og:title|og:description|og:image|description|twitter:card)$/.test(t.attrs.property ?? t.attrs.name ?? ""))).map((t) => (t.tag === "link" ? <link {...t.attrs} /> : <meta {...t.attrs} />))}
+    {post.jsonLdScript && <script type="application/ld+json" set:html={post.jsonLdScript} />}
+  </Fragment>
+  <article class="frame max-w-[44rem] py-16 md:py-20">
+    <a href="/blog" class="mb-8 inline-flex items-center gap-1.5 text-[13px] text-fg-subtle hover:text-fg-muted"><Icon name="arrowRight" size={13} class="rotate-180" />Blog</a>
+    <p class="label-mono">{formatDate(post.date)} · {readingMinutes(post.contentHtml)} min read{post.author ? ` · ${post.author}` : ""}</p>
+    <h1 class="mt-4 text-[clamp(2rem,4.6vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">{post.postTitle}</h1>
+    {img && <img src={img} alt={post.featuredImage?.alt ?? ""} width={post.featuredImage?.width ?? 1200} height={post.featuredImage?.height ?? 630} class="mt-10 aspect-[1200/630] w-full rounded-[var(--radius-card)] object-cover" />}
+    <div class="prose-cc mt-10" set:html={post.contentHtml} />
+  </article>
+  <section class="frame max-w-[44rem] border-t border-line pt-10" aria-labelledby="related">
+    <h2 id="related" class="mb-4 label-mono">Compare live</h2>
+    <div class="grid gap-3 sm:grid-cols-3">
+      {related.map((s) => (
+        <a href={`/compare/${s.type}`} class="group flex items-center justify-between rounded-[var(--radius-tile)] bg-surface px-4 py-3.5 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
+          <span><span class="block text-sm font-medium">{s.label}</span><span class="text-xs text-fg-subtle">{s.entries.length} libraries</span></span>
+          <Icon name="arrowRight" size={15} class="text-fg-subtle transition-transform group-hover:translate-x-0.5" />
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

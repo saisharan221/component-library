@@ -1,0 +1,36 @@
+---
+import Base from "@/layouts/Base.astro";
+import { formatDate, imageUrl, posts, readingMinutes } from "@/lib/blog";
+import { breadcrumbs } from "@/lib/seo";
+const list = await posts();
+const [lead, ...rest] = list;
+---
+<Base title="Blog" description="Notes on building live component previews, comparing UI libraries and choosing components." chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["Blog", "/blog"]])]}>
+  <div class="frame py-16 md:py-20">
+    <h1 class="text-[clamp(2.5rem,6vw,4rem)] leading-none font-semibold tracking-[-0.045em]">Blog</h1>
+    {!list.length && <p class="mt-10 text-fg-muted">No posts yet.</p>}
+    {lead && (
+      <a href={`/blog/${lead.slug}`} class="group mt-12 grid gap-8 rounded-[var(--radius-stage)] bg-surface p-2 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 md:grid-cols-[1.2fr_1fr]">
+        {imageUrl(lead) && <img src={imageUrl(lead)!} alt={lead.featuredImage?.alt ?? ""} width={lead.featuredImage?.width ?? 1200} height={lead.featuredImage?.height ?? 630} class="aspect-[1200/630] w-full rounded-[18px] object-cover" />}
+        <div class="flex flex-col justify-center p-4 md:p-6">
+          <p class="label-mono">{formatDate(lead.date)} · {readingMinutes(lead.contentHtml)} min</p>
+          <h2 class="mt-3 text-[clamp(1.5rem,2.6vw,2rem)] leading-tight font-semibold tracking-[-0.03em] text-balance">{lead.postTitle}</h2>
+          <p class="mt-3 line-clamp-3 text-[15px] leading-relaxed text-fg-muted">{lead.description}</p>
+        </div>
+      </a>
+    )}
+    {rest.length > 0 && (
+      <div class="mt-6 grid gap-5 md:grid-cols-3">
+        {rest.map((p) => (
+          <a href={`/blog/${p.slug}`} class="group flex flex-col rounded-[var(--radius-card)] bg-surface p-2 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
+            {imageUrl(p) && <img src={imageUrl(p)!} alt={p.featuredImage?.alt ?? ""} loading="lazy" width={p.featuredImage?.width ?? 1200} height={p.featuredImage?.height ?? 630} class="aspect-[1200/630] w-full rounded-[var(--radius-tile)] object-cover" />}
+            <div class="p-3">
+              <p class="label-mono">{formatDate(p.date)}</p>
+              <h2 class="mt-2 text-[17px] leading-snug font-semibold tracking-[-0.02em]">{p.postTitle}</h2>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Base>

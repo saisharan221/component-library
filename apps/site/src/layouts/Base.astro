@@ -21,9 +21,11 @@ interface Props {
   /** "site": marketing chrome with frame lines; "platform": calmer browse chrome. */
   chrome?: "site" | "platform";
   mainClass?: string;
+  /** Use `title` verbatim (e.g. a blog post's capped SEO title) instead of appending the site name. */
+  exactTitle?: boolean;
 }
-const { title, description = SITE_TAGLINE, canonical, ogImage, noindex = false, jsonLd = [], chrome = "platform", mainClass = "" } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE_NAME}` : `${SITE_NAME}: ${SITE_TAGLINE}`;
+const { title, description = SITE_TAGLINE, canonical, ogImage, noindex = false, jsonLd = [], chrome = "platform", mainClass = "", exactTitle = false } = Astro.props;
+const fullTitle = title ? (exactTitle ? title : `${title} · ${SITE_NAME}`) : `${SITE_NAME}: ${SITE_TAGLINE}`;
 const path = canonical ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
 const canonicalUrl = new URL(path || "/", SITE_URL).toString();
 const og = new URL(ogImage ?? `/og${path === "/" || !path ? "/index" : path}.png`, SITE_URL).toString();

@@ -229,6 +229,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+      wp-loader:
+        specifier: workspace:*
+        version: link:../../packages/wp-loader
     devDependencies:
       '@types/react':
         specifier: ^19.0.0

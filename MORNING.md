@@ -26,6 +26,8 @@ pnpm wp:up                 # :8088 (WordPress)
 03:35 03.8: done by subagent (8 npm libraries 63 previews, Uiverse 300 + HyperUI 80 + daisyUI 79 + Flowbite 76; Preline skipped, licence not OSI)
 03:35 08.1–08.5: done by subagent (WordPress 7 + Yoast + Videntic connector + mu-plugin, 4 posts, wp-loader 9/9 tests); verified 301 + noindex
 03:35 10.1–10.4: done by subagent (3 workflows, actionlint clean, deploy jobs guarded by vars.DEPLOY_ENABLED)
+03:40 05.5–05.6: shortlist page (URL round-trip, copy link, copy all installs), about, methodology, opt-out, 404
+03:40 08.6–08.7: /blog, /blog/[slug] (BlogPosting JSON-LD, reading time, related compare pages), /blog/rss.xml. End-to-end: post published over REST as 'videntic' renders at /blog/copy-paste-or-npm-install-how-component-libraries-ship with Videntic's title and description, canonical on SITE_URL, Videntic's Article JSON-LD plus our BlogPosting, no noindex.
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).
@@ -37,6 +39,7 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Card thumbnails** (content-cropped 16:10) are made from the gate's thumbnails by apps/previews/pipeline/cards.mjs; the compare stage keeps the geometry-faithful ones so thumbnails line up with live iframes.
 - **Platform pages use a slim icon rail** (devlibraries) with a centred pill search; marketing pages keep the top nav with HextaUI frame lines.
 - **WordPress 7 image** (Yoast's current release won't install on 6.9). Loader also drops robots/googlebot and og:url head tags; descriptions capped at 160 characters.
+- **Blog loads through a small build-time module (apps/site/src/lib/blog.ts) instead of an Astro content collection**, so a down WordPress logs a warning and builds an empty blog instead of failing the deploy.
 
 ## Not done and why
 
@@ -45,6 +48,7 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Aceternity UI licence not stated** anywhere we could read (no public repo found), so it is listed without previews. Confirm its terms to enable previews.
 - **Preline**: npm lists 'MIT and Preline UI Fair Use License' and the repo licence wasn't readable; skipped. Confirm terms to include it.
 - **GitHub secrets/vars for going live**: Sai must add them (Keenan isn't a repo admin). List in docs/GOING_LIVE.md.
+- **Opt-out inbox**: /about/opt-out uses a placeholder mailto (optout@example.com). Set a real address.
 
 ## Libraries needing an override
 - **Dice UI, Cult UI, Elements**: items list their own components as bare registryDependencies ("kanban"), which the shadcn CLI resolves against shadcn's registry → 404. Fix: a local rewriting registry proxy that maps bare names that exist in the library's own index to its namespace (transitively). 44 items affected so far.

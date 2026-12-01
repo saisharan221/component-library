@@ -1,0 +1,20 @@
+---
+import Base from "@/layouts/Base.astro";
+import Button from "@/components/ui/Button.astro";
+// Placeholder inbox until a real address exists (logged in MORNING.md under "Needs a human").
+const MAILTO = "mailto:optout@example.com";
+---
+<Base title="Opt out or correct an entry" description="Library authors can correct details or remove their entries. No account needed; we reply within 48 hours." chrome="site">
+  <article class="frame max-w-3xl py-20">
+    <p class="label-mono">For library authors</p>
+    <h1 class="mt-3 text-[clamp(2rem,4.5vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em]">Correct or remove your library</h1>
+    <div class="mt-8 space-y-5 text-[16px] leading-relaxed text-fg-muted">
+      <p>Email us with your library's name and what you'd like changed: a wrong licence, a better demo, a different description, or removal. Removal needs no reason.</p>
+      <p>We reply within 48 hours. Removed libraries stay out of every rebuild.</p>
+    </div>
+    <div class="mt-8 flex flex-wrap gap-2">
+      <Button href={`${MAILTO}?subject=Library%20listing`} variant="primary" icon="arrowUpRight">Email us</Button>
+      <Button href="/about/methodology">Inclusion rules</Button>
+    </div>
+  </article>
+</Base>
