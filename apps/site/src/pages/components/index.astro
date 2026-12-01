@@ -4,7 +4,7 @@ import Base from "@/layouts/Base.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
 import Chip from "@/components/ui/Chip.astro";
 import Icon from "@/components/ui/Icon.astro";
-import { compareSet, previews, typeLabel } from "@/lib/catalog";
+import { compareSet, library, previews, typeLabel } from "@/lib/catalog";
 import { breadcrumbs } from "@/lib/seo";
 
 const all = previews();
@@ -14,13 +14,20 @@ for (const p of all) {
   byType.set(p.componentType, [...(byType.get(p.componentType) ?? []), p]);
 }
 // Rows ordered by how many libraries contribute, so the richest comparisons lead.
+// Within a row: featured libraries, then registry ranking, so the samples are the strongest work.
+const libRank = (slug: string) => {
+  const l = library(slug);
+  return (l?.featured ? 1000 : 0) + (l?.ranking?.score ?? 0);
+};
+const LEAD = ["date-picker", "data-table", "combobox", "dialog", "toast", "command-menu", "text-effect", "button"];
 const rows = [...byType.entries()]
-  .map(([type, list]) => {
+  .map(([type, raw]) => {
+    const list = [...raw].sort((a, b) => libRank(b.lib) - libRank(a.lib));
     const seen = new Set<string>();
     const spread = list.filter((p) => !seen.has(p.lib) && seen.add(p.lib)); // one per library first
     return { type, list, libs: seen.size, show: [...spread, ...list.filter((p) => !spread.includes(p))].slice(0, 6) };
   })
-  .sort((a, b) => b.libs - a.libs);
+  .sort((a, b) => (LEAD.includes(a.type) ? LEAD.indexOf(a.type) : 99) - (LEAD.includes(b.type) ? LEAD.indexOf(b.type) : 99) || b.libs - a.libs);
 ---
 <Base title="Components" description={`${all.length} live UI component previews from ${new Set(all.map((p) => p.lib)).size} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
   <div class="dusk-wash" aria-hidden="true"></div>
