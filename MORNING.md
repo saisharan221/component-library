@@ -28,6 +28,8 @@ pnpm wp:up                 # :8088 (WordPress)
 03:35 10.1–10.4: done by subagent (3 workflows, actionlint clean, deploy jobs guarded by vars.DEPLOY_ENABLED)
 03:40 05.5–05.6: shortlist page (URL round-trip, copy link, copy all installs), about, methodology, opt-out, 404
 03:40 08.6–08.7: /blog, /blog/[slug] (BlogPosting JSON-LD, reading time, related compare pages), /blog/rss.xml. End-to-end: post published over REST as 'videntic' renders at /blog/copy-paste-or-npm-install-how-component-libraries-ship with Videntic's title and description, canonical on SITE_URL, Videntic's Article JSON-LD plus our BlogPosting, no noindex.
+03:46 06.1–06.4: landing (8 section components, floating live tiles from Libraries.dev's mechanism, compare stage reusing the compare island, real numbers)
+03:46 09.1–09.7: canonicals, capped titles/descriptions, JSON-LD (WebSite, BreadcrumbList, ItemList, SoftwareSourceCode, CollectionPage, BlogPosting, FAQPage), sitemap from built HTML (1,420 indexable URLs, noindex excluded), robots.txt with AI crawlers, llms.txt + llms-full.txt, OG images (satori), IndexNow script. scripts/check-seo.mjs passes (also 0 broken internal links of 63,966).
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).
@@ -40,6 +42,9 @@ pnpm wp:up                 # :8088 (WordPress)
 - **Platform pages use a slim icon rail** (devlibraries) with a centred pill search; marketing pages keep the top nav with HextaUI frame lines.
 - **WordPress 7 image** (Yoast's current release won't install on 6.9). Loader also drops robots/googlebot and og:url head tags; descriptions capped at 160 characters.
 - **Blog loads through a small build-time module (apps/site/src/lib/blog.ts) instead of an Astro content collection**, so a down WordPress logs a warning and builds an empty blog instead of failing the deploy.
+- **Sitemap is generated from the built HTML** (apps/site/integrations/sitemap.mjs), not @astrojs/sitemap: a page is listed only if it has no noindex, under its canonical, so sitemap, canonicals and thin-content guards can't disagree.
+- **Component page titles are made unique** (adds the type, then a short item tail, only when needed): Uiverse and Flowbite reuse titles like 'Button by X' across items.
+- **IndexNow ported as scripts/notify-indexnow.mjs** (Videntic's canonical/indexable/sitemap checks + changed-only submission); deploy-site.yml now calls it.
 
 ## Not done and why
 

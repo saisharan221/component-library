@@ -7,7 +7,7 @@ import Icon from "@/components/ui/Icon.astro";
 import LibraryAvatar from "@/components/LibraryAvatar.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
 import { ADAPTER_LABEL, compact, compareSets, domainOf, libraries, licenceLabel, previewsFor, typeLabel, type Library } from "@/lib/catalog";
-import { breadcrumbs } from "@/lib/seo";
+import { absolute, breadcrumbs } from "@/lib/seo";
 import { input } from "@/lib/styles";
 
 export function getStaticPaths() {
@@ -47,9 +47,11 @@ const meta: [string, string | null][] = [
   ["GitHub stars", l.github?.stars ? compact(l.github.stars) : null],
   ["Licence checked", l.licenceChecked ?? null],
 ];
+const prims = [...new Set(previews.flatMap((p) => p.facts.primitives))];
+const factSentence = `${l.name} ${l.itemCount ? `has ${l.itemCount.toLocaleString("en")} items in its ${l.adapter === "registry" ? "registry" : "index"}` : `is listed as ${ADAPTER_LABEL[l.adapter].toLowerCase()}`}, ${l.licenceClass === "not-stated" ? "with no licence stated" : `under ${licenceLabel(l)}`}${previews.length ? `; ${previews.length} have live previews here${prims.length ? `, built on ${prims.join(", ")}` : ""}` : ""}.`;
 const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : "UI component library"}. ${previews.length ? `${previews.length} live previews, ` : ""}${licenceLabel(l)}.`;
 ---
-<Base title={l.name} description={description} noindex={thin} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"], [l.name, `/libraries/${l.slug}`]]), { "@context": "https://schema.org", "@type": "SoftwareSourceCode", name: l.name, description: l.description, url: l.homepage, codeRepository: repoUrl ?? undefined, license: licenceLabel(l), programmingLanguage: l.adapter === "html" ? "HTML" : "TypeScript" }]}>
+<Base title={l.name} description={description} noindex={thin} ogImage={previews.length ? undefined : "/og/default.png"} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"], [l.name, `/libraries/${l.slug}`]]), { "@context": "https://schema.org", "@type": "CollectionPage", name: `${l.name} components`, url: absolute(`/libraries/${l.slug}`), description, about: { "@type": "SoftwareSourceCode", name: l.name, description: l.description, url: l.homepage, codeRepository: repoUrl ?? undefined, license: licenceLabel(l), programmingLanguage: l.adapter === "html" ? "HTML" : "TypeScript" }, mainEntity: previews.length ? { "@type": "ItemList", numberOfItems: previews.length, itemListElement: previews.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: absolute(`/c/${p.id}`) })) } : undefined }]}>
   <section class="relative">
     <div class="dusk-wash opacity-50"></div>
     <div class="frame relative pt-12 pb-10">
@@ -61,6 +63,7 @@ const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : 
         <div class="min-w-0 flex-1">
           <h1 class="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{l.name}</h1>
           {l.description && <p class="mt-2 max-w-2xl text-[15px] text-fg-muted">{l.description}</p>}
+          <p class="mt-2 max-w-2xl text-[13px] text-fg-subtle">{factSentence}</p>
           <div class="mt-4 flex flex-wrap items-center gap-1.5">
             <Badge tone={l.licenceClass === "osi" ? "ok" : l.licenceClass === "allowlisted" ? "warn" : "neutral"} title={l.licenceEvidence ?? undefined}>{licenceLabel(l)}</Badge>
             <Badge>{ADAPTER_LABEL[l.adapter]}</Badge>

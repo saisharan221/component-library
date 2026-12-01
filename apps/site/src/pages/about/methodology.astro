@@ -1,4 +1,5 @@
 ---
+import { breadcrumbs } from "@/lib/seo";
 import Base from "@/layouts/Base.astro";
 import { libraries, previews, compareSets } from "@/lib/catalog";
 import { SITE_NAME } from "../../../../../site.config.ts";
@@ -16,7 +17,7 @@ const sections = [
   { id: "checked", title: "What we checked before building this" },
 ];
 ---
-<Base title="Methodology" description={`How ${SITE_NAME} lists libraries, builds live previews from source, measures facts, orders entries and handles licences.`} chrome="site">
+<Base title="Methodology" description={`How ${SITE_NAME} lists libraries, builds live previews from source, measures facts, orders entries and handles licences.`} chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["About", "/about"], ["Methodology", "/about/methodology"]])]}>
   <div class="frame grid gap-12 py-20 lg:grid-cols-[14rem_1fr]">
     <nav class="hidden lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:block lg:self-start" aria-label="On this page">
       <p class="mb-3 label-mono">On this page</p>

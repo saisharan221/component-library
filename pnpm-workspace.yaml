@@ -7,3 +7,6 @@ packages:
 allowBuilds:
   sharp: true
   esbuild: true
+
+minimumReleaseAgeExclude:
+  - satori@0.64.2

@@ -5,7 +5,7 @@ import Base from "@/layouts/Base.astro";
 import Icon from "@/components/ui/Icon.astro";
 import LibraryAvatar from "@/components/LibraryAvatar.astro";
 import { ADAPTER_LABEL, compact, domainOf, libraries, licenceLabel, previewUrl, previewsFor } from "@/lib/catalog";
-import { breadcrumbs } from "@/lib/seo";
+import { absolute, breadcrumbs } from "@/lib/seo";
 import { input, segment, segmented } from "@/lib/styles";
 
 const libs = libraries().map((l) => {
@@ -30,7 +30,7 @@ const sorts = [["featured", "Featured"], ["ranking", "Ranking"], ["items", "Most
 const featuredOrder = [...libs].sort((a, b) => Number(b.l.featured) - Number(a.l.featured) || b.previews.length - a.previews.length || (b.l.ranking?.score ?? 0) - (a.l.ranking?.score ?? 0) || a.l.name.localeCompare(b.l.name));
 const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
 ---
-<Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]])]}>
+<Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]]), { "@context": "https://schema.org", "@type": "ItemList", name: "UI component libraries", numberOfItems: libs.length, itemListElement: featuredOrder.map(({ l }, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absolute(`/libraries/${l.slug}`) })) }]}>
   <div class="frame grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
     <aside class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
       <label class="relative block">

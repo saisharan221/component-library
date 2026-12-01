@@ -39,13 +39,13 @@ The references outrank keenan-ui here.
 8. **Closing CTA (dusk glow again):** "Start comparing", with search.
 
 ## Tasks
-- [ ] 06.1 Build sections 1–8 as separate components fed by real data. Dark first; light mode works but is secondary.
-- [ ] 06.2 **Floating tiles:**
+- [x] 06.1 Build sections 1–8 as separate components fed by real data. Dark first; light mode works but is secondary.
+- [x] 06.2 **Floating tiles:**
   - 6–8 tiny in-page demos (not iframes), pointer/hover interactions, entrance animation once, then still
   - static under reduced motion
   - lazy-hydrated (`client:visible`)
-- [ ] 06.3 **Compare stage:** previews load only after first paint (thumbnails first), never more than 4 live iframes.
-- [ ] 06.4 **Copy:** write it (it will be improved later) and list it in `content/COPY_NOTES.md`.
+- [x] 06.3 **Compare stage:** previews load only after first paint (thumbnails first), never more than 4 live iframes.
+- [x] 06.4 **Copy:** write it (it will be improved later) and list it in `content/COPY_NOTES.md`.
 - [ ] 06.5 **Screenshots** of the result next to the four reference screenshots, saved to `.overnight/screens/landing-vs-refs.png`, for the morning review.
 
 ## Acceptance

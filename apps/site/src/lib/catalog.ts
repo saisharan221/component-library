@@ -143,7 +143,8 @@ export const previews = () =>
           id: `${lib}/${item}`,
           lib,
           item,
-          title: p.title ?? humanize(item),
+          // Registries sometimes use the slug as the title; people read words.
+          title: p.title && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(p.title) ? p.title : humanize(item),
           adapter: m.adapter,
           credit: m.credit,
           cards: { light: p.thumbs.light.replace(/-light\.webp$/, "-card-light.webp"), dark: p.thumbs.dark.replace(/-dark\.webp$/, "-card-dark.webp") },
@@ -152,6 +153,22 @@ export const previews = () =>
     }
     return out;
   });
+/** A page title that is unique across all component pages: "Title by Library", then add the type,
+ *  then a short tail of the item name, only where needed. */
+export const uniqueTitle = (p: Preview) =>
+  cached("uniqueTitles", () => {
+    const base = (x: Preview) => `${x.title} by ${x.credit.library}`;
+    const typed = (x: Preview) => `${x.title} (${typeLabel(x.componentType)}) by ${x.credit.library}`;
+    const tail = (x: Preview) => x.item.split(/[_]/).pop()!.replace(/-/g, " ");
+    const count = (fn: (x: Preview) => string) => {
+      const m = new Map<string, number>();
+      for (const x of previews()) m.set(fn(x), (m.get(fn(x)) ?? 0) + 1);
+      return m;
+    };
+    const b = count(base);
+    const t = count(typed);
+    return new Map(previews().map((x) => [x.id, b.get(base(x))! === 1 ? base(x) : t.get(typed(x))! === 1 ? typed(x) : `${x.title} ${tail(x)} by ${x.credit.library}`]));
+  }).get(p.id)!;
 export const preview = (id: string) => cached("previewIndex", () => new Map(previews().map((p) => [p.id, p]))).get(id);
 export const previewsFor = (lib: string) => previews().filter((p) => p.lib === lib);
 

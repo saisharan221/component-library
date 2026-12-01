@@ -30,7 +30,7 @@ const blogLd = {
   publisher: { "@type": "Organization", name: SITE_NAME },
 };
 ---
-<Base title={post.title} exactTitle description={post.description} canonical={`/blog/${post.slug}`} ogImage={img ?? undefined} chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["Blog", "/blog"], [post.postTitle, `/blog/${post.slug}`]]), blogLd]}>
+<Base title={post.title} exactTitle lastmod={post.modified} description={post.description} canonical={`/blog/${post.slug}`} ogImage={img ?? undefined} chrome="site" jsonLd={[breadcrumbs([["Home", "/"], ["Blog", "/blog"], [post.postTitle, `/blog/${post.slug}`]]), blogLd]}>
   <Fragment slot="head">
     {post.headTags.filter((t) => !(t.tag === "meta" && /^(og:title|og:description|og:image|description|twitter:card)$/.test(t.attrs.property ?? t.attrs.name ?? ""))).map((t) => (t.tag === "link" ? <link {...t.attrs} /> : <meta {...t.attrs} />))}
     {post.jsonLdScript && <script type="application/ld+json" set:html={post.jsonLdScript} />}

@@ -14,3 +14,13 @@ All generated; review before launch. Source of truth: `wordpress/seed/build-seed
 - Featured images are generated cards (`wordpress/seed/images/*.png`, 1200×630) showing SITE_NAME, the category and the title, with the tagline from `site.config.ts`.
 - Post 2's claims were checked against the failure reasons in the status files. For example, most uncaught errors are `Cannot read properties of undefined` (missing props), and most passing previews use no primitive library.
 - Post 3 links to "our date picker comparison page" in prose only, with no URL. Add a link to `/compare/date-picker` once the page exists.
+
+## Site copy (orchestrator, Dec 1 night)
+Written tonight, to be improved by Videntic. All live in `apps/site/src/`.
+- **Landing** (`components/landing/*`): hero headline "Every component, compared side by side.", sub-line "Live previews from {N} libraries: shadcn registries, npm packages and HTML kits. Free, no signup.", stage "Same component. Different libraries. / Decide in seconds.", "Start with a comparison", "Built from source. Shown as itself." and its four step cards, "The libraries", "Questions", closing "Pick your next component in a minute."
+- **FAQ** (`content/faq.ts`): 10 Q&As, also emitted as FAQPage JSON-LD.
+- **About** (`pages/about/index.astro`): "The place where all components meet." plus 3 short paragraphs.
+- **Methodology** (`pages/about/methodology.astro`): inclusion, build, measurements, ordering, licence policy, "what we checked".
+- **Opt-out** (`pages/about/opt-out.astro`).
+- **Generated sentences:** compare "About this comparison" lines (`lib/compare.ts` aboutLines), library fact sentence, component "About" fallback, llms.txt (`lib/llms.ts`).
+- **Credit header** on copied code (`lib/credit.ts`) and "Copy for Claude" prompt (`components/islands/ComponentActions.tsx`).

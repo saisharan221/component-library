@@ -9,6 +9,7 @@ import ShortlistTray from "@/components/islands/ShortlistTray.tsx";
 import { SITE_NAME, SITE_URL, SITE_TAGLINE } from "../../../../site.config.ts";
 import { jsonLdScript } from "@/lib/seo";
 import { THEME_COLOR } from "@/styles/tokens";
+import { capText, dataDate } from "@/lib/text";
 
 interface Props {
   title?: string;
@@ -23,15 +24,22 @@ interface Props {
   mainClass?: string;
   /** Use `title` verbatim (e.g. a blog post's capped SEO title) instead of appending the site name. */
   exactTitle?: boolean;
+  /** ISO date the content last changed (sitemap lastmod). Defaults to the data build date. */
+  lastmod?: string;
 }
-const { title, description = SITE_TAGLINE, canonical, ogImage, noindex = false, jsonLd = [], chrome = "platform", mainClass = "", exactTitle = false } = Astro.props;
-const fullTitle = title ? (exactTitle ? title : `${title} · ${SITE_NAME}`) : `${SITE_NAME}: ${SITE_TAGLINE}`;
+const { title, description: rawDescription = SITE_TAGLINE, canonical, ogImage, noindex = false, jsonLd = [], chrome = "platform", mainClass = "", exactTitle = false, lastmod = dataDate() } = Astro.props;
+// Titles stay under 60 characters: drop the site-name suffix when it doesn't fit, then cap.
+const suffixed = title && !exactTitle ? `${title} · ${SITE_NAME}` : null;
+const fullTitle = !title ? `${SITE_NAME}: every component, side by side` : suffixed && suffixed.length <= 60 ? suffixed : capText(title, 60);
+const description = capText(rawDescription, 155);
 const path = canonical ?? Astro.url.pathname.replace(/\/$/, "") ?? "/";
 const canonicalUrl = new URL(path || "/", SITE_URL).toString();
-const og = new URL(ogImage ?? `/og${path === "/" || !path ? "/index" : path}.png`, SITE_URL).toString();
+// Compare pages, previewed libraries and the home have their own OG card; everything else the default.
+const ogPath = !path || path === "/" ? "/og/index.png" : /^\/(compare|libraries)\/[^/]+$/.test(path) ? `/og${path}.png` : "/og/default.png";
+const og = new URL(ogImage ?? ogPath, SITE_URL).toString();
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lastmod={lastmod.slice(0, 10)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
