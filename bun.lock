@@ -119,12 +119,15 @@
       "name": "@cc/registry-tool",
       "version": "0.1.0",
       "dependencies": {
+        "@aws-sdk/client-s3": "catalog:",
         "@cc/config": "workspace:*",
         "@cc/core": "workspace:*",
         "@cc/db": "workspace:*",
+        "sharp": "^0.35.5",
       },
       "devDependencies": {
         "@cc/tsconfig": "workspace:*",
+        "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "typescript": "catalog:",
       },
