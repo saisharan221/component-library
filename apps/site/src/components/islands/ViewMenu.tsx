@@ -18,10 +18,20 @@ interface Props {
 export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onTheme }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Focus moves into the panel on open and back to the trigger when it closes with Escape.
+  useEffect(() => {
+    if (open) ref.current?.querySelector<HTMLElement>('[role="dialog"] [aria-checked="true"]')?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && (e.stopPropagation(), setOpen(false));
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey, true);
     return () => {
@@ -32,7 +42,7 @@ export default function ViewMenu({ mode, onMode, only, onOnly, picks, theme, onT
   const active = (mode === "dark" ? 1 : 0) + (only ? 1 : 0) + (theme ? 1 : 0);
   return (
     <div ref={ref} className="relative">
-      <button type="button" className={button("secondary", "md")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
+      <button ref={triggerRef} type="button" className={button("secondary", "md")} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(!open)}>
         <Icon name="filter" size={15} />
         <span className="max-sm:sr-only">View</span>
         {active > 0 && <span className="font-mono text-xs text-accent tabular-nums">{active}</span>}
