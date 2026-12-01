@@ -1,0 +1,16 @@
+html,
+body {
+  margin: 0;
+  background: var(--chakra-colors-bg, #fff);
+}
+html.dark {
+  color-scheme: dark;
+}
+.cmp-stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 32px;
+  box-sizing: border-box;
+  width: 100%;
+}

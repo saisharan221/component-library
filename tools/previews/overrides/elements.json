@@ -1,0 +1,4 @@
+{
+  "proxyBareDeps": true,
+  "note": "Items list the library's own components as bare registryDependencies; served through pipeline/registry-proxy.mjs."
+}
