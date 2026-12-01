@@ -15,10 +15,10 @@ export async function GET() {
     docs.push({ id: `type:${t.type}`, kind: "compare", title: t.label, sub: `${t.libraryCount} libraries`, url: `/components/${t.type}`, keywords: t.type.replace(/-/g, " "), boost: 1 });
   }
   for (const l of libraries()) {
-    docs.push({ id: `lib:${l.slug}`, kind: "library", title: l.name, sub: [ADAPTER_LABEL[l.adapter], l.itemCount ? `${l.itemCount} items` : null].filter(Boolean).join(" · "), url: `/libraries/${l.slug}`, keywords: `${l.slug} ${l.namespace ?? ""} ${l.package ?? ""} ${l.author ?? ""}`, boost: l.featured ? 2 : 1 });
+    docs.push({ id: `lib:${l.slug}`, kind: "library", title: l.name, sub: [ADAPTER_LABEL[l.adapter], l.itemCount ? `${l.itemCount} items` : null].filter(Boolean).join(", "), url: `/libraries/${l.slug}`, keywords: `${l.slug} ${l.namespace ?? ""} ${l.package ?? ""} ${l.author ?? ""}`, boost: l.featured ? 2 : 1 });
   }
   for (const p of previews()) {
-    docs.push({ id: `c:${p.id}`, kind: "component", title: p.title, sub: `${p.credit.library} · ${typeLabel(p.componentType)}`, url: `/c/${p.id}`, keywords: `${p.componentType.replace(/-/g, " ")} ${p.item.replace(/-/g, " ")} ${p.credit.library}`, thumb: previewUrl(p.cards.dark), boost: 1 });
+    docs.push({ id: `c:${p.id}`, kind: "component", title: p.title, sub: `${p.credit.library}, ${typeLabel(p.componentType)}`, url: `/c/${p.id}`, keywords: `${p.componentType.replace(/-/g, " ")} ${p.item.replace(/-/g, " ")} ${p.credit.library}`, thumb: previewUrl(p.cards.dark), boost: 1 });
   }
   for (const [title, url, kw] of [
     ["Methodology", "/about/methodology", "how previews are built inclusion licence ordering"],

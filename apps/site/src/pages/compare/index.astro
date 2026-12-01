@@ -12,7 +12,7 @@ const total = sets.reduce((n, s) => n + s.entries.length, 0);
     <div class="dusk-wash"></div>
     <div class="frame relative pt-14 pb-10">
       <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Compare</h1>
-      <p class="mt-3 text-[15px] text-fg-muted">{sets.length} component types · {total} live previews</p>
+      <p class="mt-3 flex gap-x-4 text-[15px] text-fg-muted"><span>{sets.length} component types</span><span>{total} live previews</span></p>
     </div>
   </section>
   <div class="frame grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -30,7 +30,7 @@ const total = sets.reduce((n, s) => n + s.entries.length, 0);
           <div class="flex items-center gap-3 px-4 pt-2 pb-4">
             <div class="min-w-0 flex-1">
               <h2 class="text-[15px] font-semibold tracking-[-0.01em]">{s.label}</h2>
-              <p class="mt-0.5 text-xs text-fg-subtle">{s.entries.length} live · {s.adapters.map((a) => ADAPTER_LABEL[a]).join(", ")}</p>
+              <p class="mt-0.5 text-xs text-fg-subtle">{s.entries.length} libraries</p>
             </div>
             <Icon name="arrowRight" size={16} class="text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg" />
           </div>

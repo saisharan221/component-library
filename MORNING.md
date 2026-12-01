@@ -30,6 +30,7 @@ pnpm wp:up                 # :8088 (WordPress)
 03:40 08.6–08.7: /blog, /blog/[slug] (BlogPosting JSON-LD, reading time, related compare pages), /blog/rss.xml. End-to-end: post published over REST as 'videntic' renders at /blog/copy-paste-or-npm-install-how-component-libraries-ship with Videntic's title and description, canonical on SITE_URL, Videntic's Article JSON-LD plus our BlogPosting, no noindex.
 03:46 06.1–06.4: landing (8 section components, floating live tiles from Libraries.dev's mechanism, compare stage reusing the compare island, real numbers)
 03:46 09.1–09.7: canonicals, capped titles/descriptions, JSON-LD (WebSite, BreadcrumbList, ItemList, SoftwareSourceCode, CollectionPage, BlogPosting, FAQPage), sitemap from built HTML (1,420 indexable URLs, noindex excluded), robots.txt with AI crawlers, llms.txt + llms-full.txt, OG images (satori), IndexNow script. scripts/check-seo.mjs passes (also 0 broken internal links of 63,966).
+03:59 12.1–12.5: design review loop, 3 rounds × 3 critics on landing, compare and platform pages. Scores rose every round (landing 6.1→7.3, compare 4.6→6.5, platform 4.6→6.4); none reached the 8 bar. Report: .overnight/design/REPORT.md. keenan-ui lessons appended to the skill inbox (CC-01…CC-06).
 
 ## Decisions made overnight
 - **Licence detection reads the licence text** when GitHub reports NOASSERTION. MIT verbatim → MIT. "MIT + Commons Clause" with the 'as part of an application, website' grant → allowlisted, same terms as React Bits (Animate UI, Canvas UI, shadcnblocks and others).

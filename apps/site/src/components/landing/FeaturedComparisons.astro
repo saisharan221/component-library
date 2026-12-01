@@ -32,7 +32,7 @@ const { sets } = Astro.props;
         <div class="flex items-center gap-3 px-5 pt-4 pb-5">
           <div class="min-w-0 flex-1">
             <h3 class="text-lg font-semibold tracking-[-0.02em]">{set.label}</h3>
-            <p class="mt-0.5 text-[13px] text-fg-subtle">{set.entries.length} libraries · {set.adapters.map((a) => ADAPTER_LABEL[a]).join(", ")}</p>
+            <p class="mt-0.5 text-[13px] text-fg-subtle">{set.entries.length} libraries</p>
           </div>
           <span class="flex size-9 items-center justify-center rounded-full bg-surface-2 text-fg-muted transition-colors group-hover:bg-fg group-hover:text-fg-inverse"><Icon name="arrowRight" size={15} /></span>
         </div>

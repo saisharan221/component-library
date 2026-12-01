@@ -4,7 +4,6 @@ import Button from "@/components/ui/Button.astro";
 import Badge from "@/components/ui/Badge.astro";
 import CodeBlock from "@/components/ui/CodeBlock.astro";
 import Icon from "@/components/ui/Icon.astro";
-import LibraryAvatar from "@/components/LibraryAvatar.astro";
 import PreviewCard from "@/components/PreviewCard.astro";
 import { ADAPTER_LABEL, compact, compareSets, domainOf, libraries, licenceLabel, previewsFor, typeLabel, type Library } from "@/lib/catalog";
 import { absolute, breadcrumbs } from "@/lib/seo";
@@ -43,7 +42,7 @@ const meta: [string, string | null][] = [
   ["Licence", licenceLabel(l)],
   ["Pricing", { free: "Free", freemium: "Free + paid", unknown: "Unknown" }[l.pricing] ?? l.pricing],
   ["Author", l.author ?? null],
-  ["Registry health", l.adapter === "registry" && l.health.status !== "n/a" ? `${l.health.status}${l.health.score ? ` · ${Math.round(l.health.score)}` : ""}` : null],
+  ["Registry health", l.adapter === "registry" && l.health.status !== "n/a" ? `${l.health.status}${l.health.score ? ` (${Math.round(l.health.score)})` : ""}` : null],
   ["GitHub stars", l.github?.stars ? compact(l.github.stars) : null],
   ["Licence checked", l.licenceChecked ?? null],
 ];
@@ -59,18 +58,13 @@ const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : 
         <a href="/libraries" class="hover:text-fg-muted">Libraries</a><span aria-hidden="true">/</span><span class="text-fg-muted">{l.name}</span>
       </nav>
       <div class="flex flex-col gap-6 md:flex-row md:items-start">
-        <LibraryAvatar name={l.name} slug={l.slug} size="lg" />
         <div class="min-w-0 flex-1">
           <h1 class="text-3xl font-semibold tracking-[-0.035em] sm:text-4xl">{l.name}</h1>
           {l.description && <p class="mt-2 max-w-2xl text-[15px] text-fg-muted">{l.description}</p>}
-          <p class="mt-2 max-w-2xl text-[13px] text-fg-subtle">{factSentence}</p>
           <div class="mt-4 flex flex-wrap items-center gap-1.5">
             <Badge tone={l.licenceClass === "osi" ? "ok" : l.licenceClass === "allowlisted" ? "warn" : "neutral"} title={l.licenceEvidence ?? undefined}>{licenceLabel(l)}</Badge>
-            <Badge>{ADAPTER_LABEL[l.adapter]}</Badge>
             {l.framework !== "react" && <Badge>{l.framework}</Badge>}
-            {l.featured && <Badge tone="accent">Featured</Badge>}
-            {l.itemCount ? <Badge>{compact(l.itemCount)} items</Badge> : null}
-            {previews.length > 0 && <Badge tone="ok">{previews.length} live</Badge>}
+            <span class="ml-2 flex gap-x-4 text-[13px] text-fg-muted">{l.itemCount ? <span>{compact(l.itemCount)} items</span> : null}{previews.length > 0 && <span>{previews.length} live</span>}</span>
           </div>
         </div>
         <div class="flex shrink-0 gap-2">
@@ -142,6 +136,7 @@ const description = `${l.name}: ${l.description ? l.description.slice(0, 120) : 
       {l.licenceEvidence && <a href={l.licenceEvidence} class="flex items-center gap-1 text-xs text-fg-subtle hover:text-fg-muted">Licence source <Icon name="arrowUpRight" size={12} /></a>}
     </aside>
   </div>
+  <p class="frame mt-16 max-w-3xl border-t border-line pt-8 text-[13px] leading-relaxed text-fg-subtle">{factSentence}</p>
 </Base>
 
 <script>

@@ -29,7 +29,7 @@ for (const p of list) for (const x of p.facts.primitives) prims.set(x, (prims.ge
         <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">{label}</h1>
         <p class="mt-3 text-[15px] text-fg-muted">{list.length} from {libs.size} libraries</p>
       </div>
-      {set && <Button href={`/compare/${type}`} variant="primary" icon="layers" size="lg">Compare {set.entries.length} side by side</Button>}
+      {set && <Button href={`/compare/${type}`} variant="primary" icon="layers" size="lg">Compare {set.entries.length}</Button>}
     </div>
     {adapters.length > 1 && (
       <div class="mt-6 flex flex-wrap gap-2" id="type-filters">

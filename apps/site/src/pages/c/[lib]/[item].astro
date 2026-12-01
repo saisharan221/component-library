@@ -41,20 +41,19 @@ const description = `${e.title}, a ${label.toLowerCase()} from ${e.library}${e.a
       <a href={e.libraryUrl} class="hover:text-fg-muted">{e.library}</a><span aria-hidden="true">/</span>
       <span class="truncate text-fg-muted">{e.title}</span>
     </nav>
-    <div class="grid gap-8 lg:grid-cols-[20rem_1fr]">
+    <div class="grid gap-8 lg:grid-cols-[17rem_1fr] xl:grid-cols-[18rem_1fr]">
       <div class="space-y-6 lg:pt-2">
         <div>
           <a href={e.libraryUrl} class="text-sm font-medium text-fg-muted hover:text-fg">{e.library}</a>
-          <h1 class="mt-1 text-3xl font-semibold tracking-[-0.035em]">{e.title}</h1>
-          <p class="mt-2 text-sm text-fg-subtle">{label} · {ADAPTER_LABEL[e.adapter]}</p>
+          <h1 class="mt-1 text-4xl leading-tight font-semibold tracking-[-0.04em]">{e.title}</h1>
+          <p class="mt-2 flex gap-x-3 text-sm text-fg-subtle"><span>{label}</span><span>{ADAPTER_LABEL[e.adapter]}</span></p>
         </div>
-        <p class="flex flex-wrap gap-x-1.5 text-[13px] text-fg-muted">{factsLine(e).map((part, i) => <span>{i > 0 && <span class="mr-1.5 text-fg-subtle">·</span>}{part}</span>)}</p>
+        <p class="flex flex-wrap gap-x-3 text-[13px] text-fg-muted">{factsLine(e).map((part) => <span>{part}</span>)}</p>
         <ComponentActions client:idle entry={e} previewOrigin={PREVIEW_ORIGIN} />
         {set && (
-          <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} class="group flex items-center gap-3 rounded-[var(--radius-tile)] bg-surface p-3 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2">
-            <span class="flex size-9 items-center justify-center rounded-[10px] bg-accent-soft text-accent"><Icon name="layers" size={17} /></span>
-            <span class="flex-1 text-sm font-medium">Compare with {set.entries.length - (set.entries.includes(p.id) ? 1 : 0)} other {label.toLowerCase()}s</span>
-            <Icon name="arrowRight" size={15} class="text-fg-subtle transition-transform group-hover:translate-x-0.5" />
+          <a href={`/compare/${p.componentType}?pick=${encodeURIComponent(p.id)}`} data-tip={`Side by side with other ${label.toLowerCase()}s`} class="group inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg">
+            Compare {set.entries.length - (set.entries.includes(p.id) ? 1 : 0)}
+            <Icon name="arrowRight" size={14} class="transition-transform group-hover:translate-x-0.5" />
           </a>
         )}
       </div>

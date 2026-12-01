@@ -128,7 +128,7 @@ export default function ComponentView({ entry: e, previewOrigin }: { entry: Comp
             />
           )}
           <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted backdrop-blur-md">
-            {logical}px{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ""}
+            {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
           </span>
         </div>
       </div>

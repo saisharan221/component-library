@@ -25,7 +25,7 @@ const rows = [...byType.entries()]
 <Base title="Components" description={`${all.length} live UI component previews from ${new Set(all.map((p) => p.lib)).size} libraries, grouped by type.`} jsonLd={[breadcrumbs([["Home", "/"], ["Components", "/components"]])]}>
   <div class="frame pt-12">
     <h1 class="text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Components</h1>
-    <p class="mt-3 text-[15px] text-fg-muted">{all.length} live previews · {rows.length} types</p>
+    <p class="mt-3 flex gap-x-4 text-[15px] text-fg-muted"><span>{all.length} live previews</span><span>{rows.length} types</span></p>
     <div class="mt-6 flex flex-wrap gap-2">
       {rows.map((r) => <Chip href={`/components/${r.type}`} count={r.list.length}>{typeLabel(r.type)}</Chip>)}
     </div>

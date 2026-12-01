@@ -7,13 +7,11 @@ import { PREVIEW_ORIGIN } from "../../../../../site.config.ts";
 interface Props { entries: CompareEntry[]; total: number }
 const { entries, total } = Astro.props;
 ---
-<section class="relative px-[var(--frame-x)] py-10 md:py-16" aria-labelledby="stage-title">
-  <div class="stage-card frame relative rounded-[28px] p-3 sm:p-5">
-    <div class="relative z-10 mb-5 flex flex-wrap items-end justify-between gap-4 px-2 pt-2 sm:px-3">
+<section class="relative px-[var(--frame-x)] pb-10 md:pb-16" aria-labelledby="stage-title">
+  <div class="stage-card frame relative">
+    <div class="relative z-10 mb-5 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="label-mono">Date picker · {entries.length} of {total}</p>
-        <h2 id="stage-title" class="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.035em]">Same component. Different libraries.</h2>
-        <p class="mt-1.5 text-[15px] text-fg-muted">Decide in seconds.</p>
+        <h2 id="stage-title" class="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.035em]">Same component. Different libraries.</h2>
       </div>
     </div>
     <div class="relative z-10">

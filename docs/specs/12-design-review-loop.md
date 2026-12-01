@@ -47,11 +47,11 @@
 - **Time box:** 20 minutes per round per page; the whole Part about 3 hours. Landing and `/compare/date-picker` come first, since they matter most.
 
 ## Tasks
-- [ ] 12.1 Landing page: run the loop.
-- [ ] 12.2 `/compare/date-picker`: run the loop.
-- [ ] 12.3 `/components/[type]` + `/libraries` + one library page + one component page: one combined loop (platform consistency).
-- [ ] 12.4 Write `.overnight/design/REPORT.md`: per page, the rounds, scores, what changed, the final sheet, and the remaining gaps. Link it from `MORNING.md`.
-- [ ] 12.5 **keenan-ui lessons** (Keenan wants to improve the skill from tonight):
+- [x] 12.1 Landing page: run the loop.
+- [x] 12.2 `/compare/date-picker`: run the loop.
+- [x] 12.3 `/components/[type]` + `/libraries` + one library page + one component page: one combined loop (platform consistency).
+- [x] 12.4 Write `.overnight/design/REPORT.md`: per page, the rounds, scores, what changed, the final sheet, and the remaining gaps. Link it from `MORNING.md`.
+- [x] 12.5 **keenan-ui lessons** (Keenan wants to improve the skill from tonight):
   - **Capture during the night:** every time keenan-ui's guidance was missing, too vague or contradicted what the references and critics showed, note it in `.overnight/design/keenan-ui-lessons.md`.
   - **At the end, append the lessons** to `~/.claude/skills/keenan-ui/inbox.md` under **"## Pending"**. Follow the inbox's existing format:
     - a dated heading: `### 2026-12-02, CompareComponents overnight build`

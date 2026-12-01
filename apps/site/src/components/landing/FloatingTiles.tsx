@@ -27,23 +27,31 @@ interface TileSpec {
 export default function FloatingTiles({ counts }: { counts: Record<string, number> }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const tiles: TileSpec[] = [
-    { id: "switch", label: "Switch", href: "/components/switch", x: 13, y: 22, size: 128, delay: 0.05, Demo: SwitchDemo },
-    { id: "date", label: "Date picker", href: "/compare/date-picker", x: 86, y: 18, size: 140, delay: 0.12, Demo: DateDemo },
-    { id: "loader", label: "Loader", href: "/components/loader", x: 6, y: 62, size: 112, delay: 0.2, Demo: LoaderDemo },
-    { id: "button", label: "Button", href: "/compare/button", x: 93, y: 58, size: 120, delay: 0.28, Demo: ButtonDemo },
-    { id: "slider", label: "Slider", href: "/components/slider", x: 22, y: 90, size: 132, delay: 0.36, Demo: SliderDemo },
-    { id: "rating", label: "Rating", href: "/components/rating", x: 78, y: 92, size: 120, delay: 0.44, Demo: RatingDemo },
+    { id: "switch", label: "Switch", href: "/components/switch", x: 13, y: 22, size: 156, delay: 0.05, Demo: SwitchDemo },
+    { id: "date", label: "Date picker", href: "/compare/date-picker", x: 86, y: 19, size: 168, delay: 0.12, Demo: DateDemo },
+    { id: "loader", label: "Loader", href: "/components/loader", x: 7, y: 60, size: 140, delay: 0.2, Demo: LoaderDemo },
+    { id: "button", label: "Button", href: "/compare/button", x: 92, y: 58, size: 148, delay: 0.28, Demo: ButtonDemo },
+    { id: "slider", label: "Slider", href: "/components/slider", x: 21, y: 88, size: 156, delay: 0.36, Demo: SliderDemo },
+    { id: "rating", label: "Rating", href: "/components/rating", x: 79, y: 89, size: 148, delay: 0.44, Demo: RatingDemo },
   ];
   return (
-    <div ref={boxRef} className="pointer-events-none absolute inset-0 hidden md:block" aria-label="Live component samples" role="group">
-      {tiles.map((t) => (
-        <Tile key={t.id} tile={t} bounds={() => boxRef.current?.getBoundingClientRect() ?? null} count={counts[t.href.split("/").pop()!]} />
-      ))}
-    </div>
+    <>
+      <div ref={boxRef} className="pointer-events-none absolute inset-0 hidden md:block" aria-label="Live component samples" role="group">
+        {tiles.map((t) => (
+          <Tile key={t.id} tile={t} bounds={() => boxRef.current?.getBoundingClientRect() ?? null} count={counts[t.href.split("/").pop()!]} />
+        ))}
+      </div>
+      {/* Phones: three of the live tiles in a row under the actions, so the idea survives at 390px. */}
+      <div className="relative z-10 order-last mt-10 flex justify-center gap-3 md:hidden" aria-label="Live component samples" role="group">
+        {tiles.filter((t) => ["switch", "date", "rating"].includes(t.id)).map((t) => (
+          <Tile key={t.id} tile={{ ...t, size: 104 }} inline bounds={() => null} count={counts[t.href.split("/").pop()!]} />
+        ))}
+      </div>
+    </>
   );
 }
 
-function Tile({ tile, bounds, count }: { tile: TileSpec; bounds: () => DOMRect | null; count?: number }) {
+function Tile({ tile, bounds, count, inline = false }: { tile: TileSpec; bounds: () => DOMRect | null; count?: number; inline?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [active, setActive] = useState(false);
@@ -123,16 +131,13 @@ function Tile({ tile, bounds, count }: { tile: TileSpec; bounds: () => DOMRect |
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
-      className="hero-tile pointer-events-auto absolute touch-none select-none"
+      className={inline ? "hero-tile hero-tile-inline pointer-events-auto relative select-none" : "hero-tile pointer-events-auto absolute touch-none select-none"}
       data-dragging={dragging || undefined}
       style={
         {
-          left: `${tile.x}%`,
-          top: `${tile.y}%`,
+          ...(inline ? {} : { left: `${tile.x}%`, top: `${tile.y}%`, marginLeft: -tile.size / 2, marginTop: -tile.size / 2 }),
           width: tile.size,
           height: tile.size,
-          marginLeft: -tile.size / 2,
-          marginTop: -tile.size / 2,
           "--drag-x": `${pos.x}px`,
           "--drag-y": `${pos.y}px`,
           "--enter-delay": `${tile.delay}s`,
@@ -142,7 +147,7 @@ function Tile({ tile, bounds, count }: { tile: TileSpec; bounds: () => DOMRect |
       data-entered={entered || undefined}
     >
       <div className="hero-tile-stage">
-        <div data-demo className="flex size-full items-center justify-center">
+        <div data-demo className={inline ? "flex size-full scale-[0.82] items-center justify-center" : "flex size-full scale-[1.3] items-center justify-center"}>
           <Demo active={active} />
         </div>
       </div>

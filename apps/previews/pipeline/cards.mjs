@@ -21,7 +21,7 @@ export async function makeCard(src, out) {
   }
   const { width = W, height = H } = trimmed.info;
   // Leave air around the content; never upscale more than 2x (blurry) or past the frame.
-  const scale = Math.min(2, (W * 0.78) / width, (H * 0.72) / height);
+  const scale = Math.min(3, (W * 0.86) / width, (H * 0.8) / height);
   const w = Math.max(1, Math.round(width * scale));
   const h = Math.max(1, Math.round(height * scale));
   const content = await sharp(trimmed.data).resize(w, h).toBuffer();
@@ -48,7 +48,7 @@ export async function makeAllCards(distDir) {
       const m = f.match(/^(.*)-(light|dark)\.webp$/);
       if (!m || f.includes("-card-")) continue;
       const out = path.join(dir, `${m[1]}-card-${m[2]}.webp`);
-      if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(path.join(dir, f)).mtimeMs) continue;
+      if (!process.argv.includes("--force") && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(path.join(dir, f)).mtimeMs) continue;
       try {
         if (await makeCard(path.join(dir, f), out)) made++;
       } catch {

@@ -37,7 +37,7 @@ const blogLd = {
   </Fragment>
   <article class="frame max-w-[44rem] py-16 md:py-20">
     <a href="/blog" class="mb-8 inline-flex items-center gap-1.5 text-[13px] text-fg-subtle hover:text-fg-muted"><Icon name="arrowRight" size={13} class="rotate-180" />Blog</a>
-    <p class="label-mono">{formatDate(post.date)} · {readingMinutes(post.contentHtml)} min read{post.author ? ` · ${post.author}` : ""}</p>
+    <p class="label-mono flex flex-wrap gap-x-3"><span>{formatDate(post.date)}</span><span>{readingMinutes(post.contentHtml)} min read</span>{post.author && <span>{post.author}</span>}</p>
     <h1 class="mt-4 text-[clamp(2rem,4.6vw,3rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">{post.postTitle}</h1>
     {img && <img src={img} alt={post.featuredImage?.alt ?? ""} width={post.featuredImage?.width ?? 1200} height={post.featuredImage?.height ?? 630} class="mt-10 aspect-[1200/630] w-full rounded-[var(--radius-card)] object-cover" />}
     <div class="prose-cc mt-10" set:html={post.contentHtml} />

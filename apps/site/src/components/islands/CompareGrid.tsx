@@ -102,8 +102,23 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
     return () => window.removeEventListener("message", onMessage);
   }, [previewOrigin, view]);
 
-  // One shared stage height keeps every fact row aligned across the grid.
-  const content = Math.min(FRAME_HEIGHT, Math.max(MIN_STAGE, ...visible.map((e) => heights[`${e.id}:${view}`] ?? e.height[view] ?? MIN_STAGE)));
+  // Tiles in the same row share a stage height (so fact rows align) without one tall preview
+  // leaving every other tile mostly empty. Column count is measured from the rendered grid.
+  const [cols, setCols] = useState(1);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => setCols(Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length));
+    const ro = new ResizeObserver(measure);
+    ro.observe(grid);
+    measure();
+    return () => ro.disconnect();
+  }, [view]);
+  const ownHeight = (e: CompareEntry) => Math.min(FRAME_HEIGHT, Math.max(48, heights[`${e.id}:${view}`] ?? e.height[view] ?? MIN_STAGE));
+  const rowHeight = (i: number) => {
+    const start = i - (i % cols);
+    return Math.max(MIN_STAGE, ...visible.slice(start, start + cols).map((x) => ownHeight(x) + 32));
+  };
 
   const post = useCallback((type: "cmp:open" | "cmp:close") => {
     // Opening a picker focuses inside its iframe, which scrolls the page; keep the reader in place.
@@ -114,14 +129,22 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
     for (const frame of gridRef.current?.querySelectorAll<HTMLIFrameElement>("iframe[src]") ?? []) frame.contentWindow?.postMessage({ type }, previewOrigin);
   }, [previewOrigin]);
 
+  const [opened, setOpened] = useState(false);
   const doOpenAll = () => {
     setOpenAll((n) => n + 1); // visible tiles go live (within the budget), then open once ready
-    toast(`Opening ${Math.min(4, visible.length)} live previews`);
+    setOpened(true);
   };
   const doCloseAll = () => {
     post("cmp:close");
     unpinAll();
+    setOpened(false);
   };
+  const openToggle = (
+    <button type="button" className={button(opened ? "secondary" : "primary", "md")} aria-pressed={opened} onClick={opened ? doCloseAll : doOpenAll} data-open-all>
+      <Icon name={opened ? "collapse" : "expand"} size={15} />
+      {opened ? "Close all" : "Open all"}
+    </button>
+  );
 
   const copyLink = () => {
     const url = new URL(location.href);
@@ -139,14 +162,7 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
       {stage && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
-          <button type="button" className={button("secondary", "md")} onClick={doOpenAll} data-open-all>
-            <Icon name="expand" size={15} />
-            Open all
-          </button>
-          <button type="button" className={button("ghost", "md")} onClick={doCloseAll}>
-            <Icon name="collapse" size={15} />
-            Close all
-          </button>
+          {openToggle}
           {fullHref && (
             <a href={fullHref} className={button("primary", "md", "ml-auto")}>
               Full comparison
@@ -155,54 +171,46 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
           )}
         </div>
       )}
-      {/* Controls: one quiet row, sticky under the header. */}
-      {!stage && <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 px-[var(--frame-x)] py-3 backdrop-blur-xl">
-        <div className="flex flex-wrap items-center gap-2">
-          <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
-          <button type="button" className={button("secondary", "md")} aria-pressed={mode === "light"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
-            <Icon name={mode === "dark" ? "sun" : "moon"} size={15} />
-            {mode === "dark" ? "Light" : "Dark"}
-          </button>
-          <div className="mx-1 hidden h-5 w-px bg-line sm:block" />
-          <button type="button" className={button("secondary", "md")} onClick={doOpenAll}>
-            <Icon name="expand" size={15} />
-            Open all
-          </button>
-          <button type="button" className={button("ghost", "md")} onClick={doCloseAll}>
-            <Icon name="collapse" size={15} />
-            Close all
-          </button>
-          <div className="ml-auto flex items-center gap-2">
-            <ThemePopover value={theme} onChange={setTheme} />
-            <button type="button" className={button("ghost", "md")} aria-pressed={only} onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
-              <Icon name="star" size={15} filled={only} className={only ? "text-star" : ""} />
-              Shortlist only
-              <span className="font-mono text-xs text-fg-subtle tabular-nums">{picks.size}</span>
-            </button>
-            <button type="button" className={button("primary", "md")} onClick={copyLink}>
-              <Icon name="link" size={15} />
-              Copy link
-            </button>
+      {/* Controls: one row (scrolls sideways on phones), sticky under the header. */}
+      {!stage && (
+        <div className="sticky top-[var(--header-h)] z-30 -mx-[var(--frame-x)] mb-6 border-b border-line bg-bg/80 py-3 backdrop-blur-xl">
+          <div className="flex items-center gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] max-lg:[mask-image:linear-gradient(to_right,#000_85%,transparent)]">
+            <SegmentedControl label="Viewport" value={view} onChange={setView} options={[{ value: "desktop", label: "Desktop", icon: "desktop" }, { value: "phone", label: "Phone", icon: "phone" }]} />
+            {openToggle}
+            <div className="mx-1 h-5 w-px shrink-0 bg-line" />
+            <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Filter by source">
+              {FILTERS.filter((f) => f.value === "all" || counts[f.value]).map((f) => (
+                <button key={f.value} type="button" aria-pressed={filter === f.value} className={chip(filter === f.value)} onClick={() => setFilter(f.value)}>
+                  {f.label}
+                  <span className={chipCount(filter === f.value)}>{counts[f.value]}</span>
+                </button>
+              ))}
+            </div>
+            <div className="ml-auto flex shrink-0 items-center gap-1 pl-2">
+              {theme && <span className="mr-1 inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[13px] font-medium whitespace-nowrap text-accent">Previewing in your theme</span>}
+              <button type="button" className={iconButton("ghost", "md")} aria-pressed={mode === "light"} aria-label={mode === "dark" ? "Previews in light mode" : "Previews in dark mode"} data-tip={mode === "dark" ? "Light previews" : "Dark previews"} onClick={() => setMode(mode === "dark" ? "light" : "dark")}>
+                <Icon name={mode === "dark" ? "sun" : "moon"} size={16} />
+              </button>
+              <ThemePopover value={theme} onChange={setTheme} />
+              <button type="button" className={iconButton(only ? "secondary" : "ghost", "md", "w-auto gap-1 px-2")} aria-pressed={only} aria-label="Shortlist only" data-tip="Shortlist only" onClick={() => setOnly(!only)} disabled={!picks.size && !only}>
+                <Icon name="star" size={16} filled={only || picks.size > 0} className={picks.size ? "text-star" : ""} />
+                <span className="font-mono text-xs tabular-nums">{picks.size}</span>
+              </button>
+              <button type="button" className={button("secondary", "md", "ml-1")} onClick={copyLink} data-tip="Link keeps view, mode and picks">
+                <Icon name="link" size={15} />
+                Copy link
+              </button>
+            </div>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by source">
-          {FILTERS.filter((f) => f.value === "all" || counts[f.value]).map((f) => (
-            <button key={f.value} type="button" aria-pressed={filter === f.value} className={chip(filter === f.value)} onClick={() => setFilter(f.value)}>
-              {f.label}
-              <span className={chipCount(filter === f.value)}>{counts[f.value]}</span>
-            </button>
-          ))}
-          {theme && <span className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-accent-soft px-3 text-[13px] font-medium text-accent"><Icon name="sparkle" size={14} />Previewing in your theme</span>}
-          <span className={cx("font-mono text-[11px] text-fg-subtle tabular-nums", !theme && "ml-auto")} aria-live="polite">{live}/4 live</span>
-        </div>
-      </div>}
+      )}
 
       <div
         ref={gridRef}
         role="list"
         aria-label={`${typeLabel} previews`}
         // Desktop previews need room (768px logical); phone previews (390px) pack denser.
-        className={cx("grid grid-cols-1", stage ? "gap-3" : "gap-5", view === "desktop" ? "lg:grid-cols-2" : stage ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
+        className={cx("grid grid-cols-1", stage ? "gap-3" : "gap-5", view === "desktop" ? (stage ? "lg:grid-cols-2" : "lg:grid-cols-2 xl:grid-cols-3") : stage ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4")}
         onKeyDown={(e) => gridKeys(e, gridRef.current)}
       >
         {visible.map((e, i) => (
@@ -212,7 +220,8 @@ export default function CompareGrid({ entries, typeLabel, previewOrigin, variant
             index={i}
             view={view}
             mode={mode}
-            content={content}
+            content={rowHeight(i)}
+            own={ownHeight(e)}
             picked={picks.has(e.id)}
             previewOrigin={previewOrigin}
             themeParam={e.adapter === "registry" ? themeParam : null}
@@ -262,9 +271,11 @@ interface TileProps {
   onOpen: (type: "cmp:open" | "cmp:close") => void;
   typeLabel: string;
   compact?: boolean;
+  /** This tile's own content height (logical px), used to centre it inside the row's stage. */
+  own: number;
 }
 
-function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
+function Tile({ entry: e, view, mode, content, own, picked, previewOrigin, themeParam, themeOn, openSignal, typeLabel, compact = false }: TileProps) {
   const ref = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -339,7 +350,10 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
   // Phone thumbnails are captured at 390px; desktop at 1024px and centred, so crop to 768 logical.
   const thumb = `${previewOrigin}/${view === "phone" ? e.thumbs.phone : e.thumbs[mode]}`;
   // Sized in CSS (container query units) so server HTML has the right geometry before hydration.
-  const stageHeightCss = `min(${content}px, ${((content / logical) * 100).toFixed(3)}cqw)`;
+  const scaled = (px: number) => `min(${px}px, ${((px / logical) * 100).toFixed(3)}cqw)`;
+  const stageHeightCss = scaled(content);
+  // Centre the component vertically in the shared row height (both thumbnail and live frame).
+  const topCss = `max(0px, calc((${scaled(content)} - ${scaled(own)}) / 2 - ${scaled(16)}))`;
   const thumbWidthCss = view === "phone" ? `min(${logical}px, 100%)` : `min(${THUMB_CAPTURE_WIDTH}px, ${((THUMB_CAPTURE_WIDTH / logical) * 100).toFixed(3)}%)`;
   const parts = factsLine(e);
   const [copying, setCopying] = useState(false);
@@ -373,16 +387,18 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
           setTimeout(() => frameRef.current?.focus(), 50);
         }
       }}
-      className="group/tile flex flex-col overflow-hidden rounded-[var(--radius-card)] [container-type:inline-size] bg-surface shadow-[var(--shadow-tile)] outline-none transition-shadow focus-visible:shadow-[var(--shadow-tile),0_0_0_2px_var(--accent)]"
+      className={cx(
+        "group/tile flex flex-col overflow-hidden [container-type:inline-size] outline-none transition-shadow",
+        // On the landing stage, tiles sit directly on the stage surface: no card inside the card.
+        compact ? "rounded-[var(--radius-tile)] focus-visible:shadow-[0_0_0_2px_var(--accent)]" : "rounded-[var(--radius-card)] bg-surface shadow-[var(--shadow-tile)] focus-visible:shadow-[var(--shadow-tile),0_0_0_2px_var(--accent)]",
+      )}
     >
-      <header className="flex items-start gap-3 px-4 pt-4 pb-3">
+      <header className={cx("flex items-center gap-3", compact ? "px-1 pb-2" : "px-4 pt-3.5 pb-3")}>
         <div className="min-w-0 flex-1">
           <a href={e.libraryUrl} className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-fg hover:underline">{e.library}</a>
-          <p className="mt-0.5 truncate text-xs text-fg-subtle">
-            <a href={e.componentUrl} className="hover:text-fg-muted">{e.title}</a>
-            <span aria-hidden="true"> · </span>
-            {e.adapterLabel}
-          </p>
+          {!compact && (
+            <a href={e.componentUrl} className="mt-0.5 block truncate text-xs text-fg-subtle hover:text-fg-muted">{e.title}</a>
+          )}
         </div>
         <button
           type="button"
@@ -400,7 +416,7 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
 
       <div
         ref={stageRef}
-        className="relative mx-2 overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none"
+        className={cx("relative overflow-hidden rounded-[var(--radius-tile)] bg-stage transition-[height] duration-300 ease-out motion-reduce:transition-none", !compact && "mx-2")}
         style={{ height: stageHeightCss }}
       >
         {/* The thumbnail stays underneath, so swapping to live never flashes. */}
@@ -410,8 +426,8 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
           loading="lazy"
           decoding="async"
           draggable={false}
-          className={cx("pointer-events-none absolute top-0 left-1/2 max-w-none -translate-x-1/2 select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
-          style={{ width: thumbWidthCss }}
+          className={cx("pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2 select-none transition-opacity duration-300", ready ? "opacity-0" : "opacity-100")}
+          style={{ width: thumbWidthCss, top: topCss }}
         />
         {live && (
           <iframe
@@ -420,26 +436,24 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
             title={`${e.library} ${typeLabel.toLowerCase()}, live preview`}
             sandbox="allow-scripts"
             loading="eager"
-            className={cx("absolute top-0 origin-top-left border-0 transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}
-            style={{ width: logical, height: FRAME_HEIGHT, transform: `scale(${scale})`, left: width ? Math.max(0, (width - logical * scale) / 2) : 0 }}
+            className={cx("absolute origin-top-left border-0 transition-opacity duration-300", ready ? "opacity-100" : "opacity-0")}
+            style={{ top: topCss, width: logical, height: FRAME_HEIGHT, transform: `scale(${scale})`, left: width ? Math.max(0, (width - logical * scale) / 2) : 0 }}
           />
         )}
-        <span className="pointer-events-none absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted backdrop-blur-md">
-          <span className={cx("size-1.5 rounded-full", live && ready ? "bg-ok" : "bg-fg-subtle/60")} aria-hidden="true" />
-          {logical}px{scale < 1 ? ` · ${Math.round(scale * 100)}%` : ""}
-        </span>
+        {!compact && (
+          <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-bg/70 px-2 py-0.5 font-mono text-[10.5px] text-fg-muted opacity-0 backdrop-blur-md transition-opacity group-hover/tile:opacity-100">
+            {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
+          </span>
+        )}
         {themeOn && e.adapter !== "registry" && (
           <span className="absolute top-2 left-2 rounded-full bg-bg/80 px-2 py-0.5 text-[11px] text-fg-muted backdrop-blur-md">Theme preview not available</span>
         )}
       </div>
 
       {!compact && <div className="flex flex-1 flex-col gap-3 px-4 pt-3 pb-4">
-        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-fg-muted">
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-fg-muted">
           {parts.map((p, i) => (
-            <span key={p} className="flex items-center gap-1.5">
-              {i > 0 && <span className="text-fg-subtle" aria-hidden="true">·</span>}
-              {p}
-            </span>
+            <span key={p} className={i === 0 ? "font-medium text-fg" : ""}>{p}</span>
           ))}
         </p>
         <details className="group text-[13px]">
@@ -455,26 +469,37 @@ function Tile({ entry: e, view, mode, content, picked, previewOrigin, themeParam
             <dt className="text-fg-subtle">Size</dt>
             <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
             <dt className="text-fg-subtle">Licence</dt>
-            <dd>{e.licence}{e.author ? ` · ${e.author}` : ""}</dd>
+            <dd>{e.licence}</dd>
+            {e.author && (
+              <>
+                <dt className="text-fg-subtle">Author</dt>
+                <dd>{e.author}</dd>
+              </>
+            )}
+            {e.homepage && (
+              <>
+                <dt className="text-fg-subtle">Source</dt>
+                <dd>
+                  <a href={e.homepage} className="inline-flex items-center gap-1 underline decoration-[var(--line-strong)] underline-offset-4 hover:text-fg">
+                    {new URL(e.homepage).hostname.replace(/^www\./, "")}
+                    <Icon name="arrowUpRight" size={12} />
+                  </a>
+                </dd>
+              </>
+            )}
           </dl>
         </details>
         <div className="mt-auto flex items-center gap-1.5">
           <code className="min-w-0 flex-1 truncate rounded-[10px] bg-stage px-3 py-2 font-mono text-[12px] text-fg-muted shadow-[inset_0_0_0_1px_var(--line)]" title={e.install}>
             {e.install}
           </code>
-          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy install command" title="Copy install" data-copy={e.install} data-copy-toast="Install command copied">
+          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy install command" data-tip="Copy install" data-copy={e.install} data-copy-toast="Install command copied">
             <Icon name="terminal" size={15} />
           </button>
-          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy code with credit" title="Copy code" onClick={copyCode} disabled={copying}>
+          <button type="button" className={iconButton("secondary", "md")} aria-label="Copy code with credit" data-tip="Copy code" onClick={copyCode} disabled={copying}>
             <Icon name="code" size={15} />
           </button>
         </div>
-        {e.homepage && (
-          <a href={e.homepage} className="flex w-fit items-center gap-1 text-xs text-fg-subtle hover:text-fg-muted">
-            {new URL(e.homepage).hostname.replace(/^www\./, "")}
-            <Icon name="arrowUpRight" size={12} />
-          </a>
-        )}
       </div>}
       {compact && <div className="h-2" />}
     </article>

@@ -3,7 +3,6 @@
 // every library is server-rendered so crawlers see the full list, and a small script filters in place.
 import Base from "@/layouts/Base.astro";
 import Icon from "@/components/ui/Icon.astro";
-import LibraryAvatar from "@/components/LibraryAvatar.astro";
 import { ADAPTER_LABEL, compact, domainOf, libraries, licenceLabel, previewUrl, previewsFor } from "@/lib/catalog";
 import { absolute, breadcrumbs } from "@/lib/seo";
 import { input, segment, segmented } from "@/lib/styles";
@@ -32,7 +31,9 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
 ---
 <Base title="UI component libraries" description={`${libs.length} UI component libraries, with licence, source and live previews for ${libs.filter((x) => x.previews.length).length} of them.`} jsonLd={[breadcrumbs([["Home", "/"], ["Libraries", "/libraries"]]), { "@context": "https://schema.org", "@type": "ItemList", name: "UI component libraries", numberOfItems: libs.length, itemListElement: featuredOrder.map(({ l }, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absolute(`/libraries/${l.slug}`) })) }]}>
   <div class="frame grid gap-8 pt-10 lg:grid-cols-[15rem_1fr]">
-    <aside class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
+    <details id="lib-filters" class="group lg:contents" open>
+    <summary class="flex h-10 cursor-pointer list-none items-center justify-between rounded-[11px] bg-surface px-3.5 text-sm font-medium shadow-[inset_0_0_0_1px_var(--line)] lg:hidden [&::-webkit-details-marker]:hidden">Search and filters<Icon name="chevronDown" size={16} class="text-fg-subtle transition-transform group-open:rotate-180" /></summary>
+    <aside class="mt-3 lg:mt-0 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--header-h)-3rem)] lg:overflow-y-auto lg:pr-1" aria-label="Filters">
       <label class="relative block">
         <span class="sr-only">Search libraries</span>
         <Icon name="search" size={15} class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-fg-subtle" />
@@ -59,12 +60,13 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
         </fieldset>
       ))}
     </aside>
+    </details>
 
     <section aria-labelledby="libs-title">
       <div class="mb-6 flex items-end justify-between gap-4">
         <div>
           <h1 id="libs-title" class="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Libraries</h1>
-          <p class="mt-2 text-sm text-fg-muted"><span id="lib-count">{libs.length}</span> of {libs.length} · {totalPreviews} live previews</p>
+          <p class="mt-2 flex gap-x-4 text-sm text-fg-muted"><span><span id="lib-count">{libs.length}</span> libraries</span><span>{totalPreviews} live previews</span></p>
         </div>
         <button type="button" id="lib-reset" hidden class="text-[13px] text-fg-subtle underline-offset-4 hover:text-fg hover:underline">Clear filters</button>
       </div>
@@ -87,23 +89,18 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
           >
             <a href={`/libraries/${l.slug}`} class="group flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-4 shadow-[var(--shadow-tile)] transition-colors hover:bg-surface-2 [[data-layout=list]_&]:flex-row [[data-layout=list]_&]:items-center [[data-layout=list]_&]:gap-4 [[data-layout=list]_&]:py-3">
               <div class="flex min-w-0 items-center gap-3 [[data-layout=list]_&]:w-72 [[data-layout=list]_&]:shrink-0">
-                <LibraryAvatar name={l.name} slug={l.slug} />
                 <div class="min-w-0">
                   <h2 class="truncate text-[15px] font-semibold tracking-[-0.01em]">{l.name}</h2>
                   <p class="truncate text-xs text-fg-subtle">{l.namespace ?? domainOf(l.homepage)}</p>
                 </div>
               </div>
-              {l.description && <p class="mt-3 line-clamp-2 min-h-[2.6em] text-[13px] leading-[1.3rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
+              {l.description && <p class="mt-2 line-clamp-1 text-[13px] leading-[1.3rem] text-fg-muted [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:line-clamp-1 [[data-layout=list]_&]:min-h-0 [[data-layout=list]_&]:flex-1">{l.description}</p>}
               {previews.length > 0 && (
-                <div class="mt-3 grid grid-cols-3 gap-1.5 [[data-layout=list]_&]:hidden">
-                  {previews.slice(0, 3).map((p) => (
-                    <div class="relative aspect-[4/3] overflow-hidden rounded-[10px] bg-stage">
-                      <img src={previewUrl(p.cards.dark)} data-dark={previewUrl(p.cards.dark)} data-light={previewUrl(p.cards.light)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" class="size-full object-cover" />
-                    </div>
-                  ))}
+                <div class="relative mt-3 aspect-[16/10] overflow-hidden rounded-[var(--radius-tile)] bg-stage [[data-layout=list]_&]:hidden">
+                  <img src={previewUrl(previews[0].cards.dark)} data-dark={previewUrl(previews[0].cards.dark)} data-light={previewUrl(previews[0].cards.light)} alt="" loading={i < 9 ? "eager" : "lazy"} decoding="async" width="640" height="400" class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                 </div>
               )}
-              <p class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-3 text-xs text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:pt-0">
+              <p class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[13px] text-fg-subtle [[data-layout=list]_&]:mt-0 [[data-layout=list]_&]:pt-0">
                 {l.itemCount ? <span>{compact(l.itemCount)} items</span> : <span>{ADAPTER_LABEL[l.adapter]}</span>}
                 {previews.length > 0 && <span class="text-fg-muted">{previews.length} live</span>}
                 <span>{licenceLabel(l)}</span>
@@ -190,6 +187,8 @@ const totalPreviews = libs.reduce((n, x) => n + x.previews.length, 0);
     boxes.forEach((b) => (b.checked = false));
     apply();
   });
-  // ?type= from search results: preselect libraries that have that component type.
+  // Phones: results first, filters behind the disclosure (open by default for no-JS and desktop).
+  const filtersEl = document.getElementById("lib-filters") as HTMLDetailsElement | null;
+  if (filtersEl && matchMedia("(max-width: 63.99rem)").matches && !location.search) filtersEl.open = false;
   apply();
 </script>
