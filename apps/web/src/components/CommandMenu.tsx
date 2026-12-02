@@ -1,61 +1,145 @@
 // ⌘K: keyboard-first search over the catalog (GET /api/search), recent terms remembered locally.
+// Empty query: recent searches, popular comparisons and quick navigation. Typing filters the local
+// entries instantly while the catalog search runs behind a 150ms debounce (a newer keystroke
+// aborts the request in flight); previous results stay on screen until fresh ones land, so the
+// list never flickers.
 import { cn, Icon, type IconName, kbd } from "@cc/ui";
 import { useRouter } from "@tanstack/react-router";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SearchHit, SearchKind } from "../lib/catalog.server.ts";
 import { recents } from "../lib/store.ts";
 
-type HitKind = SearchKind | "page" | "recent";
+type GroupKey = "recent" | "popular" | SearchKind | "nav";
+type Badge = "Compare" | "Library" | "Component" | "MCP" | "Page";
+
 interface Hit {
   id: string;
-  kind: HitKind;
+  group: GroupKey;
   title: string;
   sub?: string;
   url?: string;
+  icon: IconName;
+  badge?: Badge;
+  /** Extra words the local filter matches on. */
+  keywords?: string;
   /** Recent searches fill the input instead of navigating. */
   term?: string;
 }
 
-const KIND_LABEL: Record<HitKind, string> = {
-  compare: "Compare",
-  library: "Libraries",
-  component: "Components",
-  page: "Go to",
-  recent: "Recent searches",
+const GROUP_LABEL: Record<GroupKey, (searching: boolean) => string> = {
+  recent: () => "Recent searches",
+  popular: () => "Popular comparisons",
+  compare: () => "Comparisons",
+  library: () => "Libraries",
+  component: () => "Components",
+  nav: (searching) => (searching ? "Pages" : "Quick navigation"),
 };
-const KIND_ICON: Record<HitKind, IconName> = {
-  compare: "layers",
-  library: "book",
-  component: "grid",
-  page: "arrowRight",
-  recent: "search",
+const EMPTY_ORDER: GroupKey[] = ["recent", "popular", "nav"];
+const SEARCH_ORDER: GroupKey[] = ["compare", "library", "component", "nav"];
+
+const KIND_META: Record<SearchKind, { icon: IconName; badge: Badge }> = {
+  compare: { icon: "layers", badge: "Compare" },
+  library: { icon: "book", badge: "Library" },
+  component: { icon: "grid", badge: "Component" },
 };
-const ORDER: HitKind[] = ["recent", "compare", "library", "component", "page"];
+
+const BADGE_CLASS: Record<Badge, string> = {
+  Compare: "bg-accent-soft text-accent-ink",
+  Library: "bg-surface-2 text-fg-muted",
+  Component: "bg-surface-2 text-fg-muted",
+  MCP: "bg-accent text-accent-fg",
+  Page: "bg-surface-2 text-fg-subtle",
+};
+
+const POPULAR: Hit[] = (
+  [
+    ["dialog", "Dialog", "modal popup overlay"],
+    ["date-picker", "Date picker", "calendar datepicker"],
+    ["button", "Button", "cta"],
+    ["tabs", "Tabs", "tab panel"],
+    ["select", "Select", "dropdown combobox listbox"],
+  ] as const
+).map(([type, title, keywords]) => ({
+  id: `compare:${type}`,
+  group: "popular",
+  title,
+  sub: "Every library, side by side",
+  url: `/compare/${type}`,
+  icon: "layers",
+  badge: "Compare",
+  keywords,
+}));
 
 const QUICK_NAV: Hit[] = [
   {
-    id: "page:compare",
-    kind: "page",
+    id: "nav:compare",
+    group: "nav",
     title: "Compare components",
     sub: "All comparisons",
     url: "/compare",
+    icon: "layers",
+    badge: "Compare",
+    keywords: "side by side",
   },
-  { id: "page:libraries", kind: "page", title: "Libraries", sub: "Directory", url: "/libraries" },
   {
-    id: "page:shortlist",
-    kind: "page",
+    id: "nav:components",
+    group: "nav",
+    title: "Browse components",
+    sub: "Every component type",
+    url: "/components",
+    icon: "grid",
+    badge: "Component",
+    keywords: "types catalog",
+  },
+  {
+    id: "nav:libraries",
+    group: "nav",
+    title: "Browse libraries",
+    sub: "The full directory",
+    url: "/libraries",
+    icon: "book",
+    badge: "Library",
+    keywords: "directory design systems",
+  },
+  {
+    id: "nav:mcp",
+    group: "nav",
+    title: "Connect MCP (OAuth 2.1)",
+    sub: "Use Kesai from Claude, Cursor and other agents",
+    url: "/#mcp",
+    icon: "terminal",
+    badge: "MCP",
+    keywords: "ai agent claude cursor oauth model context protocol",
+  },
+  {
+    id: "nav:shortlist",
+    group: "nav",
     title: "Your shortlist",
     sub: "Starred components",
     url: "/shortlist",
+    icon: "star",
+    badge: "Page",
+    keywords: "starred saved favourites favorites",
   },
   {
-    id: "page:submit",
-    kind: "page",
+    id: "nav:submit",
+    group: "nav",
     title: "Submit a library",
     sub: "Submit, claim or opt out",
     url: "/submit",
+    icon: "arrowUpRight",
+    badge: "Page",
+    keywords: "add claim opt out correct",
   },
 ];
+
+function matches(hit: Hit, q: string): boolean {
+  return `${hit.title} ${hit.sub ?? ""} ${hit.keywords ?? ""}`.toLowerCase().includes(q);
+}
+
+function toHit(r: SearchHit): Hit {
+  return { ...r, group: r.kind, ...KIND_META[r.kind] };
+}
 
 /** Open the menu from anywhere (e.g. the header search button). */
 export function openCommandMenu(): void {
@@ -74,7 +158,8 @@ export function CommandMenu() {
   const [results, setResults] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [active, setActive] = useState(0);
+  /** Highlighted row id; null means "the first row", so fresh results keep the top highlighted. */
+  const [activeId, setActiveId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -88,7 +173,7 @@ export function CommandMenu() {
     setOpen(false);
     setQuery("");
     setResults([]);
-    setActive(0);
+    setActiveId(null);
     returnFocus.current?.focus?.();
   }, []);
 
@@ -123,7 +208,8 @@ export function CommandMenu() {
     };
   }, [open]);
 
-  // Debounced fetch; a newer keystroke aborts the request in flight.
+  // Debounced fetch; a newer keystroke aborts the request in flight. Results from the previous
+  // query stay visible until the new ones arrive.
   useEffect(() => {
     const q = query.trim();
     if (!open || !q) {
@@ -142,10 +228,11 @@ export function CommandMenu() {
         });
         if (!res.ok) throw new Error(String(res.status));
         const data = (await res.json()) as { results?: SearchHit[] };
+        if (controller.signal.aborted) return;
         setResults(Array.isArray(data.results) ? data.results : []);
         setFailed(false);
       } catch (error) {
-        if ((error as Error).name === "AbortError") return;
+        if ((error as Error).name === "AbortError" || controller.signal.aborted) return;
         setResults([]);
         setFailed(true);
       } finally {
@@ -158,30 +245,46 @@ export function CommandMenu() {
     };
   }, [query, open]);
 
+  const q = query.trim().toLowerCase();
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
     let hits: Hit[];
+    let order: GroupKey[];
     if (!q) {
+      order = EMPTY_ORDER;
       hits = [
-        ...recentTerms.map((term) => ({
-          id: `recent:${term}`,
-          kind: "recent" as const,
-          title: term,
-          term,
-        })),
+        ...recentTerms.map(
+          (term): Hit => ({
+            id: `recent:${term}`,
+            group: "recent",
+            title: term,
+            term,
+            icon: "reload",
+          }),
+        ),
+        ...POPULAR,
         ...QUICK_NAV,
       ];
     } else {
-      const pages = QUICK_NAV.filter((p) => p.title.toLowerCase().includes(q));
-      hits = [...results, ...pages];
+      order = SEARCH_ORDER;
+      const remote = results.map(toHit);
+      const seen = new Set(remote.map((h) => h.url));
+      // Popular comparisons match instantly, before the catalog answers; dedupe once it does.
+      const localCompare = POPULAR.filter((h) => matches(h, q) && !seen.has(h.url)).map(
+        (h): Hit => ({ ...h, group: "compare" }),
+      );
+      const pages = QUICK_NAV.filter((h) => matches(h, q));
+      hits = [...remote, ...localCompare, ...pages];
     }
-    return ORDER.map((kind) => ({ kind, hits: hits.filter((h) => h.kind === kind) })).filter(
-      (g) => g.hits.length,
-    );
-  }, [query, results, recentTerms]);
+    return order
+      .map((group) => ({ group, hits: hits.filter((h) => h.group === group) }))
+      .filter((g) => g.hits.length);
+  }, [q, results, recentTerms]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
-  useEffect(() => setActive(0), [query]);
+  const active = Math.max(activeId ? flat.findIndex((h) => h.id === activeId) : -1, 0);
+
+  // A new query always starts from the top row.
+  useEffect(() => setActiveId(null), [q]);
   useEffect(() => {
     listRef.current
       ?.querySelector(`[data-index="${active}"]`)
@@ -198,16 +301,32 @@ export function CommandMenu() {
     if (query.trim()) recents.push(query);
     setOpen(false);
     setQuery("");
-    router.navigate({ href: hit.url });
+    setResults([]);
+    setActiveId(null);
+    const url = hit.url;
+    void router.navigate({ href: url }).then(() => {
+      // Same-page hash links (e.g. `/#mcp` from `/`) don't change the path; scroll explicitly.
+      const hash = url.split("#")[1];
+      if (hash) document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+    });
+  };
+
+  const move = (to: number) => {
+    if (!flat.length) return;
+    const i = (to + flat.length) % flat.length;
+    setActiveId(flat[i]?.id ?? null);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, flat.length - 1));
+      move(active + 1);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((a) => Math.max(a - 1, 0));
+      move(active - 1);
+    } else if ((e.key === "Home" || e.key === "End") && e.ctrlKey) {
+      e.preventDefault();
+      move(e.key === "Home" ? 0 : flat.length - 1);
     } else if (e.key === "Enter") {
       const hit = flat[active];
       if (hit) {
@@ -221,10 +340,11 @@ export function CommandMenu() {
   };
 
   if (!open) return null;
-  const q = query.trim();
+  const searching = Boolean(q);
+  const pending = searching && loading;
   let n = -1;
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-[12vh]">
+    <div className="fixed inset-0 z-[90] flex items-start justify-center px-4 pt-[12vh] max-sm:pt-4">
       <button
         type="button"
         aria-label="Close search"
@@ -240,23 +360,45 @@ export function CommandMenu() {
       >
         <div className="p-2 pb-0">
           <div className="flex h-13 items-center gap-3 rounded-full bg-surface px-4.5">
-            <Icon name="search" size={18} className="text-fg-subtle" />
+            <Icon
+              name="search"
+              size={18}
+              className={cn(
+                "shrink-0 transition-colors",
+                pending ? "animate-pulse text-accent-ink" : "text-fg-subtle",
+              )}
+            />
             <input
               ref={inputRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Search components, libraries, compare pages"
-              className="h-full flex-1 bg-transparent text-ui text-fg outline-none placeholder:text-fg-subtle"
+              placeholder="Search components, libraries, comparisons…"
+              className="h-full min-w-0 flex-1 bg-transparent text-ui text-fg outline-none placeholder:text-fg-subtle"
               role="combobox"
               aria-expanded="true"
               aria-controls="cmdk-list"
               aria-activedescendant={flat[active] ? `cmdk-${active}` : undefined}
               aria-autocomplete="list"
+              aria-busy={pending}
               spellCheck={false}
               maxLength={64}
             />
-            <span className={kbd}>esc</span>
+            {query && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  setQuery("");
+                  inputRef.current?.focus();
+                }}
+                className="flex size-6 shrink-0 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg"
+              >
+                <Icon name="x" size={14} />
+              </button>
+            )}
+            <span className={cn(kbd, "shrink-0")}>esc</span>
           </div>
         </div>
         <div
@@ -266,23 +408,25 @@ export function CommandMenu() {
           aria-label="Results"
           className="max-h-[min(60vh,520px)] overflow-y-auto overscroll-contain p-2"
         >
-          {q && loading && !results.length && (
-            <p className="px-3 py-6 text-center text-sm text-fg-subtle">Searching…</p>
-          )}
-          {q && failed && (
-            <p className="px-3 py-6 text-center text-sm text-fg-subtle">
-              Search is unavailable right now.
+          {searching && failed && (
+            <p className="px-3 pt-4 pb-2 text-center text-sm text-fg-subtle">
+              Catalog search is unavailable right now.
             </p>
           )}
-          {q && !loading && !failed && !flat.length && (
-            <p className="px-3 py-6 text-center text-sm text-fg-subtle">No matches for “{q}”</p>
+          {searching && !flat.length && !failed && (
+            <p className="px-3 py-8 text-center text-sm text-fg-subtle">
+              {pending ? "Searching…" : `No matches for “${query.trim()}”`}
+            </p>
           )}
           {groups.map((g) => (
-            <div key={g.kind} role="presentation" className="mb-1">
-              <div className="meta-label px-3 pt-3 pb-1.5">{KIND_LABEL[g.kind]}</div>
+            <div key={g.group} role="presentation">
+              <div className="meta-label px-3 pt-3 pb-1.5" aria-hidden="true">
+                {GROUP_LABEL[g.group](searching)}
+              </div>
               {g.hits.map((h) => {
                 n += 1;
                 const i = n;
+                const selected = i === active;
                 return (
                   <div
                     key={h.id}
@@ -290,20 +434,29 @@ export function CommandMenu() {
                     data-index={i}
                     role="option"
                     tabIndex={-1}
-                    aria-selected={i === active}
-                    onMouseMove={() => setActive(i)}
+                    aria-selected={selected}
+                    onMouseMove={() => {
+                      if (!selected) setActiveId(h.id);
+                    }}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => go(h)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") go(h);
                     }}
                     className={cn(
-                      "flex h-14 cursor-pointer items-center gap-3 rounded-tile px-3 transition-colors",
-                      i === active && "bg-surface",
+                      "flex cursor-pointer items-center gap-3 rounded-tile px-3",
+                      h.sub ? "h-14" : "h-11",
+                      selected && "bg-surface",
                     )}
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-item bg-surface text-fg-muted">
-                      <Icon name={KIND_ICON[h.kind]} size={15} />
+                    <span
+                      className={cn(
+                        "flex shrink-0 items-center justify-center rounded-item text-fg-muted",
+                        h.sub ? "size-9" : "size-7",
+                        selected ? "bg-surface-2 text-fg" : "bg-surface",
+                      )}
+                    >
+                      <Icon name={h.icon} size={15} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-fg">{h.title}</span>
@@ -311,7 +464,22 @@ export function CommandMenu() {
                         <span className="block truncate text-xs text-fg-subtle">{h.sub}</span>
                       )}
                     </span>
-                    {i === active && <span className={kbd}>↵</span>}
+                    {h.badge && h.badge !== "Page" && (
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium tracking-wide",
+                          BADGE_CLASS[h.badge],
+                        )}
+                      >
+                        {h.badge}
+                      </span>
+                    )}
+                    <span
+                      className={cn(kbd, "shrink-0", !selected && "invisible")}
+                      aria-hidden="true"
+                    >
+                      ↵
+                    </span>
                   </div>
                 );
               })}
@@ -319,15 +487,18 @@ export function CommandMenu() {
           ))}
         </div>
         <div
-          className="flex items-center gap-5 px-5 pt-1 pb-3.5 text-xs text-fg-subtle max-sm:hidden"
+          className="flex items-center gap-5 border-t border-line/60 px-5 py-3 text-xs text-fg-subtle max-sm:hidden"
           aria-hidden="true"
         >
           <span className="flex items-center gap-1.5">
             <span className={kbd}>↑</span>
-            <span className={kbd}>↓</span>Move
+            <span className={kbd}>↓</span>Navigate
           </span>
           <span className="flex items-center gap-1.5">
             <span className={kbd}>↵</span>Open
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className={kbd}>esc</span>Close
           </span>
           <span className="ml-auto flex items-center gap-1.5">
             <span className={kbd}>⌘</span>
@@ -336,24 +507,5 @@ export function CommandMenu() {
         </div>
       </div>
     </div>
-  );
-}
-
-/** Header trigger: looks like a search field, opens the menu. */
-export function SearchTrigger({ className }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={openCommandMenu}
-      className={cn(
-        "inline-flex h-10 items-center gap-2.5 rounded-full bg-surface-2 pr-2 pl-4 text-sm text-fg-subtle transition-colors hover:bg-surface-3 hover:text-fg-muted",
-        className,
-      )}
-      aria-label="Search (⌘K)"
-    >
-      <Icon name="search" size={15} />
-      <span className="max-md:sr-only">Search</span>
-      <span className={cn(kbd, "ml-3 max-md:hidden")}>⌘K</span>
-    </button>
   );
 }
