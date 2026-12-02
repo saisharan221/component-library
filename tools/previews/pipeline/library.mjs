@@ -308,7 +308,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-const only = process.env.ONLY;
+const only = process.env.PREVIEW_ONLY_ENTRY;
 const pages = fs.readdirSync(path.resolve(__dirname, "p")).filter((f) => f.endsWith(".html") && (!only || f === only + ".html"));
 
 export default defineConfig({
@@ -342,14 +342,14 @@ export default defineConfig({
     this.writeEntries(entries);
     const out = path.join(this.dir, "out");
     let res = await this.run(path.join(this.dir, "node_modules/.bin/vite"), ["build"], {
-      env: { OUT_DIR: out },
+      env: { OUT_DIR: out, PREVIEW_ONLY_ENTRY: "" },
       timeout: 300_000,
     });
     const broken = new Map();
     if (!res.ok) {
       for (const e of entries) {
         const single = await this.run(path.join(this.dir, "node_modules/.bin/vite"), ["build"], {
-          env: { OUT_DIR: path.join(this.dir, "out-single"), ONLY: safeName(e.name) },
+          env: { OUT_DIR: path.join(this.dir, "out-single"), PREVIEW_ONLY_ENTRY: safeName(e.name) },
           timeout: 120_000,
         });
         if (!single.ok) broken.set(e.name, firstError(single.out));
@@ -359,7 +359,7 @@ export default defineConfig({
       if (!good.length) return { ok: false, broken, error: firstError(res.out) };
       this.writeEntries(good);
       res = await this.run(path.join(this.dir, "node_modules/.bin/vite"), ["build"], {
-        env: { OUT_DIR: out },
+        env: { OUT_DIR: out, PREVIEW_ONLY_ENTRY: "" },
         timeout: 300_000,
       });
       if (!res.ok) return { ok: false, broken, error: firstError(res.out) };
