@@ -426,13 +426,17 @@ describe("tools", () => {
       title: "Dialog",
       library: "shadcn/ui",
       librarySlug: "shadcn",
+      stars: 90000,
       componentType: "dialog",
+      isDemo: false,
       adapter: "registry",
       licence: "MIT",
       licenceClass: "osi",
       sizeKB: 4.2,
+      sizeTotalKB: null,
       primitives: ["Radix UI"],
       engines: [],
+      packages: ["radix-ui"],
       filesAdded: 1,
       installCmd: "npx shadcn@latest add dialog",
       previewUrl: "https://previews.test/shadcn/dialog/index.html",
@@ -566,7 +570,8 @@ describe("tools", () => {
       libraryUrl: "https://kesai.test/libraries/shadcn",
       facts: { primitives: ["Radix UI"] },
     });
-    expect(data.source.files).toHaveLength(2);
+    expect(data.source.filePaths).toEqual(["components/ui/dialog.tsx", "lib/utils.ts"]);
+    expect(data.source.files).toBeUndefined();
     expect(data.source.creditIncluded).toBe(true);
     expect(data.source.bundled).toContain("Dialog from shadcn/ui by shadcn/ui team");
     expect(data.source.bundled).toContain("Licence: MIT");
@@ -576,6 +581,14 @@ describe("tools", () => {
     expect(text).toContain("```tsx");
     expect(text).toContain("Found via Kesai");
     expect(source.calls).toEqual(["https://previews.test/shadcn/src/dialog.json"]);
+
+    const filesOnly = await call("get_component_source", { id: "shadcn/dialog", format: "files" });
+    expect(filesOnly.structuredContent.source.files).toHaveLength(2);
+    expect(filesOnly.structuredContent.source.bundled).toBeNull();
+
+    const both = await call("get_component_source", { id: "shadcn/dialog", format: "both" });
+    expect(both.structuredContent.source.files).toHaveLength(2);
+    expect(both.structuredContent.source.bundled).toContain("Found via Kesai");
   });
 
   test("get_component_source without credit and html credit style", async () => {
@@ -638,10 +651,18 @@ describe("tools", () => {
       stars: 90000,
       itemCount: 60,
       previewCount: 2,
+      hasMeasuredPreviews: true,
       featured: true,
       homepage: "https://shadcn.example",
       kesaiUrl: "https://kesai.test/libraries/shadcn",
     });
+    const measured = await call("list_libraries", { hasPreviews: true });
+    expect(
+      measured.structuredContent.libraries.every(
+        (l: { previewCount: number; hasMeasuredPreviews: boolean }) =>
+          l.previewCount > 0 && l.hasMeasuredPreviews,
+      ),
+    ).toBe(true);
     const featured = await call("list_libraries", { featuredOnly: true });
     expect(featured.structuredContent.libraries).toHaveLength(1);
     const vue = await call("list_libraries", { framework: "VUE" });

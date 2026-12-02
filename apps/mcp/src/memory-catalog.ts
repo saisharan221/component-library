@@ -67,9 +67,10 @@ export function createMemoryCatalog(data: MemoryCatalogData): CatalogProvider {
     async listLibraries(search) {
       return data.libraries
         .filter((l) => libraryMatches(l, search))
+        .map((l) => ({ ...l, previewCount: previewCount(l.slug) }))
+        .filter((l) => !search.hasPreviews || l.previewCount > 0)
         .sort((a, b) => Number(b.featured) - Number(a.featured) || a.name.localeCompare(b.name))
-        .slice(0, search.limit)
-        .map((l) => ({ ...l, previewCount: previewCount(l.slug) }));
+        .slice(0, search.limit);
     },
     async getLibrary(slug, { type, limit }) {
       const library = data.libraries.find((l) => l.slug === slug);
