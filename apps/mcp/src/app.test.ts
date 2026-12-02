@@ -74,6 +74,8 @@ describe("HTTP surface", () => {
       expect(res.headers.get("access-control-allow-origin")).toBe("*");
       const body = await res.json();
       expect(body.name).toBe("dev.kesai/mcp");
+      expect(body.description.length).toBeLessThanOrEqual(100);
+      expect(body.repository.subfolder).toBe("apps/mcp");
       expect(body.authentication).toEqual({ required: false });
       expect(body.remotes).toEqual([{ type: "streamable-http", url: "https://mcp.kesai.dev/mcp" }]);
       expect(body.tools).toEqual([...TOOL_NAMES]);
@@ -84,7 +86,16 @@ describe("HTTP surface", () => {
     const { app } = setup();
     const bare = await app.request("/health", {}, TEST_ENV);
     expect(bare.headers.get("cache-control")).toBe("no-store");
+    expect(bare.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(bare.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(bare.headers.get("x-frame-options")).toBe("DENY");
+    expect(bare.headers.get("strict-transport-security")).toBeNull();
     expect(await bare.json()).toEqual({ ok: true, service: "kesai-mcp", dbConfigured: false });
+
+    const prod = await app.request("https://mcp.kesai.dev/health", {}, TEST_ENV);
+    expect(prod.headers.get("strict-transport-security")).toBe(
+      "max-age=31536000; includeSubDomains",
+    );
 
     const withUrl = await app.request("/health", {}, { ...TEST_ENV, DATABASE_URL: "postgres://x" });
     expect((await withUrl.json()).dbConfigured).toBe(true);

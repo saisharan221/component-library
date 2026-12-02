@@ -1,0 +1,132 @@
+/**
+ * Edge response policy for kesai.dev: canonical host, security headers, and cache.
+ * Pure so the Worker middleware and the tests share one implementation.
+ */
+
+export const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=3600";
+export const NO_STORE = "no-store";
+
+export const HSTS = "max-age=31536000; includeSubDomains";
+export const PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+
+const APEX_HOST = "kesai.dev";
+const WWW_HOST = "www.kesai.dev";
+
+export interface SecurityHeaderInput {
+  /** Request URL, used to decide HSTS and CSP (production hosts only). */
+  requestUrl: string;
+  /** Preview iframe origin, included in `frame-src` and `img-src`. */
+  previewOrigin: string;
+  /** When Clerk is configured, allow its script, connect, and frame hosts. */
+  clerkEnabled: boolean;
+}
+
+/** 301 target for `https://www.kesai.dev/*`, or null when the host should stay. */
+export function canonicalRedirectUrl(requestUrl: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(requestUrl);
+  } catch {
+    return null;
+  }
+  if (url.hostname !== WWW_HOST) return null;
+  url.protocol = "https:";
+  url.hostname = APEX_HOST;
+  return url.toString();
+}
+
+function isKesaiHttps(requestUrl: string): boolean {
+  try {
+    const url = new URL(requestUrl);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === APEX_HOST || url.hostname.endsWith(`.${APEX_HOST}`))
+    );
+  } catch {
+    return false;
+  }
+}
+
+function originOf(value: string, fallback: string): string {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return fallback;
+    return url.origin;
+  } catch {
+    return fallback;
+  }
+}
+
+/** CSP for the marketing/app origin. Preview documents use a separate frame-ancestors policy. */
+export function contentSecurityPolicy(input: SecurityHeaderInput): string {
+  const preview = originOf(input.previewOrigin, "https://previews.kesai.dev");
+  const frameSrc = [preview];
+  const scriptSrc = ["'self'", "'unsafe-inline'"];
+  const connectSrc = ["'self'", preview, "https://mcp.kesai.dev"];
+  const imgSrc = ["'self'", "data:", "blob:", preview];
+  if (input.clerkEnabled) {
+    frameSrc.push("https://*.clerk.accounts.dev", "https://challenges.cloudflare.com");
+    scriptSrc.push("https://*.clerk.accounts.dev", "https://challenges.cloudflare.com");
+    connectSrc.push(
+      "https://*.clerk.accounts.dev",
+      "https://api.clerk.com",
+      "https://clerk-telemetry.com",
+    );
+    imgSrc.push("https://img.clerk.com");
+  }
+  return [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+    `script-src ${scriptSrc.join(" ")}`,
+    "style-src 'self' 'unsafe-inline'",
+    `img-src ${imgSrc.join(" ")}`,
+    "font-src 'self'",
+    `connect-src ${connectSrc.join(" ")}`,
+    `frame-src ${frameSrc.join(" ")}`,
+    "worker-src 'self' blob:",
+    "manifest-src 'self'",
+  ].join("; ");
+}
+
+/**
+ * Security headers for a kesai.dev response.
+ * HSTS and CSP are sent only on `https://*.kesai.dev` so local `vite dev` is not pinned to HTTPS
+ * or blocked by a policy that forbids the dev server's websocket.
+ */
+export function securityHeaders(input: SecurityHeaderInput): Record<string, string> {
+  const headers: Record<string, string> = {
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "DENY",
+    "permissions-policy": PERMISSIONS_POLICY,
+  };
+  if (isKesaiHttps(input.requestUrl)) {
+    headers["strict-transport-security"] = HSTS;
+    headers["content-security-policy"] = contentSecurityPolicy(input);
+  }
+  return headers;
+}
+
+/** Cache-Control for the public SSR surface, or null when the handler owns the header. */
+export function cacheControlForPath(pathname: string): string | null {
+  const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  if (path === "/api/health" || path === "/shortlist" || path === "/submit") return NO_STORE;
+  if (
+    path === "/" ||
+    path === "/compare" ||
+    path === "/components" ||
+    path === "/libraries" ||
+    path === "/sitemap.xml" ||
+    path === "/llms.txt" ||
+    path.startsWith("/compare/") ||
+    path.startsWith("/components/") ||
+    path.startsWith("/libraries/") ||
+    path.startsWith("/c/")
+  ) {
+    return PUBLIC_CACHE_CONTROL;
+  }
+  return null;
+}

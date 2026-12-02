@@ -35,5 +35,10 @@ export function isSvgWithText(buf: Uint8Array): boolean {
   return /<svg/i.test(head) && /<text/i.test(Buffer.from(buf).toString());
 }
 
-/** R2 object key (and stored `libraries.logo_url`, relative to PREVIEW_ORIGIN) for a slug. */
-export const logoKey = (slug: string) => `logos/${slug}.png`;
+/**
+ * R2 object key (and stored `libraries.logo_url`, relative to PREVIEW_ORIGIN).
+ * The `128/` segment is the pixel size and a cache-buster: older objects at `logos/<slug>.png`
+ * are 64px and cached for a day on the preview origin.
+ */
+export const LOGO_DIR = "logos/128";
+export const logoKey = (slug: string) => `${LOGO_DIR}/${slug}.png`;

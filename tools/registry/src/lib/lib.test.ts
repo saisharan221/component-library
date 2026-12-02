@@ -171,6 +171,6 @@ describe("icons", () => {
     const enc = (s: string) => new TextEncoder().encode(s);
     expect(isSvgWithText(enc("<svg><text>🙂</text></svg>"))).toBe(true);
     expect(isSvgWithText(enc("<svg><path d='M0'/></svg>"))).toBe(false);
-    expect(logoKey("magicui")).toBe("logos/magicui.png");
+    expect(logoKey("magicui")).toBe("logos/128/magicui.png");
   });
 });

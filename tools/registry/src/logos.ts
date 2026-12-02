@@ -1,7 +1,7 @@
 /**
  * Library marks: each library's own icon (apple-touch-icon, then rel=icon, then /favicon.ico),
- * taken from its homepage HTML, normalised to a 64px PNG with sharp, uploaded to Cloudflare R2 at
- * `logos/<slug>.png`, and recorded in `app.libraries.logo_url` (as that key, relative to
+ * taken from its homepage HTML, normalised to a 128px PNG with sharp, uploaded to Cloudflare R2 at
+ * `logos/128/<slug>.png`, and recorded in `app.libraries.logo_url` (as that key, relative to
  * PREVIEW_ORIGIN). Libraries without a usable icon (tiny/blank/unreadable) get none.
  *
  * Usage:
@@ -20,7 +20,7 @@ import { getServerEnv } from "@cc/config";
 import { inArray, libraries, sql, withDbClient } from "@cc/db";
 import sharp from "sharp";
 import { databaseUrl, makeLogger, parseArgs } from "./lib/cli.ts";
-import { iconCandidates, isSvgWithText, logoKey } from "./lib/icons.ts";
+import { iconCandidates, isSvgWithText, LOGO_DIR, logoKey } from "./lib/icons.ts";
 import { get, getBinary, limiter, TOOL_ROOT } from "./lib/net.ts";
 import { type CuratedFile, matchesOnly, slugify } from "./normalize.ts";
 
@@ -180,7 +180,7 @@ if (args.dryRun) {
       }),
     ),
   );
-  log(`uploaded ${uploaded.length} logos to r2://${env.R2_BUCKET_NAME}/logos/`);
+  log(`uploaded ${uploaded.length} logos to r2://${env.R2_BUCKET_NAME}/${LOGO_DIR}/`);
 
   if (dbUrl && uploaded.length) {
     await withDbClient(
@@ -190,7 +190,7 @@ if (args.dryRun) {
           const batch = uploaded.slice(i, i + 200);
           await db
             .update(libraries)
-            .set({ logoUrl: sql`'logos/' || ${libraries.slug} || '.png'` })
+            .set({ logoUrl: sql`${`${LOGO_DIR}/`} || ${libraries.slug} || '.png'` })
             .where(inArray(libraries.slug, batch));
         }
       },

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getSitemapEntries, type SitemapEntry } from "../lib/catalog.server.ts";
+import { PUBLIC_CACHE_CONTROL } from "../lib/http-policy.ts";
 import { canonicalUrl } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 
@@ -52,7 +53,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(body, {
           headers: {
             "content-type": "application/xml; charset=utf-8",
-            "cache-control": "public, max-age=3600",
+            "cache-control": PUBLIC_CACHE_CONTROL,
           },
         });
       },

@@ -632,15 +632,27 @@ export function getSitemapEntries(): Promise<SitemapEntry[]> {
         .select({
           lib: previews.librarySlug,
           item: previews.itemName,
+          type: previews.componentType,
           updatedAt: previews.updatedAt,
         })
         .from(previews)
         .limit(20_000),
     ]);
+    const typeLastmod = new Map<string, string>();
+    for (const row of previewRows) {
+      if (!/^[a-z0-9-]{1,80}$/.test(row.type) || row.type === "other") continue;
+      const iso = row.updatedAt.toISOString();
+      const prev = typeLastmod.get(row.type);
+      if (!prev || iso > prev) typeLastmod.set(row.type, iso);
+    }
     return [
       ...setRows.map((s) => ({
         path: `/compare/${encodePathSegment(s.type)}`,
         lastmod: s.updatedAt.toISOString(),
+      })),
+      ...[...typeLastmod.entries()].map(([type, lastmod]) => ({
+        path: `/components/${encodePathSegment(type)}`,
+        lastmod,
       })),
       ...libRows.map((l) => ({
         path: `/libraries/${encodePathSegment(l.slug)}`,

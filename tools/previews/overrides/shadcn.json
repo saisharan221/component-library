@@ -1,0 +1,9 @@
+{
+  "demos": {
+    "button": "import { Button } from '@/components/ui/button';\n\nexport default function Demo() {\n  return <Button>Button</Button>;\n}\n",
+    "badge": "import { Badge } from '@/components/ui/badge';\n\nexport default function Demo() {\n  return <Badge>Badge</Badge>;\n}\n",
+    "checkbox": "import { Checkbox } from '@/components/ui/checkbox';\n\nexport default function Demo() {\n  return (\n    <label className='flex items-center gap-2 text-sm text-foreground'>\n      <Checkbox defaultChecked />\n      Accept terms\n    </label>\n  );\n}\n",
+    "native-select": "import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';\n\nexport default function Demo() {\n  return (\n    <NativeSelect defaultValue='apple' aria-label='Fruit'>\n      <NativeSelectOption value='apple'>Apple</NativeSelectOption>\n      <NativeSelectOption value='orange'>Orange</NativeSelectOption>\n    </NativeSelect>\n  );\n}\n"
+  },
+  "note": "shadcn registry items render as empty controls when mounted with no children (button and badge collapse to a blank pill, checkbox and native-select to an unlabeled control). These demos are the documented usage from ui.shadcn.com."
+}

@@ -23,5 +23,7 @@ export async function withDb<T>(
 ): Promise<T | null> {
   const connectionString = resolveConnectionString();
   if (!connectionString) return null;
-  return withDbClient(connectionString, fn, options);
+  // One socket per request. Hyperdrive (and Supavisor) already pool; a per-request pool of 5
+  // multiplies into EMAXCONNSESSION against the session pooler's 15 slots.
+  return withDbClient(connectionString, fn, { max: 1, ...options });
 }
