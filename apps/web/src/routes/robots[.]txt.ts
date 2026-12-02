@@ -21,11 +21,13 @@ export const Route = createFileRoute("/robots.txt")({
         const siteUrl = site.SITE_URL.replace(/\/+$/, "");
         const body = [
           "User-agent: *",
+          "Content-Signal: ai-train=no, search=yes, ai-input=yes",
           "Allow: /",
           "Disallow: /api/",
           "Disallow: /shortlist",
           "",
           ...AI_CRAWLERS.flatMap((agent) => [`User-agent: ${agent}`, "Allow: /", ""]),
+          `Agentmap: ${siteUrl}/.well-known/ai-catalog.json`,
           `Sitemap: ${siteUrl}/sitemap.xml`,
           "",
         ].join("\n");

@@ -130,3 +130,51 @@ export function cacheControlForPath(pathname: string): string | null {
   }
   return null;
 }
+
+/** RFC 8288 / RFC 9727 agent-discovery Link headers for HTML and Markdown page responses. */
+export const DISCOVERY_LINK_HEADER = [
+  '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+  '</openapi.json>; rel="service-desc"; type="application/openapi+json"',
+  '</llms.txt>; rel="service-doc"; type="text/markdown"',
+  '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
+  '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
+  '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json"',
+].join(", ");
+
+const PAGE_PREFIXES = ["/compare", "/components", "/libraries", "/c", "/about", "/submit"];
+
+/** True for public HTML page routes that support agent Link headers and Markdown negotiation. */
+export function isAgentPagePath(pathname: string): boolean {
+  const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  if (path === "/") return true;
+  if (path.startsWith("/api/") || path.startsWith("/.well-known/") || path.startsWith("/assets/")) {
+    return false;
+  }
+  return PAGE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
+}
+
+/**
+ * Parse an HTTP `Accept` header and return true when the caller explicitly requests
+ * `text/markdown` at quality >= `text/html` (browsers and wildcard clients stay on HTML).
+ */
+export function prefersMarkdown(acceptHeader: string | null): boolean {
+  if (!acceptHeader) return false;
+  let mdQ = -1;
+  let htmlQ = -1;
+  for (const part of acceptHeader.split(",")) {
+    const segments = part.trim().split(";");
+    const type = segments[0]?.trim().toLowerCase();
+    if (type !== "text/markdown" && type !== "text/html") continue;
+    let q = 1;
+    for (let i = 1; i < segments.length; i++) {
+      const param = segments[i]?.trim().toLowerCase() ?? "";
+      if (param.startsWith("q=")) {
+        const parsed = Number.parseFloat(param.slice(2));
+        q = Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 0;
+      }
+    }
+    if (type === "text/markdown") mdQ = Math.max(mdQ, q);
+    if (type === "text/html") htmlQ = Math.max(htmlQ, q);
+  }
+  return mdQ > 0 && mdQ >= htmlQ;
+}

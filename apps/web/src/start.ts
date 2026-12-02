@@ -5,7 +5,15 @@ import {
   createMiddleware,
   createStart,
 } from "@tanstack/react-start";
-import { cacheControlForPath, canonicalRedirectUrl, securityHeaders } from "./lib/http-policy.ts";
+import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
+import {
+  cacheControlForPath,
+  canonicalRedirectUrl,
+  DISCOVERY_LINK_HEADER,
+  isAgentPagePath,
+  securityHeaders,
+} from "./lib/http-policy.ts";
+import { site } from "./lib/site.ts";
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
@@ -27,6 +35,21 @@ function previewOrigin(): string {
   }
 }
 
+function appendVary(headers: Headers, value: string) {
+  const current = headers.get("vary");
+  if (!current) {
+    headers.set("vary", value);
+    return;
+  }
+  const existing = current
+    .split(",")
+    .map((part) => part.trim().toLowerCase())
+    .filter(Boolean);
+  if (!existing.includes(value.toLowerCase())) {
+    headers.set("vary", `${current}, ${value}`);
+  }
+}
+
 const edgeMiddleware = createMiddleware({ type: "request" }).server(
   async ({ request, pathname, next }) => {
     const redirectTo = canonicalRedirectUrl(request.url);
@@ -39,10 +62,38 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       return response;
     }
 
+    const discovery = await handleAgentDiscovery(request, pathname, {
+      site: {
+        siteName: site.SITE_NAME,
+        siteTagline: site.SITE_TAGLINE,
+        siteUrl: site.SITE_URL,
+        mcpUrl: site.MCP_URL,
+      },
+      isSearchRateLimited: async (req) => {
+        const [{ env: cfEnv }, { rateLimitExceeded }] = await Promise.all([
+          import("cloudflare:workers"),
+          import("./lib/rate-limit.ts"),
+        ]);
+        return rateLimitExceeded(cfEnv.SEARCH_RATE_LIMITER, req);
+      },
+      search: async (query) => {
+        const { searchCatalog } = await import("./lib/catalog.server.ts");
+        return searchCatalog(query);
+      },
+    });
+    if (discovery) {
+      applySecurity(discovery, request);
+      return discovery;
+    }
+
     const result = await next();
     applySecurity(result.response, request);
     const cache = cacheControlForPath(pathname);
     if (cache) result.response.headers.set("cache-control", cache);
+    if (isAgentPagePath(pathname)) {
+      result.response.headers.set("link", DISCOVERY_LINK_HEADER);
+      appendVary(result.response.headers, "Accept");
+    }
     return result;
   },
 );
