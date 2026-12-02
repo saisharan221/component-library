@@ -415,8 +415,11 @@ async function main() {
       `Registry dump has ${all.length} libraries, but 0 matched preview eligibility (adapter=registry, previewable=true, ingest.status=ok, framework=react).`,
     );
   }
+  const clean = args.includes("--clean") || process.env.CI === "true";
   const phases = typeof flag("phase") === "string" ? [flag("phase")] : ["hero", "full"];
-  log(`${libs.length} libraries · phases ${phases.join(" → ")} · ${WORKERS} workers`);
+  log(
+    `${libs.length} libraries · phases ${phases.join(" → ")} · ${WORKERS} workers${clean ? " · clean" : ""}`,
+  );
   const gate = new Gate(DIST);
   await gate.start();
   const bySlug = new Map(libs.map((l) => [l.slug, l]));
@@ -426,31 +429,51 @@ async function main() {
     lib.ownItems ??= new Set(loadItems(slug).map((it) => it.name));
     return lib;
   });
+  const runLibPhase = async (lib, phase) => {
+    try {
+      await processLibrary(lib, phase, gate);
+    } catch (error) {
+      log(`✖ ${lib.slug} [${phase}] crashed: ${error.stack?.split("\n").slice(0, 2).join(" ")}`);
+      const s = readStatus(lib.slug);
+      s.libraryStatus = "failed";
+      s.symptom = `pipeline crash: ${String(error.message).slice(0, 120)}`;
+      s.phases[phase] = { done: true, crashed: true, at: new Date().toISOString() };
+      writeStatus(s);
+    }
+  };
   try {
-    for (const phase of phases) {
+    if (clean) {
+      // CI / --clean mode: finish all phases for one library, then delete its `.work/<slug>` dir so
+      // peak disk stays bounded to ~WORKERS sandboxes instead of growing to tens of GB.
       const queue = [...libs];
       let n = 0;
       await Promise.all(
         Array.from({ length: WORKERS }, async () => {
           while (queue.length) {
             const lib = queue.shift();
-            try {
-              await processLibrary(lib, phase, gate);
-            } catch (error) {
-              log(
-                `✖ ${lib.slug} [${phase}] crashed: ${error.stack?.split("\n").slice(0, 2).join(" ")}`,
-              );
-              const s = readStatus(lib.slug);
-              s.libraryStatus = "failed";
-              s.symptom = `pipeline crash: ${String(error.message).slice(0, 120)}`;
-              s.phases[phase] = { done: true, crashed: true, at: new Date().toISOString() };
-              writeStatus(s);
-            }
+            for (const phase of phases) await runLibPhase(lib, phase);
+            const proj = new LibraryProject(lib, readOverride(lib.slug));
+            fs.rmSync(proj.dir, { recursive: true, force: true });
             if (++n % 4 === 0) log(`manifest`, writeManifest());
           }
         }),
       );
-      log(`phase ${phase} finished`, writeManifest());
+      log(`all phases finished`, writeManifest());
+    } else {
+      for (const phase of phases) {
+        const queue = [...libs];
+        let n = 0;
+        await Promise.all(
+          Array.from({ length: WORKERS }, async () => {
+            while (queue.length) {
+              const lib = queue.shift();
+              await runLibPhase(lib, phase);
+              if (++n % 4 === 0) log(`manifest`, writeManifest());
+            }
+          }),
+        );
+        log(`phase ${phase} finished`, writeManifest());
+      }
     }
   } finally {
     await gate.stop();

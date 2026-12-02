@@ -56,6 +56,8 @@ export function createApp(options: AppOptions = {}) {
   });
   app.use("/", publicCors);
   app.use("/health", publicCors);
+  app.use("/server.json", publicCors);
+  app.use("/.well-known/mcp/server-card.json", publicCors);
 
   // Per MCP Streamable HTTP transport spec: validate `Origin` before CORS preflight or routing,
   // returning HTTP 403 for any present, disallowed browser origin while allowing native clients
@@ -106,6 +108,37 @@ export function createApp(options: AppOptions = {}) {
       { "cache-control": "public, max-age=300" },
     );
   });
+
+  const serverCard = (c: { env: Env; req: { url: string } }) => {
+    const site = siteConfig(c.env);
+    const endpoint = publicEndpoint(c.req.url);
+    return {
+      $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+      name: "dev.kesai/mcp",
+      title: "Kesai MCP",
+      version: SERVER_VERSION,
+      description:
+        "Search, compare, and fetch measured open-source UI components (gzip size, headless primitives, licence, install command, and credited source).",
+      websiteUrl: site.siteUrl,
+      repository: {
+        url: "https://github.com/saisharan221/component-library",
+        source: "github",
+      },
+      remotes: [{ type: "streamable-http", url: endpoint }],
+      authentication: { required: false },
+      capabilities: { tools: true, resources: true, prompts: true },
+      tools: TOOL_NAMES,
+      resources: RESOURCE_URIS,
+      prompts: PROMPT_NAMES,
+    };
+  };
+
+  app.get("/server.json", (c) =>
+    c.json(serverCard(c), 200, { "cache-control": "public, max-age=300" }),
+  );
+  app.get("/.well-known/mcp/server-card.json", (c) =>
+    c.json(serverCard(c), 200, { "cache-control": "public, max-age=300" }),
+  );
 
   app.get("/health", (c) =>
     c.json(
