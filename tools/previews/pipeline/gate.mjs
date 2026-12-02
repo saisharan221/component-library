@@ -51,9 +51,10 @@ export class Gate {
 
   /** Render one variant. Returns { ok, reason, height, png }. */
   async render(relPath, { width, height = 800, dark = false }) {
+    const dpr = 2;
     const context = await this.browser.newContext({
       viewport: { width, height },
-      deviceScaleFactor: 1,
+      deviceScaleFactor: dpr,
       reducedMotion: "no-preference",
     });
     const page = await context.newPage();
@@ -134,7 +135,7 @@ export class Gate {
       const clipHeight = Math.min(Math.max(state.height, 120), 1400);
       if (clipHeight > height) await page.setViewportSize({ width, height: clipHeight });
       const png = await page.screenshot({ clip: { x: 0, y: 0, width, height: clipHeight } });
-      const inked = await inkRatio(png, state.box, width, clipHeight);
+      const inked = await inkRatio(png, state.box, width, clipHeight, dpr);
       // Spec: more than 2% non-background pixels. Small controls (an input, a trigger button) can sit
       // under that inside their own box, so visible text also counts as content above 0.5%.
       if (inked <= 0.005 || (inked <= 0.02 && state.text === 0))
@@ -162,18 +163,21 @@ export class Gate {
     if (!phone.ok) return { status: "failed", reason: `phone: ${phone.reason}` };
     await Promise.all([
       sharp(light.png)
-        .resize({ width: 800 })
-        .webp({ quality: 72 })
+        .resize({ width: 1280, withoutEnlargement: true })
+        .webp({ quality: 86, smartSubsample: true })
         .toFile(`${thumbBase}-light.webp`),
-      sharp(dark.png).resize({ width: 800 }).webp({ quality: 72 }).toFile(`${thumbBase}-dark.webp`),
-      sharp(phone.png).webp({ quality: 72 }).toFile(`${thumbBase}-phone.webp`),
+      sharp(dark.png)
+        .resize({ width: 1280, withoutEnlargement: true })
+        .webp({ quality: 86, smartSubsample: true })
+        .toFile(`${thumbBase}-dark.webp`),
+      sharp(phone.png)
+        .resize({ width: 780, withoutEnlargement: true })
+        .webp({ quality: 86, smartSubsample: true })
+        .toFile(`${thumbBase}-phone.webp`),
+      // Build cards directly from the lossless 2x PNG capture (avoids double WebP loss + upscaling blur).
+      makeCard(light.png, `${thumbBase}-card-light.webp`),
+      makeCard(dark.png, `${thumbBase}-card-dark.webp`),
     ]);
-    // Content-cropped card thumbnails for browse grids (see cards.mjs).
-    await Promise.all(
-      ["light", "dark"].map((m) =>
-        makeCard(`${thumbBase}-${m}.webp`, `${thumbBase}-card-${m}.webp`),
-      ),
-    );
     return {
       status: "passed",
       height: { desktop: light.height, phone: phone.height },
@@ -183,7 +187,7 @@ export class Gate {
 }
 
 /** Share of pixels that differ clearly from the top-left (background) pixel. */
-async function inkRatio(png, box, width, height) {
+async function inkRatio(png, box, width, height, dpr = 1) {
   // Background comes from the frame corner; ink is measured inside the content box (whole frame if none).
   const { data: corner } = await sharp(png)
     .extract({ left: 0, top: 0, width: 1, height: 1 })
@@ -191,13 +195,15 @@ async function inkRatio(png, box, width, height) {
     .toBuffer({ resolveWithObject: true });
   let img = sharp(png);
   if (box) {
-    const left = Math.min(box.x, width - 1);
-    const top = Math.min(box.y, height - 1);
+    const maxW = Math.round(width * dpr);
+    const maxH = Math.round(height * dpr);
+    const left = Math.min(Math.round(box.x * dpr), maxW - 1);
+    const top = Math.min(Math.round(box.y * dpr), maxH - 1);
     img = sharp(png).extract({
       left,
       top,
-      width: Math.max(1, Math.min(box.w, width - left)),
-      height: Math.max(1, Math.min(box.h, height - top)),
+      width: Math.max(1, Math.min(Math.round(box.w * dpr), maxW - left)),
+      height: Math.max(1, Math.min(Math.round(box.h * dpr), maxH - top)),
     });
   }
   const { data, info } = await img
