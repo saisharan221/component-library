@@ -15,7 +15,13 @@ import { button, cn, Icon, iconButton, toggle } from "@cc/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { site } from "../lib/site.ts";
 import { copyText, toast } from "../lib/store.ts";
-import { creditOf, loadSourceFiles, type PreviewMode, previewSrc } from "./CompareGrid.tsx";
+import {
+  creditOf,
+  LiveCue,
+  loadSourceFiles,
+  type PreviewMode,
+  previewSrc,
+} from "./CompareGrid.tsx";
 
 type Tab = "preview" | "code";
 
@@ -207,6 +213,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
             <img
               src={thumb}
               alt=""
+              decoding="async"
               className={cn(
                 "pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2 transition-opacity duration-300",
                 ready ? "opacity-0" : "opacity-100",
@@ -240,6 +247,14 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
                 transform: `scale(${scale})`,
                 left: width ? (width - logical * scale) / 2 : 0,
               }}
+            />
+          )}
+          {src && (
+            <LiveCue
+              live={live}
+              ready={ready}
+              onActivate={() => setLive(true)}
+              className="bottom-4 left-4"
             />
           )}
           <span className="pointer-events-none absolute right-4 bottom-4 rounded-full bg-bg/75 px-2.5 py-1 font-mono text-2xs text-fg-muted opacity-0 backdrop-blur-md transition-opacity group-hover/stage:opacity-100">

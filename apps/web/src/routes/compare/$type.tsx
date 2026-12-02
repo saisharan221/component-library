@@ -2,19 +2,25 @@ import {
   type CompareEntry,
   type CompareSearchParams,
   compareSearchSchema,
+  LEAD_TYPES,
   TYPE_GROUPS,
   typeGroup,
   typeLabel,
 } from "@cc/core";
-import { avatar, button, chip, Icon } from "@cc/ui";
+import { avatar, button, chip, chipCount, Icon } from "@cc/ui";
 import {
   createFileRoute,
   Link,
   type SearchSchemaInput,
   stripSearchParams,
 } from "@tanstack/react-router";
-import { useCallback, useMemo } from "react";
-import { CompareGrid, type CompareState } from "../../components/CompareGrid.tsx";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import {
+  Breadcrumbs,
+  CompareGrid,
+  type CompareState,
+  crumbLink,
+} from "../../components/CompareGrid.tsx";
 import { fetchComparePage } from "../../lib/catalog.functions.ts";
 import {
   breadcrumbJsonLd,
@@ -85,6 +91,70 @@ function itemListOf(name: string, entries: CompareEntry[]) {
       },
     })),
   };
+}
+
+interface SwitcherType {
+  type: string;
+  label: string;
+  libraryCount: number;
+}
+
+/** Every compared type in one stable order (most compared first), so pills don't jump around. */
+function switcherTypes(
+  type: string,
+  label: string,
+  libraryCount: number,
+  siblings: SwitcherType[],
+): SwitcherType[] {
+  const lead = (t: string) => {
+    const i = LEAD_TYPES.indexOf(t);
+    return i === -1 ? Number.POSITIVE_INFINITY : i;
+  };
+  const all = siblings.some((s) => s.type === type)
+    ? siblings
+    : [...siblings, { type, label, libraryCount }];
+  return [...all].sort(
+    (a, b) =>
+      lead(a.type) - lead(b.type) ||
+      b.libraryCount - a.libraryCount ||
+      a.label.localeCompare(b.label),
+  );
+}
+
+/** One-click jump between compared types; the current one stays centred in view. */
+function TypeSwitcher({ current, types }: { current: string; types: SwitcherType[] }) {
+  const railRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rail = railRef.current;
+    const pill = rail?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!rail || !pill) return;
+    // Scroll the rail only (scrollIntoView would also move the page).
+    rail.scrollLeft = pill.offsetLeft - rail.clientWidth / 2 + pill.offsetWidth / 2;
+  }, [current]);
+  return (
+    <nav aria-label="Compared component types" className="-mx-[var(--frame-x)] mt-8">
+      <div
+        ref={railRef}
+        className="relative flex gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
+      >
+        {types.map((t) => {
+          const on = t.type === current;
+          return (
+            <Link
+              key={t.type}
+              to="/compare/$type"
+              params={{ type: t.type }}
+              aria-current={on ? "page" : undefined}
+              className={chip(on)}
+            >
+              {t.label}
+              <span className={chipCount(on)}>{t.libraryCount}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
 }
 
 interface Glance {
@@ -166,17 +236,22 @@ function CompareType() {
   );
   const group = TYPE_GROUPS.find((g) => g.id === typeGroup(type));
   const siblings = (page?.siblings ?? []).filter((s) => group && typeGroup(s.type) === group.id);
+  const switcher = useMemo(
+    () => switcherTypes(type, label, libCount, page?.siblings ?? []),
+    [type, label, libCount, page?.siblings],
+  );
 
   return (
     <>
       <section className="frame pt-10 pb-10 sm:pt-14">
-        <nav className="flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
-          <Link to="/compare" className="transition-colors hover:text-fg">
-            Compare
-          </Link>
-          <Icon name="chevronRight" size={13} />
-          <span className="text-fg-muted">{label}</span>
-        </nav>
+        <Breadcrumbs
+          trail={[
+            <Link key="compare" to="/compare" className={crumbLink}>
+              Compare
+            </Link>,
+          ]}
+          current={label}
+        />
         <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl">
             {label}
@@ -202,6 +277,7 @@ function CompareType() {
             </div>
           )}
         </div>
+        {switcher.length > 1 && <TypeSwitcher current={type} types={switcher} />}
       </section>
 
       {entries.length === 0 ? (
