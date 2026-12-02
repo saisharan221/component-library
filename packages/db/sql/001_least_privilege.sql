@@ -7,10 +7,11 @@
 --   ALTER ROLE kesai_web_rw PASSWORD '<generated>';
 --   ALTER ROLE kesai_mcp_ro PASSWORD '<generated>';
 --
--- Then create one Hyperdrive config per role on the Supavisor *transaction* pooler
--- (port 6543). Do not point Hyperdrive at the session pooler (port 5432): that mode
--- allows 15 clients, and Hyperdrive keeps its own pool, which raises EMAXCONNSESSION.
--- The Workers already connect with prepare:false, which transaction mode requires.
+-- Then create one Hyperdrive config per role on the Supavisor *session* pooler (port 5432)
+-- with explicit --origin-connection-limit values summing under Supabase's 15-slot cap (e.g.
+-- 8 for kesai-web-rw + 5 for kesai-mcp-ro = 13 < 15) and caching enabled. Do not point
+-- Hyperdrive at port 6543 (transaction mode hangs Hyperdrive's wire-level session handshake);
+-- keep CI batch jobs on port 6543 (DATABASE_URL) so they never compete for session slots.
 -- Commands are in docs/runbook.md.
 
 DO $$

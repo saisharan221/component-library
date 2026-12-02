@@ -19,14 +19,12 @@
     "SITE_URL": "https://kesai.dev",
     "PREVIEW_ORIGIN": "https://previews.kesai.dev"
   },
-  // Supabase Postgres via Hyperdrive. This config (c02a79e4736b4e16bb20c9da05a0f3db) still
-  // connects as the postgres superuser through the session pooler (port 5432, 15 slots).
-  // Replace the id with the kesai_web_rw config on the transaction pooler (port 6543).
-  // See docs/runbook.md. Do not put a connection string in this file.
+  // Supabase Postgres via Hyperdrive (`kesai-web-rw`, role `kesai_web_rw`, session pooler port 5432,
+  // origin_connection_limit=8). See docs/runbook.md. Do not put a connection string in this file.
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "c02a79e4736b4e16bb20c9da05a0f3db",
+      "id": "248ae190c1164c34bc9358a7701164dc",
       // Local dev only. Nothing listens here, so `bun run dev` starts with no secrets and
       // catalog queries fail fast into the empty state. Point this at a local Postgres URL
       // when you want data. Production uses the Hyperdrive id above, not this string.
