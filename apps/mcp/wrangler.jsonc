@@ -25,12 +25,12 @@
       "simple": { "limit": 120, "period": 60 }
     }
   ],
-  // Same Hyperdrive id as kesai-web today (postgres superuser, session pooler port 5432).
-  // Replace with a kesai_mcp_ro config on the transaction pooler (port 6543). See docs/runbook.md.
+  // Supabase Postgres via Hyperdrive (`kesai-mcp-ro`, read-only role `kesai_mcp_ro`, session pooler
+  // port 5432, origin_connection_limit=5). See docs/runbook.md. Do not put a connection string here.
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      "id": "c02a79e4736b4e16bb20c9da05a0f3db",
+      "id": "0c02486c64074b51b629da7b1ce76745",
       "localConnectionString": "postgres://local:local@127.0.0.1:1/kesai"
     }
   ]

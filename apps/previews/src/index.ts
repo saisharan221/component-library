@@ -6,6 +6,20 @@
 
 export const FRAME_ANCESTORS = "frame-ancestors https://kesai.dev https://www.kesai.dev";
 
+const ALLOWED_CORS_ORIGINS = new Set([
+  "https://kesai.dev",
+  "https://www.kesai.dev",
+  "http://localhost:3000",
+]);
+
+function applyCors(request: Request, headers: Headers) {
+  const origin = request.headers.get("origin");
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("vary", "Origin");
+  }
+}
+
 export interface PreviewObject {
   body: ReadableStream | null;
   httpEtag: string;
@@ -45,9 +59,17 @@ export async function handlePreviewRequest(
 ): Promise<Response> {
   const headers = new Headers();
   headers.set("x-content-type-options", "nosniff");
+  applyCors(request, headers);
+
+  if (request.method === "OPTIONS") {
+    headers.set("access-control-allow-methods", "GET, HEAD, OPTIONS");
+    headers.set("access-control-allow-headers", "Range");
+    headers.set("access-control-max-age", "86400");
+    return new Response(null, { status: 204, headers });
+  }
 
   if (request.method !== "GET" && request.method !== "HEAD") {
-    headers.set("allow", "GET, HEAD");
+    headers.set("allow", "GET, HEAD, OPTIONS");
     return new Response("Method not allowed", { status: 405, headers });
   }
 
@@ -61,12 +83,13 @@ export async function handlePreviewRequest(
   object.writeHttpMetadata(headers);
   headers.set("etag", object.httpEtag);
   headers.set("x-content-type-options", "nosniff");
+  applyCors(request, headers);
   if (isHtml(key, headers)) {
     headers.set("content-security-policy", FRAME_ANCESTORS);
   }
 
   return new Response(request.method === "HEAD" ? null : object.body, {
-    status: object.range ? 206 : 200,
+    status: range && object.range ? 206 : 200,
     headers,
   });
 }

@@ -52,12 +52,50 @@ describe("preview edge", () => {
     expect(response.headers.get("content-security-policy")).toBeNull();
   });
 
+  test("non-ranged GET is 200 even when R2 populates object.range", async () => {
+    const response = await handlePreviewRequest(
+      new Request("https://previews.kesai.dev/mui/p/date-picker.html"),
+      bucket(stored("text/html; charset=utf-8", { range: { offset: 0, length: 500 } })),
+    );
+    expect(response.status).toBe(200);
+  });
+
   test("a ranged object is 206", async () => {
     const response = await handlePreviewRequest(
       new Request("https://previews.kesai.dev/demo.mp4", { headers: { range: "bytes=0-10" } }),
       bucket(stored("video/mp4", { range: { offset: 0, length: 11 } })),
     );
     expect(response.status).toBe(206);
+  });
+
+  test("CORS allows kesai.dev origins and omits others", async () => {
+    const allowed = await handlePreviewRequest(
+      new Request("https://previews.kesai.dev/shadcn/src/button.json", {
+        headers: { origin: "https://kesai.dev" },
+      }),
+      bucket(stored("application/json")),
+    );
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers.get("access-control-allow-origin")).toBe("https://kesai.dev");
+    expect(allowed.headers.get("vary")).toBe("Origin");
+
+    const preflight = await handlePreviewRequest(
+      new Request("https://previews.kesai.dev/shadcn/src/button.json", {
+        method: "OPTIONS",
+        headers: { origin: "https://kesai.dev" },
+      }),
+      bucket(null),
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-origin")).toBe("https://kesai.dev");
+
+    const other = await handlePreviewRequest(
+      new Request("https://previews.kesai.dev/shadcn/src/button.json", {
+        headers: { origin: "https://evil.example" },
+      }),
+      bucket(stored("application/json")),
+    );
+    expect(other.headers.get("access-control-allow-origin")).toBeNull();
   });
 
   test("missing objects 404 with nosniff", async () => {

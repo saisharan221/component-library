@@ -22,14 +22,18 @@ In the GitHub repo settings, set the Actions variable `PREVIEWS_ENABLED` to `fal
 
 Do these one at a time. Confirm `https://kesai.dev/api/health` and `https://mcp.kesai.dev/health` both return `"dbConfigured": true` before rotating the next secret.
 
-**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor. Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor transaction pooler, port **6543**:
+**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor. Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor **session pooler, port 5432** with explicit connection limits summing under Supabase's 15-slot session cap (`8 + 5 = 13 < 15`) and query caching enabled:
 
 ```bash
-bunx wrangler hyperdrive create kesai-web-rw --connection-string 'postgres://kesai_web_rw:<password>@<pooler-host>:6543/postgres'
-bunx wrangler hyperdrive create kesai-mcp-ro --connection-string 'postgres://kesai_mcp_ro:<password>@<pooler-host>:6543/postgres'
+bunx wrangler hyperdrive create kesai-web-rw \
+  --connection-string 'postgres://kesai_web_rw.<project-ref>:<password>@<pooler-host>:5432/postgres' \
+  --origin-connection-limit 8 --caching-disabled false --max-age 60 --swr 300
+bunx wrangler hyperdrive create kesai-mcp-ro \
+  --connection-string 'postgres://kesai_mcp_ro.<project-ref>:<password>@<pooler-host>:5432/postgres' \
+  --origin-connection-limit 5 --caching-disabled false --max-age 60 --swr 300
 ```
 
-Put the new ids in `apps/web/wrangler.jsonc` and `apps/mcp/wrangler.jsonc`, deploy both Workers, then delete the old Hyperdrive config `c02a79e4736b4e16bb20c9da05a0f3db`. Port 5432 session mode allows 15 clients. Hyperdrive holds its own pool, so that combination raises `EMAXCONNSESSION`. Port 6543 (transaction mode) is the one to use. Migrations stay on the direct host (`DIRECT_DATABASE_URL`, port 5432).
+Put the new ids in `apps/web/wrangler.jsonc` and `apps/mcp/wrangler.jsonc`, deploy both Workers, then delete the old Hyperdrive configs. Do **not** point Hyperdrive at port 6543 (Supavisor transaction mode hangs Hyperdrive's session handshake); instead keep Hyperdrive on port 5432 with bounded `origin-connection-limit` (`8 + 5 = 13 < 15`), while CI batch jobs (`ingest`, `logos`, `compare`, `sync-db`) use port 6543 (`DATABASE_URL`) so they never compete for session slots. Migrations stay on port 5432 (`DIRECT_DATABASE_URL`).
 
 **R2.** Create a new access key on the `kesai-previews` bucket, update the GitHub Actions secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, then delete the old key.
 
