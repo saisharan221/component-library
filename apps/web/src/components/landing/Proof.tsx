@@ -1,4 +1,4 @@
-// The scale of the index. Each number rolls into place like an odometer as it comes into view.
+// The scale of the catalog: what renders live, and what is indexed. Each number rolls into place like an odometer as it comes into view.
 import { useReveal } from "../../lib/reveal.ts";
 import { Odometer } from "./primitives.tsx";
 import type { LandingStats } from "./types.ts";
@@ -12,11 +12,12 @@ const fmt = (n: number) =>
 
 export function Proof({ stats }: ProofProps) {
   const ref = useReveal<HTMLElement>();
+  // Live numbers first, then the wider index, so "indexed" never reads as "previewed".
   const cells = [
-    { label: "Libraries", value: stats.libraries },
     { label: "Live previews", value: stats.previews },
+    { label: "Libraries with live previews", value: stats.previewLibraryCount },
+    { label: "Libraries indexed", value: stats.libraries },
     { label: "Comparisons", value: stats.compareSets },
-    { label: "Items indexed", value: stats.items },
   ];
   if (cells.every((c) => c.value === 0)) return null;
   return (

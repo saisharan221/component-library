@@ -19,9 +19,33 @@ export const Route = createFileRoute("/about/")({
   component: AboutPage,
 });
 
+const DEFAULT_REPO = "saisharan221/component-library";
+const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
+
+const num = (n: number) => n.toLocaleString("en");
+
+/** `2 Dec 2026` in UTC, or null for a missing or unparseable timestamp. */
+function utcDate(iso: string | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+const inlineLink =
+  "text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent";
+
 function AboutPage() {
   const data = Route.useLoaderData();
-  const has = data.previewCount > 0;
+  const has = data.previewCount > 0 && data.previewLibraryCount > 0;
+  const repo = REPO_PATTERN.test(data.githubRepo ?? "") ? data.githubRepo : DEFAULT_REPO;
+  const repoUrl = `https://github.com/${repo}`;
+  const updated = utcDate(data.updatedAt);
   return (
     <article className="frame max-w-3xl py-20">
       <p className="meta-label">About</p>
@@ -34,12 +58,18 @@ function AboutPage() {
           library. {site.SITE_NAME} puts them on one page instead
           {has ? (
             <>
-              :{" "}
-              <span className="text-fg tabular-nums">{data.previewCount.toLocaleString("en")}</span>{" "}
-              live previews from{" "}
-              <span className="text-fg tabular-nums">{data.libraryCount.toLocaleString("en")}</span>{" "}
-              libraries, across <span className="text-fg tabular-nums">{data.compareSetCount}</span>{" "}
-              compare pages.
+              : <span className="text-fg tabular-nums">{num(data.previewCount)}</span> live previews
+              across <span className="text-fg tabular-nums">{num(data.previewLibraryCount)}</span>{" "}
+              {data.previewLibraryCount === 1 ? "library" : "libraries"}, with{" "}
+              <span className="text-fg tabular-nums">{num(data.libraryCount)}</span> open-source
+              libraries indexed across{" "}
+              <span className="text-fg tabular-nums">{num(data.compareSetCount)}</span> compare
+              pages.
+            </>
+          ) : data.libraryCount > 0 ? (
+            <>
+              , with <span className="text-fg tabular-nums">{num(data.libraryCount)}</span>{" "}
+              open-source libraries indexed so far.
             </>
           ) : (
             "."
@@ -48,13 +78,50 @@ function AboutPage() {
         <p>
           Every preview is built from the library's own published source and shown in its own
           styling. Each one carries its library, author and licence, and every copy of its code
-          starts with a header that says the same.
+          starts with a header that says the same. Libraries we haven't built previews for yet are
+          still listed, marked as indexed only.
         </p>
         <p>
-          Star the ones you like to build a shortlist, then share it with one link. It's free to
-          browse and needs no account. We are not affiliated with any listed library.
+          Star the ones you like to build a shortlist, then share it with one link. Browsing is free
+          and needs no account; connecting your AI agent over MCP uses a free OAuth sign-in. We are
+          not affiliated with any listed library.
         </p>
       </div>
+
+      <dl className="mt-12 grid gap-x-8 gap-y-6 border-t border-line/70 pt-8 text-sm sm:grid-cols-3">
+        <div className="min-w-0">
+          <dt className="meta-label">Made by</dt>
+          <dd className="mt-2 text-fg-muted">
+            Built and maintained by <span className="font-medium text-fg">Sai Sharan</span> (
+            <span className="font-medium text-fg">Videntic</span>).
+          </dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="meta-label">Open source</dt>
+          <dd className="mt-2 text-fg-muted">
+            MIT licence.{" "}
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer" className={inlineLink}>
+              <span className="inline-flex items-center gap-1">
+                Source on GitHub
+                <Icon name="arrowUpRight" size={12} />
+              </span>
+            </a>
+          </dd>
+        </div>
+        {updated && data.updatedAt && (
+          <div className="min-w-0">
+            <dt className="meta-label">Freshness</dt>
+            <dd className="mt-2 text-fg-muted">
+              Catalog last updated{" "}
+              <time dateTime={data.updatedAt} className="text-fg tabular-nums">
+                {updated}
+              </time>{" "}
+              (UTC).
+            </dd>
+          </div>
+        )}
+      </dl>
+
       <div className={`${buttonRow} mt-10`}>
         <Link to="/about/methodology" className={button("primary", "lg")}>
           How it works

@@ -1,5 +1,5 @@
-// Hero quick-connect: one calm bar under the CTAs that says "your tool works" in a glance. A row of
-// client pills (the endpoint first, so no single vendor reads as the default) over a single line
+// Hero quick-connect: one calm bar under the CTAs that says "your tool works" in a glance. A short
+// "Connect to your agent" label with an MCP tag names the widget, then a row of client pills (the endpoint first, so no single vendor reads as the default) over a single line
 // that is either the exact command to copy or, for Cursor, a one-click install. A highlight travels
 // between pills; everything else lives in #mcp.
 import { button, cn, Icon } from "@cc/ui";
@@ -48,16 +48,31 @@ export function HeroConnect() {
     reset();
   };
 
-  const display = client.lang === "url" ? client.code.replace(/^https?:\/\//, "") : client.code;
+  // The full endpoint (scheme included) so it pastes as-is; the line truncates on narrow screens.
+  const display = client.code;
 
   return (
     <div className="hero-connect w-full max-w-[36rem]" data-reveal="" data-reveal-delay="0.72">
+      <p
+        id="hero-connect-label"
+        className="mb-2 flex min-w-0 items-center gap-2 pl-1 text-xs font-medium text-fg"
+      >
+        <span
+          className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 font-mono text-2xs font-semibold tracking-wide text-accent-ink"
+          title="Model Context Protocol"
+        >
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-ink" />
+          MCP
+        </span>
+        <span className="truncate">Connect to your agent in 1 click</span>
+      </p>
       <div className="rounded-tile border border-line bg-surface/85 p-1.5 shadow-tile backdrop-blur-md">
         <div className="flex items-center gap-1">
           <div
             ref={tabsRef}
             role="tablist"
             aria-label="Connect the Kesai MCP server to"
+            aria-describedby="hero-connect-label"
             className="mcp-tabs relative flex min-w-0 flex-1 items-center overflow-x-auto sm:gap-0.5"
             onKeyDown={(e) => tabKeys(e, HERO_CLIENTS, active, select)}
           >

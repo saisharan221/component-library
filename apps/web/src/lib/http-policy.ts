@@ -3,7 +3,12 @@
  * Pure so the Worker middleware and the tests share one implementation.
  */
 
-export const PUBLIC_CACHE_CONTROL = "public, s-maxage=300, stale-while-revalidate=3600";
+/**
+ * Public SSR pages: browsers always revalidate, and the edge keeps a page for at most two minutes
+ * (60s fresh + 60s stale). HTML names hashed `/assets/*` files that a deploy removes, so a long
+ * edge lifetime would serve pages whose CSS and JS no longer exist. Deploys also purge the zone.
+ */
+export const PUBLIC_CACHE_CONTROL = "public, max-age=0, s-maxage=60, stale-while-revalidate=60";
 export const NO_STORE = "no-store";
 
 export const HSTS = "max-age=31536000; includeSubDomains";
@@ -152,7 +157,15 @@ export function securityHeaders(input: SecurityHeaderInput): Record<string, stri
 /** Cache-Control for the public SSR surface, or null when the handler owns the header. */
 export function cacheControlForPath(pathname: string): string | null {
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
-  if (path === "/api/health" || path === "/shortlist" || path === "/submit") return NO_STORE;
+  if (
+    path === "/api/health" ||
+    path === "/shortlist" ||
+    path === "/submit" ||
+    // Search result pages are per-query and noindex; never cache them at the edge.
+    path === "/search"
+  ) {
+    return NO_STORE;
+  }
   if (
     path === "/" ||
     path === "/compare" ||

@@ -673,6 +673,8 @@ function Tile({
   const [ready, setReady] = useState(false);
   const [width, setWidth] = useState(0);
   const [copying, setCopying] = useState(false);
+  const [copiedInstall, setCopiedInstall] = useState(false);
+  const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const pendingOpen = useRef(false);
   const readyRef = useRef(false);
   readyRef.current = ready;
@@ -699,6 +701,7 @@ function Tile({
   );
 
   useEffect(() => () => releaseSlot(e.id), [e.id]);
+  useEffect(() => () => clearTimeout(copiedTimer.current), []);
 
   // Live after 600ms in view (budget permitting), or right away on hover or focus.
   useEffect(() => {
@@ -798,6 +801,14 @@ function Tile({
     } finally {
       setCopying(false);
     }
+  };
+
+  const copyInstall = async () => {
+    if (!e.install) return;
+    if (!(await copyText(e.install, "Install command copied"))) return;
+    setCopiedInstall(true);
+    clearTimeout(copiedTimer.current);
+    copiedTimer.current = setTimeout(() => setCopiedInstall(false), 1600);
   };
 
   return (
@@ -952,18 +963,33 @@ function Tile({
               </button>
             </div>
           </details>
-          {e.install && (
-            <button
-              type="button"
-              className={button("secondary", "sm", "tip-end @max-[20rem]:w-8 @max-[20rem]:px-0")}
-              onClick={() => copyText(e.install, "Install command copied")}
-              data-tip={e.install}
-              aria-label="Copy install"
-            >
-              <Icon name="copy" size={14} />
-              <span className="@max-[20rem]:sr-only">Copy install</span>
-            </button>
-          )}
+        </div>
+      )}
+      {!compact && e.install && (
+        <div className="mx-1 mt-2.5 flex min-h-9 min-w-0 items-center gap-2 rounded-item border border-line/70 bg-surface py-1 pr-1 pl-3">
+          <span
+            aria-hidden="true"
+            className="shrink-0 font-mono text-xs text-fg-subtle select-none"
+          >
+            $
+          </span>
+          <code className="min-w-0 flex-1 truncate font-mono text-xs text-fg" title={e.install}>
+            {e.install}
+          </code>
+          <button
+            type="button"
+            onClick={copyInstall}
+            aria-label={
+              copiedInstall ? "Install command copied" : `Copy install command: ${e.install}`
+            }
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg"
+          >
+            <Icon
+              name={copiedInstall ? "check" : "copy"}
+              size={13}
+              className={cn(copiedInstall && "text-accent-ink")}
+            />
+          </button>
         </div>
       )}
     </li>

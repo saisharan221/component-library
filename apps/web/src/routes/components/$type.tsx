@@ -62,7 +62,8 @@ function ComponentTypePage() {
     return (
       <div className="frame pt-12">
         <Breadcrumb label={label} />
-        <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
+        <p className="meta-label">Component category</p>
+        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
         <div className="hairline mt-10 rounded-stage p-8">
           <h2 className="text-xl font-semibold tracking-[-0.025em]">No previews yet</h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
@@ -86,9 +87,29 @@ function ComponentTypePage() {
       <div className="frame pt-12">
         <Breadcrumb label={label} />
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 className="text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
-            <p className="mt-3 flex flex-wrap gap-x-5 text-ui text-fg-muted">
+          <div className="min-w-0">
+            <p className="meta-label">Component category</p>
+            <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
+            <p className="mt-3 max-w-xl text-ui text-fg-muted">
+              Every live {label.toLowerCase()} preview in the catalog
+              {page.compareCount > 0 ? (
+                <>
+                  {" "}
+                  — or{" "}
+                  <Link
+                    to="/compare/$type"
+                    params={{ type: page.type }}
+                    className="text-fg underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent"
+                  >
+                    line them up side by side
+                  </Link>
+                  .
+                </>
+              ) : (
+                "."
+              )}
+            </p>
+            <p className="mt-3 flex flex-wrap gap-x-5 text-sm text-fg-subtle">
               <span>
                 <span className="text-fg tabular-nums">{page.previewCount}</span> live previews
               </span>

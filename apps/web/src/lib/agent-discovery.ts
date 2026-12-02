@@ -48,6 +48,14 @@ const CORS_GET_HEADERS = {
   "access-control-max-age": "86400",
 } as const;
 
+/** CORS for `/mcp` on the site origin: MCP clients may send any Streamable HTTP method. */
+const CORS_MCP_HEADERS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, POST, DELETE, OPTIONS",
+  "access-control-allow-headers": "Accept, Authorization, Content-Type, Mcp-Session-Id",
+  "access-control-max-age": "86400",
+} as const;
+
 const SKILL_NAME = "kesai-components";
 const SKILL_PATH = `/.well-known/agent-skills/${SKILL_NAME}/SKILL.md`;
 const SKILL_DESCRIPTION =
@@ -656,6 +664,57 @@ function methodNotAllowed(): Response {
   });
 }
 
+/**
+ * `kesai.dev/mcp` is not the MCP endpoint (that is `site.mcpUrl`, e.g. `https://mcp.kesai.dev/mcp`),
+ * but people type it and paste it into clients. Browsers land on the setup section of the home page;
+ * everything else gets a 307, which keeps the method and body, so a POSTing MCP client that follows
+ * redirects still reaches the real endpoint.
+ */
+function mcpPathResponse(
+  request: Request,
+  method: string,
+  site: AgentDiscoverySite,
+): Response | null {
+  // Never redirect to ourselves (an MCP_URL pointing back at this path would loop).
+  try {
+    const target = new URL(site.mcpUrl);
+    const here = new URL(request.url);
+    if (target.origin === here.origin && target.pathname.replace(/\/+$/, "") === "/mcp") {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: { ...CORS_MCP_HEADERS } });
+  }
+  const wantsHtml = request.headers.get("accept")?.toLowerCase().includes("text/html") ?? false;
+  if ((method === "GET" || method === "HEAD") && wantsHtml) {
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: `${normalizeSiteUrl(site.siteUrl)}/#mcp`,
+        "cache-control": DISCOVERY_CACHE,
+        vary: "Accept",
+      },
+    });
+  }
+  const body = JSON.stringify({
+    redirect: site.mcpUrl,
+    message: `${site.siteName} MCP endpoint is hosted at ${site.mcpUrl}`,
+  });
+  return new Response(method === "HEAD" ? null : body, {
+    status: 307,
+    headers: {
+      location: site.mcpUrl,
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": DISCOVERY_CACHE,
+      vary: "Accept",
+      ...CORS_MCP_HEADERS,
+    },
+  });
+}
+
 function formatSearchMarkdown(
   query: string,
   hits: AgentSearchHit[],
@@ -703,6 +762,8 @@ export async function handleAgentDiscovery(
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
   const method = request.method.toUpperCase();
   const { site } = options;
+
+  if (path === "/mcp") return mcpPathResponse(request, method, site);
 
   if (
     path === "/.well-known/api-catalog" ||

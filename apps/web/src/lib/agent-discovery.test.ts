@@ -255,3 +255,98 @@ describe("WebMCP tool registration", () => {
     expect(registered[0]?.signal?.aborted).toBe(true);
   });
 });
+
+describe("/mcp on the site origin", () => {
+  const BROWSER_ACCEPT =
+    "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8";
+
+  it("sends a browser to the MCP setup section of the home page", async () => {
+    const req = new Request("https://kesai.dev/mcp", { headers: { Accept: BROWSER_ACCEPT } });
+    const res = await handleAgentDiscovery(req, "/mcp", { site: SITE });
+    expect(res?.status).toBe(302);
+    expect(res?.headers.get("location")).toBe("https://kesai.dev/#mcp");
+    expect(res?.headers.get("cache-control")).toBe("public, max-age=300");
+  });
+
+  it("also redirects HEAD from a browser and tolerates a trailing slash", async () => {
+    const req = new Request("https://kesai.dev/mcp/", {
+      method: "HEAD",
+      headers: { Accept: BROWSER_ACCEPT },
+    });
+    const res = await handleAgentDiscovery(req, "/mcp/", { site: SITE });
+    expect(res?.status).toBe(302);
+    expect(res?.headers.get("location")).toBe("https://kesai.dev/#mcp");
+  });
+
+  it("307s an MCP client POST to the hosted endpoint, keeping the method and body", async () => {
+    const req = new Request("https://kesai.dev/mcp", {
+      method: "POST",
+      headers: {
+        Accept: "application/json, text/event-stream",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    });
+    const res = await handleAgentDiscovery(req, "/mcp", { site: SITE });
+    expect(res?.status).toBe(307);
+    expect(res?.headers.get("location")).toBe("https://mcp.kesai.dev/mcp");
+    expect(res?.headers.get("content-type")).toContain("application/json");
+    expect(res?.headers.get("cache-control")).toBe("public, max-age=300");
+    expect(res?.headers.get("access-control-allow-origin")).toBe("*");
+    const body = (await res?.json()) as { redirect: string; message: string };
+    expect(body.redirect).toBe("https://mcp.kesai.dev/mcp");
+    expect(body.message).toContain("https://mcp.kesai.dev/mcp");
+  });
+
+  it("307s a non-HTML GET (curl, MCP clients) to the hosted endpoint", async () => {
+    const req = new Request("https://kesai.dev/mcp", { headers: { Accept: "*/*" } });
+    const res = await handleAgentDiscovery(req, "/mcp", { site: SITE });
+    expect(res?.status).toBe(307);
+    expect(res?.headers.get("location")).toBe("https://mcp.kesai.dev/mcp");
+    const body = (await res?.json()) as { redirect: string };
+    expect(body.redirect).toBe("https://mcp.kesai.dev/mcp");
+  });
+
+  it("307s DELETE and HEAD without a body", async () => {
+    const del = await handleAgentDiscovery(
+      new Request("https://kesai.dev/mcp", { method: "DELETE" }),
+      "/mcp",
+      { site: SITE },
+    );
+    expect(del?.status).toBe(307);
+    expect(del?.headers.get("location")).toBe("https://mcp.kesai.dev/mcp");
+    const head = await handleAgentDiscovery(
+      new Request("https://kesai.dev/mcp", { method: "HEAD" }),
+      "/mcp",
+      { site: SITE },
+    );
+    expect(head?.status).toBe(307);
+    expect(await head?.text()).toBe("");
+  });
+
+  it("answers CORS preflight with the MCP methods and headers", async () => {
+    const req = new Request("https://kesai.dev/mcp", {
+      method: "OPTIONS",
+      headers: {
+        Origin: "https://example.com",
+        "Access-Control-Request-Method": "POST",
+      },
+    });
+    const res = await handleAgentDiscovery(req, "/mcp", { site: SITE });
+    expect(res?.status).toBe(204);
+    expect(res?.headers.get("access-control-allow-origin")).toBe("*");
+    const methods = res?.headers.get("access-control-allow-methods") ?? "";
+    for (const m of ["GET", "HEAD", "POST", "DELETE", "OPTIONS"]) expect(methods).toContain(m);
+    expect(res?.headers.get("access-control-allow-headers")).toBe(
+      "Accept, Authorization, Content-Type, Mcp-Session-Id",
+    );
+  });
+
+  it("never redirects to itself when the MCP URL points back at the site", async () => {
+    const req = new Request("https://kesai.dev/mcp", { method: "POST" });
+    const res = await handleAgentDiscovery(req, "/mcp", {
+      site: { ...SITE, mcpUrl: "https://kesai.dev/mcp" },
+    });
+    expect(res).toBeNull();
+  });
+});

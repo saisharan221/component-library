@@ -11,11 +11,15 @@ const NAME = site.SITE_NAME;
 export const FAQ: readonly QA[] = [
   {
     q: "Is it free?",
-    a: `Yes. ${NAME} is free to browse and compare with no account. Connecting the hosted MCP server, saving shortlists, or submitting a library uses a free ${NAME} account (Clerk OAuth — no API keys or credit card).`,
+    a: `Yes. Browsing, searching, comparing and sharing a shortlist link need no account. Connecting the hosted MCP server to your agent, or saving shortlists to an account, uses a free ${NAME} sign-in (OAuth, opened by your client on first use — no API key or credit card).`,
+  },
+  {
+    q: "Do all listed libraries have live previews?",
+    a: 'No. Every listed library is indexed with its licence and source, but only some have live previews so far. Libraries without them are marked "Indexed only" in search, and more are added as their components build and pass review.',
   },
   {
     q: "Where do the components come from?",
-    a: "From each library's own public source: shadcn registries, npm packages and open-source HTML kits. We install the published version, build it and render it in its default styling.",
+    a: "From each library's own public source: shadcn registries, npm packages and open-source HTML kits. For live previews we install the published version, build it and render it in its default styling.",
   },
   {
     q: "Are the previews real components or screenshots?",
@@ -27,7 +31,7 @@ export const FAQ: readonly QA[] = [
   },
   {
     q: "Can I use it with Claude, Cursor or another AI tool?",
-    a: `Yes. Connect the hosted MCP server (${site.MCP_URL}) in Claude Code, Cursor, Codex, or VS Code — it opens free Clerk OAuth sign-in automatically with no manual API key. ${NAME} also publishes /llms.txt, /auth.md, and /.well-known/mcp/server-card.json.`,
+    a: `Yes. Connect the hosted MCP server (${site.MCP_URL}) in Claude Code, Cursor, Codex, or VS Code — it opens a free OAuth sign-in automatically, with no manual API key. ${NAME} also publishes /llms.txt, /auth.md, and /.well-known/mcp/server-card.json.`,
   },
   {
     q: "Which licences do you show?",

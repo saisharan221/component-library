@@ -120,8 +120,11 @@ export interface FeatureTourData {
 
 /** Headline numbers for the proof row and section copy. */
 export interface LandingStats {
+  /** Libraries indexed (not archived), with or without previews. */
   libraries: number;
   previews: number;
+  /** Distinct libraries with at least one live preview. */
+  previewLibraryCount: number;
   compareSets: number;
   items: number;
 }

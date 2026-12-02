@@ -139,6 +139,10 @@ export interface SearchHit {
   title: string;
   sub: string;
   url: string;
+  /** Library hits only: measured live previews (0 means the library is indexed only). */
+  previewCount?: number;
+  /** Library hits only: true when the library has at least one live preview. */
+  hasPreviews?: boolean;
 }
 
 export interface SitemapEntry {
@@ -554,10 +558,23 @@ export function getPreviewsByIds(ids: readonly string[]): Promise<CompareEntry[]
 }
 
 const SEARCH_LIMIT = 20;
+/** How many matching libraries are read before tiering, so live ones are never crowded out. */
+const SEARCH_LIBRARY_POOL = 24;
 
-export function searchCatalog(raw: string): Promise<SearchHit[]> {
+/** `"1 live preview"` / `"12 live previews"`. */
+function livePreviewsLabel(n: number): string {
+  return `${n.toLocaleString("en")} live ${n === 1 ? "preview" : "previews"}`;
+}
+
+/**
+ * Catalog search for ⌘K, `/search`, `/api/search` and `/.well-known/search`. Hits come back in
+ * four tiers: comparisons, live components, libraries with live previews, then libraries that are
+ * only indexed (their `sub` says so, so nobody opens an empty demo by surprise).
+ */
+export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<SearchHit[]> {
   const term = raw.trim().slice(0, 64);
   if (!term) return Promise.resolve([]);
+  const max = Math.max(1, Math.min(Math.floor(limit), 60));
   const pattern = likePattern(term);
   return query("searchCatalog", [], async (db) => {
     const [setRows, libRows, previewRows] = await Promise.all([
@@ -566,7 +583,7 @@ export function searchCatalog(raw: string): Promise<SearchHit[]> {
         .from(compareSets)
         .where(or(ilike(compareSets.label, pattern), ilike(compareSets.type, pattern)))
         .orderBy(desc(compareSets.libraryCount))
-        .limit(4),
+        .limit(max >= 30 ? 8 : 4),
       db
         .select()
         .from(libraries)
@@ -577,8 +594,16 @@ export function searchCatalog(raw: string): Promise<SearchHit[]> {
             ilike(libraries.description, pattern),
           ),
         )
-        .orderBy(desc(libraries.featured), desc(libraries.rankingScore))
-        .limit(6),
+        // Live libraries first in SQL too, so a broad query never trims them out of the pool.
+        .orderBy(
+          desc(
+            sql<boolean>`exists (select 1 from ${previews} where ${previews.librarySlug} = ${libraries.slug})`,
+          ),
+          desc(libraries.featured),
+          desc(libraries.rankingScore),
+          asc(libraries.name),
+        )
+        .limit(Math.max(SEARCH_LIBRARY_POOL, max)),
       db
         .select({ preview: previews, libraryName: libraries.name })
         .from(previews)
@@ -590,34 +615,76 @@ export function searchCatalog(raw: string): Promise<SearchHit[]> {
             ilike(previews.componentType, pattern),
           ),
         )
-        .orderBy(desc(libraries.featured), desc(libraries.rankingScore))
-        .limit(SEARCH_LIMIT),
+        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(previews.id))
+        .limit(max),
     ]);
+    const counts = libRows.length
+      ? await previewCounts(
+          db,
+          libRows.map((l) => l.slug),
+        )
+      : new Map<string, number>();
+    // Stable sort: live libraries first, keeping featured + ranking order within each tier.
+    const rankedLibs = libRows
+      .map((l, i) => ({ l, i, n: counts.get(l.slug) ?? 0 }))
+      .sort((a, b) => Number(b.n > 0) - Number(a.n > 0) || a.i - b.i);
+    const libraryHit = ({ l, n }: { l: Library; n: number }): SearchHit => ({
+      id: `library:${l.slug}`,
+      kind: "library",
+      title: l.name,
+      sub: [
+        n > 0 ? livePreviewsLabel(n) : "Indexed only",
+        ADAPTER_LABELS[l.adapter],
+        libraryLicence(l),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      url: `/libraries/${encodePathSegment(l.slug)}`,
+      previewCount: n,
+      hasPreviews: n > 0,
+    });
     const hits: SearchHit[] = [
-      ...setRows.map((s) => ({
-        id: `compare:${s.type}`,
-        kind: "compare" as const,
-        title: s.label || typeLabel(s.type),
-        sub: `${s.libraryCount} libraries side by side`,
-        url: `/compare/${encodePathSegment(s.type)}`,
-      })),
-      ...libRows.map((l) => ({
-        id: `library:${l.slug}`,
-        kind: "library" as const,
-        title: l.name,
-        sub: [ADAPTER_LABELS[l.adapter], libraryLicence(l)].filter(Boolean).join(" · "),
-        url: `/libraries/${encodePathSegment(l.slug)}`,
-      })),
-      ...previewRows.map(({ preview: p, libraryName }) => ({
-        id: `component:${p.id}`,
-        kind: "component" as const,
-        title: displayTitle(p.title, p.itemName),
-        sub: `${libraryName ?? humanizeSlug(p.librarySlug)} · ${typeLabel(p.componentType)}`,
-        url: componentPath(p.librarySlug, p.itemName),
-      })),
+      ...setRows.map(
+        (s): SearchHit => ({
+          id: `compare:${s.type}`,
+          kind: "compare",
+          title: s.label || typeLabel(s.type),
+          sub: `${s.libraryCount} libraries side by side`,
+          url: `/compare/${encodePathSegment(s.type)}`,
+        }),
+      ),
+      ...previewRows.map(
+        ({ preview: p, libraryName }): SearchHit => ({
+          id: `component:${p.id}`,
+          kind: "component",
+          title: displayTitle(p.title, p.itemName),
+          sub: `${libraryName ?? humanizeSlug(p.librarySlug)} · ${typeLabel(p.componentType)}`,
+          url: componentPath(p.librarySlug, p.itemName),
+        }),
+      ),
+      ...rankedLibs.filter((r) => r.n > 0).map(libraryHit),
+      ...rankedLibs.filter((r) => r.n === 0).map(libraryHit),
     ];
-    return hits.slice(0, SEARCH_LIMIT);
+    return balanceHits(hits, max);
   });
+}
+
+/**
+ * Trim tiered hits to `max` without letting one kind crowd out the rest: each kind keeps a fair
+ * share first, then leftover room goes back in tier order. The tier order is preserved.
+ */
+function balanceHits(hits: SearchHit[], max: number): SearchHit[] {
+  if (hits.length <= max) return hits;
+  const kinds: SearchKind[] = ["compare", "component", "library"];
+  const byKind = new Map(kinds.map((k) => [k, hits.filter((h) => h.kind === k)]));
+  const share = Math.max(1, Math.floor(max / kinds.length));
+  const keep = new Set<string>();
+  for (const k of kinds) for (const h of (byKind.get(k) ?? []).slice(0, share)) keep.add(h.id);
+  for (const h of hits) {
+    if (keep.size >= max) break;
+    keep.add(h.id);
+  }
+  return hits.filter((h) => keep.has(h.id)).slice(0, max);
 }
 
 export function getSitemapEntries(): Promise<SitemapEntry[]> {
@@ -685,6 +752,8 @@ export interface PreviewTile {
 export interface ChromeSummary {
   libraryCount: number;
   previewCount: number;
+  /** Distinct libraries with at least one live preview. */
+  previewLibraryCount: number;
   compareSetCount: number;
   popularSets: { type: string; label: string }[];
   topLibraries: { slug: string; name: string }[];
@@ -885,6 +954,7 @@ function liveSrc(path: string): string {
 const EMPTY_CHROME: ChromeSummary = {
   libraryCount: 0,
   previewCount: 0,
+  previewLibraryCount: 0,
   compareSetCount: 0,
   popularSets: [],
   topLibraries: [],
@@ -905,6 +975,7 @@ export async function getChromeSummary(): Promise<ChromeSummary> {
       db
         .select({
           n: count(),
+          libraries: sql<number>`count(distinct ${previews.librarySlug})`,
           updatedAt: sql<Date | string | null>`max(${previews.updatedAt})`,
         })
         .from(previews),
@@ -945,6 +1016,7 @@ export async function getChromeSummary(): Promise<ChromeSummary> {
     return {
       libraryCount: Number(libCount?.n ?? 0),
       previewCount: Number(previewTotals?.n ?? 0),
+      previewLibraryCount: Number(previewTotals?.libraries ?? 0),
       compareSetCount: sets.length,
       popularSets: ranked.slice(0, 6).map((s) => ({
         type: s.type,
@@ -962,7 +1034,7 @@ const EMPTY_TOUR: FeatureTourData = { viewer: null, credit: null, facts: [], sho
 
 const EMPTY_LANDING: LandingData = {
   dbConfigured: false,
-  stats: { libraries: 0, items: 0, previews: 0, compareSets: 0 },
+  stats: { libraries: 0, items: 0, previews: 0, previewLibraryCount: 0, compareSets: 0 },
   heroTiles: [],
   stage: null,
   stripLibraries: [],
@@ -1239,6 +1311,7 @@ export function getLandingData(): Promise<LandingData> {
         libraries: Number(libCount?.n ?? 0),
         items: Number(itemCount?.n ?? 0),
         previews: Number(previewCount?.n ?? 0),
+        previewLibraryCount: [...counts.values()].filter((n) => n > 0).length,
         compareSets: sets.length,
       },
       heroTiles,
