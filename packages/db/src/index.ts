@@ -15,6 +15,7 @@ export {
   ne,
   not,
   or,
+  type SQL,
   sql,
 } from "drizzle-orm";
 export { type CreateDbOptions, type Database, openDb, withDbClient } from "./client.ts";

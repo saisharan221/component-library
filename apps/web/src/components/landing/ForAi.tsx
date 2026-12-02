@@ -1,6 +1,7 @@
 // Works with your AI: what agents read here. The first card is the real /llms.txt this site serves
 // (typed out once, the first time it's seen); the second is the JSON-LD on every page. The copy
-// button puts the llms.txt URL on the clipboard, and both files are a click away.
+// button puts the llms.txt URL on the clipboard, both files are a click away, and the MCP button
+// copies the `claude mcp add` command for the remote MCP server.
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
@@ -22,6 +23,7 @@ export function ForAi() {
   const ref = useReveal<HTMLElement>();
   const demoRef = useRef<HTMLDivElement>(null);
   const llmsUrl = absolute("/llms.txt");
+  const mcpCommand = `claude mcp add --transport http kesai ${site.MCP_URL}`;
   const lines = [
     `# ${site.SITE_NAME}`,
     `> ${site.SITE_TAGLINE}`,
@@ -29,6 +31,8 @@ export function ForAi() {
     `- [Compare components](${absolute("/compare")})`,
     `- [Libraries](${absolute("/libraries")})`,
     `- [Sitemap](${absolute("/sitemap.xml")})`,
+    "## MCP",
+    `- [Remote MCP server](${site.MCP_URL})`,
   ];
   const jsonLd = [
     `"@type": "WebSite",`,
@@ -110,8 +114,9 @@ export function ForAi() {
             data-reveal=""
             data-reveal-delay="0.25"
           >
-            {site.SITE_NAME} publishes an llms.txt, a sitemap and structured data on every page, and
-            every component copies as a ready prompt with its source and credit.
+            {site.SITE_NAME} publishes an llms.txt, a sitemap, a remote MCP server and structured
+            data on every page, and every component copies as a ready prompt with its source and
+            credit.
           </p>
           <div className={cn("mt-9", buttonRow)} data-reveal="" data-reveal-delay="0.35">
             <Link to="/compare" className={button("primary", "lg")}>
@@ -125,6 +130,15 @@ export function ForAi() {
               Sitemap
               <Icon name="arrowUpRight" size={15} />
             </a>
+            <button
+              type="button"
+              className={button("ghost", "lg")}
+              title={mcpCommand}
+              onClick={() => copyText(mcpCommand, "MCP install command copied")}
+            >
+              MCP server
+              <Icon name="copy" size={15} />
+            </button>
           </div>
         </div>
         <div ref={demoRef} className="relative" data-reveal="">

@@ -14,6 +14,8 @@ export const publicConfigSchema = z.object({
   ),
   SITE_URL: z.preprocess(emptyToUndefined, z.string().url().default("http://localhost:3000")),
   PREVIEW_ORIGIN: z.preprocess(emptyToUndefined, z.string().url().default("http://localhost:4401")),
+  /** Remote MCP endpoint (Streamable HTTP) served by apps/mcp. */
+  MCP_URL: z.preprocess(emptyToUndefined, z.string().url().default("https://mcp.kesai.dev/mcp")),
   CMS_ORIGIN: optionalUrl,
   GITHUB_REPO: z.preprocess(
     emptyToUndefined,
