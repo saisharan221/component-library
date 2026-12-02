@@ -143,7 +143,7 @@ export function Hero({ tiles, libraryCount, previewCount }: HeroProps) {
       </div>
 
       <div className="frame pointer-events-none relative z-10">
-        <div className="hero-copy pointer-events-auto flex w-fit flex-col items-start">
+        <div className="hero-copy pointer-events-auto flex w-fit max-w-full flex-col items-start">
           <Link
             to="/compare"
             className="group mb-8 inline-flex h-9 items-center gap-2 rounded-full bg-surface pr-3 pl-4 text-meta font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
