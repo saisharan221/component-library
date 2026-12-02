@@ -51,6 +51,7 @@ function MoreLink({ to, children }: { to: "/compare" | "/libraries"; children: R
 const EMPTY: ChromeData = {
   libraryCount: 0,
   previewCount: 0,
+  previewLibraryCount: 0,
   compareSetCount: 0,
   popularSets: [],
   topLibraries: [],

@@ -14,8 +14,30 @@ import type { HeroTile } from "./types.ts";
 
 export interface HeroProps {
   tiles: HeroTile[];
+  /** Libraries indexed, with or without live previews. */
   libraryCount: number;
   previewCount: number;
+  /** Distinct libraries with at least one live preview. */
+  previewLibraryCount: number;
+}
+
+const fmt = (n: number) => n.toLocaleString("en");
+
+/** The subtitle never claims more than the catalog holds: live previews and the index apart. */
+export function heroSubtitle({
+  libraryCount,
+  previewCount,
+  previewLibraryCount,
+}: Pick<HeroProps, "libraryCount" | "previewCount" | "previewLibraryCount">): string {
+  if (previewCount > 0 && previewLibraryCount > 0) {
+    const libs = previewLibraryCount === 1 ? "library" : "libraries";
+    const indexed = libraryCount > 0 ? `, plus ${fmt(libraryCount)} indexed` : "";
+    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Browse free — connect your agent in 1 click.`;
+  }
+  if (libraryCount > 0) {
+    return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;
+  }
+  return "Live previews from open-source UI libraries, in one place. Browse free without an account.";
 }
 
 // Five columns of exactly eight tiles each (equal lengths, so every column loops seamlessly at the
@@ -49,7 +71,7 @@ function buildColumns(tiles: HeroTile[]): WallTile[][] {
   return columns;
 }
 
-export function Hero({ tiles, libraryCount, previewCount }: HeroProps) {
+export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }: HeroProps) {
   const ref = useReveal<HTMLElement>();
   const wallRef = useRef<HTMLDivElement>(null);
   const columns = buildColumns(tiles);
@@ -173,9 +195,7 @@ export function Hero({ tiles, libraryCount, previewCount }: HeroProps) {
             data-reveal=""
             data-reveal-delay="0.45"
           >
-            {libraryCount > 0
-              ? `Live previews from ${libraryCount.toLocaleString("en")} ${libraryCount === 1 ? "library" : "libraries"}, in one place. Free, no signup.`
-              : "Live previews from open-source libraries, in one place. Free, no signup."}
+            {heroSubtitle({ libraryCount, previewCount, previewLibraryCount })}
           </p>
           <div className={cn("mt-10", buttonRow)} data-reveal="" data-reveal-delay="0.6">
             <Link to="/compare" className={button("primary", "xl")}>

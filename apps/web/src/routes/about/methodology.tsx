@@ -151,8 +151,12 @@ function MethodologyPage() {
             Today:{" "}
             <span className="text-fg tabular-nums">{data.previewCount.toLocaleString("en")}</span>{" "}
             passing previews from{" "}
+            <span className="text-fg tabular-nums">
+              {data.previewLibraryCount.toLocaleString("en")}
+            </span>{" "}
+            {data.previewLibraryCount === 1 ? "library" : "libraries"} (of{" "}
             <span className="text-fg tabular-nums">{data.libraryCount.toLocaleString("en")}</span>{" "}
-            libraries, on <span className="text-fg tabular-nums">{data.compareSetCount}</span>{" "}
+            indexed), on <span className="text-fg tabular-nums">{data.compareSetCount}</span>{" "}
             compare pages.
           </p>
         )}

@@ -97,6 +97,16 @@ describe("cache control", () => {
     expect(cacheControlForPath("/api/health")).toBe(NO_STORE);
     expect(cacheControlForPath("/shortlist")).toBe(NO_STORE);
     expect(cacheControlForPath("/submit")).toBe(NO_STORE);
+    expect(cacheControlForPath("/search")).toBe(NO_STORE);
+    expect(cacheControlForPath("/search/")).toBe(NO_STORE);
+  });
+
+  it("keeps edge HTML short-lived so a deploy never serves pages pointing at removed assets", () => {
+    expect(PUBLIC_CACHE_CONTROL).toBe("public, max-age=0, s-maxage=60, stale-while-revalidate=60");
+    const seconds = (directive: string) =>
+      Number(PUBLIC_CACHE_CONTROL.match(new RegExp(`${directive}=(\\d+)`))?.[1] ?? Number.NaN);
+    expect(seconds("max-age")).toBe(0);
+    expect(seconds("s-maxage") + seconds("stale-while-revalidate")).toBeLessThanOrEqual(120);
   });
 
   it("leaves routes that set their own policy, including search, unset", () => {

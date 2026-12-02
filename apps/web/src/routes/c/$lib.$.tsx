@@ -185,6 +185,21 @@ function ComponentDetailPage() {
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-12">
         <div className="flex min-w-0 flex-col gap-7 lg:pt-1">
           <div>
+            <p className="meta-label mb-3">
+              Component ·{" "}
+              {componentType !== "other" ? (
+                <Link
+                  to="/components/$type"
+                  params={{ type: componentType }}
+                  className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg hover:decoration-accent"
+                  data-tip={`All ${label.toLowerCase()} components`}
+                >
+                  {label}
+                </Link>
+              ) : (
+                label
+              )}
+            </p>
             <Link
               to="/libraries/$slug"
               params={{ slug: e.lib }}

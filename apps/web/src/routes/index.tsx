@@ -54,7 +54,12 @@ function Home() {
 
   return (
     <>
-      <Hero tiles={data.heroTiles} libraryCount={stats.libraries} previewCount={stats.previews} />
+      <Hero
+        tiles={data.heroTiles}
+        libraryCount={stats.libraries}
+        previewCount={stats.previews}
+        previewLibraryCount={stats.previewLibraryCount}
+      />
       <BoardStage
         entries={stage?.entries ?? []}
         type={stageType}

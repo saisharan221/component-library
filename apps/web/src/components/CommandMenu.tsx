@@ -2,15 +2,15 @@
 // Empty query: recent searches, popular comparisons and quick navigation. Typing filters the local
 // entries instantly while the catalog search runs behind a 150ms debounce (a newer keystroke
 // aborts the request in flight); previous results stay on screen until fresh ones land, so the
-// list never flickers.
+// list never flickers. While searching, a last row (and ⌘↵) opens the shareable `/search?q=` page.
 import { cn, Icon, type IconName, kbd } from "@cc/ui";
 import { useRouter } from "@tanstack/react-router";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SearchHit, SearchKind } from "../lib/catalog.server.ts";
 import { recents } from "../lib/store.ts";
 
-type GroupKey = "recent" | "popular" | SearchKind | "nav";
-type Badge = "Compare" | "Library" | "Component" | "MCP" | "Page";
+type GroupKey = "recent" | "popular" | SearchKind | "nav" | "all";
+type Badge = "Compare" | "Library" | "Indexed" | "Component" | "MCP" | "Page";
 
 interface Hit {
   id: string;
@@ -33,9 +33,11 @@ const GROUP_LABEL: Record<GroupKey, (searching: boolean) => string> = {
   library: () => "Libraries",
   component: () => "Components",
   nav: (searching) => (searching ? "Pages" : "Quick navigation"),
+  all: () => "",
 };
 const EMPTY_ORDER: GroupKey[] = ["recent", "popular", "nav"];
-const SEARCH_ORDER: GroupKey[] = ["compare", "library", "component", "nav"];
+// Comparisons and live components lead; libraries (live first, then indexed only) follow.
+const SEARCH_ORDER: GroupKey[] = ["compare", "component", "library", "nav", "all"];
 
 const KIND_META: Record<SearchKind, { icon: IconName; badge: Badge }> = {
   compare: { icon: "layers", badge: "Compare" },
@@ -46,6 +48,7 @@ const KIND_META: Record<SearchKind, { icon: IconName; badge: Badge }> = {
 const BADGE_CLASS: Record<Badge, string> = {
   Compare: "bg-accent-soft text-accent-ink",
   Library: "bg-surface-2 text-fg-muted",
+  Indexed: "border border-line text-fg-subtle",
   Component: "bg-surface-2 text-fg-muted",
   MCP: "bg-accent text-accent-fg",
   Page: "bg-surface-2 text-fg-subtle",
@@ -138,7 +141,16 @@ function matches(hit: Hit, q: string): boolean {
 }
 
 function toHit(r: SearchHit): Hit {
-  return { ...r, group: r.kind, ...KIND_META[r.kind] };
+  const hit: Hit = { ...r, group: r.kind, ...KIND_META[r.kind] };
+  // Index-only libraries have no live demo; say so before the click.
+  if (r.kind === "library" && r.hasPreviews === false) hit.badge = "Indexed";
+  return hit;
+}
+
+/** The shareable results page for a query. */
+export function searchPageUrl(query: string): string {
+  const q = query.trim();
+  return q ? `/search?q=${encodeURIComponent(q)}` : "/search";
 }
 
 /** Open the menu from anywhere (e.g. the header search button). */
@@ -273,14 +285,24 @@ export function CommandMenu() {
         (h): Hit => ({ ...h, group: "compare" }),
       );
       const pages = QUICK_NAV.filter((h) => matches(h, q));
-      hits = [...remote, ...localCompare, ...pages];
+      const term = query.trim();
+      const all: Hit = {
+        id: "all:search",
+        group: "all",
+        title: `See all results for “${term}”`,
+        url: searchPageUrl(term),
+        icon: "search",
+      };
+      hits = [...remote, ...localCompare, ...pages, all];
     }
     return order
       .map((group) => ({ group, hits: hits.filter((h) => h.group === group) }))
       .filter((g) => g.hits.length);
-  }, [q, results, recentTerms]);
+  }, [q, query, results, recentTerms]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
+  /** Rows that are actual matches (everything but the "See all results" row). */
+  const matchCount = flat.filter((h) => h.group !== "all").length;
   const active = Math.max(activeId ? flat.findIndex((h) => h.id === activeId) : -1, 0);
 
   // A new query always starts from the top row.
@@ -328,7 +350,9 @@ export function CommandMenu() {
       e.preventDefault();
       move(e.key === "Home" ? 0 : flat.length - 1);
     } else if (e.key === "Enter") {
-      const hit = flat[active];
+      // ⌘↵ / Ctrl+↵ (or ↵ with nothing else to pick) opens the full results page.
+      const all = flat.find((h) => h.group === "all");
+      const hit = all && (e.metaKey || e.ctrlKey || !matchCount) ? all : flat[active];
       if (hit) {
         e.preventDefault();
         go(hit);
@@ -413,16 +437,22 @@ export function CommandMenu() {
               Catalog search is unavailable right now.
             </p>
           )}
-          {searching && !flat.length && !failed && (
+          {searching && !matchCount && !failed && (
             <p className="px-3 py-8 text-center text-sm text-fg-subtle">
               {pending ? "Searching…" : `No matches for “${query.trim()}”`}
             </p>
           )}
           {groups.map((g) => (
-            <div key={g.group} role="presentation">
-              <div className="meta-label px-3 pt-3 pb-1.5" aria-hidden="true">
-                {GROUP_LABEL[g.group](searching)}
-              </div>
+            <div
+              key={g.group}
+              role="presentation"
+              className={cn(g.group === "all" && "mt-2 border-t border-line/60 pt-2")}
+            >
+              {g.group !== "all" && (
+                <div className="meta-label px-3 pt-3 pb-1.5" aria-hidden="true">
+                  {GROUP_LABEL[g.group](searching)}
+                </div>
+              )}
               {g.hits.map((h) => {
                 n += 1;
                 const i = n;
@@ -459,7 +489,14 @@ export function CommandMenu() {
                       <Icon name={h.icon} size={15} />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-fg">{h.title}</span>
+                      <span
+                        className={cn(
+                          "block truncate text-sm font-medium",
+                          h.group === "all" ? "text-accent-ink" : "text-fg",
+                        )}
+                      >
+                        {h.title}
+                      </span>
                       {h.sub && (
                         <span className="block truncate text-xs text-fg-subtle">{h.sub}</span>
                       )}
@@ -474,12 +511,19 @@ export function CommandMenu() {
                         {h.badge}
                       </span>
                     )}
-                    <span
-                      className={cn(kbd, "shrink-0", !selected && "invisible")}
-                      aria-hidden="true"
-                    >
-                      ↵
-                    </span>
+                    {h.group === "all" ? (
+                      <span className="flex shrink-0 gap-1" aria-hidden="true">
+                        <span className={kbd}>⌘</span>
+                        <span className={kbd}>↵</span>
+                      </span>
+                    ) : (
+                      <span
+                        className={cn(kbd, "shrink-0", !selected && "invisible")}
+                        aria-hidden="true"
+                      >
+                        ↵
+                      </span>
+                    )}
                   </div>
                 );
               })}
