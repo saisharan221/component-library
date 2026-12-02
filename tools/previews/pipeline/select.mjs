@@ -59,8 +59,12 @@ function rank(it) {
   return (it.role === "demo" ? 0 : it.role === "ui" ? 10 : 20) + canonical + it.name.length / 100;
 }
 
-/** Items for one library. phase "hero": one date picker + one visual type. phase "full": up to MAX_ITEMS. */
-export function selectItems(_lib, items, { phase, skip = [] }) {
+/**
+ * Items for one library. phase "hero": one date picker + one visual type. phase "full": up to
+ * MAX_ITEMS, starting with `prefer` (items with a hand-written demo in overrides/<lib>.json), so a
+ * library's curated demos are never crowded out by bare components.
+ */
+export function selectItems(_lib, items, { phase, skip = [], prefer = [] }) {
   const pool = items.filter(
     (it) =>
       !NOT_VISUAL.has(it.type) &&
@@ -91,6 +95,8 @@ export function selectItems(_lib, items, { phase, skip = [] }) {
       if (!chosen.has(it.name)) chosen.set(it.name, it);
     }
   };
+  const preferred = new Set(prefer);
+  add(pool.filter((it) => preferred.has(it.name)));
   const typedDemos = pool
     .filter((it) => it.role === "demo" && it.componentType !== "other")
     .sort((a, b) => rank(a) - rank(b));

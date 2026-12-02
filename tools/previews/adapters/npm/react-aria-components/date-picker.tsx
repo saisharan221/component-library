@@ -43,14 +43,26 @@ export default function Example() {
                 slot="previous"
                 className="size-8 rounded-full outline-none data-hovered:bg-zinc-100 dark:data-hovered:bg-zinc-800"
               >
-                ◀
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="mx-auto size-4 fill-none stroke-current stroke-2"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
               </Button>
               <Heading className="flex-1 text-center font-semibold" />
               <Button
                 slot="next"
                 className="size-8 rounded-full outline-none data-hovered:bg-zinc-100 dark:data-hovered:bg-zinc-800"
               >
-                ▶
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="mx-auto size-4 fill-none stroke-current stroke-2"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
               </Button>
             </header>
             <CalendarGrid className="border-spacing-1">

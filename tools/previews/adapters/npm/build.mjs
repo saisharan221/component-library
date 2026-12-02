@@ -136,7 +136,7 @@ export async function buildNpmLibrary(slug, gate) {
   const demos = fs
     .readdirSync(demoDir)
     .filter((f) => /^[a-z].*\.tsx$/.test(f))
-    .slice(0, 8)
+    .sort()
     .map((f) => ({ name: f.replace(/\.tsx$/, ""), ...readDemo(path.join(demoDir, f)) }));
   log(`▶ ${slug} [npm] ${demos.length} demos`);
 
