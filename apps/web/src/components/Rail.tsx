@@ -8,7 +8,6 @@ import { openCommandMenu } from "./CommandMenu.tsx";
 import { isActivePath, MobileMenu, usePathname } from "./Header.tsx";
 import { Logo, Mark } from "./Logo.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
-import { ThemeToggle } from "./ThemeToggle.tsx";
 
 export const PLATFORM_PREFIXES = [
   "/compare",
@@ -82,9 +81,13 @@ export function Rail({ clerkEnabled }: { clerkEnabled: boolean }) {
     <>
       <nav
         aria-label="App"
-        className="fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col items-center gap-1.5 bg-bg py-3.5 lg:flex"
+        className="fixed inset-y-0 left-0 z-40 hidden w-[4.5rem] flex-col items-center gap-1.5 border-r border-line/60 bg-bg pb-3.5 lg:flex"
       >
-        <Link to="/" className="mb-4 flex size-11 items-center justify-center" aria-label="Home">
+        <Link
+          to="/"
+          className="mb-2 flex h-[var(--header-h)] w-full items-center justify-center border-b border-line/60 transition-opacity hover:opacity-85"
+          aria-label="Home"
+        >
           <Mark size={24} className="text-fg" />
         </Link>
         {TOP.map((item) => (
@@ -103,7 +106,6 @@ export function Rail({ clerkEnabled }: { clerkEnabled: boolean }) {
           {BOTTOM.map((item) => (
             <RailItem key={item.to} item={item} pathname={pathname} />
           ))}
-          <ThemeToggle />
           {clerkEnabled && (
             <div className="mt-1 flex size-11 items-center justify-center">
               <AuthControls clerkEnabled={clerkEnabled} />
@@ -113,7 +115,7 @@ export function Rail({ clerkEnabled }: { clerkEnabled: boolean }) {
       </nav>
 
       {/* Compact top bar below lg. */}
-      <header className="sticky top-0 z-40 bg-bg/80 backdrop-blur-xl backdrop-saturate-150 lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150 lg:hidden">
         <div className="frame flex h-14 items-center gap-2">
           <Logo className="shrink-0" />
           <div className="ml-auto flex items-center gap-1">

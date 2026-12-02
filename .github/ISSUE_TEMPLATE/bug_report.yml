@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a bug in kesai.dev, mcp.kesai.dev, or a component preview
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Web app (kesai.dev)
+        - MCP server (mcp.kesai.dev)
+        - Live component preview
+        - Registry / metadata / licence
+        - Local dev / build tooling
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL or component ID
+      placeholder: https://kesai.dev/compare/dialog or shadcn/button
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. Observe ...
