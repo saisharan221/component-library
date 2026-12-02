@@ -315,7 +315,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-const only = process.env.ONLY;
+const only = process.env.PREVIEW_ONLY_ENTRY;
 const pages = fs.readdirSync(path.resolve(__dirname, "p")).filter((f) => f.endsWith(".html") && (!only || f === only + ".html"));
 
 export default defineConfig({
@@ -350,7 +350,7 @@ async function vite(dir, only) {
       cwd: dir,
       timeout: 6 * 60_000,
       maxBuffer: 50e6,
-      env: { ...process.env, OUT_DIR: out, ...(only ? { ONLY: only } : {}) },
+      env: { ...process.env, OUT_DIR: out, PREVIEW_ONLY_ENTRY: only ?? "" },
     });
     return { ok: true, out: stdout + stderr };
   } catch (error) {

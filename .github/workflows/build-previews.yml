@@ -115,10 +115,10 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.adapters }}
         working-directory: tools/previews
         env:
-          ONLY: ${{ inputs.only }}
+          ONLY_LIBRARIES: ${{ inputs.only }}
         run: |
-          if [ -n "$ONLY" ]; then
-            bun run build-adapters --no-manifest --only "$ONLY"
+          if [ -n "$ONLY_LIBRARIES" ]; then
+            bun run build-adapters --no-manifest --only "$ONLY_LIBRARIES"
           else
             bun run build-adapters --no-manifest
           fi
@@ -127,10 +127,10 @@ jobs:
       - name: Build registry previews
         working-directory: tools/previews
         env:
-          ONLY: ${{ inputs.only }}
+          ONLY_LIBRARIES: ${{ inputs.only }}
         run: |
-          if [ -n "$ONLY" ]; then
-            bun run build-previews --clean --only "$ONLY"
+          if [ -n "$ONLY_LIBRARIES" ]; then
+            bun run build-previews --clean --only "$ONLY_LIBRARIES"
           else
             bun run build-previews --clean
           fi
