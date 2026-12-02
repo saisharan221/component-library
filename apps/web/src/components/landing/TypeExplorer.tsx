@@ -77,7 +77,7 @@ export function TypeExplorer({
             setPillReady(true);
             if (pillRef.current) pillRef.current.style.opacity = "1";
           },
-          reduceMotion() ? 0 : 1300,
+          reduceMotion() ? 0 : 650,
         );
       },
       0.1,
@@ -100,7 +100,11 @@ export function TypeExplorer({
   if (!current) return null;
 
   return (
-    <section ref={ref} className="frame py-16 md:py-24" aria-labelledby="explore-title">
+    <section
+      ref={ref}
+      className="landing-defer frame py-16 [--cis:52rem] md:py-24"
+      aria-labelledby="explore-title"
+    >
       <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
         <SplitText id="explore-title" className="section-title" lines={["Pick a component."]} />
         <Link to="/compare" className={button("ghost", "md", "max-sm:-ml-4.5 sm:-mr-4.5")}>
@@ -203,7 +207,7 @@ export function TypeExplorer({
                           height={400}
                           className="size-full object-cover"
                         />
-                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-bg/80 px-2.5 py-1 text-2xs font-medium text-fg backdrop-blur-md">
+                        <span className="absolute bottom-2.5 left-2.5 rounded-full bg-bg/90 px-2.5 py-1 text-2xs font-medium text-fg">
                           {p.library}
                         </span>
                       </ComponentLink>

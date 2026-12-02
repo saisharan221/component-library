@@ -151,18 +151,22 @@ export function Features({
       const nextEl = panelRefs.current.get(id);
       if (!reduceMotion() && prevEl && nextEl) {
         setLeaving(prev);
+        // Opacity and transform only: the panels sit on glass (backdrop-filter), so animating a
+        // filter here would re-blur the stage every frame.
         animate(
           prevEl,
-          { opacity: 0, y: -12, filter: "blur(6px)" },
-          { duration: 0.25, ease: EASE_OUT },
-        ).then(() => setLeaving((l) => (l === prev ? null : l)));
+          { opacity: 0, transform: "translate3d(0, -8px, 0)" },
+          { duration: 0.2, ease: EASE_OUT },
+        ).then(() => {
+          prevEl.style.transform = "";
+          setLeaving((l) => (l === prev ? null : l));
+        });
         animate(
           nextEl,
-          { opacity: [0, 1], y: [16, 0], filter: ["blur(8px)", "blur(0px)"] },
-          { duration: 0.6, delay: 0.12, ease: EASE_OUT },
+          { opacity: [0, 1], transform: ["translate3d(0, 12px, 0)", "translate3d(0, 0, 0)"] },
+          { duration: 0.42, delay: 0.08, ease: EASE_OUT },
         ).then(() => {
           nextEl.style.transform = "";
-          nextEl.style.filter = "";
         });
       } else if (nextEl) {
         nextEl.style.opacity = "1";
@@ -281,7 +285,11 @@ export function Features({
   });
 
   return (
-    <section ref={ref} className="frame py-16 md:py-28" aria-labelledby="features-title">
+    <section
+      ref={ref}
+      className="landing-defer frame py-16 [--cis:60rem] md:py-28"
+      aria-labelledby="features-title"
+    >
       <SplitText
         id="features-title"
         className="section-title mb-14 max-w-[12ch]"
@@ -360,6 +368,8 @@ export function Features({
             alt=""
             loading="lazy"
             decoding="async"
+            width={960}
+            height={540}
             className="tour-photo"
           />
           <div className="tour-shade" aria-hidden="true" />
@@ -573,6 +583,7 @@ export function Features({
                             width={36}
                             height={36}
                             loading="lazy"
+                            decoding="async"
                             className="size-9 rounded-full bg-surface-3 object-cover"
                           />
                         ) : (

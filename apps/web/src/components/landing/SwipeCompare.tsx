@@ -5,7 +5,7 @@
 import { button, chip, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EASE_IN_OUT, onceInView, reduceMotion, useReveal } from "../../lib/reveal.ts";
 import { ComponentLink, isPreviewUrl, previewOrigin, SplitText, safeImage } from "./primitives.tsx";
 import type { SwipePair, SwipeSide } from "./types.ts";
@@ -21,13 +21,21 @@ const sideHeight = (s: SwipeSide, reported?: number) =>
   Math.max(120, Math.min(900, reported ?? s.height ?? 0));
 
 export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
-  const pairs = rawPairs.filter((p) => isPreviewUrl(p.left.src) && isPreviewUrl(p.right.src));
+  const pairs = useMemo(
+    () => rawPairs.filter((p) => isPreviewUrl(p.left.src) && isPreviewUrl(p.right.src)),
+    [rawPairs],
+  );
   const ref = useReveal<HTMLElement>();
   const frameRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const iframes = useRef<Record<Side, HTMLIFrameElement | null>>({ left: null, right: null });
   const intro = useRef<Stopper>(null);
   const posRef = useRef(50);
+  // Dragging: the frame's box is read once when the drag starts (never per move), and moves are
+  // coalesced to one write per frame.
+  const dragRect = useRef<{ left: number; width: number } | null>(null);
+  const dragX = useRef<number | null>(null);
+  const dragRaf = useRef(0);
   const [index, setIndex] = useState(0);
   const [armed, setArmed] = useState(false);
   const [loaded, setLoaded] = useState<Record<Side, boolean>>({ left: false, right: false });
@@ -68,7 +76,13 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
     );
   }, [setPos]);
 
-  useEffect(() => () => intro.current?.stop(), []);
+  useEffect(
+    () => () => {
+      intro.current?.stop();
+      cancelAnimationFrame(dragRaf.current);
+    },
+    [],
+  );
 
   // Live previews report their content height; trust only our two frames on the preview origin.
   useEffect(() => {
@@ -97,10 +111,18 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
   const rightH = sideHeight(pair.right, reported[pair.right.id]);
   const frameH = Math.max(leftH, rightH) + 96;
 
-  const fromEvent = (e: React.PointerEvent) => {
-    const r = frameRef.current?.getBoundingClientRect();
+  const posAt = (clientX: number) => {
+    const r = dragRect.current;
     if (!r?.width) return posRef.current;
-    return ((e.clientX - r.left) / r.width) * 100;
+    return ((clientX - r.left) / r.width) * 100;
+  };
+
+  const endDrag = () => {
+    cancelAnimationFrame(dragRaf.current);
+    dragRaf.current = 0;
+    if (dragX.current !== null) setPos(posAt(dragX.current));
+    dragX.current = null;
+    dragRect.current = null;
   };
 
   const choose = (i: number) => {
@@ -109,8 +131,9 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
     setLoaded({ left: false, right: false });
     setIndex(i);
     if (reduceMotion()) setPos(50);
+    // Kept in `intro` so grabbing the line mid-recentre stops it instead of fighting the drag.
     else
-      animate(posRef.current, 50, {
+      intro.current = animate(posRef.current, 50, {
         duration: 0.5,
         ease: EASE_IN_OUT,
         onUpdate: setPos,
@@ -145,7 +168,11 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
   };
 
   return (
-    <section ref={ref} className="frame py-16 md:py-28" aria-labelledby="swipe-title">
+    <section
+      ref={ref}
+      className="landing-defer frame py-16 [--cis:52rem] md:py-28"
+      aria-labelledby="swipe-title"
+    >
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
         <div>
           <SplitText id="swipe-title" className="section-title" lines={["Drag the line."]} />
@@ -204,6 +231,8 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
                   alt=""
                   width={24}
                   height={24}
+                  loading="lazy"
+                  decoding="async"
                   className="size-6 rounded-full bg-surface-2 object-cover"
                 />
               ) : null}
@@ -222,13 +251,25 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
           aria-valuenow={50}
           aria-orientation="horizontal"
           onPointerDown={(e) => {
+            if (e.button !== 0) return;
             stopIntro();
             e.currentTarget.setPointerCapture(e.pointerId);
-            setPos(fromEvent(e));
+            const r = frameRef.current?.getBoundingClientRect();
+            dragRect.current = r ? { left: r.left, width: r.width } : null;
+            setPos(posAt(e.clientX));
           }}
           onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId)) setPos(fromEvent(e));
+            if (!dragRect.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            dragX.current = e.clientX;
+            if (dragRaf.current) return;
+            dragRaf.current = requestAnimationFrame(() => {
+              dragRaf.current = 0;
+              if (dragX.current !== null) setPos(posAt(dragX.current));
+            });
           }}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           onKeyDown={(e) => {
             const step = e.shiftKey ? 10 : 4;
             const pos = posRef.current;

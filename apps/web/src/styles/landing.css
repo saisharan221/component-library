@@ -7,7 +7,8 @@
 /* ---------- Entrances (lib/reveal.ts) ----------
    Opted-in elements wait hidden until the reveal helpers animate them in. Gated on scripting so a
    no-JS page shows everything; a failsafe animation shows anything still unarmed after 2.5s, so
-   content can never stay hidden if hydration fails. */
+   content can never stay hidden if hydration fails. Entrances only ever move opacity and transform
+   (never filter), so the compositor runs them without repainting. */
 @media (scripting: enabled) {
   [data-reveal]:not([data-shown]),
   [data-stagger] > :not([data-shown]) {
@@ -15,7 +16,7 @@
   }
   [data-split]:not([data-shown]) .split-word {
     opacity: 0;
-    transform: translateY(108%);
+    transform: translate3d(0, 40%, 0);
   }
   [data-reveal]:not([data-armed]):not([data-shown]),
   [data-stagger]:not([data-armed]) > :not([data-shown]),
@@ -78,8 +79,8 @@
 }
 
 /* ---------- Hero ----------
-   Copy on the left over the page; the wall fills the right two thirds, fading and blurring into the
-   page wherever it meets the copy or an edge. The composition is capped at 120rem and centred, so
+   Copy on the left over the page; the wall fills the right two thirds, fading into the page wherever
+   it meets the copy or an edge. The composition is capped at 120rem and centred, so
    ultrawide screens see the same scene with page on either side. */
 .hero {
   max-width: 120rem;
@@ -99,10 +100,15 @@
   font-weight: 500;
   letter-spacing: -0.045em;
 }
+/* Performance: the wall is a drifting 3D plane of ~120 tiles, so everything on it is kept cheap for the
+   compositor. Only the columns are layers (will-change below); tiles carry no filter, the dimming is
+   one overlay (::after) over the whole wall, and the soft edges are plain gradients, never
+   backdrop-filter, which would re-blur the moving plane every frame. */
 .hero-wall {
   position: absolute;
   inset: 0 0 0 36%;
   overflow: hidden;
+  contain: layout style paint;
   mask-image:
     linear-gradient(to right, transparent 4%, #000 46%, #000 90%, transparent),
     linear-gradient(to bottom, transparent, #000 16%, #000 80%, transparent);
@@ -130,12 +136,10 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  contain: layout style paint;
   border-radius: 18px;
-  box-shadow: 0 30px 60px -28px oklch(0 0 0 / 85%);
-  filter: brightness(0.74) saturate(0.85);
-  transition:
-    filter 0.4s ease,
-    scale 0.5s var(--ease-out);
+  box-shadow: 0 14px 28px -16px oklch(0 0 0 / 60%);
+  transition: scale 0.4s var(--ease-out);
 }
 .hero-wall-tile img {
   display: block;
@@ -146,7 +150,6 @@
 .hero-wall-tile:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-  filter: none;
 }
 /* A quiet architectural block standing in for a preview while the catalog is empty. */
 .hero-wall-tile-ghost {
@@ -156,7 +159,7 @@
     linear-gradient(155deg, var(--surface-2), var(--surface) 60%, var(--bg-raised));
   box-shadow:
     inset 0 1px 0 0 oklch(1 0 0 / 7%),
-    0 30px 60px -28px oklch(0 0 0 / 85%);
+    0 14px 28px -16px oklch(0 0 0 / 60%);
 }
 .hero-wall-tile-ghost::before,
 .hero-wall-tile-ghost::after {
@@ -204,44 +207,56 @@
 .hero-wall-tile-fluid {
   box-shadow:
     inset 0 0 0 1px oklch(0.8 0.1 260 / 18%),
-    0 30px 60px -24px oklch(0.55 0.22 265 / 55%);
+    0 14px 28px -14px oklch(0.55 0.22 265 / 45%);
 }
 .hero-wall-tile:hover {
-  filter: none;
   scale: 1.04;
 }
-/* Light page: tiles at full brightness with soft, light shadows (the dimming filter and deep shadows
+/* Dark page: one wash of the page colour over the whole wall dims and quiets the tiles (in place of
+   a brightness/saturate filter on each of them), so the copy stays the brightest thing. */
+.hero-wall::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--bg) 30%, transparent);
+}
+/* Light page: tiles at full brightness with soft, light shadows (the dimming wash and deep shadows
    only suit the dark page); the fluid tiles are calmed so they don't punch holes in it. */
+:root[data-theme="light"] .hero-wall::after {
+  content: none;
+}
 :root[data-theme="light"] .hero-wall-tile {
-  filter: none;
   box-shadow:
     0 0 0 1px var(--line),
-    0 24px 48px -28px oklch(0.3 0.03 265 / 28%);
+    0 12px 24px -16px oklch(0.3 0.03 265 / 24%);
 }
 :root[data-theme="light"] .hero-wall-tile-fluid {
-  filter: saturate(0.9) brightness(1.25);
-  box-shadow: 0 24px 48px -26px oklch(0.45 0.2 265 / 35%);
+  opacity: 0.8;
+  box-shadow: 0 12px 24px -14px oklch(0.45 0.2 265 / 28%);
 }
-/* Gradual blur: two stacked layers, each blurring more over a narrower band toward the copy and
-   the bottom edge, so the wall goes soft before it fades. */
+/* Soft edges: two static gradient washes of the page colour, deepest toward the copy and the bottom
+   edge, so the wall recedes before the outer mask fades it out. Plain paint, painted once. */
 .hero-wall-blur {
   pointer-events: none;
   position: absolute;
   inset: 0;
 }
 .hero-wall-blur-1 {
-  backdrop-filter: blur(2px);
-  mask-image:
-    linear-gradient(to right, #000 0%, transparent 42%),
-    linear-gradient(to top, #000 0%, transparent 30%);
-  mask-composite: add;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--bg) 70%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 30%, transparent) 22%,
+    transparent 42%
+  );
 }
 .hero-wall-blur-2 {
-  backdrop-filter: blur(6px);
-  mask-image:
-    linear-gradient(to right, #000 0%, transparent 28%),
-    linear-gradient(to top, #000 0%, transparent 20%);
-  mask-composite: add;
+  background: linear-gradient(
+    to top,
+    color-mix(in oklab, var(--bg) 70%, transparent) 0%,
+    color-mix(in oklab, var(--bg) 25%, transparent) 14%,
+    transparent 30%
+  );
 }
 /* One copy's worth of drift (a third), over the range where the visible window stays covered at
    every moment (the tilt puts it near the columns' lower end). */
@@ -265,6 +280,7 @@
   }
   .hero-wall-col {
     animation: hero-wall-drift var(--dur, 90s) linear infinite;
+    will-change: transform;
   }
   .hero-wall:hover .hero-wall-col,
   .hero-wall:focus-within .hero-wall-col,
@@ -293,6 +309,18 @@
   .hero-wall-blur {
     display: none;
   }
+}
+
+/* ---------- Deferred sections ----------
+   Sections well below the fold skip layout and paint until they near the viewport, so the first
+   paint only pays for the hero. Each section gives a rough height (--cis) so the scrollbar and
+   restored scroll positions stay close; once rendered, the browser remembers the real size (auto).
+   Only used after the #mcp anchor, so in-page anchor jumps never land on an estimate, and only on
+   sections whose shadows stay inside their padding (deferral implies paint containment, which
+   clips anything drawn past the section's box). */
+.landing-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--cis, 600px);
 }
 
 /* ---------- The live board, on a panel of fluid light ---------- */
@@ -766,8 +794,9 @@
 }
 
 /* ---------- Library wall ----------
-   The light: a soft pool under the pointer that brightens the cells it crosses (two CSS vars, set on
-   pointermove; the cells read them, nothing repaints while the pointer is still). */
+   The light: a soft pool under the pointer that brightens the cells it crosses. The wall carries the
+   pointer position (--wx/--wy, set on pointermove without reading layout); each cell knows its own
+   offset in the wall (--cx/--cy, measured on resize), so one light spans every cell. */
 .wall-cell {
   position: relative;
   isolation: isolate;
@@ -779,7 +808,7 @@
   z-index: -1;
   border-radius: inherit;
   background: radial-gradient(
-    16rem 16rem at var(--lx, -50rem) var(--ly, -50rem),
+    16rem 16rem at calc(var(--wx, -50rem) - var(--cx, 0px)) calc(var(--wy, -50rem) - var(--cy, 0px)),
     color-mix(in oklab, var(--accent) 22%, transparent),
     transparent 70%
   );

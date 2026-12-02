@@ -43,6 +43,8 @@ export function BoardStage({ entries, type, label, total }: BoardStageProps) {
           alt=""
           loading="lazy"
           decoding="async"
+          width={1600}
+          height={1000}
           className="board-fluid"
         />
         <div className="board-glass">
