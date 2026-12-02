@@ -88,7 +88,11 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
 
     const result = await next();
     applySecurity(result.response, request);
-    const cache = cacheControlForPath(pathname);
+    const hasAuthSession =
+      result.response.headers.get("x-clerk-auth-status") === "signed-in" ||
+      result.response.headers.has("set-cookie") ||
+      Boolean(request.headers.get("cookie")?.includes("__session="));
+    const cache = hasAuthSession ? "private, no-store" : cacheControlForPath(pathname);
     if (cache) result.response.headers.set("cache-control", cache);
     if (isAgentPagePath(pathname)) {
       result.response.headers.set("link", DISCOVERY_LINK_HEADER);
@@ -103,6 +107,7 @@ function applySecurity(response: Response, request: Request) {
     requestUrl: request.url,
     previewOrigin: previewOrigin(),
     clerkEnabled: isClerkConfigured(),
+    clerkPublishableKey: process.env.VITE_CLERK_PUBLISHABLE_KEY,
   });
   for (const [name, value] of Object.entries(headers)) {
     response.headers.set(name, value);

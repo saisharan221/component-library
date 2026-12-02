@@ -19,6 +19,8 @@ export interface SecurityHeaderInput {
   previewOrigin: string;
   /** When Clerk is configured, allow its script, connect, and frame hosts. */
   clerkEnabled: boolean;
+  /** Optional Clerk publishable key, used to derive custom Frontend API / Account Portal origins. */
+  clerkPublishableKey?: string | null;
 }
 
 /** 301 target for `https://www.kesai.dev/*`, or null when the host should stay. */
@@ -57,6 +59,27 @@ function originOf(value: string, fallback: string): string {
   }
 }
 
+/** Decode custom Clerk Frontend API (+ Account Portal) origins from a publishable key (`pk_*_...`). */
+export function clerkOriginsFromPublishableKey(publishableKey?: string | null): string[] {
+  const key = publishableKey?.trim();
+  if (!key) return [];
+  const parts = key.split("_");
+  if (parts.length < 3 || parts[0] !== "pk") return [];
+  const encoded = parts.slice(2).join("_");
+  try {
+    const padded = encoded + "=".repeat((4 - (encoded.length % 4)) % 4);
+    const decoded = atob(padded).replace(/\$+$/, "").trim().toLowerCase();
+    if (!/^[a-z0-9.-]+$/.test(decoded) || !decoded.includes(".")) return [];
+    const origins = [`https://${decoded}`];
+    if (decoded.startsWith("clerk.")) {
+      origins.push(`https://accounts.${decoded.slice("clerk.".length)}`);
+    }
+    return origins;
+  } catch {
+    return [];
+  }
+}
+
 /** CSP for the marketing/app origin. Preview documents use a separate frame-ancestors policy. */
 export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   const preview = originOf(input.previewOrigin, "https://previews.kesai.dev");
@@ -65,9 +88,19 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   const connectSrc = ["'self'", preview, "https://mcp.kesai.dev"];
   const imgSrc = ["'self'", "data:", "blob:", preview];
   if (input.clerkEnabled) {
-    frameSrc.push("https://*.clerk.accounts.dev", "https://challenges.cloudflare.com");
-    scriptSrc.push("https://*.clerk.accounts.dev", "https://challenges.cloudflare.com");
+    const customClerkOrigins = clerkOriginsFromPublishableKey(input.clerkPublishableKey);
+    frameSrc.push(
+      ...customClerkOrigins,
+      "https://*.clerk.accounts.dev",
+      "https://challenges.cloudflare.com",
+    );
+    scriptSrc.push(
+      ...customClerkOrigins,
+      "https://*.clerk.accounts.dev",
+      "https://challenges.cloudflare.com",
+    );
     connectSrc.push(
+      ...customClerkOrigins,
       "https://*.clerk.accounts.dev",
       "https://api.clerk.com",
       "https://clerk-telemetry.com",
