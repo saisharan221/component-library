@@ -106,6 +106,7 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
       ...customClerkOrigins,
       "https://*.clerk.accounts.dev",
       "https://*.clerk.com",
+      "https://*.protect.clerk.com:*",
       "https://clerk-telemetry.com",
       "https://challenges.cloudflare.com",
     );

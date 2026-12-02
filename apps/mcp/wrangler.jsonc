@@ -15,7 +15,8 @@
     "SITE_NAME": "Kesai",
     "SITE_URL": "https://kesai.dev",
     "PREVIEW_ORIGIN": "https://previews.kesai.dev",
-    "ALLOWED_ORIGINS": "https://kesai.dev,https://www.kesai.dev"
+    "ALLOWED_ORIGINS": "https://kesai.dev,https://www.kesai.dev",
+    "CLERK_ISSUER": "https://clerk.kesai.dev"
   },
   // Workers Rate Limiting, keyed by client IP (429 + Retry-After: 60 when exceeded).
   "ratelimits": [

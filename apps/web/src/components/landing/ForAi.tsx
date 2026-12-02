@@ -163,9 +163,9 @@ export function ForAi() {
             data-reveal=""
             data-reveal-delay="0.25"
           >
-            Connect the hosted {site.SITE_NAME} MCP server in one line — no signup or API key — so
-            your coding agent compares real bundle sizes, primitives, and licences before installing
-            a component.
+            Connect the hosted {site.SITE_NAME} MCP server in one line — sign in free with Clerk
+            OAuth (no manual API key) — so your coding agent compares real bundle sizes, primitives,
+            and licences before installing a component.
           </p>
 
           <div

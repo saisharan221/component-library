@@ -90,7 +90,12 @@ describe("HTTP surface", () => {
     expect(bare.headers.get("referrer-policy")).toBe("no-referrer");
     expect(bare.headers.get("x-frame-options")).toBe("DENY");
     expect(bare.headers.get("strict-transport-security")).toBeNull();
-    expect(await bare.json()).toEqual({ ok: true, service: "kesai-mcp", dbConfigured: false });
+    expect(await bare.json()).toEqual({
+      ok: true,
+      service: "kesai-mcp",
+      dbConfigured: false,
+      authRequired: false,
+    });
 
     const prod = await app.request("https://mcp.kesai.dev/health", {}, TEST_ENV);
     expect(prod.headers.get("strict-transport-security")).toBe(
@@ -126,9 +131,11 @@ describe("HTTP surface", () => {
     expect(res.headers.get("vary")).toContain("Origin");
     expect(res.headers.get("access-control-allow-methods")).toBe("POST,OPTIONS");
     expect(res.headers.get("access-control-allow-headers")).toBe(
-      "Content-Type,Accept,Mcp-Session-Id,Mcp-Protocol-Version",
+      "Authorization,Content-Type,Accept,Mcp-Session-Id,Mcp-Protocol-Version",
     );
-    expect(res.headers.get("access-control-expose-headers")).toBe("Mcp-Session-Id");
+    expect(res.headers.get("access-control-expose-headers")).toBe(
+      "Mcp-Session-Id,WWW-Authenticate",
+    );
   });
 
   test("disallowed Origin headers are rejected with 403 on preflight and POST", async () => {
