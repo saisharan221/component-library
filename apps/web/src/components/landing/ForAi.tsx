@@ -1,199 +1,190 @@
-// Works with your AI (#mcp): 3-step MCP onboarding + multi-client setup (Claude Code, Cursor
-// 1-click deep link, Codex, VS Code, JSON, AGENTS.md) alongside a live agent session preview.
-import { button, buttonRow, cn, Icon } from "@cc/ui";
-import { Link } from "@tanstack/react-router";
-import { animate } from "motion";
-import { useEffect, useRef, useState } from "react";
-import { EASE_OUT, onceInView, reduceMotion, useReveal } from "../../lib/reveal.ts";
+// Works with your AI (#mcp). Three calm parts:
+//   1. The flow, in three steps: pick a client → free OAuth sign-in opens on its own → ask.
+//   2. Setup: every client at equal weight (Cursor, Claude Code, Claude Desktop, Codex, VS Code,
+//      Windsurf / any, AGENTS.md, the bare endpoint), each with its exact snippet, a copy with
+//      checkmark feedback and, where the client has one, a one-click install link.
+//   3. A showcase of what the agent gets back: switchable example prompts that redraw the tool call
+//      and a structured result (library, primitive, measured gzip KB, licence), with Copy prompt.
+// Motion is CSS only (landing.css `mcp-*`), and switches off under prefers-reduced-motion.
+import { badge, button, cn, Icon, segment, segmented } from "@cc/ui";
+import { type CSSProperties, useState } from "react";
+import { type McpClientId, mcpClients, SETUP_CLIENTS } from "../../lib/mcp-clients.ts";
+import { useReveal } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
-import { copyText } from "../../lib/store.ts";
+import { ClientMark } from "./ClientMark.tsx";
+import { tabKeys, useCopied } from "./mcp-ui.ts";
 import { SplitText } from "./primitives.tsx";
 
-type ClientTab = "claude" | "cursor" | "codex" | "vscode" | "json" | "agents";
+const clients = mcpClients(site.MCP_URL);
 
-function encodeCursorConfig(mcpUrl: string): string {
-  const payload = JSON.stringify({ url: mcpUrl });
-  try {
-    return btoa(payload);
-  } catch {
-    return "";
-  }
-}
+type SetupClient = (typeof SETUP_CLIENTS)[number];
 
-const EXAMPLE_PROMPT =
-  "Compare React date pickers under 25 KB on Kesai and pick the lightest MIT one with source.";
+const FLOW_MARKS: McpClientId[] = ["cursor", "claude-code", "codex", "vscode", "windsurf", "url"];
 
 const STEPS = [
   {
-    n: "1",
-    title: "Add the server",
-    body: "Run one command or click Add to Cursor.",
+    icon: "grid",
+    title: "Pick your client",
+    body: "One click in Cursor or VS Code, one line in a terminal, or a URL anywhere else.",
   },
   {
-    n: "2",
-    title: "Sign in free",
-    body: "Browser opens Clerk OAuth — no manual API key.",
+    icon: "lock",
+    title: "Sign in, free",
+    body: "Clerk OAuth opens in your browser on first use. No API key to paste or rotate.",
   },
   {
-    n: "3",
+    icon: "sparkle",
     title: "Ask your agent",
-    body: "Compare bundle KB, primitives, and source live.",
+    body: "It answers from measured sizes, primitives and licences, then pulls credited source.",
   },
 ] as const;
 
-const MCP_TOOLS = [
-  { name: "compare_components", desc: "Side-by-side KB, primitive & licence" },
-  { name: "search_components", desc: "Filter by query, maxSizeKb & licence" },
-  { name: "get_component_source", desc: "Full TSX/CSS with credit header" },
-  { name: "list_libraries / get_library", desc: "600+ UI libraries & previews" },
-] as const;
+interface Row {
+  library: string;
+  component: string;
+  primitive: string;
+  kb: number;
+  licence: string;
+  pick?: boolean;
+}
+
+interface Example {
+  id: string;
+  label: string;
+  prompt: string;
+  tool: string;
+  args: string;
+  ms: number;
+  summary: string;
+  rows?: Row[];
+  source?: { file: string; meta: string; tags: string[]; lines: string[] };
+}
+
+// Illustrative responses in the shape the tools return (the card says so); live numbers come from
+// the catalog once a client is connected.
+const EXAMPLES: Example[] = [
+  {
+    id: "date",
+    label: "Date picker ≤ 25 KB",
+    prompt:
+      "Find a React date picker under 25 KB gzip with an OSI licence. Compare the options on Kesai and pick one.",
+    tool: "search_components",
+    args: '{ query: "date picker", maxSizeKb: 25, licenceClass: "osi" }',
+    ms: 138,
+    summary:
+      "Ark UI is the lightest at 14.8 KB, MIT, with keyboard and screen-reader support built in.",
+    rows: [
+      {
+        library: "Ark UI",
+        component: "date-picker",
+        primitive: "Ark UI",
+        kb: 14.8,
+        licence: "MIT",
+        pick: true,
+      },
+      {
+        library: "React Aria",
+        component: "DatePicker",
+        primitive: "React Aria",
+        kb: 19.6,
+        licence: "Apache-2.0",
+      },
+      {
+        library: "Mantine",
+        component: "DatePickerInput",
+        primitive: "Mantine",
+        kb: 22.4,
+        licence: "MIT",
+      },
+      {
+        library: "HeroUI",
+        component: "date-picker",
+        primitive: "React Aria",
+        kb: 24.1,
+        licence: "MIT",
+      },
+    ],
+  },
+  {
+    id: "dialog",
+    label: "Accessible dialog",
+    prompt:
+      "Compare accessible dialog components across libraries on Kesai: gzip size, headless primitive and licence.",
+    tool: "compare_components",
+    args: '{ type: "dialog", limit: 4 }',
+    ms: 96,
+    summary:
+      "All four trap and restore focus. shadcn/ui is smallest at 4.1 KB, on Radix primitives.",
+    rows: [
+      {
+        library: "shadcn/ui",
+        component: "dialog",
+        primitive: "Radix",
+        kb: 4.1,
+        licence: "MIT",
+        pick: true,
+      },
+      { library: "Park UI", component: "dialog", primitive: "Ark UI", kb: 5.3, licence: "MIT" },
+      {
+        library: "Headless UI",
+        component: "Dialog",
+        primitive: "Headless UI",
+        kb: 6.2,
+        licence: "MIT",
+      },
+      {
+        library: "React Aria",
+        component: "Modal",
+        primitive: "React Aria",
+        kb: 9.8,
+        licence: "Apache-2.0",
+      },
+    ],
+  },
+  {
+    id: "source",
+    label: "Copy credited TSX",
+    prompt:
+      "Get shadcn/ui's dialog from Kesai with its credit header and add it to components/ui/dialog.tsx.",
+    tool: "get_component_source",
+    args: '{ id: "shadcn/dialog", format: "bundled" }',
+    ms: 112,
+    summary: "Wrote components/ui/dialog.tsx with the MIT credit header intact.",
+    source: {
+      file: "components/ui/dialog.tsx",
+      meta: "1 file · 4.1 KB gzip",
+      tags: ["Radix", "MIT", "Credit header"],
+      lines: [
+        "/**",
+        " * Dialog, from shadcn/ui (MIT)",
+        " * Credited via kesai.dev",
+        " */",
+        '"use client";',
+        'import * as DialogPrimitive from "@radix-ui/react-dialog";',
+        "",
+        "export const Dialog = DialogPrimitive.Root;",
+        "export const DialogTrigger = DialogPrimitive.Trigger;",
+      ],
+    },
+  },
+];
+
+const pill =
+  "inline-flex items-center rounded-full border border-line bg-surface-2 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-fg-muted";
 
 export function ForAi() {
   const ref = useReveal<HTMLElement>();
-  const demoRef = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<ClientTab>("claude");
-  const [copiedCode, setCopiedCode] = useState(false);
-  const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [client, setClient] = useState<SetupClient>("cursor");
+  const [exampleId, setExampleId] = useState(EXAMPLES[0]?.id ?? "date");
+  const { copied, copy, reset } = useCopied();
 
-  const snippets: Record<ClientTab, { label: string; hint: string; code: string; toast: string }> =
-    {
-      claude: {
-        label: "Claude Code",
-        hint: "Run in your terminal, then type /mcp in Claude Code to sign in via Clerk.",
-        code: `claude mcp add --transport http kesai ${site.MCP_URL}`,
-        toast: "Claude Code command copied",
-      },
-      cursor: {
-        label: "Cursor",
-        hint: "Click Add to Cursor or paste into .cursor/mcp.json — Cursor prompts sign-in automatically.",
-        code: JSON.stringify(
-          { mcpServers: { kesai: { type: "http", url: site.MCP_URL } } },
-          null,
-          2,
-        ),
-        toast: "Cursor MCP JSON copied",
-      },
-      codex: {
-        label: "Codex",
-        hint: "Adds Kesai as a remote HTTP MCP server with OAuth 2.1.",
-        code: `codex mcp add kesai --url ${site.MCP_URL}`,
-        toast: "Codex command copied",
-      },
-      vscode: {
-        label: "VS Code",
-        hint: "Save to .vscode/mcp.json — VS Code opens the OAuth sign-in flow on first tool call.",
-        code: JSON.stringify({ servers: { kesai: { type: "http", url: site.MCP_URL } } }, null, 2),
-        toast: "VS Code mcp.json copied",
-      },
-      json: {
-        label: "JSON",
-        hint: "Works with any Streamable HTTP + OAuth 2.1 MCP client.",
-        code: JSON.stringify(
-          { mcpServers: { kesai: { type: "http", url: site.MCP_URL } } },
-          null,
-          2,
-        ),
-        toast: "MCP JSON config copied",
-      },
-      agents: {
-        label: "AGENTS.md",
-        hint: "Drop into your repo's AGENTS.md or CLAUDE.md so agents check Kesai first.",
-        code: [
-          "## UI Components (Kesai MCP)",
-          "Before installing a UI library or writing a common component from scratch,",
-          "use Kesai (`compare_components` / `search_components`) to compare measured gzip",
-          "size, headless primitives, and licence, then fetch credited source via `get_component_source`.",
-        ].join("\n"),
-        toast: "AGENTS.md snippet copied",
-      },
-    };
-
-  const active = snippets[tab];
-  const cursorEncoded = encodeCursorConfig(site.MCP_URL);
-  const cursorDeepLink = cursorEncoded
-    ? `cursor://anysphere.cursor-deeplink/mcp/install?name=kesai&config=${encodeURIComponent(cursorEncoded)}`
-    : null;
-
-  const onCopyCode = () => {
-    copyText(active.code, active.toast);
-    setCopiedCode(true);
-    window.setTimeout(() => setCopiedCode(false), 1800);
+  const active = clients[client];
+  const example = EXAMPLES.find((e) => e.id === exampleId) ?? EXAMPLES[0];
+  const selectClient = (id: SetupClient) => {
+    setClient(id);
+    reset();
   };
-
-  const onCopyPrompt = () => {
-    copyText(EXAMPLE_PROMPT, "Example prompt copied");
-    setCopiedPrompt(true);
-    window.setTimeout(() => setCopiedPrompt(false), 1800);
-  };
-
-  const sessionLines = [
-    `> "${EXAMPLE_PROMPT}"`,
-    `→ kesai.compare_components({ type: "date-picker", maxSizeKb: 25 })`,
-    "  1. mantine/date-picker     18 KB gzip · MIT        · dayjs",
-    "  2. chakra-ui/date-picker   22 KB gzip · MIT        · Ark UI",
-    "  3. heroui/date-picker      24 KB gzip · Apache-2.0 · React Aria",
-    `→ kesai.get_component_source({ id: "mantine/date-picker" })`,
-    "  ✓ 2 files + MIT credit header ready",
-  ];
-
-  useEffect(() => {
-    const demo = demoRef.current;
-    if (!demo || reduceMotion()) return;
-    const typed = [...demo.querySelectorAll<HTMLElement>(".ai-type")];
-    const agent = demo.querySelector<HTMLElement>(".ai-agent");
-    const rows = [...demo.querySelectorAll<HTMLElement>(".ai-file")];
-    if (demo.dataset.shown !== undefined) return;
-    // Reserve each line's final height before emptying it, so the card never jumps while typing.
-    const texts = typed.map((l) => l.textContent ?? "");
-    for (const l of typed) l.style.minHeight = `${l.offsetHeight}px`;
-    for (const l of typed) l.textContent = "";
-    if (agent) agent.style.opacity = "0";
-    for (const r of rows) r.style.opacity = "0";
-    let cancelled = false;
-    const stop = onceInView(
-      demo,
-      async () => {
-        demo.dataset.shown = "";
-        for (const [i, l] of typed.entries()) {
-          const text = texts[i] ?? "";
-          if (cancelled) return;
-          await animate(0, text.length, {
-            duration: Math.min(0.65, text.length * 0.011),
-            ease: "linear",
-            onUpdate: (v) => {
-              l.textContent = text.slice(0, Math.round(v));
-            },
-          });
-          l.textContent = text;
-        }
-        if (cancelled || !agent) return;
-        await animate(
-          agent,
-          { opacity: [0, 1], y: [24, 0], scale: [0.97, 1] },
-          { duration: 0.55, ease: EASE_OUT },
-        );
-        rows.forEach((r, i) => {
-          animate(
-            r,
-            { opacity: [0, 1], x: [-8, 0] },
-            { duration: 0.35, delay: i * 0.1, ease: EASE_OUT },
-          );
-        });
-      },
-      0.35,
-    );
-    return () => {
-      cancelled = true;
-      stop();
-      if (demo.dataset.shown === undefined) {
-        typed.forEach((l, i) => {
-          l.textContent = texts[i] ?? "";
-        });
-        if (agent) agent.style.opacity = "";
-        for (const r of rows) r.style.opacity = "";
-      }
-    };
-  }, []);
+  const exampleIds = EXAMPLES.map((e) => e.id);
 
   return (
     <section
@@ -202,171 +193,415 @@ export function ForAi() {
       className="frame scroll-mt-24 py-16 md:py-24"
       aria-labelledby="ai-title"
     >
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-16">
+      <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
         <div className="min-w-0">
-          <div
-            className="mb-4 inline-flex items-center gap-2 rounded-full border border-line/60 bg-surface px-3 py-1 text-xs font-medium text-fg-muted"
+          <p
+            className="mb-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-fg-muted"
             data-reveal="fade"
           >
             <Icon name="sparkle" size={13} className="text-accent-ink" />
-            <span>Hosted MCP Server</span>
+            <span className="text-fg">Kesai MCP</span>
             <span aria-hidden="true" className="text-fg-subtle">
               ·
             </span>
-            <span className="text-fg">OAuth 2.1</span>
-          </div>
+            <span>Streamable HTTP</span>
+            <span aria-hidden="true" className="text-fg-subtle">
+              ·
+            </span>
+            <span>OAuth 2.1</span>
+          </p>
           <SplitText
             id="ai-title"
-            className="section-title max-w-[14ch]"
-            lines={["Connect your AI", "in 30 seconds."]}
+            className="section-title max-w-[15ch]"
+            lines={["Bring Kesai into", "any AI client."]}
           />
-          <p
-            className="mt-5 max-w-lg text-lg leading-relaxed text-fg-muted"
-            data-reveal=""
-            data-reveal-delay="0.2"
-          >
-            Let your coding agent query {site.SITE_NAME} directly for measured gzip sizes,
-            accessible primitives, licences, and credited TSX source before installing a package.
-          </p>
+        </div>
+        <p
+          className="max-w-lg text-lg leading-relaxed text-fg-muted"
+          data-reveal=""
+          data-reveal-delay="0.15"
+        >
+          Your coding agent checks measured gzip sizes, headless primitives, licences and credited
+          source before it installs a thing. Pick your client; the free sign-in takes care of
+          itself.
+        </p>
+      </header>
 
-          <ol className="mt-6 grid gap-3 sm:grid-cols-3" data-reveal="" data-reveal-delay="0.25">
-            {STEPS.map((step) => (
-              <li
-                key={step.n}
-                className="rounded-item border border-line/50 bg-surface/60 px-3.5 py-3"
-              >
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-surface-2 font-mono text-[11px] font-semibold text-fg">
-                    {step.n}
-                  </span>
-                  <span className="text-xs font-semibold text-fg">{step.title}</span>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-fg-muted">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div
-            className="mt-5 rounded-tile border border-line/60 bg-surface p-4"
-            data-reveal=""
-            data-reveal-delay="0.3"
+      <ol className="mt-10 grid gap-2 sm:grid-cols-3" data-stagger="">
+        {STEPS.map((step, i) => (
+          <li
+            key={step.title}
+            className="ai-step relative flex gap-3.5 rounded-tile border border-line bg-surface p-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1" role="tablist" aria-label="MCP client setup">
-                {(Object.keys(snippets) as ClientTab[]).map((key) => {
-                  const selected = tab === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      onClick={() => {
-                        setTab(key);
-                        setCopiedCode(false);
-                      }}
+            <span className="grid size-9 shrink-0 place-items-center rounded-item border border-line bg-bg text-accent-ink">
+              <Icon name={step.icon} size={16} />
+            </span>
+            <div className="min-w-0">
+              <p className="font-mono text-2xs text-fg-subtle tabular-nums">Step {i + 1}</p>
+              <p className="mt-0.5 text-ui font-medium text-fg">{step.title}</p>
+              <p className="mt-1 text-meta leading-relaxed text-fg-muted">{step.body}</p>
+              {i === 0 && (
+                <p className="mt-3 flex items-center gap-2 text-fg-subtle" aria-hidden="true">
+                  {FLOW_MARKS.map((id) => (
+                    <ClientMark key={id} id={id} size={14} />
+                  ))}
+                </p>
+              )}
+              {i === 1 && (
+                <p className="mt-3 flex flex-wrap gap-1.5">
+                  <span className={pill}>Clerk</span>
+                  <span className={pill}>OAuth 2.1</span>
+                  <span className={pill}>Dynamic registration</span>
+                </p>
+              )}
+              {i === 2 && (
+                <p className="mt-3 flex flex-wrap gap-1.5 font-mono">
+                  <span className={pill}>search_components</span>
+                  <span className={pill}>compare_components</span>
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+        {/* Setup: every client, equal weight. */}
+        <div className="min-w-0" data-reveal="">
+          <div className="rounded-card border border-line bg-surface p-2 shadow-tile">
+            <div
+              role="tablist"
+              aria-label="Choose your AI client"
+              className="grid grid-cols-2 gap-1 sm:grid-cols-4"
+              onKeyDown={(e) => tabKeys(e, SETUP_CLIENTS, client, selectClient)}
+            >
+              {SETUP_CLIENTS.map((id) => {
+                const c = clients[id];
+                const selected = id === client;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    id={`mcp-tab-${id}`}
+                    data-tab={id}
+                    aria-selected={selected}
+                    aria-controls="mcp-panel"
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => selectClient(id)}
+                    className={cn(
+                      "ai-client flex min-w-0 items-center gap-2.5 rounded-item px-2.5 py-2.5 text-left transition-[background-color,box-shadow] duration-200 sm:flex-col sm:items-start sm:gap-3 sm:p-3",
+                      selected
+                        ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line-strong)]"
+                        : "hover:bg-surface-2/60",
+                    )}
+                  >
+                    <span
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                        "grid size-8 shrink-0 place-items-center rounded-[10px] border transition-colors duration-200",
                         selected
-                          ? "bg-primary text-primary-fg"
-                          : "text-fg-muted hover:bg-surface-2 hover:text-fg",
+                          ? "border-transparent bg-primary text-primary-fg"
+                          : "border-line bg-bg text-fg-muted",
                       )}
                     >
-                      {snippets[key].label}
+                      <ClientMark id={id} size={15} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-meta font-medium text-fg">{c.name}</span>
+                      <span className="block truncate text-2xs text-fg-subtle">{c.kind}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              id="mcp-panel"
+              role="tabpanel"
+              aria-labelledby={`mcp-tab-${client}`}
+              className="mt-2 overflow-hidden rounded-tile border border-line bg-stage"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 pr-2 pl-3.5">
+                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs text-fg-subtle">
+                  <Icon name={active.lang === "shell" ? "terminal" : "code"} size={12} />
+                  <span className="truncate">{active.where}</span>
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {active.install && (
+                    <a href={active.install.href} className={button("primary", "sm", "gap-1.5")}>
+                      <ClientMark id={client} size={13} />
+                      {active.install.label}
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className={button(active.install ? "secondary" : "primary", "sm", "gap-1.5")}
+                    onClick={() => copy(`client:${client}`, active.code, active.toast)}
+                    aria-label={`Copy ${active.name} setup`}
+                  >
+                    <Icon name={copied === `client:${client}` ? "check" : "copy"} size={13} />
+                    <span aria-live="polite">
+                      {copied === `client:${client}` ? "Copied" : "Copy"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+              <pre
+                key={client}
+                className="mcp-swap min-h-[7.5rem] overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fg"
+              >
+                <code>
+                  {active.lang === "shell" && (
+                    <span className="text-fg-subtle select-none">$ </span>
+                  )}
+                  {active.code}
+                </code>
+              </pre>
+              <p className="flex items-start gap-2 border-t border-line px-3.5 py-3 text-xs leading-relaxed text-fg-muted">
+                <Icon name="lock" size={13} className="mt-0.5 shrink-0 text-accent-ink" />
+                <span>{active.hint}</span>
+              </p>
+            </div>
+          </div>
+
+          <nav
+            aria-label="MCP documentation"
+            className="mt-4 flex flex-wrap gap-x-5 gap-y-2 px-1 text-meta"
+          >
+            {[
+              { href: "/auth.md", label: "Auth guide" },
+              { href: "/llms.txt", label: "llms.txt" },
+              { href: "/.well-known/mcp/server-card.json", label: "Server card" },
+            ].map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="group inline-flex items-center gap-1 text-fg-muted transition-colors hover:text-fg"
+              >
+                {l.label}
+                <Icon
+                  name="arrowUpRight"
+                  size={13}
+                  className="text-fg-subtle transition-transform duration-200 group-hover:-translate-y-px group-hover:translate-x-px"
+                />
+              </a>
+            ))}
+          </nav>
+        </div>
+
+        {/* Showcase: what the agent gets back. */}
+        {example && (
+          <div
+            className="ai-show flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-lift"
+            data-reveal=""
+            data-reveal-delay="0.1"
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+              <span className="inline-flex min-w-0 items-center gap-2 text-meta font-medium text-fg">
+                <span className="ai-live size-1.5 shrink-0 rounded-full bg-ok" aria-hidden="true" />
+                kesai
+                <span className="truncate font-normal text-fg-subtle">connected · OAuth</span>
+              </span>
+              <span className="hidden shrink-0 text-2xs text-fg-subtle sm:inline">
+                What your agent gets back
+              </span>
+            </div>
+
+            <div className="border-b border-line px-3 py-2.5">
+              <div
+                role="tablist"
+                aria-label="Example prompts"
+                className={cn(segmented, "mcp-tabs max-w-full overflow-x-auto")}
+                onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
+              >
+                {EXAMPLES.map((ex) => {
+                  const selected = ex.id === exampleId;
+                  return (
+                    <button
+                      key={ex.id}
+                      type="button"
+                      role="tab"
+                      id={`mcp-ex-${ex.id}`}
+                      data-tab={ex.id}
+                      aria-selected={selected}
+                      aria-controls="mcp-ex-panel"
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => setExampleId(ex.id)}
+                      className={cn(segment(selected), "shrink-0 whitespace-nowrap")}
+                    >
+                      {ex.label}
                     </button>
                   );
                 })}
               </div>
-              <div className="flex items-center gap-1.5">
-                {tab === "cursor" && cursorDeepLink && (
-                  <a href={cursorDeepLink} className={button("primary", "sm")}>
-                    Add to Cursor
-                    <Icon name="arrowUpRight" size={13} />
-                  </a>
-                )}
-                <button type="button" className={button("secondary", "sm")} onClick={onCopyCode}>
-                  <Icon name={copiedCode ? "check" : "copy"} size={13} />
-                  {copiedCode ? "Copied" : "Copy"}
-                </button>
-              </div>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-item bg-stage p-3 font-mono text-xs leading-relaxed text-fg">
-              <code>{active.code}</code>
-            </pre>
-            <p className="mt-2.5 text-xs text-fg-subtle">{active.hint}</p>
-          </div>
 
-          <div className={cn("mt-6", buttonRow)} data-reveal="" data-reveal-delay="0.35">
-            <Link to="/compare" className={button("primary", "lg")}>
-              Compare components
-            </Link>
-            <a href="/auth.md" className={button("ghost", "lg")}>
-              Auth docs
-              <Icon name="arrowUpRight" size={15} />
-            </a>
-            <a href="/llms.txt" className={button("ghost", "lg")}>
-              llms.txt
-              <Icon name="arrowUpRight" size={15} />
-            </a>
-          </div>
-        </div>
+            <div
+              key={example.id}
+              id="mcp-ex-panel"
+              role="tabpanel"
+              aria-labelledby={`mcp-ex-${example.id}`}
+              className="mcp-swap flex flex-1 flex-col gap-4 p-4 sm:p-5"
+            >
+              <div className="flex items-start gap-3">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-2xs font-semibold text-fg-muted">
+                  You
+                </span>
+                <p className="min-w-0 rounded-item rounded-tl-sm bg-surface-2 px-3.5 py-2.5 text-meta leading-relaxed text-fg">
+                  {example.prompt}
+                </p>
+              </div>
 
-        <div ref={demoRef} className="relative" data-reveal="">
-          <div className="relative rounded-card border border-line/50 bg-surface p-6 pb-14 sm:mr-10 sm:p-8 sm:pb-16">
-            <div className="flex items-center justify-between gap-4">
-              <span className="meta-label inline-flex items-center gap-1.5">
-                <Icon name="terminal" size={13} />
-                What your agent sees
+              <div className="rounded-item border border-line bg-stage px-3.5 py-2.5 font-mono text-xs">
+                <div className="flex items-center gap-2">
+                  <ClientMark id="url" size={12} className="shrink-0 text-accent-ink" />
+                  <span className="text-accent-ink">kesai</span>
+                  <span className="text-fg-subtle">·</span>
+                  <span className="min-w-0 truncate text-fg">{example.tool}</span>
+                  <span className="ml-auto shrink-0 text-2xs text-fg-subtle tabular-nums">
+                    {example.ms} ms
+                  </span>
+                </div>
+                <p className="mt-1.5 break-words text-fg-muted">{example.args}</p>
+              </div>
+
+              {example.rows && <ResultTable rows={example.rows} />}
+              {example.source && <SourcePreview source={example.source} />}
+
+              <p className="flex items-start gap-2 text-meta leading-relaxed text-fg-muted">
+                <Icon name="sparkle" size={14} className="mt-0.5 shrink-0 text-accent-ink" />
+                <span>{example.summary}</span>
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+              <span className="text-2xs text-fg-subtle">
+                Illustrative response. Live data once connected.
               </span>
-              <button type="button" className={button("secondary", "sm")} onClick={onCopyPrompt}>
-                <Icon
-                  name={copiedPrompt ? "check" : "sparkle"}
-                  size={13}
-                  className="text-accent-ink"
-                />
-                {copiedPrompt ? "Prompt copied" : "Try this prompt"}
+              <button
+                type="button"
+                className={button("primary", "sm", "gap-1.5")}
+                onClick={() =>
+                  copy(`prompt:${example.id}`, example.prompt, "Example prompt copied")
+                }
+              >
+                <Icon name={copied === `prompt:${example.id}` ? "check" : "copy"} size={13} />
+                <span aria-live="polite">
+                  {copied === `prompt:${example.id}` ? "Copied" : "Copy prompt"}
+                </span>
               </button>
             </div>
-            <div className="mt-6 space-y-2 font-mono text-meta leading-relaxed break-words text-fg">
-              {sessionLines.map((line) => (
-                <p
-                  key={line}
-                  className={cn(
-                    "ai-type whitespace-pre-wrap",
-                    line.startsWith("→") && "text-accent-ink",
-                    line.startsWith("  1.") || line.startsWith("  2.") || line.startsWith("  3.")
-                      ? "text-fg-muted"
-                      : null,
-                    line.startsWith("  ✓") && "text-fg",
-                  )}
-                >
-                  {line}
-                </p>
-              ))}
-            </div>
           </div>
-          <div className="ai-agent relative z-10 -mt-8 ml-6 rounded-card border border-line/50 bg-surface-2 p-6 shadow-lift sm:ml-14 sm:p-7">
-            <div className="flex items-center justify-between gap-2">
-              <p className="meta-label">MCP tools included</p>
-              <a
-                href="/.well-known/mcp/server-card.json"
-                className="font-mono text-[11px] text-fg-subtle transition-colors hover:text-fg"
-              >
-                server-card.json ↗
-              </a>
-            </div>
-            <ul className="mt-3.5 grid gap-y-2.5 text-meta">
-              {MCP_TOOLS.map((tool) => (
-                <li key={tool.name} className="ai-file flex items-baseline gap-2.5">
-                  <Icon name="check" size={14} className="shrink-0 self-center text-accent-ink" />
-                  <span className="font-mono text-fg">{tool.name}</span>
-                  <span className="truncate text-xs text-fg-muted">{tool.desc}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        )}
       </div>
     </section>
+  );
+}
+
+function ResultTable({ rows }: { rows: Row[] }) {
+  const max = Math.max(...rows.map((r) => r.kb));
+  return (
+    <div className="overflow-hidden rounded-item border border-line">
+      <table className="w-full text-left text-meta">
+        <thead className="bg-surface-2/60 text-2xs text-fg-subtle">
+          <tr>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Library
+            </th>
+            <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">
+              Primitive
+            </th>
+            <th scope="col" className="px-3 py-2 text-right font-medium">
+              gzip
+            </th>
+            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium">
+              Licence
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr
+              key={r.library}
+              className={cn("ai-row border-t border-line", r.pick && "bg-accent-soft")}
+              style={{ "--i": i } as CSSProperties}
+            >
+              <td className="px-3 py-2.5 align-top">
+                <span className="flex items-center gap-1.5">
+                  <span className="truncate font-medium text-fg">{r.library}</span>
+                  {r.pick && (
+                    <Icon
+                      name="check"
+                      size={13}
+                      label="Pick"
+                      className="shrink-0 text-accent-ink"
+                    />
+                  )}
+                </span>
+                <span className="block truncate font-mono text-2xs text-fg-subtle">
+                  {r.component}
+                </span>
+                <span className={cn(pill, "mt-1.5 sm:hidden")}>{r.primitive}</span>
+              </td>
+              <td className="hidden px-3 py-2.5 align-top sm:table-cell">
+                <span className={pill}>{r.primitive}</span>
+              </td>
+              <td className="px-3 py-2.5 text-right align-top whitespace-nowrap">
+                <span className="text-fg tabular-nums">{r.kb.toFixed(1)}</span>
+                <span className="text-fg-subtle"> KB</span>
+                <span className="mt-1.5 ml-auto block h-0.5 w-12 overflow-hidden rounded-full bg-surface-3">
+                  <span
+                    className="ai-bar block h-full rounded-full bg-accent"
+                    style={{ width: `${(r.kb / max) * 100}%` }}
+                  />
+                </span>
+              </td>
+              <td className="py-2.5 pr-3 pl-1 text-right align-top">
+                <span className={cn(badge, "font-mono whitespace-nowrap")}>{r.licence}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SourcePreview({ source }: { source: NonNullable<Example["source"]> }) {
+  return (
+    <div>
+      <div className="overflow-hidden rounded-item border border-line bg-stage">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2 font-mono text-2xs text-fg-subtle">
+          <span className="truncate">{source.file}</span>
+          <span className="shrink-0 tabular-nums">{source.meta}</span>
+        </div>
+        <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed">
+          <code>
+            {source.lines.map((line, i) => (
+              <span
+                key={i}
+                className={cn(
+                  "ai-row block min-h-[1lh]",
+                  /^\s*(\/\*\*|\*)/.test(line) ? "text-fg-subtle" : "text-fg",
+                )}
+                style={{ "--i": i } as CSSProperties}
+              >
+                {line}
+              </span>
+            ))}
+          </code>
+        </pre>
+      </div>
+      <p className="mt-2.5 flex flex-wrap gap-1.5">
+        {source.tags.map((t) => (
+          <span key={t} className={pill}>
+            {t === "Credit header" && (
+              <Icon name="check" size={11} className="mr-1 text-accent-ink" />
+            )}
+            {t}
+          </span>
+        ))}
+      </p>
+    </div>
   );
 }

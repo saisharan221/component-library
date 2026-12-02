@@ -862,3 +862,94 @@
 :root[data-theme="light"] .closing-only-dark {
   display: none;
 }
+
+/* ---------- MCP: hero quick-connect and #mcp setup + showcase ----------
+   A pill row whose highlight travels to the chosen client (HeroConnect sets --pill-x/--pill-w);
+   until it is measured, the selected pill carries its own fill. Content that changes on selection
+   settles in with a short rise; reduced motion gets none of it. */
+.mcp-tabs {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.mcp-tabs::-webkit-scrollbar {
+  display: none;
+}
+.mcp-tabs-pill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--pill-w, 0px);
+  translate: var(--pill-x, 0px) 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 2px oklch(0 0 0 / 18%);
+  opacity: 0;
+  pointer-events: none;
+}
+.mcp-tabs[data-pill-ready] .mcp-tabs-pill {
+  opacity: 1;
+}
+.mcp-tab[aria-selected="true"] {
+  color: var(--fg);
+}
+.mcp-tabs:not([data-pill-ready]) .mcp-tab[aria-selected="true"] {
+  background: var(--surface-2);
+}
+:root[data-theme="light"] .mcp-tabs-pill {
+  background: var(--bg);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 1px 2px oklch(0.2 0.01 268 / 8%);
+}
+/* Each step hands off to the next with a short hairline across the gap. */
+@media (min-width: 40rem) {
+  .ai-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -0.5rem;
+    width: 0.5rem;
+    height: 1px;
+    background: var(--line-strong);
+  }
+}
+@keyframes mcp-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes mcp-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mcp-live {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mcp-tabs[data-pill-ready] .mcp-tabs-pill {
+    transition:
+      translate 0.38s var(--ease-hero),
+      width 0.38s var(--ease-hero);
+  }
+  .mcp-line,
+  .mcp-swap {
+    animation: mcp-in 0.32s var(--ease-hero) both;
+  }
+  .mcp-swap .ai-row {
+    animation: mcp-in 0.4s var(--ease-hero) calc(var(--i, 0) * 45ms + 60ms) both;
+  }
+  .mcp-swap .ai-bar {
+    transform-origin: left;
+    animation: mcp-bar 0.6s var(--ease-hero) calc(var(--i, 0) * 45ms + 120ms) both;
+  }
+  .ai-live {
+    animation: mcp-live 2.4s ease-out infinite;
+  }
+}
