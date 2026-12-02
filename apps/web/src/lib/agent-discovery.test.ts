@@ -1,0 +1,210 @@
+import { describe, expect, it } from "bun:test";
+import { createHash } from "node:crypto";
+import { handleAgentDiscovery } from "./agent-discovery.ts";
+import { registerWebMcpTools, type WebMcpToolDefinition } from "./webmcp.ts";
+
+const SITE = {
+  siteName: "Kesai",
+  siteTagline: "Every open-source UI component, rendered live and compared side by side.",
+  siteUrl: "https://kesai.dev",
+  mcpUrl: "https://mcp.kesai.dev/mcp",
+};
+
+describe("agent-discovery endpoints", () => {
+  it("serves RFC 9727 API catalog with application/linkset+json and CORS", async () => {
+    const req = new Request("https://kesai.dev/.well-known/api-catalog", {
+      headers: { Accept: "application/linkset+json, application/json" },
+    });
+    const res = await handleAgentDiscovery(req, "/.well-known/api-catalog", { site: SITE });
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toContain("application/linkset+json");
+    expect(res?.headers.get("access-control-allow-origin")).toBe("*");
+    const body = (await res?.json()) as { linkset: Array<Record<string, unknown>> };
+    expect(body.linkset.length).toBeGreaterThanOrEqual(2);
+    expect(body.linkset[0]?.anchor).toBe("https://kesai.dev/api");
+    expect(body.linkset[0]?.["service-desc"]).toBeDefined();
+    expect(body.linkset[0]?.["service-doc"]).toBeDefined();
+    expect(body.linkset[0]?.status).toBeDefined();
+  });
+
+  it("serves OpenAPI 3.1 spec at /openapi.json", async () => {
+    const req = new Request("https://kesai.dev/openapi.json");
+    const res = await handleAgentDiscovery(req, "/openapi.json", { site: SITE });
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toContain("application/openapi+json");
+    const spec = (await res?.json()) as { openapi: string; paths: Record<string, unknown> };
+    expect(spec.openapi).toBe("3.1.0");
+    expect(spec.paths["/api/search"]).toBeDefined();
+    expect(spec.paths["/api/health"]).toBeDefined();
+    expect(spec.paths["/.well-known/search"]).toBeDefined();
+  });
+
+  it("serves SEP-1649 MCP Server Card at /.well-known/mcp/server-card.json", async () => {
+    const req = new Request("https://kesai.dev/.well-known/mcp/server-card.json");
+    const res = await handleAgentDiscovery(req, "/.well-known/mcp/server-card.json", {
+      site: SITE,
+    });
+    expect(res?.status).toBe(200);
+    const card = (await res?.json()) as {
+      serverInfo: { name: string; version: string };
+      transport: { type: string; endpoint: string };
+      capabilities: { tools: unknown; resources: unknown; prompts: unknown };
+    };
+    expect(card.serverInfo.name).toBe("kesai");
+    expect(card.serverInfo.version).toBeTruthy();
+    expect(card.transport.endpoint).toBe("https://mcp.kesai.dev/mcp");
+    expect(card.capabilities.tools).toBeTruthy();
+    expect(card.capabilities.resources).toBeTruthy();
+    expect(card.capabilities.prompts).toBeTruthy();
+  });
+
+  it("serves Agent Skills Discovery index v0.2.0 with exact matching SHA-256 digest", async () => {
+    const indexRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/.well-known/agent-skills/index.json"),
+      "/.well-known/agent-skills/index.json",
+      { site: SITE },
+    );
+    expect(indexRes?.status).toBe(200);
+    const index = (await indexRes?.json()) as {
+      $schema: string;
+      skills: Array<{
+        name: string;
+        type: string;
+        description: string;
+        url: string;
+        digest: string;
+      }>;
+    };
+    expect(index.$schema).toBe("https://schemas.agentskills.io/discovery/0.2.0/schema.json");
+    expect(index.skills.length).toBeGreaterThanOrEqual(1);
+    const skill = index.skills[0];
+    if (!skill) throw new Error("expected at least one skill");
+    expect(skill.name).toBe("kesai-components");
+    expect(skill.type).toBe("skill-md");
+    expect(skill.url).toBe("https://kesai.dev/.well-known/agent-skills/kesai-components/SKILL.md");
+
+    const mdRes = await handleAgentDiscovery(
+      new Request(skill.url),
+      "/.well-known/agent-skills/kesai-components/SKILL.md",
+      { site: SITE },
+    );
+    expect(mdRes?.status).toBe(200);
+    expect(mdRes?.headers.get("content-type")).toContain("text/markdown");
+    const mdText = (await mdRes?.text()) ?? "";
+    const expectedDigest = `sha256:${createHash("sha256").update(mdText, "utf8").digest("hex")}`;
+    expect(skill.digest).toBe(expectedDigest);
+  });
+
+  it("serves ARD manifest at /.well-known/ai-catalog.json with CORS and valid entries", async () => {
+    const req = new Request("https://kesai.dev/.well-known/ai-catalog.json", {
+      headers: { Accept: "application/json" },
+    });
+    const res = await handleAgentDiscovery(req, "/.well-known/ai-catalog.json", { site: SITE });
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toContain("application/json");
+    expect(res?.headers.get("access-control-allow-origin")).toBe("*");
+    const ard = (await res?.json()) as {
+      specVersion: string;
+      host: { displayName: string; identifier: string };
+      entries: Array<{
+        identifier: string;
+        displayName: string;
+        type: string;
+        url?: string;
+        data?: unknown;
+        representativeQueries: string[];
+      }>;
+    };
+    expect(ard.specVersion).toBe("1.0");
+    expect(ard.host.identifier).toBe("did:web:kesai.dev");
+    expect(ard.entries.length).toBeGreaterThanOrEqual(1);
+    for (const entry of ard.entries) {
+      expect(entry.identifier).toMatch(/^urn:air:kesai\.dev:/);
+      // Spec §3.4: exactly one of url or data.
+      expect(Boolean(entry.url) !== Boolean(entry.data)).toBe(true);
+      expect(entry.representativeQueries.length).toBeGreaterThanOrEqual(2);
+      expect(entry.representativeQueries.length).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("serves Markdown Search for Agents at /.well-known/search", async () => {
+    const req = new Request("https://kesai.dev/.well-known/search?q=dialog", {
+      headers: { Accept: "text/markdown" },
+    });
+    const res = await handleAgentDiscovery(req, "/.well-known/search", {
+      site: SITE,
+      search: async (q) => [
+        {
+          id: "compare:dialog",
+          kind: "compare",
+          title: `Dialog (${q})`,
+          sub: "5 libraries compared live",
+          url: "/compare/dialog",
+        },
+      ],
+    });
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toContain("text/markdown");
+    expect(res?.headers.get("accept-query")).toBe("q");
+    expect(Number(res?.headers.get("x-markdown-tokens"))).toBeGreaterThan(0);
+    const body = (await res?.text()) ?? "";
+    expect(body.startsWith('# Search results for: "dialog"')).toBe(true);
+    expect(body).toContain("https://kesai.dev/compare/dialog");
+  });
+
+  it("negotiates Markdown on Accept: text/markdown while leaving HTML default for browsers", async () => {
+    const mdReq = new Request("https://kesai.dev/", {
+      headers: { Accept: "text/markdown" },
+    });
+    const mdRes = await handleAgentDiscovery(mdReq, "/", { site: SITE });
+    expect(mdRes?.status).toBe(200);
+    expect(mdRes?.headers.get("content-type")).toContain("text/markdown");
+    expect(Number(mdRes?.headers.get("x-markdown-tokens"))).toBeGreaterThan(10);
+    expect(mdRes?.headers.get("vary")).toBe("Accept");
+    expect(mdRes?.headers.get("link")).toContain('rel="api-catalog"');
+
+    const browserReq = new Request("https://kesai.dev/", {
+      headers: { Accept: "text/html,application/xhtml+xml,*/*;q=0.8" },
+    });
+    const browserRes = await handleAgentDiscovery(browserReq, "/", { site: SITE });
+    expect(browserRes).toBeNull();
+  });
+
+  it("handles OPTIONS preflight and rejects POST on discovery endpoints", async () => {
+    const optRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/.well-known/ai-catalog.json", { method: "OPTIONS" }),
+      "/.well-known/ai-catalog.json",
+      { site: SITE },
+    );
+    expect(optRes?.status).toBe(204);
+    expect(optRes?.headers.get("access-control-allow-origin")).toBe("*");
+
+    const postRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/.well-known/api-catalog", { method: "POST" }),
+      "/.well-known/api-catalog",
+      { site: SITE },
+    );
+    expect(postRes?.status).toBe(405);
+  });
+});
+
+describe("WebMCP tool registration", () => {
+  it("registers tools with an AbortSignal and aborts on cleanup", () => {
+    const registered: Array<{ tool: WebMcpToolDefinition; signal?: AbortSignal }> = [];
+    const cleanup = registerWebMcpTools({
+      registerTool: (tool, options) => {
+        registered.push({ tool, signal: options?.signal });
+        return Promise.resolve();
+      },
+    });
+    expect(registered.map((r) => r.tool.name)).toEqual([
+      "search_components",
+      "open_comparison",
+      "open_library",
+      "list_discovery_endpoints",
+    ]);
+    expect(registered[0]?.signal?.aborted).toBe(false);
+    cleanup();
+    expect(registered[0]?.signal?.aborted).toBe(true);
+  });
+});

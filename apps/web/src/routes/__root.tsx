@@ -2,7 +2,7 @@ import { cn, THEME_COLOR } from "@cc/ui";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { CommandMenu } from "../components/CommandMenu.tsx";
 import { Footer } from "../components/Footer.tsx";
 import { Header, usePathname } from "../components/Header.tsx";
@@ -13,6 +13,7 @@ import { Toaster } from "../components/Toaster.tsx";
 import { fetchChromeSummary } from "../lib/catalog.functions.ts";
 import { getClerkPublishableKey } from "../lib/env.server.ts";
 import { site } from "../lib/site.ts";
+import { registerWebMcpTools } from "../lib/webmcp.ts";
 import appCss from "../styles/app.css?url";
 
 const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
@@ -25,27 +26,47 @@ export const Route = createRootRoute({
     const [auth, chrome] = await Promise.all([getRootAuth(), fetchChromeSummary()]);
     return { ...auth, chrome };
   },
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: THEME_COLOR },
-      { title: site.SITE_NAME },
-      { name: "description", content: site.SITE_TAGLINE },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: site.PREVIEW_ORIGIN },
-    ],
-    scripts: [
-      // Apply the stored light/dark choice before first paint (dark is the default).
-      { children: THEME_BOOT_SCRIPT },
-    ],
-  }),
+  head: () => {
+    const siteUrl = site.SITE_URL.replace(/\/+$/, "");
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { name: "theme-color", content: THEME_COLOR },
+        { title: site.SITE_NAME },
+        { name: "description", content: site.SITE_TAGLINE },
+        {
+          name: "agent:instructions",
+          content:
+            "Use this search API to find UI component libraries, component types, and measured previews across Kesai instead of crawling individual pages. Results are returned in Markdown.",
+        },
+        { name: "agent:endpoint", content: `${siteUrl}/.well-known/search?q={query}` },
+        { name: "agent:method", content: "GET" },
+        {
+          name: "agent:documentation",
+          content: "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/",
+        },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "preconnect", href: site.PREVIEW_ORIGIN },
+        {
+          rel: "api-catalog",
+          type: "application/linkset+json",
+          href: "/.well-known/api-catalog",
+        },
+        { rel: "ai-catalog", href: "/.well-known/ai-catalog.json" },
+      ],
+      scripts: [
+        // Apply the stored light/dark choice before first paint (dark is the default).
+        { children: THEME_BOOT_SCRIPT },
+      ],
+    };
+  },
   component: RootComponent,
 });
 
@@ -67,6 +88,7 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
   const { chrome } = Route.useLoaderData();
   const pathname = usePathname();
   const platform = isPlatformPath(pathname);
+  useEffect(() => registerWebMcpTools(), []);
   return (
     // The theme boot script sets data-theme before hydration.
     <html lang="en" suppressHydrationWarning>

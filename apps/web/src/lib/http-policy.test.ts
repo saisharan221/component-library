@@ -3,8 +3,11 @@ import {
   cacheControlForPath,
   canonicalRedirectUrl,
   contentSecurityPolicy,
+  DISCOVERY_LINK_HEADER,
+  isAgentPagePath,
   NO_STORE,
   PUBLIC_CACHE_CONTROL,
+  prefersMarkdown,
   securityHeaders,
 } from "./http-policy.ts";
 
@@ -83,5 +86,35 @@ describe("cache control", () => {
   it("leaves routes that set their own policy, including search, unset", () => {
     expect(cacheControlForPath("/api/search")).toBeNull();
     expect(cacheControlForPath("/about")).toBeNull();
+  });
+});
+
+describe("agent discovery headers and markdown negotiation", () => {
+  it("exposes RFC 8288 discovery Link relations", () => {
+    expect(DISCOVERY_LINK_HEADER).toContain('rel="api-catalog"');
+    expect(DISCOVERY_LINK_HEADER).toContain('rel="service-desc"');
+    expect(DISCOVERY_LINK_HEADER).toContain('rel="service-doc"');
+    expect(DISCOVERY_LINK_HEADER).toContain('rel="describedby"');
+  });
+
+  it("matches public HTML pages and skips API/well-known/assets", () => {
+    expect(isAgentPagePath("/")).toBe(true);
+    expect(isAgentPagePath("/compare/dialog")).toBe(true);
+    expect(isAgentPagePath("/libraries/mui")).toBe(true);
+    expect(isAgentPagePath("/about/methodology")).toBe(true);
+    expect(isAgentPagePath("/api/search")).toBe(false);
+    expect(isAgentPagePath("/.well-known/api-catalog")).toBe(false);
+    expect(isAgentPagePath("/assets/app.js")).toBe(false);
+  });
+
+  it("only selects markdown when explicitly preferred over HTML", () => {
+    expect(prefersMarkdown("text/markdown")).toBe(true);
+    expect(prefersMarkdown("text/markdown;q=1, text/html;q=0.9")).toBe(true);
+    expect(prefersMarkdown("text/markdown, text/html")).toBe(true);
+    expect(prefersMarkdown("text/html,application/xhtml+xml,*/*;q=0.8")).toBe(false);
+    expect(prefersMarkdown("text/html, text/markdown;q=0.5")).toBe(false);
+    expect(prefersMarkdown("text/markdown;q=0")).toBe(false);
+    expect(prefersMarkdown("*/*")).toBe(false);
+    expect(prefersMarkdown(null)).toBe(false);
   });
 });

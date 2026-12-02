@@ -136,6 +136,8 @@ function SubmitPage() {
           className="mt-8 space-y-6 rounded-stage bg-surface p-6 sm:p-8"
           onSubmit={onSubmit}
           noValidate
+          toolname="submit_library_request"
+          tooldescription="Submit an open-source UI component library to Kesai, claim an existing library page, or request opt-out."
         >
           <Field
             label="Repository URL"
@@ -144,11 +146,13 @@ function SubmitPage() {
           >
             <input
               id="repo"
+              name="repoUrl"
               type="url"
               required
               inputMode="url"
               autoComplete="url"
               placeholder="https://github.com/owner/repo"
+              toolparamdescription="Public repository or homepage URL for the UI component library."
               className={input}
               value={repoUrl}
               onChange={(e) => setRepoUrl(e.target.value)}
@@ -162,7 +166,9 @@ function SubmitPage() {
             >
               <input
                 id="slug"
+                name="librarySlug"
                 placeholder="magicui"
+                toolparamdescription="Existing Kesai library slug as shown in /libraries/<slug>."
                 className={input}
                 value={librarySlug}
                 onChange={(e) => setLibrarySlug(e.target.value)}
@@ -172,8 +178,10 @@ function SubmitPage() {
           <Field label="Notes" hint="Optional. Anything we should know." htmlFor="notes">
             <textarea
               id="notes"
+              name="notes"
               rows={4}
               maxLength={2000}
+              toolparamdescription="Optional context for maintainers reviewing the request (max 2000 characters)."
               className={cn(input, "h-auto rounded-tile py-3")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
