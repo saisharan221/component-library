@@ -19,6 +19,8 @@ export interface AgentDiscoverySite {
   siteTagline: string;
   siteUrl: string;
   mcpUrl: string;
+  /** Clerk OAuth 2.1 / OIDC issuer origin (e.g. `https://clerk.kesai.dev`), when Clerk auth is enabled. */
+  clerkIssuer?: string | null;
 }
 
 export interface AgentSearchHit {
@@ -84,7 +86,9 @@ export function buildKesaiSkillMarkdown(site: AgentDiscoverySite): string {
     "",
     "## Connect the Remote MCP Server",
     "",
-    `Endpoint: \`${mcpUrl}\` (stateless Streamable HTTP, no authentication required).`,
+    site.clerkIssuer
+      ? `Endpoint: \`${mcpUrl}\` (stateless Streamable HTTP, free Clerk OAuth 2.1 sign-in — see \`${base}/auth.md\`).`
+      : `Endpoint: \`${mcpUrl}\` (stateless Streamable HTTP).`,
     "",
     "```bash",
     `claude mcp add --transport http kesai ${mcpUrl}`,
@@ -295,6 +299,8 @@ export function buildOpenApiSpec(site: AgentDiscoverySite) {
 
 export function buildMcpServerCard(site: AgentDiscoverySite) {
   const base = normalizeSiteUrl(site.siteUrl);
+  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
+  const mcpOrigin = new URL(site.mcpUrl).origin;
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
     version: "1.0",
@@ -318,7 +324,16 @@ export function buildMcpServerCard(site: AgentDiscoverySite) {
     },
     endpoint: site.mcpUrl,
     remotes: [{ type: "streamable-http", url: site.mcpUrl }],
-    authentication: { required: false },
+    authentication: issuer
+      ? {
+          required: true,
+          type: "oauth2",
+          authorizationServers: [issuer],
+          protectedResourceMetadata: `${mcpOrigin}/.well-known/oauth-protected-resource`,
+          scopes: ["openid", "profile", "email"],
+          documentationUrl: `${base}/auth.md`,
+        }
+      : { required: false },
     capabilities: {
       tools: { listChanged: false },
       resources: { subscribe: false, listChanged: false },
@@ -424,6 +439,89 @@ export function buildArdCatalog(site: AgentDiscoverySite) {
   };
 }
 
+export function buildOAuthProtectedResource(site: AgentDiscoverySite) {
+  const base = normalizeSiteUrl(site.siteUrl);
+  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
+  if (!issuer) return null;
+  return {
+    resource: site.mcpUrl,
+    authorization_servers: [issuer],
+    scopes_supported: ["openid", "profile", "email"],
+    bearer_methods_supported: ["header"],
+    resource_documentation: `${base}/auth.md`,
+  };
+}
+
+export function buildOAuthAuthorizationServer(site: AgentDiscoverySite) {
+  const base = normalizeSiteUrl(site.siteUrl);
+  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
+  if (!issuer) return null;
+  return {
+    issuer,
+    authorization_endpoint: `${issuer}/oauth/authorize`,
+    token_endpoint: `${issuer}/oauth/token`,
+    revocation_endpoint: `${issuer}/oauth/token/revoke`,
+    userinfo_endpoint: `${issuer}/oauth/userinfo`,
+    jwks_uri: `${issuer}/.well-known/jwks.json`,
+    response_types_supported: ["code"],
+    grant_types_supported: ["authorization_code", "refresh_token"],
+    token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"],
+    scopes_supported: ["openid", "profile", "email"],
+    code_challenge_methods_supported: ["S256"],
+    service_documentation: `${base}/auth.md`,
+    agent_auth: {
+      skill: `${base}${SKILL_PATH}`,
+      register_uri: `${issuer}/oauth/register`,
+      identity_types_supported: ["oauth2"],
+      oauth2: {
+        authorization_endpoint: `${issuer}/oauth/authorize`,
+        token_endpoint: `${issuer}/oauth/token`,
+        scopes_supported: ["openid", "profile", "email"],
+      },
+    },
+  };
+}
+
+export function buildAuthMarkdown(site: AgentDiscoverySite): string {
+  const base = normalizeSiteUrl(site.siteUrl);
+  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || `${base}`;
+  const mcpOrigin = new URL(site.mcpUrl).origin;
+  return [
+    `# ${site.siteName} auth.md`,
+    "",
+    `Authentication and registration guide for humans and AI agents connecting to ${site.siteName} (${base}) and the hosted ${site.siteName} MCP server (\`${site.mcpUrl}\`).`,
+    "",
+    "## Access Model",
+    "",
+    `- **Public web catalog (${base}):** Free to browse and search with no account required.`,
+    `- **Remote MCP server (${site.mcpUrl}):** Generally available to any signed-up ${site.siteName} account via OAuth 2.1 Bearer authentication (free Clerk sign-up).`,
+    "",
+    "## OAuth 2.1 Discovery",
+    "",
+    `- **Protected Resource Metadata (RFC 9728):** \`${mcpOrigin}/.well-known/oauth-protected-resource\``,
+    `- **Authorization Server Metadata (RFC 8414):** \`${issuer}/.well-known/oauth-authorization-server\``,
+    `- **OpenID Connect Discovery:** \`${issuer}/.well-known/openid-configuration\``,
+    `- **JWKS URI:** \`${issuer}/.well-known/jwks.json\``,
+    `- **Supported scopes:** \`openid\`, \`profile\`, \`email\``,
+    `- **PKCE:** \`S256\` required`,
+    "",
+    "## Connecting an MCP Client",
+    "",
+    `Unauthenticated requests to \`POST ${site.mcpUrl}\` return \`HTTP 401\` with a \`WWW-Authenticate\` header pointing to \`/.well-known/oauth-protected-resource\`. MCP clients that support OAuth 2.1 (Claude Code, Cursor, VS Code, Codex) automatically open your browser to sign up or sign in with Clerk and attach the resulting \`Authorization: Bearer <token>\` header.`,
+    "",
+    "```bash",
+    `claude mcp add --transport http kesai ${site.mcpUrl}`,
+    "```",
+    "",
+    "## Credential Usage",
+    "",
+    `- Send \`Authorization: Bearer <access_token>\` on \`POST ${site.mcpUrl}\` requests.`,
+    `- Both Clerk OAuth 2.1 access tokens and RS256 Clerk JWTs issued by \`${issuer}\` are accepted.`,
+    `- Never log, commit, or share access tokens; revoke tokens at \`${issuer}/oauth/token/revoke\`.`,
+    "",
+  ].join("\n");
+}
+
 export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite): string {
   const base = normalizeSiteUrl(site.siteUrl);
   const path = pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
@@ -503,7 +601,9 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     "",
     "## Remote MCP Server",
     "",
-    `Connect coding agents directly to \`${site.mcpUrl}\` (stateless Streamable HTTP, no API key required):`,
+    site.clerkIssuer
+      ? `Connect coding agents directly to \`${site.mcpUrl}\` (stateless Streamable HTTP, free Clerk OAuth 2.1 sign-in — see ${base}/auth.md):`
+      : `Connect coding agents directly to \`${site.mcpUrl}\` (stateless Streamable HTTP):`,
     "",
     "```bash",
     `claude mcp add --transport http kesai ${site.mcpUrl}`,
@@ -518,6 +618,7 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     `- MCP Server Card (SEP-1649): ${base}/.well-known/mcp/server-card.json`,
     `- Agent Skills Index (v0.2.0): ${base}/.well-known/agent-skills/index.json`,
     `- ARD Capability Manifest: ${base}/.well-known/ai-catalog.json`,
+    `- Auth guide (OAuth 2.1): ${base}/auth.md`,
     `- Search for Agents: ${base}/.well-known/search?q={query}`,
     `- llms.txt: ${base}/llms.txt`,
     "",
@@ -609,6 +710,10 @@ export async function handleAgentDiscovery(
     path === "/.well-known/agent-skills/index.json" ||
     path === SKILL_PATH ||
     path === "/.well-known/ai-catalog.json" ||
+    path === "/.well-known/oauth-protected-resource" ||
+    path === "/.well-known/oauth-authorization-server" ||
+    path === "/.well-known/openid-configuration" ||
+    path === "/auth.md" ||
     path === "/.well-known/search"
   ) {
     if (method === "OPTIONS") return optionsResponse();
@@ -651,6 +756,29 @@ export async function handleAgentDiscovery(
         JSON.stringify(buildArdCatalog(site), null, 2),
         "application/json; charset=utf-8",
       );
+    }
+    if (path === "/.well-known/oauth-protected-resource") {
+      const prm = buildOAuthProtectedResource(site);
+      if (!prm) return null;
+      return respondBody(method, JSON.stringify(prm, null, 2), "application/json; charset=utf-8");
+    }
+    if (
+      path === "/.well-known/oauth-authorization-server" ||
+      path === "/.well-known/openid-configuration"
+    ) {
+      const asMeta = buildOAuthAuthorizationServer(site);
+      if (!asMeta) return null;
+      return respondBody(
+        method,
+        JSON.stringify(asMeta, null, 2),
+        "application/json; charset=utf-8",
+      );
+    }
+    if (path === "/auth.md") {
+      const markdown = buildAuthMarkdown(site);
+      return respondBody(method, markdown, "text/markdown; charset=utf-8", {
+        "x-markdown-tokens": String(estimateMarkdownTokens(markdown)),
+      });
     }
     if (path === "/.well-known/search") {
       if (options.isSearchRateLimited && (await options.isSearchRateLimited(request))) {

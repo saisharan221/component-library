@@ -15,6 +15,18 @@ export interface Env {
   HYPERDRIVE?: { readonly connectionString: string };
   /** Workers Rate Limiting binding, keyed by client IP. */
   MCP_RATE_LIMITER?: RateLimiter;
+  /** Clerk OAuth 2.1 / OIDC issuer URL (e.g. `https://clerk.kesai.dev`). Enables Bearer auth on `/mcp`. */
+  CLERK_ISSUER?: string;
+  /** Clerk Backend API secret key (`wrangler secret put CLERK_SECRET_KEY`), used to verify opaque OAuth tokens. */
+  CLERK_SECRET_KEY?: string;
+  /** Optional Clerk Backend API base URL override (defaults to `https://api.clerk.com`, used in tests). */
+  CLERK_API_URL?: string;
+}
+
+export interface ClerkAuthConfig {
+  issuer: string;
+  secretKey: string | null;
+  apiUrl: string;
 }
 
 export interface SiteConfig {
@@ -51,6 +63,22 @@ export function siteConfig(env: Env | undefined): SiteConfig {
 
 export function connectionString(env: Env | undefined): string | null {
   return env?.HYPERDRIVE?.connectionString || env?.DATABASE_URL?.trim() || null;
+}
+
+/** Returns normalized Clerk OAuth configuration when `CLERK_ISSUER` is configured, else null. */
+export function clerkAuthConfig(env: Env | undefined): ClerkAuthConfig | null {
+  const rawIssuer = env?.CLERK_ISSUER?.trim();
+  if (!rawIssuer) return null;
+  try {
+    const parsed = new URL(rawIssuer);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+    const issuer = parsed.toString().replace(/\/+$/, "");
+    const apiUrl = cleanUrl(env?.CLERK_API_URL, "https://api.clerk.com");
+    const secretKey = env?.CLERK_SECRET_KEY?.trim() || null;
+    return { issuer, secretKey, apiUrl };
+  } catch {
+    return null;
+  }
 }
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

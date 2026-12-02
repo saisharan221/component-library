@@ -58,6 +58,7 @@ describe("security headers", () => {
     });
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://clerk.example.com");
     expect(csp).toContain("https://*.clerk.com");
+    expect(csp).toContain("https://*.protect.clerk.com:*");
     expect(csp).toContain("font-src 'self' data:");
     expect(csp).toContain(
       "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",

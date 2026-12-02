@@ -5,8 +5,23 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
+import {
+  buildAuthorizationServerFallback,
+  buildProtectedResourceMetadata,
+  buildWwwAuthenticateHeader,
+  extractBearerToken,
+  protectedResourceMetadataUrl,
+  verifyClerkBearerToken,
+} from "./auth.ts";
 import { type CatalogProvider, createDbCatalog } from "./data.ts";
-import { connectionString, type Env, isAllowedOrigin, isLoopbackHost, siteConfig } from "./env.ts";
+import {
+  clerkAuthConfig,
+  connectionString,
+  type Env,
+  isAllowedOrigin,
+  isLoopbackHost,
+  siteConfig,
+} from "./env.ts";
 import {
   createMcpServer,
   PROMPT_NAMES,
@@ -20,6 +35,8 @@ export interface AppOptions {
   catalog?: (env: Env) => CatalogProvider;
   /** `fetch` used for source bundles on the preview origin (tests). */
   fetch?: typeof fetch;
+  /** `fetch` used for Clerk JWKS / OAuth verification calls (tests). */
+  authFetch?: typeof fetch;
 }
 
 export const MCP_PATH = "/mcp";
@@ -51,6 +68,7 @@ const REGISTRY_DESCRIPTION =
 export function buildServerCard(env: Env, requestUrl: string) {
   const site = siteConfig(env);
   const endpoint = publicEndpoint(requestUrl);
+  const auth = clerkAuthConfig(env);
   return {
     $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
     name: "dev.kesai/mcp",
@@ -64,7 +82,14 @@ export function buildServerCard(env: Env, requestUrl: string) {
       subfolder: "apps/mcp",
     },
     remotes: [{ type: "streamable-http" as const, url: endpoint }],
-    authentication: { required: false },
+    authentication: auth
+      ? {
+          required: true,
+          type: "oauth2" as const,
+          authorizationServers: [auth.issuer],
+          protectedResourceMetadata: protectedResourceMetadataUrl(requestUrl),
+        }
+      : { required: false },
     capabilities: { tools: true, resources: true, prompts: true },
     tools: TOOL_NAMES,
     resources: RESOURCE_URIS,
@@ -110,6 +135,9 @@ export function createApp(options: AppOptions = {}) {
   app.use("/health", publicCors);
   app.use("/server.json", publicCors);
   app.use("/.well-known/mcp/server-card.json", publicCors);
+  app.use("/.well-known/oauth-protected-resource", publicCors);
+  app.use("/.well-known/oauth-protected-resource/*", publicCors);
+  app.use("/.well-known/oauth-authorization-server", publicCors);
 
   // Per MCP Streamable HTTP transport spec: validate `Origin` before CORS preflight or routing,
   // returning HTTP 403 for any present, disallowed browser origin while allowing native clients
@@ -129,8 +157,14 @@ export function createApp(options: AppOptions = {}) {
     cors({
       origin: (origin, c) => (origin && isAllowedOrigin(origin, c.env, c.req.url) ? origin : ""),
       allowMethods: ["POST", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Accept", "Mcp-Session-Id", "Mcp-Protocol-Version"],
-      exposeHeaders: ["Mcp-Session-Id"],
+      allowHeaders: [
+        "Authorization",
+        "Content-Type",
+        "Accept",
+        "Mcp-Session-Id",
+        "Mcp-Protocol-Version",
+      ],
+      exposeHeaders: ["Mcp-Session-Id", "WWW-Authenticate"],
       maxAge: 86400,
     }),
   );
@@ -138,6 +172,7 @@ export function createApp(options: AppOptions = {}) {
   app.get("/", (c) => {
     const site = siteConfig(c.env);
     const endpoint = publicEndpoint(c.req.url);
+    const auth = clerkAuthConfig(c.env);
     return c.json(
       {
         name: "Kesai MCP",
@@ -147,6 +182,15 @@ export function createApp(options: AppOptions = {}) {
         endpoint: MCP_PATH,
         url: endpoint,
         transport: "streamable-http (stateless, JSON responses)",
+        authentication: auth
+          ? {
+              required: true,
+              type: "oauth2",
+              authorizationServer: auth.issuer,
+              protectedResourceMetadata: protectedResourceMetadataUrl(c.req.url),
+              docs: `${site.siteUrl}/auth.md`,
+            }
+          : { required: false },
         siteUrl: site.siteUrl,
         setup: {
           claudeCode: `claude mcp add --transport http kesai ${endpoint}`,
@@ -168,9 +212,55 @@ export function createApp(options: AppOptions = {}) {
     c.json(buildServerCard(c.env, c.req.url), 200, { "cache-control": "public, max-age=300" }),
   );
 
+  const serveProtectedResource = (c: {
+    env: Env;
+    req: { url: string };
+    json: (body: unknown, status: 200 | 404, headers?: Record<string, string>) => Response;
+  }) => {
+    const auth = clerkAuthConfig(c.env);
+    if (!auth) {
+      return c.json({ error: "OAuth authentication is not enabled on this instance." }, 404);
+    }
+    const site = siteConfig(c.env);
+    return c.json(
+      buildProtectedResourceMetadata(publicEndpoint(c.req.url), auth.issuer, site.siteUrl),
+      200,
+      { "cache-control": "public, max-age=300" },
+    );
+  };
+  app.get("/.well-known/oauth-protected-resource", (c) => serveProtectedResource(c));
+  app.get("/.well-known/oauth-protected-resource/mcp", (c) => serveProtectedResource(c));
+
+  app.get("/.well-known/oauth-authorization-server", async (c) => {
+    const auth = clerkAuthConfig(c.env);
+    if (!auth) {
+      return c.json({ error: "OAuth authentication is not enabled on this instance." }, 404);
+    }
+    const fetchFn = options.authFetch ?? globalThis.fetch;
+    try {
+      const upstream = await fetchFn(`${auth.issuer}/.well-known/oauth-authorization-server`, {
+        headers: { accept: "application/json" },
+      });
+      if (upstream.ok) {
+        const body = await upstream.json();
+        return c.json(body, 200, { "cache-control": "public, max-age=300" });
+      }
+    } catch {
+      // Fall back to static Clerk OAuth 2.1 metadata if upstream fetch fails.
+    }
+    return c.json(buildAuthorizationServerFallback(auth.issuer), 200, {
+      "cache-control": "public, max-age=300",
+    });
+  });
+
   app.get("/health", (c) =>
     c.json(
-      { ok: true, service: "kesai-mcp", dbConfigured: connectionString(c.env) !== null },
+      {
+        ok: true,
+        service: "kesai-mcp",
+        dbConfigured: connectionString(c.env) !== null,
+        authRequired: clerkAuthConfig(c.env) !== null,
+      },
       200,
       { "cache-control": "no-store" },
     ),
@@ -189,7 +279,7 @@ export function createApp(options: AppOptions = {}) {
 
   app.post(
     MCP_PATH,
-    // Check IP rate limit BEFORE reading or buffering any request body.
+    // Check IP rate limit BEFORE auth verification or reading any request body.
     async (c, next) => {
       const limiter = c.env?.MCP_RATE_LIMITER;
       if (limiter) {
@@ -200,6 +290,44 @@ export function createApp(options: AppOptions = {}) {
             "Retry-After": "60",
           });
         }
+      }
+      return next();
+    },
+    // Enforce Clerk OAuth 2.1 / Bearer token auth when CLERK_ISSUER is configured.
+    async (c, next) => {
+      const auth = clerkAuthConfig(c.env);
+      if (!auth) return next();
+      const token = extractBearerToken(c.req.header("authorization"));
+      if (!token) {
+        return c.json(
+          jsonRpcError(
+            -32001,
+            "Unauthorized: Sign in to Kesai via OAuth 2.1 (Bearer token required).",
+          ),
+          401,
+          {
+            "WWW-Authenticate": buildWwwAuthenticateHeader(c.req.url),
+            "Cache-Control": "no-store",
+          },
+        );
+      }
+      const site = siteConfig(c.env);
+      const verified = await verifyClerkBearerToken(
+        token,
+        auth,
+        publicEndpoint(c.req.url),
+        site.siteUrl,
+        options.authFetch ?? globalThis.fetch,
+      );
+      if (!verified.ok) {
+        return c.json(jsonRpcError(-32001, `Unauthorized: ${verified.description}`), 401, {
+          "WWW-Authenticate": buildWwwAuthenticateHeader(
+            c.req.url,
+            verified.error,
+            verified.description,
+          ),
+          "Cache-Control": "no-store",
+        });
       }
       return next();
     },

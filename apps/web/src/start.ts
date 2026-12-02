@@ -9,6 +9,7 @@ import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
 import {
   cacheControlForPath,
   canonicalRedirectUrl,
+  clerkOriginsFromPublishableKey,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
   securityHeaders,
@@ -62,12 +63,17 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       return response;
     }
 
+    const clerkIssuer = isClerkConfigured()
+      ? (clerkOriginsFromPublishableKey(process.env.VITE_CLERK_PUBLISHABLE_KEY)[0] ?? null)
+      : null;
+
     const discovery = await handleAgentDiscovery(request, pathname, {
       site: {
         siteName: site.SITE_NAME,
         siteTagline: site.SITE_TAGLINE,
         siteUrl: site.SITE_URL,
         mcpUrl: site.MCP_URL,
+        clerkIssuer,
       },
       isSearchRateLimited: async (req) => {
         const [{ env: cfEnv }, { rateLimitExceeded }] = await Promise.all([

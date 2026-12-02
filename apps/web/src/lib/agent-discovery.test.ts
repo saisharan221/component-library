@@ -8,6 +8,7 @@ const SITE = {
   siteTagline: "Every open-source UI component, rendered live and compared side by side.",
   siteUrl: "https://kesai.dev",
   mcpUrl: "https://mcp.kesai.dev/mcp",
+  clerkIssuer: "https://clerk.kesai.dev",
 };
 
 describe("agent-discovery endpoints", () => {
@@ -185,6 +186,52 @@ describe("agent-discovery endpoints", () => {
       { site: SITE },
     );
     expect(postRes?.status).toBe(405);
+  });
+
+  it("serves OAuth Protected Resource, OAuth/OIDC discovery, and /auth.md when Clerk is configured", async () => {
+    const prmRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/.well-known/oauth-protected-resource"),
+      "/.well-known/oauth-protected-resource",
+      { site: SITE },
+    );
+    expect(prmRes?.status).toBe(200);
+    const prm = (await prmRes?.json()) as {
+      resource: string;
+      authorization_servers: string[];
+      bearer_methods_supported: string[];
+    };
+    expect(prm.resource).toBe("https://mcp.kesai.dev/mcp");
+    expect(prm.authorization_servers).toEqual(["https://clerk.kesai.dev"]);
+    expect(prm.bearer_methods_supported).toContain("header");
+
+    for (const path of [
+      "/.well-known/oauth-authorization-server",
+      "/.well-known/openid-configuration",
+    ]) {
+      const asRes = await handleAgentDiscovery(new Request(`https://kesai.dev${path}`), path, {
+        site: SITE,
+      });
+      expect(asRes?.status).toBe(200);
+      const asBody = (await asRes?.json()) as {
+        issuer: string;
+        authorization_endpoint: string;
+        token_endpoint: string;
+        jwks_uri: string;
+      };
+      expect(asBody.issuer).toBe("https://clerk.kesai.dev");
+      expect(asBody.jwks_uri).toBe("https://clerk.kesai.dev/.well-known/jwks.json");
+    }
+
+    const authMdRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/auth.md"),
+      "/auth.md",
+      { site: SITE },
+    );
+    expect(authMdRes?.status).toBe(200);
+    expect(authMdRes?.headers.get("content-type")).toContain("text/markdown");
+    const authMd = (await authMdRes?.text()) ?? "";
+    expect(authMd).toContain("# Kesai auth.md");
+    expect(authMd).toContain("https://mcp.kesai.dev/.well-known/oauth-protected-resource");
   });
 });
 
