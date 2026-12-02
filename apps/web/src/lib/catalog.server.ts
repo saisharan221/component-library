@@ -210,9 +210,32 @@ export function componentPath(lib: string, item: string): string {
   return `/c/${encodePathSegment(lib)}/${encodeSplatPath(item)}`;
 }
 
+/**
+ * Swap a closed-state thumbnail/card path for its open-state sibling (`-open-`) when `autoOpen`
+ * is true. `open-thumbs.mjs` writes `<base>-open-{light,dark}.webp` and
+ * `<base>-open-card-{light,dark}.webp` alongside the closed captures.
+ */
+export function openThumbPath(
+  path: string | null | undefined,
+  autoOpen: boolean,
+  mode: "light" | "dark",
+  card = false,
+): string | null {
+  if (!path) return null;
+  if (!autoOpen) return path;
+  const suffix = card ? `-card-${mode}.webp` : `-${mode}.webp`;
+  const openSuffix = card ? `-open-card-${mode}.webp` : `-open-${mode}.webp`;
+  if (path.endsWith(openSuffix)) return path;
+  if (path.endsWith(suffix)) return `${path.slice(0, -suffix.length)}${openSuffix}`;
+  return path;
+}
+
 /** A `previews` row (plus its library, when joined) → the serialisable compare tile shape. */
 export function toEntry(p: Preview, lib: Library | null): CompareEntry {
   const credit = p.credit;
+  const desktopHeight = p.autoOpen
+    ? Math.max(p.heightDesktop ?? MIN_STAGE, 480)
+    : (p.heightDesktop ?? MIN_STAGE);
   return {
     id: p.id,
     lib: p.librarySlug,
@@ -232,12 +255,15 @@ export function toEntry(p: Preview, lib: Library | null): CompareEntry {
     path: previewAsset(p.previewPath),
     sourceFile: previewAsset(p.sourceFile),
     thumbs: {
-      light: previewAsset(p.thumbLight),
-      dark: previewAsset(p.thumbDark ?? p.thumbLight),
+      light: previewAsset(openThumbPath(p.thumbLight, p.autoOpen, "light")),
+      dark: previewAsset(
+        openThumbPath(p.thumbDark, p.autoOpen, "dark") ??
+          openThumbPath(p.thumbLight, p.autoOpen, "light"),
+      ),
       phone: previewAsset(p.thumbPhone ?? p.thumbLight),
     },
     height: {
-      desktop: p.heightDesktop ?? MIN_STAGE,
+      desktop: desktopHeight,
       phone: p.heightPhone ?? p.heightDesktop ?? MIN_STAGE,
     },
     featured: lib?.featured ?? false,
@@ -862,8 +888,11 @@ function lightness(hex: string | undefined): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function tileImage(row: Pick<TileRow, "cardLight" | "thumbLight">): string {
-  return previewAsset(row.cardLight) || previewAsset(row.thumbLight);
+function tileImage(row: Pick<TileRow, "cardLight" | "thumbLight" | "autoOpen">): string {
+  return (
+    previewAsset(openThumbPath(row.cardLight, row.autoOpen, "light", true)) ||
+    previewAsset(openThumbPath(row.thumbLight, row.autoOpen, "light", false))
+  );
 }
 
 /** A preview that reads well as a picture: real image, light stage, sensible height. */

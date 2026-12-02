@@ -752,6 +752,7 @@ function Tile({
   }, [openSignal, goLive, origin]);
 
   useEffect(() => {
+    let revealTimer: ReturnType<typeof setTimeout> | undefined;
     const onMessage = (event: MessageEvent) => {
       if (
         event.origin !== origin ||
@@ -760,19 +761,22 @@ function Tile({
       ) {
         return;
       }
-      setReady(true);
-      // The thumbnail showed this overlay open, so the live preview opens to match.
+      // The thumbnail showed this overlay open, so trigger cmp:open before revealing the iframe
+      // (avoids flashing the closed trigger button between the open thumbnail and open frame).
       if (e.autoOpen && view === "desktop") pendingOpen.current = true;
       if (pendingOpen.current) {
         pendingOpen.current = false;
-        setTimeout(
-          () => frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, origin),
-          120,
-        );
+        frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, origin);
+        revealTimer = setTimeout(() => setReady(true), 320);
+      } else {
+        setReady(true);
       }
     };
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      clearTimeout(revealTimer);
+    };
   }, [origin, view, e.autoOpen]);
 
   const logical = VIEW_WIDTH[view];
@@ -876,7 +880,10 @@ function Tile({
               "pointer-events-none absolute left-1/2 h-auto max-w-none -translate-x-1/2 select-none transition-opacity duration-300",
               ready ? "opacity-0" : "opacity-100",
             )}
-            style={{ width: thumbWidthCss, top: topCss }}
+            style={{
+              width: thumbWidthCss,
+              top: e.autoOpen && view === "desktop" ? 0 : topCss,
+            }}
           />
         ) : (
           !live && (
@@ -899,9 +906,12 @@ function Tile({
               ready ? "opacity-100" : "opacity-0",
             )}
             style={{
-              top: topCss,
+              top: e.autoOpen && view === "desktop" ? 0 : topCss,
               width: logical,
-              height: FRAME_HEIGHT,
+              height:
+                e.autoOpen && view === "desktop"
+                  ? Math.min(FRAME_HEIGHT, Math.max(content, 540))
+                  : FRAME_HEIGHT,
               transform: `scale(${scale})`,
               left: width ? Math.max(0, (width - logical * scale) / 2) : 0,
             }}

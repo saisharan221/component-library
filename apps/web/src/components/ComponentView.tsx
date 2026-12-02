@@ -69,6 +69,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
   }, []);
 
   useEffect(() => {
+    let revealTimer: ReturnType<typeof setTimeout> | undefined;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== expectedOrigin || event.source !== frameRef.current?.contentWindow) {
         return;
@@ -76,11 +77,21 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
       if (event.data?.type === "cmp:height" && Number.isFinite(Number(event.data.height))) {
         setHeight(Number(event.data.height));
       }
-      if (event.data?.type === "cmp:ready") setReady(true);
+      if (event.data?.type === "cmp:ready") {
+        if (e.autoOpen && view === "desktop") {
+          frameRef.current?.contentWindow?.postMessage({ type: "cmp:open" }, expectedOrigin);
+          revealTimer = setTimeout(() => setReady(true), 320);
+        } else {
+          setReady(true);
+        }
+      }
     };
     window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [expectedOrigin]);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      clearTimeout(revealTimer);
+    };
+  }, [expectedOrigin, e.autoOpen, view]);
 
   // A new frame (view, mode or reload) waits for its own ready message.
   useEffect(() => setReady(false), [view, mode, nonce]);
