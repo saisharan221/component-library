@@ -1,0 +1,82 @@
+// Live checks of the Postgres catalog + full MCP stack. Opt-in: set MCP_TEST_DATABASE_URL to a
+// seeded database (e.g. the local docker Postgres), otherwise the suite is skipped. Read-only.
+import { describe, expect, test } from "bun:test";
+import { createApp } from "./app.ts";
+import { createDbCatalog } from "./data.ts";
+
+const DATABASE_URL = process.env.MCP_TEST_DATABASE_URL;
+
+function must<T>(value: T | null | undefined, what: string): T {
+  if (value === null || value === undefined) throw new Error(`expected ${what}`);
+  return value;
+}
+
+describe.skipIf(!DATABASE_URL)("live Postgres catalog", () => {
+  const env = { DATABASE_URL, SITE_URL: "https://kesai.dev" };
+  const catalog = createDbCatalog(env);
+
+  test("listTypes / compare / getComponent", async () => {
+    const types = await catalog.listTypes();
+    expect(types.length).toBeGreaterThan(0);
+    const compareType = must(types.find((t) => t.hasCompareSet) ?? types[0], "a type");
+    const compare = must(await catalog.compare(compareType.type, { limit: 25 }), "a comparison");
+    const first = must(compare.entries[0], "a compare entry");
+    const again = await catalog.getComponent(first.id);
+    expect(again?.id).toBe(first.id);
+    expect(await catalog.getComponent("definitely/not-a-component")).toBeNull();
+  });
+
+  test("searchComponents applies SQL filters and escapes wildcards", async () => {
+    const any = await catalog.searchComponents({ query: "a", limit: 25 });
+    expect(any.length).toBeGreaterThan(0);
+    const wild = await catalog.searchComponents({ query: "%_%", limit: 25 });
+    expect(wild).toEqual([]);
+    const withPrimitive = any.find((c) => c.facts.primitives.length > 0);
+    if (withPrimitive) {
+      const prim = must(withPrimitive.facts.primitives[0], "a primitive").toUpperCase();
+      const hits = await catalog.searchComponents({ query: "a", primitive: prim, limit: 25 });
+      expect(hits.length).toBeGreaterThan(0);
+      for (const h of hits) {
+        expect(h.facts.primitives.some((p) => p.toUpperCase().includes(prim))).toBe(true);
+      }
+    }
+    const small = await catalog.searchComponents({ query: "a", maxSizeKb: 5, limit: 25 });
+    for (const c of small) expect(c.sizeKB).toBeLessThanOrEqual(5);
+  });
+
+  test("libraries and shortlists", async () => {
+    const libs = await catalog.listLibraries({ limit: 5 });
+    expect(libs.length).toBeGreaterThan(0);
+    const slug = must(libs[0], "a library").slug;
+    const detail = must(await catalog.getLibrary(slug, { limit: 3 }), "library detail");
+    expect(detail.library.slug).toBe(slug);
+    expect(detail.previews.length).toBeLessThanOrEqual(3);
+    expect(await catalog.listLibraries({ query: "%", limit: 5 })).toEqual([]);
+    expect(await catalog.getPublicShortlist("definitely-not-a-shortlist")).toBeNull();
+  });
+
+  test("tools/call over HTTP against the live catalog", async () => {
+    const app = createApp();
+    const res = await app.request(
+      "/mcp",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "list_libraries", arguments: { limit: 3 } },
+        }),
+      },
+      env,
+    );
+    const body = await res.json();
+    expect(body.result.isError).toBeUndefined();
+    expect(body.result.structuredContent.libraries.length).toBeGreaterThan(0);
+    expect(body.result.structuredContent.dbConfigured).toBeUndefined();
+  });
+});
