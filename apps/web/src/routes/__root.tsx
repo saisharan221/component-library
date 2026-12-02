@@ -1,12 +1,11 @@
-import { cn, THEME_COLOR } from "@cc/ui";
+import { THEME_COLOR } from "@cc/ui";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { type ReactNode, useEffect } from "react";
 import { CommandMenu } from "../components/CommandMenu.tsx";
 import { Footer } from "../components/Footer.tsx";
-import { Header, usePathname } from "../components/Header.tsx";
-import { isPlatformPath, RAIL_PAD, Rail } from "../components/Rail.tsx";
+import { Header, RouteProgress } from "../components/Header.tsx";
 import { ShortlistTray } from "../components/ShortlistTray.tsx";
 import { THEME_BOOT_SCRIPT } from "../components/ThemeToggle.tsx";
 import { Toaster } from "../components/Toaster.tsx";
@@ -87,8 +86,6 @@ function RootComponent() {
 
 function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEnabled: boolean }) {
   const { chrome } = Route.useLoaderData();
-  const pathname = usePathname();
-  const platform = isPlatformPath(pathname);
   useEffect(() => registerWebMcpTools(), []);
   return (
     // The theme boot script sets data-theme before hydration.
@@ -103,13 +100,14 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
         >
           Skip to content
         </a>
+        <RouteProgress />
+        {/* One header on every page: no chrome jump between the landing and platform pages. */}
         <div className="flex min-h-dvh flex-col">
-          <Header chrome={platform ? "platform" : "site"} clerkEnabled={clerkEnabled} />
-          <Rail clerkEnabled={clerkEnabled} />
-          <main id="main" className={cn("flex-1", platform && RAIL_PAD)}>
+          <Header clerkEnabled={clerkEnabled} />
+          <main id="main" className="flex-1">
             {children}
           </main>
-          <Footer data={chrome} className={cn(platform && RAIL_PAD)} />
+          <Footer data={chrome} />
         </div>
         <CommandMenu />
         <ShortlistTray />
