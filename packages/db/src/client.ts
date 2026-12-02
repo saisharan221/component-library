@@ -3,7 +3,10 @@ import postgres from "postgres";
 import * as schema from "./schema.ts";
 
 export interface CreateDbOptions {
-  /** Maximum connections per client instance (keep small for per-request Workers usage). */
+  /**
+   * Maximum connections for this client. Defaults to 1. Workers open a client per request and
+   * Hyperdrive already pools, so a higher `max` multiplies origin sessions.
+   */
   max?: number;
 }
 
@@ -17,8 +20,12 @@ export interface CreateDbOptions {
 export function openDb(connectionString: string, options: CreateDbOptions = {}) {
   const sql = postgres(connectionString, {
     prepare: false,
-    max: options.max ?? 5,
+    max: options.max ?? 1,
     fetch_types: false,
+    // Fail a stuck handshake instead of holding a Worker invocation open. No query retry:
+    // callers surface the error, and a retry on a non-idempotent insert would duplicate a row.
+    connect_timeout: 10,
+    idle_timeout: 20,
   });
   const db = drizzle(sql, { schema });
   return {

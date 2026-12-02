@@ -4,8 +4,11 @@
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+  "workers_dev": false,
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "persist": true }
   },
   "routes": [
     { "pattern": "kesai.dev", "custom_domain": true },
@@ -16,8 +19,33 @@
     "SITE_URL": "https://kesai.dev",
     "PREVIEW_ORIGIN": "https://previews.kesai.dev"
   },
-  // Supabase Postgres via Hyperdrive (connection pooling at the edge).
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c02a79e4736b4e16bb20c9da05a0f3db" }],
+  // Supabase Postgres via Hyperdrive. This config (c02a79e4736b4e16bb20c9da05a0f3db) still
+  // connects as the postgres superuser through the session pooler (port 5432, 15 slots).
+  // Replace the id with the kesai_web_rw config on the transaction pooler (port 6543).
+  // See docs/runbook.md. Do not put a connection string in this file.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "c02a79e4736b4e16bb20c9da05a0f3db",
+      // Local dev only. Nothing listens here, so `bun run dev` starts with no secrets and
+      // catalog queries fail fast into the empty state. Point this at a local Postgres URL
+      // when you want data. Production uses the Hyperdrive id above, not this string.
+      "localConnectionString": "postgres://local:local@127.0.0.1:1/kesai"
+    }
+  ],
+  // Workers Rate Limiting, keyed by client IP (429 + Retry-After: 60 when exceeded).
+  "ratelimits": [
+    {
+      "name": "SEARCH_RATE_LIMITER",
+      "namespace_id": "1002",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "SUBMIT_RATE_LIMITER",
+      "namespace_id": "1003",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
   // Built preview bundles + thumbnails (uploaded by tools/previews).
   "r2_buckets": [{ "binding": "PREVIEWS_BUCKET", "bucket_name": "kesai-previews" }]
 }

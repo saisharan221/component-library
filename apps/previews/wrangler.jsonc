@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kesai-previews",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true }
+  },
+  // Takes over the hostname that is currently a public R2 custom domain.
+  // Deploy only after that custom domain is removed from the bucket. See docs/runbook.md.
+  "routes": [{ "pattern": "previews.kesai.dev", "custom_domain": true }],
+  "r2_buckets": [{ "binding": "PREVIEWS_BUCKET", "bucket_name": "kesai-previews" }]
+}

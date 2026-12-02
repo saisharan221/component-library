@@ -1,0 +1,32 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: kesai.dev/api/health reports the database
+        run: |
+          set -euo pipefail
+          body=$(curl -fsS --max-time 20 https://kesai.dev/api/health)
+          printf '%s\n' "$body"
+          printf '%s\n' "$body" | grep -q '"dbConfigured":true'
+
+      - name: mcp.kesai.dev/health reports the database
+        run: |
+          set -euo pipefail
+          body=$(curl -fsS --max-time 20 https://mcp.kesai.dev/health)
+          printf '%s\n' "$body"
+          printf '%s\n' "$body" | grep -q '"dbConfigured":true'

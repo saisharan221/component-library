@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PUBLIC_CACHE_CONTROL } from "../lib/http-policy.ts";
 import { canonicalUrl } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
 
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/llms.txt")({
         return new Response(body, {
           headers: {
             "content-type": "text/plain; charset=utf-8",
-            "cache-control": "public, max-age=3600",
+            "cache-control": PUBLIC_CACHE_CONTROL,
           },
         });
       },

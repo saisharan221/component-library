@@ -44,9 +44,61 @@ export function publicEndpoint(requestUrl: string): string {
   return url.toString();
 }
 
+const REGISTRY_DESCRIPTION =
+  "Search, compare, and fetch measured open-source UI components with source and credit.";
+
+/** Registry `server.json` document. Description stays within the schema's 100-character limit. */
+export function buildServerCard(env: Env, requestUrl: string) {
+  const site = siteConfig(env);
+  const endpoint = publicEndpoint(requestUrl);
+  return {
+    $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    name: "dev.kesai/mcp",
+    title: "Kesai MCP",
+    version: SERVER_VERSION,
+    description: REGISTRY_DESCRIPTION,
+    websiteUrl: site.siteUrl,
+    repository: {
+      url: "https://github.com/saisharan221/component-library",
+      source: "github",
+      subfolder: "apps/mcp",
+    },
+    remotes: [{ type: "streamable-http" as const, url: endpoint }],
+    authentication: { required: false },
+    capabilities: { tools: true, resources: true, prompts: true },
+    tools: TOOL_NAMES,
+    resources: RESOURCE_URIS,
+    prompts: PROMPT_NAMES,
+  };
+}
+
+function isProductionHttps(requestUrl: string): boolean {
+  try {
+    const url = new URL(requestUrl);
+    return (
+      url.protocol === "https:" &&
+      (url.hostname === "kesai.dev" || url.hostname.endsWith(".kesai.dev"))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function createApp(options: AppOptions = {}) {
   const makeCatalog = options.catalog ?? createDbCatalog;
   const app = new Hono<{ Bindings: Env }>();
+
+  // Security headers on every response, including errors. HSTS only on the public HTTPS host
+  // so `wrangler dev` on http://localhost is not pinned.
+  app.use("*", async (c, next) => {
+    await next();
+    if (isProductionHttps(c.req.url)) {
+      c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    c.header("X-Content-Type-Options", "nosniff");
+    c.header("Referrer-Policy", "no-referrer");
+    c.header("X-Frame-Options", "DENY");
+  });
 
   // Public discovery and health endpoints may be fetched from any origin.
   const publicCors = cors({
@@ -109,35 +161,11 @@ export function createApp(options: AppOptions = {}) {
     );
   });
 
-  const serverCard = (c: { env: Env; req: { url: string } }) => {
-    const site = siteConfig(c.env);
-    const endpoint = publicEndpoint(c.req.url);
-    return {
-      $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-      name: "dev.kesai/mcp",
-      title: "Kesai MCP",
-      version: SERVER_VERSION,
-      description:
-        "Search, compare, and fetch measured open-source UI components (gzip size, headless primitives, licence, install command, and credited source).",
-      websiteUrl: site.siteUrl,
-      repository: {
-        url: "https://github.com/saisharan221/component-library",
-        source: "github",
-      },
-      remotes: [{ type: "streamable-http", url: endpoint }],
-      authentication: { required: false },
-      capabilities: { tools: true, resources: true, prompts: true },
-      tools: TOOL_NAMES,
-      resources: RESOURCE_URIS,
-      prompts: PROMPT_NAMES,
-    };
-  };
-
   app.get("/server.json", (c) =>
-    c.json(serverCard(c), 200, { "cache-control": "public, max-age=300" }),
+    c.json(buildServerCard(c.env, c.req.url), 200, { "cache-control": "public, max-age=300" }),
   );
   app.get("/.well-known/mcp/server-card.json", (c) =>
-    c.json(serverCard(c), 200, { "cache-control": "public, max-age=300" }),
+    c.json(buildServerCard(c.env, c.req.url), 200, { "cache-control": "public, max-age=300" }),
   );
 
   app.get("/health", (c) =>

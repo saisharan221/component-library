@@ -24,19 +24,26 @@ export interface SeoInput {
   title: string;
   description?: string;
   path?: string;
+  /** Absolute share image. Defaults to `/og.png` on the site origin (1200×630). */
+  image?: string;
 }
 
-/** Route `head()` helper: title, description, OpenGraph and canonical link. */
-export function seo({ siteUrl, siteName, title, description, path = "/" }: SeoInput) {
+/** Route `head()` helper: title, description, OpenGraph, Twitter card and canonical link. */
+export function seo({ siteUrl, siteName, title, description, path = "/", image }: SeoInput) {
   const url = canonicalUrl(siteUrl, path);
   const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+  const imageUrl = image ?? `${siteUrl.replace(/\/+$/, "")}/og.png`;
   const meta = [
     { title: fullTitle },
     { property: "og:title", content: fullTitle },
     { property: "og:url", content: url },
     { property: "og:site_name", content: siteName },
     { property: "og:type", content: "website" },
+    { property: "og:image", content: imageUrl },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
     { name: "twitter:card", content: "summary_large_image" },
+    { name: "twitter:image", content: imageUrl },
   ];
   if (description) {
     meta.push(

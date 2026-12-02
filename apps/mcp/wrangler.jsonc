@@ -4,8 +4,11 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-03-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true, "persist": true },
+    "traces": { "enabled": true, "persist": true }
   },
   "routes": [{ "pattern": "mcp.kesai.dev", "custom_domain": true }],
   "vars": {
@@ -22,6 +25,13 @@
       "simple": { "limit": 120, "period": 60 }
     }
   ],
-  // Supabase Postgres via Hyperdrive (same config as kesai-web).
-  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c02a79e4736b4e16bb20c9da05a0f3db" }]
+  // Same Hyperdrive id as kesai-web today (postgres superuser, session pooler port 5432).
+  // Replace with a kesai_mcp_ro config on the transaction pooler (port 6543). See docs/runbook.md.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "c02a79e4736b4e16bb20c9da05a0f3db",
+      "localConnectionString": "postgres://local:local@127.0.0.1:1/kesai"
+    }
+  ]
 }

@@ -1,0 +1,92 @@
+# Kesai runbook
+
+One page for the things that have to happen by hand. Nothing here belongs in git: passwords, API tokens, or connection strings.
+
+## Roll back a Worker
+
+From a checkout with `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set:
+
+```bash
+cd apps/web && bunx wrangler rollback          # kesai.dev
+cd apps/mcp && bunx wrangler rollback          # mcp.kesai.dev
+cd apps/previews && bunx wrangler rollback     # only after kesai-previews is deployed
+```
+
+`wrangler deployments list` shows the version ids. Pass one to `wrangler rollback <version>` to pin it. Rollback does not revert the database or R2.
+
+## Pause preview builds
+
+In the GitHub repo settings, set the Actions variable `PREVIEWS_ENABLED` to `false`. The Build previews workflow skips ingest, build, and publish until it is `true` again. Pages keep serving the last R2 objects and the last catalog rows.
+
+## Rotate credentials
+
+Do these one at a time. Confirm `https://kesai.dev/api/health` and `https://mcp.kesai.dev/health` both return `"dbConfigured": true` before rotating the next secret.
+
+**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor. Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor transaction pooler, port **6543**:
+
+```bash
+bunx wrangler hyperdrive create kesai-web-rw --connection-string 'postgres://kesai_web_rw:<password>@<pooler-host>:6543/postgres'
+bunx wrangler hyperdrive create kesai-mcp-ro --connection-string 'postgres://kesai_mcp_ro:<password>@<pooler-host>:6543/postgres'
+```
+
+Put the new ids in `apps/web/wrangler.jsonc` and `apps/mcp/wrangler.jsonc`, deploy both Workers, then delete the old Hyperdrive config `c02a79e4736b4e16bb20c9da05a0f3db`. Port 5432 session mode allows 15 clients. Hyperdrive holds its own pool, so that combination raises `EMAXCONNSESSION`. Port 6543 (transaction mode) is the one to use. Migrations stay on the direct host (`DIRECT_DATABASE_URL`, port 5432).
+
+**R2.** Create a new access key on the `kesai-previews` bucket, update the GitHub Actions secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, then delete the old key.
+
+**Cloudflare.** Roll `CLOUDFLARE_API_TOKEN` (Workers deploy). Update the GitHub secret, deploy once, then revoke the old token.
+
+## Preview response headers
+
+`previews.kesai.dev` is a public R2 custom domain, which cannot attach `X-Content-Type-Options` or `Content-Security-Policy`. `apps/previews` is the Worker that does. Before the first deploy, remove the custom domain from the R2 bucket (the bucket itself stays). Then set the Actions variable `DEPLOY_PREVIEWS_ENABLED` to `true` and run the Deploy previews workflow. HTML responses send `Content-Security-Policy: frame-ancestors https://kesai.dev https://www.kesai.dev` and every object sends `X-Content-Type-Options: nosniff`.
+
+## www to apex
+
+`https://www.kesai.dev/*` 301s to `https://kesai.dev/*` inside the kesai-web Worker. No Cloudflare Redirect Rule is required once that deploy is live.
+
+## Takedown and opt-out
+
+A library opt-out is a row in `app.submissions` with `kind = 'opt_out'`. To take a library down immediately:
+
+1. Set `archived = true` on `app.libraries` for that slug (the sitemap and directory skip archived libraries).
+2. Delete its preview rows (`app.previews`) and remove its id from `app.compare_sets.entry_ids`.
+3. Delete the R2 prefix `<slug>/` and `logos/128/<slug>.png`.
+4. Set `PREVIEWS_ENABLED` as above if a rebuild would otherwise put it back, and add the slug to the registry skip list before the next ingest.
+
+Confirm the library URL 404s and the compare page no longer shows it.
+
+## Repository settings
+
+The cloud agent token cannot change branch protection, Dependabot security updates, or secret scanning (`Resource not accessible by integration`). Run these as the repo owner. The check name is `ci` (the job in `.github/workflows/ci.yml`).
+
+```bash
+gh api -X PUT repos/saisharan221/component-library/branches/main/protection \
+  --input - <<'JSON'
+{
+  "required_status_checks": { "strict": true, "contexts": ["ci"] },
+  "enforce_admins": true,
+  "required_pull_request_reviews": null,
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
+
+gh api -X PUT repos/saisharan221/component-library/vulnerability-alerts
+gh api -X PUT repos/saisharan221/component-library/automated-security-fixes
+gh api -X PATCH repos/saisharan221/component-library --input - <<'JSON'
+{
+  "security_and_analysis": {
+    "secret_scanning": { "status": "enabled" },
+    "secret_scanning_push_protection": { "status": "enabled" }
+  }
+}
+JSON
+```
+
+Secret scanning on a private repository needs GitHub Advanced Security. If the last call returns a plan error, that is the blocker. Do not make the repository public to turn it on.
+
+`.github/dependabot.yml` already opens weekly version PRs for bun and GitHub Actions. The two `gh api` calls above turn on vulnerability alerts and Dependabot security updates.
+
+## Uptime
+
+`.github/workflows/uptime.yml` requests both health URLs every 15 minutes and fails unless each body contains `"dbConfigured": true`. A failure emails repository watchers who have Actions notifications on. That is the alert.

@@ -1,0 +1,39 @@
+name: Deploy previews
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/previews/**"
+      - ".github/workflows/deploy-previews.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-previews
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Off until the previews.kesai.dev hostname is detached from the R2 bucket.
+    # Turning this on while R2 still owns the hostname makes the deploy fail.
+    if: ${{ vars.DEPLOY_PREVIEWS_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Deploy kesai-previews
+        working-directory: apps/previews
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bun run deploy

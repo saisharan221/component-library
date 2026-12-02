@@ -30,6 +30,16 @@
         "wrangler": "catalog:",
       },
     },
+    "apps/previews": {
+      "name": "@cc/previews-edge",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@cc/tsconfig": "workspace:*",
+        "@types/bun": "catalog:",
+        "typescript": "catalog:",
+        "wrangler": "catalog:",
+      },
+    },
     "apps/web": {
       "name": "@cc/web",
       "version": "0.1.0",
@@ -285,6 +295,8 @@
     "@cc/db": ["@cc/db@workspace:packages/db"],
 
     "@cc/mcp": ["@cc/mcp@workspace:apps/mcp"],
+
+    "@cc/previews-edge": ["@cc/previews-edge@workspace:apps/previews"],
 
     "@cc/previews-tool": ["@cc/previews-tool@workspace:tools/previews"],
 

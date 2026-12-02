@@ -14,9 +14,16 @@ interface ImportMeta {
 }
 
 declare module "cloudflare:workers" {
+  interface RateLimiterBinding {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+  }
   export interface CloudflareEnv {
     readonly HYPERDRIVE?: { readonly connectionString: string };
     readonly PREVIEWS_BUCKET?: unknown;
+    /** 60 requests / 60 seconds, keyed by client IP. See `apps/web/wrangler.jsonc`. */
+    readonly SEARCH_RATE_LIMITER?: RateLimiterBinding;
+    /** 10 requests / 60 seconds, keyed by client IP. */
+    readonly SUBMIT_RATE_LIMITER?: RateLimiterBinding;
   }
   export const env: CloudflareEnv;
 }
