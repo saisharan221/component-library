@@ -87,25 +87,30 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   const scriptSrc = ["'self'", "'unsafe-inline'"];
   const connectSrc = ["'self'", preview, "https://mcp.kesai.dev"];
   const imgSrc = ["'self'", "data:", "blob:", preview];
+  const fontSrc = ["'self'"];
   if (input.clerkEnabled) {
     const customClerkOrigins = clerkOriginsFromPublishableKey(input.clerkPublishableKey);
     frameSrc.push(
       ...customClerkOrigins,
       "https://*.clerk.accounts.dev",
+      "https://*.clerk.com",
       "https://challenges.cloudflare.com",
     );
     scriptSrc.push(
       ...customClerkOrigins,
       "https://*.clerk.accounts.dev",
+      "https://*.clerk.com",
       "https://challenges.cloudflare.com",
     );
     connectSrc.push(
       ...customClerkOrigins,
       "https://*.clerk.accounts.dev",
-      "https://api.clerk.com",
+      "https://*.clerk.com",
       "https://clerk-telemetry.com",
+      "https://challenges.cloudflare.com",
     );
-    imgSrc.push("https://img.clerk.com");
+    imgSrc.push(...customClerkOrigins, "https://img.clerk.com");
+    fontSrc.push("data:");
   }
   return [
     "default-src 'self'",
@@ -116,7 +121,7 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
     `script-src ${scriptSrc.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSrc.join(" ")}`,
-    "font-src 'self'",
+    `font-src ${fontSrc.join(" ")}`,
     `connect-src ${connectSrc.join(" ")}`,
     `frame-src ${frameSrc.join(" ")}`,
     "worker-src 'self' blob:",
