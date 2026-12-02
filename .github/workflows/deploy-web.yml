@@ -43,3 +43,26 @@ jobs:
           PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN || 'https://previews.kesai.dev' }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
         run: bun run deploy
+
+      # HTML names hashed /assets/* files that this deploy just replaced. Purge the edge so cached
+      # pages never point at removed CSS/JS. Best effort: skipped without the zone var, and a token
+      # without Cache Purge permission logs a warning instead of failing the deploy.
+      - name: Purge Cloudflare cache
+        if: ${{ vars.CLOUDFLARE_ZONE_ID != '' }}
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        run: |
+          status=$(curl -sS -o purge.json -w '%{http_code}' -X POST \
+            "https://api.cloudflare.com/client/v4/zones/$CLOUDFLARE_ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}')
+          if [ "$status" = "200" ] && grep -q '"success":[[:space:]]*true' purge.json; then
+            echo "Cloudflare cache purged."
+          else
+            echo "::warning::Cloudflare cache purge failed (HTTP $status); cached HTML expires within 2 minutes."
+            cat purge.json || true
+            exit 1
+          fi

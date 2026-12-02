@@ -16,6 +16,8 @@ import {
   listCompareSets,
   listComponentTypes,
   listLibraries,
+  type SearchHit,
+  searchCatalog,
 } from "./catalog.server.ts";
 import { isDbConfigured } from "./db.server.ts";
 import { serverEnv } from "./env.server.ts";
@@ -110,3 +112,34 @@ export const fetchComponentTypePage = createServerFn({ method: "GET" })
     dbConfigured: isDbConfigured(),
     page: await getComponentTypePageData(data.type),
   }));
+
+/** How many hits the shareable `/search` page shows (⌘K keeps its shorter list). */
+const SEARCH_PAGE_LIMIT = 40;
+
+export interface SearchPageData {
+  q: string;
+  dbConfigured: boolean;
+  results: SearchHit[];
+  /** Popular comparisons for the empty state (and the no-results state). */
+  popularSets: { type: string; label: string; libraryCount: number }[];
+}
+
+/** `/search?q=` results, plus popular comparisons to jump into when the query is empty. */
+export const fetchSearchResults = createServerFn({ method: "GET" })
+  .validator(z.object({ q: z.string().max(200).default("") }))
+  .handler(async ({ data }): Promise<SearchPageData> => {
+    const q = data.q.trim().slice(0, 64);
+    const results = q ? await searchCatalog(q, SEARCH_PAGE_LIMIT) : [];
+    // Only the empty and no-match states show popular comparisons.
+    const sets = results.length ? [] : await listCompareSets();
+    return {
+      q,
+      dbConfigured: isDbConfigured(),
+      results,
+      popularSets: sets.slice(0, 8).map((s) => ({
+        type: s.type,
+        label: s.label,
+        libraryCount: s.libraryCount,
+      })),
+    };
+  });
