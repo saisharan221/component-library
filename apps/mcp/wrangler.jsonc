@@ -21,10 +21,7 @@
       "namespace_id": "1001",
       "simple": { "limit": 120, "period": 60 }
     }
-  ]
+  ],
   // Supabase Postgres via Hyperdrive (same config as kesai-web).
-  // Create with: wrangler hyperdrive create kesai-db --connection-string="<supabase pooler url>"
-  // "hyperdrive": [
-  //   { "binding": "HYPERDRIVE", "id": "<hyperdrive-id>" }
-  // ]
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "c02a79e4736b4e16bb20c9da05a0f3db" }]
 }
