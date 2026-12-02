@@ -200,7 +200,7 @@ describe("agent-discovery endpoints", () => {
       authorization_servers: string[];
       bearer_methods_supported: string[];
     };
-    expect(prm.resource).toBe("https://mcp.kesai.dev/mcp");
+    expect(prm.resource).toBe("https://kesai.dev");
     expect(prm.authorization_servers).toEqual(["https://clerk.kesai.dev"]);
     expect(prm.bearer_methods_supported).toContain("header");
 
