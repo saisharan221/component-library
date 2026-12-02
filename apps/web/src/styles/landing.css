@@ -90,7 +90,8 @@
   padding-block: 6rem 7rem;
 }
 .hero-copy {
-  max-width: 44rem;
+  min-width: 0;
+  max-width: min(44rem, 100%);
 }
 .hero-title {
   font-size: clamp(2.6rem, 4.6vw, 4.25rem);
