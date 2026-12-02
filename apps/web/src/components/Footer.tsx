@@ -1,5 +1,5 @@
-// Site footer: a way onward from every page (top comparisons and libraries, the full map), live
-// stats, and the switchboard: the wordmark spelled by a wall of toggle switches you can play.
+// Site footer: a way onward from every page (product map, AI & developer entry points, top
+// comparisons and libraries, about), live stats, and the switchboard: the wordmark spelled by a wall of toggle switches you can play.
 import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ function Column({
 }) {
   return (
     <nav aria-label={title}>
-      <h2 className="meta-label mb-6">{title}</h2>
+      <h2 className="meta-label mb-5">{title}</h2>
       <ul className="space-y-3.5">
         {children}
         {more && <li>{more}</li>}
@@ -114,40 +114,13 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
           </div>
         </div>
 
-        <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,13rem)]">
-          <Column
-            title="Compare"
-            more={
-              <MoreLink to="/compare">
-                {data.compareSetCount ? `All ${data.compareSetCount}` : "All comparisons"}
-              </MoreLink>
-            }
-          >
-            {data.popularSets.map((s) => (
-              <li key={s.type}>
-                <Link to="/compare/$type" params={{ type: s.type }} className={linkClass}>
-                  {s.label}
-                </Link>
-              </li>
-            ))}
-          </Column>
-          <Column
-            title="Libraries"
-            more={
-              <MoreLink to="/libraries">
-                {data.libraryCount ? `All ${data.libraryCount}` : "All libraries"}
-              </MoreLink>
-            }
-          >
-            {data.topLibraries.map((l) => (
-              <li key={l.slug}>
-                <Link to="/libraries/$slug" params={{ slug: l.slug }} className={linkClass}>
-                  {l.name}
-                </Link>
-              </li>
-            ))}
-          </Column>
-          <Column title="Browse">
+        <div className="mt-16 grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
+          <Column title="Product">
+            <li>
+              <Link to="/compare" className={linkClass}>
+                Compare
+              </Link>
+            </li>
             <li>
               <Link to="/components" className={linkClass}>
                 Components
@@ -168,13 +141,72 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 Submit a library
               </Link>
             </li>
-            {blog && (
+          </Column>
+          <Column title="AI & Developers">
+            <li>
+              <Link to="/" hash="mcp" className={linkClass}>
+                Connect MCP
+              </Link>
+            </li>
+            <li>
+              <a href="/auth.md" className={linkClass}>
+                Auth docs
+              </a>
+            </li>
+            <li>
+              <a href="/llms.txt" className={linkClass}>
+                llms.txt
+              </a>
+            </li>
+            <li>
+              <a href="/.well-known/api-catalog" className={linkClass}>
+                API catalog
+              </a>
+            </li>
+            {data.githubRepo && (
               <li>
-                <a href={blog} className={linkClass}>
-                  Blog
+                <a
+                  href={`https://github.com/${data.githubRepo}`}
+                  className={cn(linkClass, "inline-flex items-center gap-1.5")}
+                  rel="noopener"
+                >
+                  GitHub
+                  <Icon name="arrowUpRight" size={13} className="text-fg-subtle" />
                 </a>
               </li>
             )}
+          </Column>
+          <Column
+            title="Popular comparisons"
+            more={
+              <MoreLink to="/compare">
+                {data.compareSetCount ? `All ${data.compareSetCount}` : "All comparisons"}
+              </MoreLink>
+            }
+          >
+            {data.popularSets.map((s) => (
+              <li key={s.type}>
+                <Link to="/compare/$type" params={{ type: s.type }} className={linkClass}>
+                  {s.label}
+                </Link>
+              </li>
+            ))}
+          </Column>
+          <Column
+            title="Top libraries"
+            more={
+              <MoreLink to="/libraries">
+                {data.libraryCount ? `All ${data.libraryCount}` : "All libraries"}
+              </MoreLink>
+            }
+          >
+            {data.topLibraries.map((l) => (
+              <li key={l.slug}>
+                <Link to="/libraries/$slug" params={{ slug: l.slug }} className={linkClass}>
+                  {l.name}
+                </Link>
+              </li>
+            ))}
           </Column>
           <Column title="About">
             <li>
@@ -197,23 +229,26 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 Opt out or correct
               </Link>
             </li>
-            <li>
-              <a href="/llms.txt" className={linkClass}>
-                llms.txt
-              </a>
-            </li>
+            {blog && (
+              <li>
+                <a href={blog} className={linkClass}>
+                  Blog
+                </a>
+              </li>
+            )}
           </Column>
-          <div className="col-span-2 flex gap-10 sm:col-span-4 lg:col-span-1 lg:flex-col lg:gap-7">
-            {stats.map(([n, label]) => (
-              <p key={label} className="flex flex-col">
-                <span className="text-3xl leading-none font-semibold tracking-tight text-fg tabular-nums">
-                  {n.toLocaleString("en")}
-                </span>
-                <span className="mt-2 text-meta text-fg-subtle">{label}</span>
-              </p>
-            ))}
-          </div>
         </div>
+
+        <dl className="mt-16 flex flex-wrap gap-x-12 gap-y-6 border-t border-line/60 pt-8">
+          {stats.map(([n, label]) => (
+            <div key={label} className="flex flex-col-reverse">
+              <dt className="mt-2 text-meta text-fg-subtle">{label}</dt>
+              <dd className="text-3xl leading-none font-semibold tracking-tight text-fg tabular-nums">
+                {n.toLocaleString("en")}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       {/* Wider than the text frame, so the switches are big enough to read as switches. */}

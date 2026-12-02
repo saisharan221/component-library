@@ -1,24 +1,76 @@
-// Site header. `chrome="site"` (landing, about) shows the full nav; `chrome="platform"` pairs with
-// <Rail />: on desktop the rail carries navigation, so the header keeps a centred search and the
-// account controls; below `lg` the rail's compact top bar takes over and this header hides.
-import { button, cn, Icon, iconButton, kbd, menuItem } from "@cc/ui";
+// One header for every page (landing, about, and the platform pages alike), so moving from `/` to
+// `/compare` to `/libraries` never changes the chrome: logo + labelled nav on the left, search,
+// Submit, theme and account on the right, and a full-width drawer below `lg`. A 2px progress bar
+// pinned to the top of the viewport acknowledges every route transition.
+import { cn, Icon, type IconName, iconButton, kbd } from "@cc/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { shortlist, shortlistSearch } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-export type Chrome = "site" | "platform";
+type NavKey = "compare" | "components" | "libraries" | "mcp" | "shortlist" | "submit";
 
-export const MAIN_NAV = [
-  { label: "Compare", to: "/compare" },
-  { label: "Components", to: "/components" },
-  { label: "Libraries", to: "/libraries" },
-  { label: "Shortlist", to: "/shortlist" },
-  { label: "Submit", to: "/submit" },
-] as const;
+interface NavItem {
+  key: NavKey;
+  label: string;
+  to: "/compare" | "/components" | "/libraries" | "/" | "/shortlist" | "/submit";
+  hash?: string;
+  icon: IconName;
+  /** One line of context, shown in the mobile drawer. */
+  hint: string;
+}
+
+/** Primary navigation, in display order. */
+export const MAIN_NAV: readonly NavItem[] = [
+  {
+    key: "compare",
+    label: "Compare",
+    to: "/compare",
+    icon: "layers",
+    hint: "One component, every library",
+  },
+  {
+    key: "components",
+    label: "Components",
+    to: "/components",
+    icon: "grid",
+    hint: "Browse by component type",
+  },
+  {
+    key: "libraries",
+    label: "Libraries",
+    to: "/libraries",
+    icon: "book",
+    hint: "The full library directory",
+  },
+  {
+    key: "mcp",
+    label: "MCP",
+    to: "/",
+    hash: "mcp",
+    icon: "terminal",
+    hint: "Connect Kesai to your AI agent",
+  },
+  {
+    key: "shortlist",
+    label: "Shortlist",
+    to: "/shortlist",
+    icon: "star",
+    hint: "Components you starred",
+  },
+];
+
+const SUBMIT: NavItem = {
+  key: "submit",
+  label: "Submit",
+  to: "/submit",
+  icon: "arrowUpRight",
+  hint: "Add, claim or opt out a library",
+};
 
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
@@ -29,21 +81,77 @@ export function usePathname(): string {
   return useRouterState({ select: (s) => s.location.pathname });
 }
 
-/** Large search pill (desktop). */
-function SearchPill({ className, label }: { className?: string; label: string }) {
+function useLocationHash(): string {
+  return useRouterState({ select: (s) => s.location.hash });
+}
+
+function isActiveItem(item: NavItem, pathname: string, hash: string): boolean {
+  if (item.hash) return pathname === item.to && hash === item.hash;
+  return isActivePath(pathname, item.to);
+}
+
+/** Link props for a nav item: the shortlist carries its ids so the page is shareable. */
+function NavLink({
+  item,
+  active,
+  ids,
+  className,
+  onClick,
+  children,
+}: {
+  item: NavItem;
+  active: boolean;
+  ids: readonly string[];
+  className: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      to={item.to}
+      hash={item.hash}
+      search={item.key === "shortlist" ? shortlistSearch(ids) : undefined}
+      aria-current={active ? "page" : undefined}
+      className={className}
+      onClick={onClick}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function CountPill({ n, className }: { n: number; className?: string }) {
+  if (n <= 0) return null;
+  return (
+    <span
+      className={cn(
+        "inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent px-1.5 font-mono text-2xs leading-none font-medium text-accent-fg tabular-nums",
+        className,
+      )}
+    >
+      <span className="sr-only">(</span>
+      {n}
+      <span className="sr-only"> items)</span>
+    </span>
+  );
+}
+
+/** Search field look-alike that opens ⌘K. */
+function SearchPill({ className }: { className?: string }) {
   return (
     <button
       type="button"
       onClick={openCommandMenu}
-      aria-label="Search (⌘K)"
+      aria-label="Search components and libraries (⌘K)"
+      aria-keyshortcuts="Meta+K Control+K"
       className={cn(
-        "items-center gap-3 rounded-full border border-line/60 bg-surface px-4 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg-muted",
+        "group h-9 items-center gap-2.5 rounded-full border border-line/60 bg-surface pr-1.5 pl-3.5 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg-muted",
         className,
       )}
     >
-      <Icon name="search" size={16} />
-      <span>{label}</span>
-      <span className="ml-auto flex gap-1">
+      <Icon name="search" size={15} className="shrink-0" />
+      <span className="truncate">Search components &amp; libraries</span>
+      <span className="ml-auto flex shrink-0 gap-0.5" aria-hidden="true">
         <kbd className={kbd}>⌘</kbd>
         <kbd className={kbd}>K</kbd>
       </span>
@@ -51,7 +159,63 @@ function SearchPill({ className, label }: { className?: string; label: string })
   );
 }
 
-/** Menu button + dropdown drawer for small screens. Closes on navigation, Escape and outside click. */
+/**
+ * 2px bar pinned to the top of the viewport while the router loads the next page. It waits a
+ * beat before showing (instant navigations never flash it), trickles towards 85%, then completes
+ * and fades once the route settles.
+ */
+type Phase = "idle" | "start" | "loading" | "done";
+
+export function RouteProgress() {
+  const loading = useRouterState({ select: (s) => s.isLoading });
+  const [phase, setPhase] = useState<Phase>("idle");
+
+  useEffect(() => {
+    if (loading) {
+      let frame = 0;
+      const timer = setTimeout(() => {
+        setPhase("start");
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => setPhase("loading"));
+        });
+      }, 120);
+      return () => {
+        clearTimeout(timer);
+        cancelAnimationFrame(frame);
+      };
+    }
+    setPhase((p) => (p === "idle" ? p : "done"));
+    const timer = setTimeout(() => setPhase("idle"), 520);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
+  const scale = phase === "loading" ? 0.85 : phase === "done" ? 1 : 0;
+  const transition =
+    phase === "loading"
+      ? "transform 8s cubic-bezier(0.08, 0.75, 0.2, 1)"
+      : phase === "done"
+        ? "transform 180ms ease-out, opacity 260ms ease 200ms"
+        : "none";
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden"
+    >
+      <div
+        className="h-full w-full origin-left bg-accent shadow-[0_0_8px_var(--accent)]"
+        // "done" completes the bar first, then fades it out via the delayed opacity transition.
+        style={{
+          transform: `scaleX(${scale})`,
+          opacity: phase === "start" || phase === "loading" ? 1 : 0,
+          transition,
+        }}
+      />
+    </div>
+  );
+}
+
+/** Full-width drawer below `lg`. Closes on navigation, Escape and outside click. */
 export function MobileMenu({
   clerkEnabled,
   className,
@@ -61,7 +225,10 @@ export function MobileMenu({
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const hash = useLocationHash();
+  const ids = shortlist.use();
   const root = useRef<HTMLDivElement>(null);
+  const close = () => setOpen(false);
 
   // Close whenever the route changes.
   useEffect(() => {
@@ -76,20 +243,28 @@ export function MobileMenu({
     const onDown = (e: PointerEvent) => {
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 64rem)").matches) setOpen(false);
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
+    window.addEventListener("resize", onResize);
     return () => {
+      document.body.style.overflow = prev;
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", onResize);
     };
   }, [open]);
 
   return (
-    <div ref={root} className={cn("relative", className)}>
+    <div ref={root} className={className}>
       <button
         type="button"
         className={iconButton("ghost", "md")}
-        aria-label={open ? "Close menu" : "Menu"}
+        aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen((v) => !v)}
@@ -97,110 +272,152 @@ export function MobileMenu({
         <Icon name={open ? "x" : "menu"} size={18} />
       </button>
       {open && (
+        // The header's backdrop-filter makes it the containing block for fixed children, so the
+        // drawer takes an explicit height rather than `bottom-0`.
         <div
           id="mobile-menu"
-          className="absolute top-12 right-0 z-[60] w-60 animate-[pop-in_0.2s_var(--ease-out)] rounded-tile bg-bg-raised p-2 shadow-pop"
+          className="fixed inset-x-0 top-14 z-[60] h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-line/60 bg-bg animate-[fade-in_0.15s_ease]"
         >
-          <nav aria-label="Mobile">
-            <Link to="/" className={menuItem} activeOptions={{ exact: true }}>
-              <Icon name="layers" size={16} />
-              Home
-            </Link>
-            {MAIN_NAV.map((n) => (
+          <div className="frame flex flex-col gap-6 py-5">
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                openCommandMenu();
+              }}
+              className="flex h-11 w-full items-center gap-3 rounded-full border border-line/60 bg-surface px-4 text-sm text-fg-subtle transition-colors hover:bg-surface-2"
+            >
+              <Icon name="search" size={16} />
+              Search components &amp; libraries
+            </button>
+
+            <nav aria-label="Mobile" className="flex flex-col gap-0.5">
+              {[...MAIN_NAV, SUBMIT].map((item) => {
+                const active = isActiveItem(item, pathname, hash);
+                return (
+                  <NavLink
+                    key={item.key}
+                    item={item}
+                    active={active}
+                    ids={ids}
+                    onClick={close}
+                    className={cn(
+                      "flex items-center gap-3.5 rounded-tile px-3 py-2.5 transition-colors",
+                      active
+                        ? "bg-surface text-fg"
+                        : "text-fg-muted hover:bg-surface hover:text-fg",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex size-9 shrink-0 items-center justify-center rounded-item",
+                        active ? "bg-surface-2 text-fg" : "bg-surface text-fg-muted",
+                      )}
+                    >
+                      <Icon name={item.icon} size={16} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-2 text-ui font-medium text-fg">
+                        {item.label}
+                        {item.key === "shortlist" && <CountPill n={ids.length} />}
+                      </span>
+                      <span className="block truncate text-xs text-fg-subtle">{item.hint}</span>
+                    </span>
+                    <Icon name="chevronRight" size={16} className="shrink-0 text-fg-subtle" />
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <div className="flex flex-col gap-2 border-t border-line/60 pt-5">
               <Link
-                key={n.to}
-                to={n.to}
-                className={menuItem}
-                activeProps={{ className: "bg-surface-2 text-fg", "aria-current": "page" }}
+                to="/about/methodology"
+                onClick={close}
+                className="rounded-item px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg"
               >
-                {n.label}
+                Methodology
               </Link>
-            ))}
-            <Link to="/about/methodology" className={menuItem}>
-              Methodology
-            </Link>
-          </nav>
-          <div className="mt-2 flex items-center justify-between rounded-item bg-surface py-1 pr-1 pl-3 text-sm text-fg-muted">
-            Theme
-            <ThemeToggle />
-          </div>
-          {clerkEnabled && (
-            <div className="mt-2 flex items-center justify-end gap-2 px-1">
-              <AuthControls clerkEnabled={clerkEnabled} />
+              <div className="flex items-center justify-between rounded-item bg-surface py-1 pr-1 pl-3 text-sm text-fg-muted">
+                Theme
+                <ThemeToggle />
+              </div>
+              {clerkEnabled && (
+                <div className="flex items-center justify-between gap-2 px-3 py-1 text-sm text-fg-muted">
+                  Account
+                  <AuthControls clerkEnabled={clerkEnabled} />
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-export function Header({
-  chrome = "site",
-  clerkEnabled,
-}: {
-  chrome?: Chrome;
-  clerkEnabled: boolean;
-}) {
+export function Header({ clerkEnabled }: { clerkEnabled: boolean }) {
   const pathname = usePathname();
-  const platform = chrome === "platform";
+  const hash = useLocationHash();
+  const ids = shortlist.use();
+  const submitActive = isActivePath(pathname, SUBMIT.to);
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150",
-        platform && "max-lg:hidden lg:pl-[4.5rem]",
-      )}
-    >
-      <div className="frame relative flex h-[var(--header-h)] items-center gap-3 sm:gap-8">
-        <Logo className={cn("shrink-0", platform && "lg:hidden")} />
-        {!platform && (
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
-            {MAIN_NAV.map((n) => {
-              const active = isActivePath(pathname, n.to);
-              return (
-                <Link
-                  key={n.to}
-                  to={n.to}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                    active ? "bg-surface text-fg" : "text-fg-muted hover:text-fg",
-                  )}
-                >
-                  {n.label}
-                </Link>
-              );
-            })}
-          </nav>
-        )}
-        {platform && (
-          <SearchPill
-            label="Search components and libraries"
-            className="absolute left-1/2 hidden h-11 w-[min(30rem,40vw)] -translate-x-1/2 lg:flex"
-          />
-        )}
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {!platform && <SearchPill label="Search" className="hidden h-10 w-52 xl:flex" />}
+    <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
+      <div className="frame flex h-14 items-center gap-3 lg:h-[var(--header-h)] lg:gap-6">
+        <Logo className="shrink-0" />
+
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+          {MAIN_NAV.map((item) => {
+            const active = isActiveItem(item, pathname, hash);
+            return (
+              <NavLink
+                key={item.key}
+                item={item}
+                active={active}
+                ids={ids}
+                className={cn(
+                  "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors",
+                  active ? "bg-surface text-fg" : "text-fg-muted hover:bg-surface/60 hover:text-fg",
+                )}
+              >
+                {item.label}
+                {item.key === "shortlist" && <CountPill n={ids.length} />}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+          <SearchPill className="hidden w-80 xl:flex" />
           <button
             type="button"
             onClick={openCommandMenu}
-            className={iconButton("ghost", "md", platform ? "lg:hidden" : "xl:hidden")}
-            aria-label="Search"
+            className={iconButton("ghost", "md", "xl:hidden")}
+            aria-label="Search (⌘K)"
+            aria-keyshortcuts="Meta+K Control+K"
           >
             <Icon name="search" size={18} />
           </button>
-          <ShortlistButton />
-          <span className="max-sm:hidden">
+          <span className="lg:hidden">
+            <ShortlistButton />
+          </span>
+          <Link
+            to={SUBMIT.to}
+            aria-current={submitActive ? "page" : undefined}
+            className={cn(
+              "hidden h-9 items-center rounded-full px-3 text-sm font-medium transition-colors lg:inline-flex",
+              submitActive ? "bg-surface text-fg" : "text-fg-muted hover:text-fg",
+            )}
+          >
+            Submit
+          </Link>
+          <span className="max-lg:hidden">
             <ThemeToggle />
           </span>
-          {!platform && (
-            <Link to="/compare" className={button("secondary", "md", "max-xl:hidden")}>
-              Start comparing
-            </Link>
+          {clerkEnabled && (
+            <span className="flex items-center max-lg:hidden">
+              <AuthControls clerkEnabled={clerkEnabled} />
+            </span>
           )}
-          <span className="max-lg:hidden">
-            <AuthControls clerkEnabled={clerkEnabled} />
-          </span>
           <MobileMenu clerkEnabled={clerkEnabled} className="lg:hidden" />
         </div>
       </div>
