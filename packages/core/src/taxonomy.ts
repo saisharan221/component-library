@@ -31,6 +31,7 @@ export const TYPES = [
   "popover",
   "dropdown-menu",
   "file-upload",
+  "form",
   "chart",
   "text-effect",
   "background",
@@ -189,6 +190,9 @@ export const TYPE_RULES: ReadonlyArray<readonly [ComponentType, readonly string[
     "input",
     ["input", "text field", "textfield", "search input", "search bar", "password", "email input"],
   ],
+  // After every specific control, so "form input" / "form textarea" keep their control type
+  // and "login form" / "contact form" / "form demo" land here.
+  ["form", ["form", "forms"]],
   ["card", ["card", "cards", "bento", "tile", "feature card"]],
 ];
 

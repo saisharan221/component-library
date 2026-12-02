@@ -25,6 +25,7 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
       "calendar",
       "otp-input",
       "file-upload",
+      "form",
     ],
   },
   {
@@ -63,6 +64,8 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
 export const LEAD_TYPES: readonly string[] = [
   "date-picker",
   "data-table",
+  "form",
+  "calendar",
   "combobox",
   "dialog",
   "toast",

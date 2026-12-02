@@ -47,7 +47,11 @@ async function processLibrary(lib, phase, gate) {
   if (override.proxyBareDeps && proxy) override.proxyOrigin = proxy.origin;
   const deadline = Date.now() + LIB_BUDGET_MS;
   const items = loadItems(lib.slug);
-  const wanted = selectItems(lib, items, { phase, skip: override.skip ?? [] });
+  const wanted = selectItems(lib, items, {
+    phase,
+    skip: override.skip ?? [],
+    prefer: Object.keys(override.demos ?? {}),
+  });
   const todo = wanted.filter((it) => !status.items[it.name]);
   status.name = lib.name;
   const interrupted = Object.values(status.items).some((s) => s.status === "installed");

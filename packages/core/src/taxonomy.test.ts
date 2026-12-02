@@ -14,6 +14,36 @@ describe("classifyType", () => {
     expect(classifyType({ name: "multi-select" })).toBe("combobox");
   });
 
+  it("classifies whole forms as form without stealing specific form controls", () => {
+    for (const name of [
+      "form",
+      "form-demo",
+      "login-form",
+      "signup-form",
+      "contact-form",
+      "profile-form",
+      "forms",
+    ]) {
+      expect(classifyType({ name })).toBe("form");
+    }
+    expect(classifyType({ name: "fancy-thing", title: "Login form" })).toBe("form");
+    // Controls keep their own type even when "form" is in the name.
+    expect(classifyType({ name: "input" })).toBe("input");
+    expect(classifyType({ name: "form-input" })).toBe("input");
+    expect(classifyType({ name: "form-textarea" })).toBe("textarea");
+    expect(classifyType({ name: "form-date-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "form-select" })).toBe("select");
+    expect(classifyType({ name: "form-checkbox" })).toBe("checkbox");
+    expect(classifyType({ name: "submit-form-button" })).toBe("button");
+    expect(classifyType({ name: "button-demo" })).toBe("button");
+    expect(classifyType({ name: "date-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "file-upload-form" })).toBe("file-upload");
+    expect(classifyType({ name: "otp-form" })).toBe("otp-input");
+    // Whole words only.
+    expect(classifyType({ name: "transform-card" })).toBe("card");
+    expect(classifyType({ name: "platform" })).toBe("other");
+  });
+
   it("matches whole words only", () => {
     expect(classifyType({ name: "tablet-frame" })).toBe("other");
     expect(classifyType({ name: "badger" })).toBe("other");

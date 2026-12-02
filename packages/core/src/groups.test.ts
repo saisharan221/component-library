@@ -10,6 +10,15 @@ describe("groups", () => {
     for (const t of LEAD_TYPES) expect(typeGroup(t)).not.toBe("other");
   });
 
+  it("files form and calendar under forms and leads with them", () => {
+    expect(typeGroup("form")).toBe("forms");
+    expect(typeGroup("calendar")).toBe("forms");
+    expect(LEAD_TYPES).toEqual(
+      expect.arrayContaining(["form", "calendar", "dialog", "data-table"]),
+    );
+    expect(new Set(LEAD_TYPES).size).toBe(LEAD_TYPES.length);
+  });
+
   it("looks up groups safely", () => {
     expect(typeGroup("dialog")).toBe("overlays");
     expect(typeGroup("constructor")).toBe("other");

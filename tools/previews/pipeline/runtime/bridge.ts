@@ -6,17 +6,47 @@ declare global {
   }
 }
 
+// Open modal content. Libraries put the role on different layers (the panel, or a full-frame
+// positioner around it); a box that fills the whole frame is a positioner, not content.
+const MODAL_SELECTOR = '[role="dialog"], [role="alertdialog"], dialog[open]';
+
+const usable = (el: HTMLElement) => {
+  if (el.matches(":disabled, [aria-disabled='true'], [inert] *")) return false;
+  const rect = el.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  const style = getComputedStyle(el);
+  return style.visibility !== "hidden" && style.display !== "none";
+};
+
+function firstUsable(selectors: string[]): HTMLElement | null {
+  for (const selector of selectors) {
+    for (const el of document.querySelectorAll<HTMLElement>(selector)) if (usable(el)) return el;
+  }
+  return null;
+}
+
+/**
+ * The control that opens the preview's overlay: an explicit selector, then a popup trigger
+ * (Radix/Ark/React Aria set aria-haspopup or aria-expanded), then the first button in the demo
+ * (MUI, Mantine, Ant Design and Headless UI open their modals from a plain button). A button
+ * popup trigger wins over other popup triggers: Base UI comboboxes mark both the input and the
+ * chevron button, and only the button opens on click.
+ */
 function findTrigger(): HTMLElement | null {
   const custom = window.__CMP_TRIGGER__;
   if (custom) {
     const el = document.querySelector<HTMLElement>(custom);
     if (el) return el;
   }
-  return (
-    document.querySelector<HTMLElement>("[aria-haspopup]:not([disabled])") ??
-    document.querySelector<HTMLElement>('button[aria-expanded="false"]') ??
-    document.querySelector<HTMLElement>("main button")
-  );
+  return firstUsable([
+    'main button[aria-haspopup]:not([aria-haspopup="false"])',
+    'main [aria-haspopup]:not([aria-haspopup="false"])',
+    '[aria-haspopup]:not([aria-haspopup="false"])',
+    'main button[aria-expanded="false"]',
+    'button[aria-expanded="false"]',
+    "main button",
+    'main [role="button"]',
+  ]);
 }
 
 // Report the real content height (portals included) so the compare tile can fit it.
@@ -27,12 +57,17 @@ function reportHeight() {
   pending = true;
   requestAnimationFrame(() => {
     pending = false;
+    const fullHeight = window.innerHeight * 0.9;
+    const fullWidth = window.innerWidth * 0.9;
     let bottom = 0;
     for (const el of document.body.querySelectorAll("*")) {
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height || rect.bottom <= bottom) continue;
-      // Backdrops and positioners span the whole frame; they are not content.
-      if (rect.height >= window.innerHeight * 0.9) continue;
+      if (rect.height >= fullHeight) {
+        // Backdrops and positioners span the whole frame; they are not content. An open modal
+        // or drawer panel can be as tall as the frame, though, and must still count.
+        if (!el.matches(MODAL_SELECTOR) || rect.width >= fullWidth) continue;
+      }
       const style = getComputedStyle(el);
       if (style.visibility === "hidden" || style.opacity === "0") continue;
       bottom = rect.bottom;
