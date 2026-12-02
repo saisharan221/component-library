@@ -1,9 +1,16 @@
 import { compactNumber, domainOf, humanizeSlug, typeLabel } from "@cc/core";
 import { Badge, button, card, chip, Icon } from "@cc/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { LibMark } from "../../components/CompareGrid.tsx";
+import {
+  Breadcrumbs,
+  crumbLink,
+  LibMark,
+  ShowMore,
+  useProgressive,
+} from "../../components/CompareGrid.tsx";
 import { PreviewCard } from "../../components/PreviewCard.tsx";
 import { fetchLibraryDetail } from "../../lib/catalog.functions.ts";
+import type { LibraryDetail } from "../../lib/catalog.server.ts";
 import {
   breadcrumbJsonLd,
   canonicalUrl,
@@ -95,7 +102,16 @@ function LibraryDetailPage() {
     );
   }
 
+  return <LibraryDetailView detail={detail} />;
+}
+
+function LibraryDetailView({ detail }: { detail: LibraryDetail }) {
   const { library: l, previews, items, compareTypes } = detail;
+  // Large libraries render in steps so the first paint stays light.
+  const previewPages = useProgressive(l.slug);
+  const itemPages = useProgressive(l.slug);
+  const shownPreviews = previews.slice(0, previewPages.limit);
+  const shownItems = items.slice(0, itemPages.limit);
   const meta: [string, string | null][] = [
     ["Source", l.adapterLabel],
     ["Framework", l.framework ? l.framework.charAt(0).toUpperCase() + l.framework.slice(1) : null],
@@ -217,10 +233,22 @@ function LibraryDetailPage() {
             Live previews <span className="text-fg-subtle tabular-nums">{previews.length}</span>
           </h2>
           <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {previews.map((p, i) => (
-              <PreviewCard key={p.id} entry={p} showLibrary={false} eager={i < 3} />
+            {shownPreviews.map((p, i) => (
+              <div
+                key={p.id}
+                className="min-w-0 [contain-intrinsic-size:auto_320px] [content-visibility:auto]"
+              >
+                <PreviewCard entry={p} showLibrary={false} eager={i < 3} />
+              </div>
             ))}
           </div>
+          <ShowMore
+            shown={shownPreviews.length}
+            total={previews.length}
+            noun="previews"
+            onMore={previewPages.more}
+            onAll={previewPages.all}
+          />
         </section>
       )}
 
@@ -243,7 +271,7 @@ function LibraryDetailPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {items.map((item) => (
+                {shownItems.map((item) => (
                   <tr key={item.id}>
                     <td className="px-5 py-3">
                       <span className="block font-medium text-fg">{item.title}</span>
@@ -265,6 +293,13 @@ function LibraryDetailPage() {
               </tbody>
             </table>
           </div>
+          <ShowMore
+            shown={shownItems.length}
+            total={items.length}
+            noun="items"
+            onMore={itemPages.more}
+            onAll={itemPages.all}
+          />
         </section>
       )}
     </div>
@@ -273,12 +308,14 @@ function LibraryDetailPage() {
 
 function Breadcrumb({ name }: { name: string }) {
   return (
-    <nav className="mb-8 flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
-      <Link to="/libraries" className="transition-colors hover:text-fg">
-        Libraries
-      </Link>
-      <span aria-hidden="true">/</span>
-      <span className="text-fg-muted">{name}</span>
-    </nav>
+    <Breadcrumbs
+      className="mb-8"
+      trail={[
+        <Link key="libraries" to="/libraries" className={crumbLink}>
+          Libraries
+        </Link>,
+      ]}
+      current={name}
+    />
   );
 }

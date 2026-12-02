@@ -1,8 +1,8 @@
 import { ADAPTER_LABELS, compactNumber } from "@cc/core";
-import { chip, chipCount, cn, Icon, input } from "@cc/ui";
+import { chip, chipCount, cn, Icon, input, segment, segmented } from "@cc/ui";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { LibMark } from "../../components/CompareGrid.tsx";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { LibMark, ShowMore, useProgressive } from "../../components/CompareGrid.tsx";
 import { fetchLibraries } from "../../lib/catalog.functions.ts";
 import type { LibrarySummary } from "../../lib/catalog.server.ts";
 import { seo } from "../../lib/seo.ts";
@@ -17,12 +17,23 @@ const LICENCES = [
   { value: "other", label: "Other" },
 ] as const;
 type LicenceFilter = (typeof LICENCES)[number]["value"];
+const SORTS = [
+  { value: "featured", label: "Featured & previews" },
+  { value: "stars", label: "Most stars" },
+  { value: "az", label: "A–Z" },
+] as const;
+type Sort = (typeof SORTS)[number]["value"];
+const SORT_VALUES = SORTS.map((s) => s.value);
+const SEARCH_MAX = 80;
+const SEARCH_DEBOUNCE_MS = 200;
 
 interface LibrariesSearch {
   q?: string;
   source?: Source;
   licence?: LicenceFilter;
   previews?: boolean;
+  /** Omitted for the default, "featured". */
+  sort?: Exclude<Sort, "featured">;
 }
 
 function pick<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
@@ -33,7 +44,8 @@ function pick<T extends string>(value: unknown, allowed: readonly T[]): T | unde
 
 export const Route = createFileRoute("/libraries/")({
   validateSearch: (search: Record<string, unknown> & SearchSchemaInput): LibrariesSearch => {
-    const q = typeof search.q === "string" ? search.q.slice(0, 80) : undefined;
+    const q = typeof search.q === "string" ? search.q.slice(0, SEARCH_MAX) : undefined;
+    const sort = pick(search.sort, SORT_VALUES);
     return {
       ...(q ? { q } : {}),
       ...(pick(search.source, SOURCES) ? { source: pick(search.source, SOURCES) } : {}),
@@ -49,6 +61,7 @@ export const Route = createFileRoute("/libraries/")({
           }
         : {}),
       ...(search.previews === true || search.previews === "true" ? { previews: true } : {}),
+      ...(sort && sort !== "featured" ? { sort } : {}),
     };
   },
   loader: () => fetchLibraries(),
@@ -64,12 +77,22 @@ export const Route = createFileRoute("/libraries/")({
   component: LibrariesIndex,
 });
 
-function matches(lib: LibrarySummary, q: string): boolean {
-  const needle = q.toLowerCase();
+function matches(lib: LibrarySummary, needle: string): boolean {
   return [lib.name, lib.slug, lib.description ?? "", lib.author ?? ""].some((v) =>
     v.toLowerCase().includes(needle),
   );
 }
+
+const byName = (a: LibrarySummary, b: LibrarySummary) => a.name.localeCompare(b.name, "en");
+const COMPARE: Record<Sort, (a: LibrarySummary, b: LibrarySummary) => number> = {
+  // Richest first: featured, then anything with live previews; the server's ranking breaks ties
+  // (Array#sort is stable, so returning 0 keeps it).
+  featured: (a, b) =>
+    Number(b.featured) - Number(a.featured) ||
+    Number(b.previewCount > 0) - Number(a.previewCount > 0),
+  stars: (a, b) => (b.stars ?? 0) - (a.stars ?? 0) || byName(a, b),
+  az: byName,
+};
 
 function LibrariesIndex() {
   const { libraries, dbConfigured } = Route.useLoaderData();
@@ -78,24 +101,60 @@ function LibrariesIndex() {
   const setSearch = (patch: Partial<LibrariesSearch>) =>
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false });
 
-  const q = search.q?.trim() ?? "";
+  // Typing stays local (zero lag); the URL catches up once the reader pauses.
+  const [query, setQuery] = useState(search.q ?? "");
+  const synced = useRef(search.q ?? "");
+  useEffect(() => {
+    // Back/forward or a shared link changed ?q= underneath us.
+    const urlQ = search.q ?? "";
+    if (urlQ !== synced.current) {
+      synced.current = urlQ;
+      setQuery(urlQ);
+    }
+  }, [search.q]);
+  useEffect(() => {
+    if (query === synced.current) return;
+    const timer = setTimeout(() => {
+      synced.current = query;
+      navigate({
+        search: (prev) => ({ ...prev, q: query || undefined }),
+        replace: true,
+        resetScroll: false,
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [query, navigate]);
+
+  const needle = useDeferredValue(query.trim().toLowerCase());
+  const sort: Sort = search.sort ?? "featured";
   const filtered = useMemo(
     () =>
-      libraries.filter(
-        (l) =>
-          (!q || matches(l, q)) &&
-          (!search.source || l.adapter === search.source) &&
-          (!search.licence || l.licenceClass === search.licence) &&
-          (!search.previews || l.previewCount > 0),
-      ),
-    [libraries, q, search.source, search.licence, search.previews],
+      libraries
+        .filter(
+          (l) =>
+            (!needle || matches(l, needle)) &&
+            (!search.source || l.adapter === search.source) &&
+            (!search.licence || l.licenceClass === search.licence) &&
+            (!search.previews || l.previewCount > 0),
+        )
+        .sort(COMPARE[sort]),
+    [libraries, needle, search.source, search.licence, search.previews, sort],
   );
+  const pages = useProgressive(
+    [needle, search.source, search.licence, search.previews, sort].join("|"),
+  );
+  const shown = filtered.slice(0, pages.limit);
+
   const sourceCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const l of libraries) counts.set(l.adapter, (counts.get(l.adapter) ?? 0) + 1);
     return counts;
   }, [libraries]);
-  const withPreviews = libraries.filter((l) => l.previewCount > 0).length;
+  const withPreviews = useMemo(
+    () => libraries.filter((l) => l.previewCount > 0).length,
+    [libraries],
+  );
+  const filtering = Boolean(needle || search.source || search.licence || search.previews);
 
   return (
     <div className="frame pt-14 pb-10">
@@ -129,22 +188,59 @@ function LibrariesIndex() {
       ) : (
         <>
           <div className="mt-10 flex flex-col gap-4">
-            <div className="relative max-w-md">
-              <Icon
-                name="search"
-                size={16}
-                className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-fg-subtle"
-              />
-              <input
-                type="search"
-                className={cn(input, "pl-10")}
-                placeholder="Search libraries"
-                aria-label="Search libraries"
-                value={search.q ?? ""}
-                onChange={(e) => setSearch({ q: e.target.value || undefined })}
-              />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative w-full sm:max-w-md sm:flex-1">
+                <Icon
+                  name="search"
+                  size={16}
+                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-fg-subtle"
+                />
+                <input
+                  type="search"
+                  className={cn(input, "pl-10")}
+                  placeholder="Search libraries"
+                  aria-label="Search libraries"
+                  maxLength={SEARCH_MAX}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </div>
+              <button
+                type="button"
+                aria-pressed={Boolean(search.previews)}
+                className={chip(Boolean(search.previews))}
+                onClick={() => setSearch({ previews: search.previews ? undefined : true })}
+              >
+                <Icon name="eye" size={14} />
+                Live previews only
+                <span className={chipCount(Boolean(search.previews))}>{withPreviews}</span>
+              </button>
+              <fieldset
+                className={cn(
+                  segmented,
+                  "max-w-full overflow-x-auto [scrollbar-width:none] sm:ml-auto",
+                )}
+                aria-label="Sort libraries"
+              >
+                {SORTS.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    aria-pressed={sort === o.value}
+                    className={segment(sort === o.value)}
+                    onClick={() =>
+                      setSearch({ sort: o.value === "featured" ? undefined : o.value })
+                    }
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </fieldset>
             </div>
-            <fieldset className="flex flex-wrap gap-2" aria-label="Filter by source">
+            <fieldset
+              className="-mx-[var(--frame-x)] flex gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+              aria-label="Filter by source and licence"
+            >
               <button
                 type="button"
                 aria-pressed={!search.source}
@@ -166,8 +262,7 @@ function LibrariesIndex() {
                   <span className={chipCount(search.source === s)}>{sourceCounts.get(s)}</span>
                 </button>
               ))}
-            </fieldset>
-            <fieldset className="flex flex-wrap gap-2" aria-label="Filter by licence">
+              <span aria-hidden="true" className="mx-1 w-px shrink-0 self-stretch bg-line" />
               {LICENCES.map((l) => (
                 <button
                   key={l.value}
@@ -181,70 +276,99 @@ function LibrariesIndex() {
                   {l.label}
                 </button>
               ))}
-              <button
-                type="button"
-                aria-pressed={Boolean(search.previews)}
-                className={chip(Boolean(search.previews))}
-                onClick={() => setSearch({ previews: search.previews ? undefined : true })}
-              >
-                <Icon name="eye" size={14} />
-                Has live previews
-              </button>
             </fieldset>
           </div>
 
-          <p className="meta-label mt-8" aria-live="polite">
-            {filtered.length === libraries.length
-              ? `${libraries.length} libraries`
-              : `${filtered.length} of ${libraries.length} libraries`}
-          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="meta-label" aria-live="polite">
+              {filtered.length === libraries.length
+                ? `${libraries.length} libraries`
+                : `${filtered.length} of ${libraries.length} libraries`}
+            </p>
+            {filtering && (
+              <button
+                type="button"
+                className="text-meta text-fg-subtle underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg"
+                onClick={() => {
+                  setQuery("");
+                  setSearch({
+                    q: undefined,
+                    source: undefined,
+                    licence: undefined,
+                    previews: undefined,
+                  });
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((lib) => (
-              <li key={lib.slug}>
-                <Link
-                  to="/libraries/$slug"
-                  params={{ slug: lib.slug }}
-                  className="flex h-full flex-col gap-4 rounded-card bg-surface p-5 shadow-tile transition-colors hover:bg-surface-2"
-                >
-                  <span className="flex items-center gap-3">
-                    <LibMark name={lib.name} logo={lib.logo} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-ui font-medium text-fg">{lib.name}</span>
-                      <span className="block truncate text-meta text-fg-subtle">
-                        {lib.adapterLabel}
-                        {lib.framework ? ` · ${lib.framework}` : ""}
-                      </span>
-                    </span>
-                    {lib.featured && (
-                      <span className="rounded-mini bg-accent-soft px-2 py-0.5 text-2xs font-medium text-accent-ink">
-                        Featured
-                      </span>
-                    )}
-                  </span>
-                  {lib.description && (
-                    <span className="line-clamp-2 text-sm text-fg-muted">{lib.description}</span>
-                  )}
-                  <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-meta text-fg-subtle">
-                    <span>{lib.licence}</span>
-                    {lib.stars ? (
-                      <span className="inline-flex items-center gap-1 tabular-nums">
-                        <Icon name="star" size={12} />
-                        {compactNumber(lib.stars)}
-                      </span>
-                    ) : null}
-                    {lib.previewCount > 0 && (
-                      <span className="tabular-nums">{lib.previewCount} previews</span>
-                    )}
-                  </span>
-                </Link>
+            {shown.map((lib) => (
+              <li
+                key={lib.slug}
+                className="[contain-intrinsic-size:auto_180px] [content-visibility:auto]"
+              >
+                <LibraryCard lib={lib} />
               </li>
             ))}
           </ul>
+          <ShowMore
+            shown={shown.length}
+            total={filtered.length}
+            noun="libraries"
+            onMore={pages.more}
+            onAll={pages.all}
+          />
           {filtered.length === 0 && (
             <p className="py-16 text-center text-sm text-fg-subtle">No libraries match.</p>
           )}
         </>
       )}
     </div>
+  );
+}
+
+function LibraryCard({ lib }: { lib: LibrarySummary }) {
+  return (
+    <Link
+      to="/libraries/$slug"
+      params={{ slug: lib.slug }}
+      className="flex h-full flex-col gap-4 rounded-card bg-surface p-5 shadow-tile ring-1 ring-transparent transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 hover:ring-line-strong focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+    >
+      <span className="flex items-center gap-3">
+        <LibMark name={lib.name} logo={lib.logo} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-ui font-medium text-fg">{lib.name}</span>
+          <span className="block truncate text-meta text-fg-subtle">
+            {lib.adapterLabel}
+            {lib.framework ? ` · ${lib.framework}` : ""}
+          </span>
+        </span>
+        {lib.featured && (
+          <span className="rounded-mini bg-accent-soft px-2 py-0.5 text-2xs font-medium text-accent-ink">
+            Featured
+          </span>
+        )}
+      </span>
+      {lib.description && (
+        <span className="line-clamp-2 text-sm text-fg-muted">{lib.description}</span>
+      )}
+      <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-meta text-fg-subtle">
+        <span>{lib.licence}</span>
+        {lib.stars ? (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Icon name="star" size={12} />
+            {compactNumber(lib.stars)}
+          </span>
+        ) : null}
+        {lib.previewCount > 0 && (
+          <span className="inline-flex items-center gap-1 text-fg-muted tabular-nums">
+            <Icon name="eye" size={12} />
+            {lib.previewCount} previews
+          </span>
+        )}
+      </span>
+    </Link>
   );
 }
