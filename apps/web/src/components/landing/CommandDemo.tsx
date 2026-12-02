@@ -87,18 +87,54 @@ async function search(q: string, signal?: AbortSignal): Promise<Row[]> {
   return rows;
 }
 
-/** Results arrive together, the way a fast index does: a 30ms ripple, not a parade. */
+/** Results arrive together, the way a fast index does: a 30ms ripple, not a parade. Opacity and
+ *  translate3d only, so the rows never repaint while they move. */
 function ripple(list: HTMLElement | null) {
   if (!list || reduceMotion()) return;
   requestAnimationFrame(() => {
     list.querySelectorAll<HTMLElement>(".cmd-row").forEach((r, i) => {
       animate(
         r,
-        { opacity: [0, 1], y: [6, 0] },
+        { opacity: [0, 1], transform: ["translate3d(0, 6px, 0)", "translate3d(0, 0, 0)"] },
         { duration: 0.28, delay: i * 0.03, ease: EASE_OUT },
-      );
+      ).then(() => {
+        r.style.transform = "";
+      });
     });
   });
+}
+
+/** A latch the idle demo waits on: `wait` resolves at once while open, or when `open(true)` is
+ *  next called (no polling). */
+type Gate = { wait: (signal: AbortSignal) => Promise<void>; open: (on: boolean) => void };
+function gate(): Gate {
+  let on = false;
+  let waiters: Array<() => void> = [];
+  return {
+    open(next) {
+      on = next;
+      if (!on) return;
+      const ready = waiters;
+      waiters = [];
+      for (const w of ready) w();
+    },
+    wait(signal) {
+      if (signal.aborted) return Promise.reject(new DOMException("aborted", "AbortError"));
+      if (on) return Promise.resolve();
+      return new Promise<void>((resolve, reject) => {
+        const done = () => {
+          signal.removeEventListener("abort", onAbort);
+          resolve();
+        };
+        const onAbort = () => {
+          waiters = waiters.filter((w) => w !== done);
+          reject(new DOMException("aborted", "AbortError"));
+        };
+        waiters.push(done);
+        signal.addEventListener("abort", onAbort, { once: true });
+      });
+    },
+  };
 }
 
 const sleep = (ms: number, signal: AbortSignal) => {
@@ -152,6 +188,11 @@ export function CommandDemo({
         if (!signal.aborted) setRows(SHORTCUTS);
       }
     };
+    // The demo only types while it can be seen: scrolled away, it parks
+    // between steps and picks up where it left off when it comes back.
+    const onScreen = gate();
+    const io = new IntersectionObserver(([e]) => onScreen.open(Boolean(e?.isIntersecting)));
+    io.observe(box);
     const loop = async () => {
       if (reduceMotion()) {
         const first = queries[0];
@@ -164,6 +205,7 @@ export function CommandDemo({
       for (let round = 0; round < 6 && !signal.aborted; round++) {
         for (const q of queries) {
           if (signal.aborted) return;
+          await onScreen.wait(signal);
           const list = listRef.current;
           if (list) animate(list, { opacity: 0.35 }, { duration: 0.2 });
           for (let i = 1; i <= q.length; i++) {
@@ -174,10 +216,12 @@ export function CommandDemo({
           if (list) animate(list, { opacity: 1 }, { duration: 0 });
           ripple(listRef.current);
           await sleep(650, signal);
+          await onScreen.wait(signal);
           setActive(0);
           await sleep(450, signal);
           setActive(1);
           await sleep(1700, signal);
+          await onScreen.wait(signal);
           setActive(-1);
         }
       }
@@ -185,6 +229,7 @@ export function CommandDemo({
     const stop = onceInView(box, () => void loop().catch(() => undefined), 0.45);
     return () => {
       stop();
+      io.disconnect();
       ctrl.abort();
     };
   }, [engaged, exampleKey]);
@@ -274,6 +319,8 @@ export function CommandDemo({
   let n = -1;
 
   return (
+    // Not deferred (content-visibility): its accent glow reaches past the section's padding, and
+    // the paint containment that comes with deferral would cut it off.
     <section ref={ref} className="frame py-16 md:py-28" aria-labelledby="cmd-title">
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20">
         <div>

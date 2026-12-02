@@ -20,7 +20,11 @@ export function Proof({ stats }: ProofProps) {
   ];
   if (cells.every((c) => c.value === 0)) return null;
   return (
-    <section ref={ref} className="frame py-12 md:py-16" aria-label="In numbers">
+    <section
+      ref={ref}
+      className="landing-defer frame py-12 [--cis:22rem] md:py-16"
+      aria-label="In numbers"
+    >
       <dl className="grid grid-cols-2 gap-x-8 gap-y-14 md:grid-cols-4" data-stagger="">
         {cells.map((s) => (
           <div key={s.label} className="flex flex-col gap-4">

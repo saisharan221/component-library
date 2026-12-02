@@ -19,31 +19,58 @@ export function LibraryWall({ libraries, total, max = 24 }: LibraryWallProps) {
   const wallRef = useRef<HTMLUListElement>(null);
   const list = libraries.slice(0, max);
 
-  // Each cell gets the pointer position in its own coordinates, so one light spans the whole wall.
+  // One light spans the whole wall: the wall carries the pointer position (--wx/--wy) and each cell
+  // its own offset inside the wall (--cx/--cy), so a move writes two vars and reads no layout. Cell
+  // offsets are measured on resize; the wall's box only when the pointer enters or the page scrolls.
   useEffect(() => {
     const wall = wallRef.current;
     if (!wall || !window.matchMedia("(hover: hover)").matches) return;
     let raf = 0;
-    const onMove = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        for (const c of wall.querySelectorAll<HTMLElement>(".wall-cell")) {
-          const r = c.getBoundingClientRect();
-          c.style.setProperty("--lx", `${e.clientX - r.left}px`);
-          c.style.setProperty("--ly", `${e.clientY - r.top}px`);
-        }
-      });
+    let box: DOMRect | null = null;
+    let x = 0;
+    let y = 0;
+    const measureCells = () => {
+      for (const c of wall.querySelectorAll<HTMLElement>(".wall-cell")) {
+        c.style.setProperty("--cx", `${c.offsetLeft}px`);
+        c.style.setProperty("--cy", `${c.offsetTop}px`);
+      }
+      box = null;
     };
-    wall.addEventListener("pointermove", onMove);
+    const paint = () => {
+      raf = 0;
+      box ??= wall.getBoundingClientRect();
+      wall.style.setProperty("--wx", `${x - box.left}px`);
+      wall.style.setProperty("--wy", `${y - box.top}px`);
+    };
+    const onMove = (e: PointerEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const forget = () => {
+      box = null;
+    };
+    const ro = new ResizeObserver(measureCells);
+    ro.observe(wall);
+    wall.addEventListener("pointerenter", forget);
+    wall.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", forget, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
+      ro.disconnect();
+      wall.removeEventListener("pointerenter", forget);
       wall.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", forget);
     };
   }, []);
 
   if (list.length === 0) return null;
   return (
-    <section ref={ref} className="frame py-16 md:py-24" aria-labelledby="wall-title">
+    <section
+      ref={ref}
+      className="landing-defer frame py-16 [--cis:34rem] md:py-24"
+      aria-labelledby="wall-title"
+    >
       <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
         <SplitText id="wall-title" className="section-title" lines={["The libraries."]} />
         <Link to="/libraries" className={button("ghost", "md", "max-sm:-ml-4.5 sm:-mr-4.5")}>
