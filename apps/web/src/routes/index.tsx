@@ -62,12 +62,12 @@ function Home() {
         total={stage?.totalCount ?? 0}
       />
       <LibraryStrip libraries={data.stripLibraries} />
+      <ForAi />
       <Proof stats={stats} />
       <SwipeCompare pairs={data.swipePairs} />
       <TypeExplorer groups={data.explorerGroups} total={stats.compareSets} skipType={stageType} />
       <Features data={featureTour} factsType={stageType} factsLabel={stageLabel} />
       <CommandDemo previewCount={stats.previews} libraryCount={stats.libraries} />
-      <ForAi />
       <LibraryWall libraries={data.wallLibraries} total={stats.libraries} />
       <Faq items={FAQ} />
       <ClosingCta />

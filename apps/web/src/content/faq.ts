@@ -11,7 +11,7 @@ const NAME = site.SITE_NAME;
 export const FAQ: readonly QA[] = [
   {
     q: "Is it free?",
-    a: `Yes. ${NAME} is free to browse and compare with no account, no API key and no daily limit. Signing in is only needed to save shortlists to your account or submit a library.`,
+    a: `Yes. ${NAME} is free to browse and compare with no account. Connecting the hosted MCP server, saving shortlists, or submitting a library uses a free ${NAME} account (Clerk OAuth — no API keys or credit card).`,
   },
   {
     q: "Where do the components come from?",
@@ -27,7 +27,7 @@ export const FAQ: readonly QA[] = [
   },
   {
     q: "Can I use it with Claude, Cursor or another AI tool?",
-    a: `Yes. Every component page can copy a ready prompt with the install command, the source and the credit header, and ${NAME} publishes /llms.txt and a sitemap so agents can find pages directly.`,
+    a: `Yes. Connect the hosted MCP server (${site.MCP_URL}) in Claude Code, Cursor, Codex, or VS Code — it opens free Clerk OAuth sign-in automatically with no manual API key. ${NAME} also publishes /llms.txt, /auth.md, and /.well-known/mcp/server-card.json.`,
   },
   {
     q: "Which licences do you show?",
