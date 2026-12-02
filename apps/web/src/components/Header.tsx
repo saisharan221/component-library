@@ -37,7 +37,7 @@ function SearchPill({ className, label }: { className?: string; label: string })
       onClick={openCommandMenu}
       aria-label="Search (⌘K)"
       className={cn(
-        "items-center gap-3 rounded-full bg-surface px-4.5 text-sm text-fg-subtle transition-colors hover:bg-surface-2 hover:text-fg-muted",
+        "items-center gap-3 rounded-full border border-line/60 bg-surface px-4 text-sm text-fg-subtle transition-colors hover:border-line-strong hover:bg-surface-2 hover:text-fg-muted",
         className,
       )}
     >
@@ -147,7 +147,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-bg/75 backdrop-blur-xl backdrop-saturate-150",
+        "sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150",
         platform && "max-lg:hidden lg:pl-[4.5rem]",
       )}
     >

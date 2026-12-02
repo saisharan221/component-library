@@ -2,7 +2,16 @@
   "name": "component-library",
   "version": "0.1.0",
   "private": true,
-  "description": "Searchable directory and live side-by-side comparison platform for open-source UI component libraries.",
+  "license": "MIT",
+  "description": "Kesai — searchable directory, live side-by-side preview platform, and MCP server for open-source UI component libraries.",
+  "homepage": "https://kesai.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saisharan221/component-library.git"
+  },
+  "bugs": {
+    "url": "https://github.com/saisharan221/component-library/issues"
+  },
   "type": "module",
   "packageManager": "bun@1.4.5",
   "workspaces": {

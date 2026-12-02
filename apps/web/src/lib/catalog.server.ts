@@ -455,7 +455,7 @@ export function listLibraries(filters: LibraryFilters = {}): Promise<LibrarySumm
       .from(libraries)
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(libraries.name))
-      .limit(Math.min(Math.max(filters.limit ?? 500, 1), 1000));
+      .limit(Math.min(Math.max(filters.limit ?? 1000, 1), 1000));
     const counts = await previewCounts(db);
     return rows.map((l) => toLibrarySummary(l, counts.get(l.slug) ?? 0));
   });

@@ -5,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-const W = 640;
-const H = 400;
+const W = 1280;
+const H = 800;
 
 export async function makeCard(src, out) {
-  if (!fs.existsSync(src)) return false;
+  if (typeof src === "string" && !fs.existsSync(src)) return false;
   const base = sharp(src);
   const { data: corner } = await base
     .clone()
@@ -27,14 +27,16 @@ export async function makeCard(src, out) {
     trimmed = await base.clone().toBuffer({ resolveWithObject: true });
   }
   const { width = W, height = H } = trimmed.info;
-  // Leave air around the content; never upscale more than 2x (blurry) or past the frame.
-  const scale = Math.min(3, (W * 0.86) / width, (H * 0.8) / height);
+  // Leave air around the content; cap upscaling at 1.5x so small controls stay crisp on HiDPI screens.
+  const scale = Math.min(1.5, (W * 0.86) / width, (H * 0.8) / height);
   const w = Math.max(1, Math.round(width * scale));
   const h = Math.max(1, Math.round(height * scale));
-  const content = await sharp(trimmed.data).resize(w, h).toBuffer();
+  const content = await sharp(trimmed.data)
+    .resize(w, h, { kernel: sharp.kernel.lanczos3 })
+    .toBuffer();
   await sharp({ create: { width: W, height: H, channels: 4, background } })
     .composite([{ input: content, left: Math.round((W - w) / 2), top: Math.round((H - h) / 2) }])
-    .webp({ quality: 74 })
+    .webp({ quality: 88, smartSubsample: true })
     .toFile(out);
   return true;
 }

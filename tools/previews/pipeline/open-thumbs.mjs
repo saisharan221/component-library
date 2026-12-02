@@ -51,7 +51,7 @@ const browser = await chromium.launch();
 async function capture(rel, dark) {
   const page = await browser.newPage({
     viewport: { width: WIDTH, height: MAX_H },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
   });
   try {
     await page.setContent(`<!doctype html><html><body style="margin:0;background:#000">
@@ -101,10 +101,10 @@ for (const [lib, m] of Object.entries(manifest.libraries)) {
       ["light", light],
     ]) {
       await sharp(shot.png)
-        .resize({ width: 800 })
-        .webp({ quality: 72 })
+        .resize({ width: 1280, withoutEnlargement: true })
+        .webp({ quality: 86, smartSubsample: true })
         .toFile(`${base}-open-${mode}.webp`);
-      await makeCard(`${base}-open-${mode}.webp`, `${base}-open-card-${mode}.webp`);
+      await makeCard(shot.png, `${base}-open-card-${mode}.webp`);
     }
     open[name] = { height: dark.height };
     made++;
