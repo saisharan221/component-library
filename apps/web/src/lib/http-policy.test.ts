@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
   cacheControlForPath,
   canonicalRedirectUrl,
+  clerkOriginsFromPublishableKey,
   contentSecurityPolicy,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
@@ -45,8 +46,20 @@ describe("security headers", () => {
   });
 
   it("adds Clerk frame, script, and connect hosts only when Clerk is enabled", () => {
-    const csp = contentSecurityPolicy({ ...prod, clerkEnabled: true });
-    expect(csp).toContain("frame-src https://previews.kesai.dev https://*.clerk.accounts.dev");
+    const customKey = `pk_live_${btoa("clerk.example.com$")}`;
+    expect(clerkOriginsFromPublishableKey(customKey)).toEqual([
+      "https://clerk.example.com",
+      "https://accounts.example.com",
+    ]);
+    const csp = contentSecurityPolicy({
+      ...prod,
+      clerkEnabled: true,
+      clerkPublishableKey: customKey,
+    });
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://clerk.example.com");
+    expect(csp).toContain(
+      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.accounts.dev",
+    );
     expect(csp).toContain("https://challenges.cloudflare.com");
     expect(csp).toContain("https://api.clerk.com");
   });

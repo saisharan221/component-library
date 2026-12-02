@@ -108,7 +108,7 @@ export function Rail({ clerkEnabled }: { clerkEnabled: boolean }) {
           ))}
           {clerkEnabled && (
             <div className="mt-1 flex size-11 items-center justify-center">
-              <AuthControls clerkEnabled={clerkEnabled} />
+              <AuthControls clerkEnabled={clerkEnabled} compact />
             </div>
           )}
         </div>
