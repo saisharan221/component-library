@@ -444,7 +444,7 @@ export function buildOAuthProtectedResource(site: AgentDiscoverySite) {
   const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
   if (!issuer) return null;
   return {
-    resource: site.mcpUrl,
+    resource: base,
     authorization_servers: [issuer],
     scopes_supported: ["openid", "profile", "email"],
     bearer_methods_supported: ["header"],
@@ -498,10 +498,11 @@ export function buildAuthMarkdown(site: AgentDiscoverySite): string {
     "",
     "## OAuth 2.1 Discovery",
     "",
-    `- **Protected Resource Metadata (RFC 9728):** \`${mcpOrigin}/.well-known/oauth-protected-resource\``,
-    `- **Authorization Server Metadata (RFC 8414):** \`${issuer}/.well-known/oauth-authorization-server\``,
-    `- **OpenID Connect Discovery:** \`${issuer}/.well-known/openid-configuration\``,
-    `- **JWKS URI:** \`${issuer}/.well-known/jwks.json\``,
+    `- **Protected Resource Metadata (RFC 9728):** ${mcpOrigin}/.well-known/oauth-protected-resource`,
+    `- **Web Protected Resource Metadata:** ${base}/.well-known/oauth-protected-resource`,
+    `- **Authorization Server Metadata (RFC 8414):** ${issuer}/.well-known/oauth-authorization-server`,
+    `- **OpenID Connect Discovery:** ${issuer}/.well-known/openid-configuration`,
+    `- **JWKS URI:** ${issuer}/.well-known/jwks.json`,
     `- **Supported scopes:** \`openid\`, \`profile\`, \`email\``,
     `- **PKCE:** \`S256\` required`,
     "",
