@@ -1,7 +1,7 @@
 import { factsLine, humanizeSlug } from "@cc/core";
 import { button, card, Icon } from "@cc/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { LibMark } from "../../components/CompareGrid.tsx";
+import { Breadcrumbs, crumbLink, LibMark } from "../../components/CompareGrid.tsx";
 import { ComponentActions } from "../../components/ComponentActions.tsx";
 import { ComponentView } from "../../components/ComponentView.tsx";
 import { PreviewCard } from "../../components/PreviewCard.tsx";
@@ -44,11 +44,24 @@ export const Route = createFileRoute("/c/$lib/$")({
       ...seo({ siteUrl: site.SITE_URL, siteName: site.SITE_NAME, title, description, path }),
       scripts: [
         jsonLdScript(
-          breadcrumbJsonLd(site.SITE_URL, [
-            { name: "Libraries", path: "/libraries" },
-            { name: libraryName, path: libPath },
-            { name, path },
-          ]),
+          breadcrumbJsonLd(
+            site.SITE_URL,
+            // Mirrors the visible trail: comparable types sit under Compare, the rest under Libraries.
+            detail && detail.compareCount > 0 && detail.componentType !== "other"
+              ? [
+                  { name: "Compare", path: "/compare" },
+                  {
+                    name: detail.typeLabel,
+                    path: `/compare/${encodePathSegment(detail.componentType)}`,
+                  },
+                  { name: `${libraryName} ${name}`, path },
+                ]
+              : [
+                  { name: "Libraries", path: "/libraries" },
+                  { name: libraryName, path: libPath },
+                  { name, path },
+                ],
+          ),
         ),
         jsonLdScript(
           softwareSourceCodeJsonLd(site.SITE_URL, {
@@ -75,22 +88,18 @@ function ComponentDetailPage() {
   if (!detail) {
     return (
       <div className="frame pt-12">
-        <nav
-          className="mb-8 flex items-center gap-2 text-meta text-fg-subtle"
-          aria-label="Breadcrumb"
-        >
-          <Link to="/libraries" className="transition-colors hover:text-fg">
-            Libraries
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link
-            to="/libraries/$slug"
-            params={{ slug: lib }}
-            className="transition-colors hover:text-fg"
-          >
-            {humanizeSlug(lib)}
-          </Link>
-        </nav>
+        <Breadcrumbs
+          className="mb-8"
+          trail={[
+            <Link key="libraries" to="/libraries" className={crumbLink}>
+              Libraries
+            </Link>,
+            <Link key="library" to="/libraries/$slug" params={{ slug: lib }} className={crumbLink}>
+              {humanizeSlug(lib)}
+            </Link>,
+          ]}
+          current={humanizeSlug(item.split("/").pop() ?? item)}
+        />
         <h1 className="text-4xl font-medium tracking-[-0.04em]">
           {humanizeSlug(item.split("/").pop() ?? item)}
         </h1>
@@ -136,24 +145,43 @@ function ComponentDetailPage() {
 
   return (
     <div className="frame pt-12">
-      <nav
-        className="mb-8 flex min-w-0 items-center gap-2 text-meta text-fg-subtle"
-        aria-label="Breadcrumb"
-      >
-        <Link to="/libraries" className="transition-colors hover:text-fg">
-          Libraries
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link
-          to="/libraries/$slug"
-          params={{ slug: e.lib }}
-          className="transition-colors hover:text-fg"
-        >
-          {e.library}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <span className="truncate text-fg-muted">{e.title}</span>
-      </nav>
+      {comparable ? (
+        <Breadcrumbs
+          className="mb-8"
+          trail={[
+            <Link key="compare" to="/compare" className={crumbLink}>
+              Compare
+            </Link>,
+            <Link
+              key="type"
+              to="/compare/$type"
+              params={{ type: componentType }}
+              className={crumbLink}
+            >
+              {label}
+            </Link>,
+          ]}
+          current={`${e.library} ${e.title}`}
+        />
+      ) : (
+        <Breadcrumbs
+          className="mb-8"
+          trail={[
+            <Link key="libraries" to="/libraries" className={crumbLink}>
+              Libraries
+            </Link>,
+            <Link
+              key="library"
+              to="/libraries/$slug"
+              params={{ slug: e.lib }}
+              className={crumbLink}
+            >
+              {e.library}
+            </Link>,
+          ]}
+          current={e.title}
+        />
+      )}
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[19rem_minmax(0,1fr)] xl:gap-12">
         <div className="flex min-w-0 flex-col gap-7 lg:pt-1">
           <div>

@@ -17,7 +17,7 @@ import {
 } from "@cc/core";
 import { button, chip, chipCount, cn, Icon, toggle } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Children, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { site } from "../lib/site.ts";
 import { copyText, shortlist, toast } from "../lib/store.ts";
 import { ShortlistToggle } from "./ShortlistButton.tsx";
@@ -431,6 +431,7 @@ export function LibMark({
         width={size === "lg" ? 64 : 36}
         height={size === "lg" ? 64 : 36}
         loading="lazy"
+        decoding="async"
         className={cn("shrink-0 bg-surface-2 object-cover", cls)}
       />
     );
@@ -453,6 +454,96 @@ export function LibMark({
     >
       {letters || "·"}
     </span>
+  );
+}
+
+/** Class for a link inside `Breadcrumbs`. */
+export const crumbLink = "shrink-0 transition-colors hover:text-fg";
+
+/** "Compare / Dialog" trail: `trail` is the linked ancestors, `current` the page itself. */
+export function Breadcrumbs({
+  trail,
+  current,
+  className,
+}: {
+  trail: ReactNode[];
+  current: string;
+  className?: string;
+}) {
+  return (
+    <nav aria-label="Breadcrumb" className={cn("min-w-0 text-meta text-fg-subtle", className)}>
+      <ol className="flex min-w-0 items-center gap-2">
+        {Children.map(trail, (node) => (
+          <li className="flex shrink-0 items-center gap-2">
+            {node}
+            <span aria-hidden="true" className="text-fg-subtle/60">
+              /
+            </span>
+          </li>
+        ))}
+        <li aria-current="page" className="min-w-0 truncate text-fg-muted">
+          {current}
+        </li>
+      </ol>
+    </nav>
+  );
+}
+
+/** Items rendered per step in long grids and lists. */
+export const PAGE_SIZE = 48;
+
+/**
+ * Progressive rendering for long lists: the first `page` items, then more on request. The limit
+ * resets whenever `key` changes (new filters), without an extra render pass.
+ */
+export function useProgressive(key: string, page = PAGE_SIZE) {
+  const [state, setState] = useState({ key, limit: page });
+  const limit = state.key === key ? state.limit : page;
+  return {
+    limit,
+    more: () => setState({ key, limit: limit + page }),
+    all: () => setState({ key, limit: Number.POSITIVE_INFINITY }),
+  };
+}
+
+/** "Show 48 more (120 remaining)" + "Show all" under a progressively rendered list. */
+export function ShowMore({
+  shown,
+  total,
+  page = PAGE_SIZE,
+  noun,
+  onMore,
+  onAll,
+}: {
+  shown: number;
+  total: number;
+  page?: number;
+  noun: string;
+  onMore: () => void;
+  onAll: () => void;
+}) {
+  const remaining = total - shown;
+  if (remaining <= 0) return null;
+  const next = Math.min(page, remaining);
+  return (
+    <div className="mt-10 flex flex-col items-center gap-3">
+      <p className="text-meta text-fg-subtle tabular-nums">
+        Showing {shown.toLocaleString("en")} of {total.toLocaleString("en")} {noun}
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button type="button" className={button("secondary", "md")} onClick={onMore}>
+          Show {next} more
+          <span className="text-fg-subtle tabular-nums">
+            ({remaining.toLocaleString("en")} remaining)
+          </span>
+        </button>
+        {remaining > next && (
+          <button type="button" className={button("ghost", "md")} onClick={onAll}>
+            Show all
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -491,6 +582,57 @@ export function creditOf(e: CompareEntry) {
     source: e.homepage,
     item: e.title,
   };
+}
+
+const OPEN_LICENCE = /MIT|Apache|BSD|ISC|MPL/i;
+const factPill =
+  "inline-block h-6 max-w-[12rem] truncate rounded-full bg-surface px-2.5 text-2xs leading-6";
+
+/**
+ * Status cue on a live-capable stage: "Interact live" before the frame loads (a button, for touch
+ * and keyboard), a pulsing "Loading live" while it boots, and "Live" once it answers.
+ */
+export function LiveCue({
+  live,
+  ready,
+  onActivate,
+  className,
+}: {
+  live: boolean;
+  ready: boolean;
+  onActivate?: () => void;
+  className?: string;
+}) {
+  const state = !live ? "idle" : ready ? "ready" : "loading";
+  return (
+    // One element throughout, so keyboard focus survives the idle → loading → ready swap.
+    <button
+      type="button"
+      onClick={live ? undefined : onActivate}
+      tabIndex={live ? -1 : 0}
+      data-state={state}
+      className={cn(
+        "absolute bottom-3 left-3 z-10 inline-flex h-7 items-center gap-1.5 rounded-full bg-bg/85 px-3 text-2xs font-medium text-fg shadow-tile backdrop-blur-md transition-opacity duration-200",
+        state === "idle" &&
+          "opacity-0 group-hover/tile:opacity-100 group-hover/stage:opacity-100 focus-visible:opacity-100 max-md:opacity-100",
+        state === "loading" && "pointer-events-none text-fg-muted",
+        state === "ready" &&
+          "pointer-events-none opacity-0 group-hover/tile:opacity-100 group-hover/stage:opacity-100",
+        className,
+      )}
+    >
+      {state === "idle" && <Icon name="play" size={11} />}
+      {state === "loading" && (
+        <span className="size-1.5 animate-pulse rounded-full bg-fg-subtle motion-reduce:animate-none" />
+      )}
+      {state === "ready" && <span className="size-1.5 rounded-full bg-accent" />}
+      {state === "idle"
+        ? "Interact live"
+        : state === "loading"
+          ? "Loading live…"
+          : "Live · interact"}
+    </button>
+  );
 }
 
 interface TileProps {
@@ -640,7 +782,8 @@ function Tile({
     view === "phone"
       ? `min(${logical}px, 100%)`
       : `min(${THUMB_CAPTURE_WIDTH}px, ${((THUMB_CAPTURE_WIDTH / logical) * 100).toFixed(3)}%)`;
-  const parts = factsLine(e);
+  const base = factsLine(e)[0];
+  const openLicence = OPEN_LICENCE.test(e.licence);
 
   const copyCode = async () => {
     setCopying(true);
@@ -700,7 +843,7 @@ function Tile({
       <div
         ref={stageRef}
         className={cn(
-          "relative overflow-hidden bg-stage shadow-tile transition-[height,box-shadow] duration-300 ease-out group-hover/tile:shadow-lift motion-reduce:transition-none",
+          "relative overflow-hidden bg-stage shadow-tile ring-1 ring-transparent transition-[height,box-shadow] duration-300 ease-out group-hover/tile:shadow-lift group-hover/tile:ring-line-strong group-focus-within/tile:ring-line-strong motion-reduce:transition-none",
           compact ? "rounded-tile" : "rounded-card",
         )}
         // Painted in the preview's own background so the thumbnail and frame blend into the stage.
@@ -715,9 +858,11 @@ function Tile({
             alt=""
             loading={index < 4 ? "eager" : "lazy"}
             decoding="async"
+            // Desktop cards are 2× captures; the intrinsic size reserves their ratio before load.
+            {...(view === "desktop" ? { width: 1280, height: 800 } : {})}
             draggable={false}
             className={cn(
-              "pointer-events-none absolute left-1/2 max-w-none -translate-x-1/2 select-none transition-opacity duration-300",
+              "pointer-events-none absolute left-1/2 h-auto max-w-none -translate-x-1/2 select-none transition-opacity duration-300",
               ready ? "opacity-0" : "opacity-100",
             )}
             style={{ width: thumbWidthCss, top: topCss }}
@@ -756,6 +901,7 @@ function Tile({
             {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
           </span>
         )}
+        {canGoLive && <LiveCue live={live} ready={ready} onActivate={() => goLive(true)} />}
         {themeOn && e.adapter !== "registry" && (
           <span className="absolute top-3 left-3 rounded-full bg-bg/80 px-2.5 py-1 text-2xs text-fg-muted backdrop-blur-md">
             Theme not available
@@ -767,19 +913,21 @@ function Tile({
         <div className="flex items-start gap-3 px-1 pt-4">
           <details className="group min-w-0 flex-1 text-meta">
             <summary className="flex min-h-8 min-w-0 cursor-pointer list-none items-center gap-3 text-fg-muted transition-colors hover:text-fg [&::-webkit-details-marker]:hidden">
-              <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-                {parts.map((p, i) => (
-                  <span
-                    key={p}
-                    className={
-                      i === 0
-                        ? "font-medium whitespace-nowrap text-fg"
-                        : "whitespace-nowrap @max-md:hidden"
-                    }
-                  >
-                    {p}
+              <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span className={cn(factPill, "font-medium text-fg")} title="Headless base">
+                  {base}
+                </span>
+                <span
+                  className={cn(factPill, openLicence && "bg-accent-soft text-accent-ink")}
+                  title={`Licence: ${e.licence}`}
+                >
+                  {e.licence}
+                </span>
+                {e.sizeKB ? (
+                  <span className={cn(factPill, "font-mono tabular-nums")} title="Gzipped size">
+                    {e.sizeKB} KB
                   </span>
-                ))}
+                ) : null}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1 text-fg-subtle group-hover:text-fg-muted">
                 <span className="@max-[18rem]:sr-only">Details</span>
@@ -839,12 +987,18 @@ export function EntryFacts({ entry: e }: { entry: CompareEntry }) {
     : "None";
   return (
     <dl className="grid grid-cols-[6.5rem_1fr] gap-x-3 gap-y-2 text-fg-muted">
+      {e.facts.filesAdded ? (
+        <>
+          <dt className="text-fg-subtle">Files</dt>
+          <dd className="tabular-nums">{e.facts.filesAdded}</dd>
+        </>
+      ) : null}
       <dt className="text-fg-subtle">Engine</dt>
       <dd>{e.facts.engines.join(", ") || "None"}</dd>
       <dt className="text-fg-subtle">Packages</dt>
       <dd className="break-words">{packages}</dd>
       <dt className="text-fg-subtle">Size</dt>
-      <dd>{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
+      <dd className="tabular-nums">{e.sizeKB ? `${e.sizeKB} KB gzipped` : "Not measured"}</dd>
       <dt className="text-fg-subtle">Licence</dt>
       <dd>{e.licence}</dd>
       <dt className="text-fg-subtle">Registry item</dt>

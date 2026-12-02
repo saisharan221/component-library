@@ -5,7 +5,15 @@ import { site } from "../lib/site.ts";
 import { copyText, shortlist, toast } from "../lib/store.ts";
 import { creditOf, loadSourceFiles } from "./CompareGrid.tsx";
 
-/** Primary actions on a component page: Copy install, Copy code, Copy for Claude, Shortlist. */
+/** The prompt that hands this component to a coding agent through the Kesai MCP server. */
+export function mcpPrompt(e: Pick<CompareEntry, "lib" | "item" | "library" | "title">): string {
+  return `Use Kesai MCP get_component_source("${e.lib}/${e.item}") to inspect and install ${e.library}'s ${e.title} with attribution.`;
+}
+
+/**
+ * Primary actions on a component page: Copy install, Copy code, Copy for Claude, Copy MCP prompt,
+ * Shortlist.
+ */
 export function ComponentActions({ entry: e }: { entry: CompareEntry }) {
   const ids = shortlist.use();
   const picked = ids.includes(e.id);
@@ -145,6 +153,15 @@ export function ComponentActions({ entry: e }: { entry: CompareEntry }) {
           </div>
         )}
       </div>
+      <button
+        type="button"
+        className={button("secondary", "md", "w-full")}
+        onClick={() => copyText(mcpPrompt(e), "MCP prompt copied")}
+        data-tip="Paste into Claude Code, Cursor or any agent with the Kesai MCP server"
+      >
+        <Icon name="sparkle" size={15} />
+        Copy MCP prompt
+      </button>
     </div>
   );
 }

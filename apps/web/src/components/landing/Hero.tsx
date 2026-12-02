@@ -3,12 +3,12 @@
 // dissolve in gradual blur. Hovering stops the drift and names the library under the pointer, and
 // every preview tile is a link to its component page. With no previews yet, quiet architectural
 // blocks hold the wall's shape. The copy layer passes the pointer through, so visible tiles respond.
+// Under the CTAs, a client-agnostic MCP quick-connect bar (HeroConnect).
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useReveal } from "../../lib/reveal.ts";
-import { site } from "../../lib/site.ts";
-import { copyText } from "../../lib/store.ts";
+import { HeroConnect } from "./HeroConnect.tsx";
 import { ComponentLink, isPreviewUrl, SplitText } from "./primitives.tsx";
 import type { HeroTile } from "./types.ts";
 
@@ -52,15 +52,7 @@ function buildColumns(tiles: HeroTile[]): WallTile[][] {
 export function Hero({ tiles, libraryCount, previewCount }: HeroProps) {
   const ref = useReveal<HTMLElement>();
   const wallRef = useRef<HTMLDivElement>(null);
-  const [copiedMcp, setCopiedMcp] = useState(false);
   const columns = buildColumns(tiles);
-  const mcpCommand = `claude mcp add --transport http kesai ${site.MCP_URL}`;
-
-  const onCopyMcp = () => {
-    copyText(mcpCommand, "MCP command copied");
-    setCopiedMcp(true);
-    window.setTimeout(() => setCopiedMcp(false), 1800);
-  };
 
   // The drift runs only while the wall is on screen.
   useEffect(() => {
@@ -194,45 +186,8 @@ export function Hero({ tiles, libraryCount, previewCount }: HeroProps) {
               Browse libraries
             </Link>
           </div>
-          <div className="mt-7 w-full max-w-[34rem]" data-reveal="" data-reveal-delay="0.72">
-            <div className="flex items-center gap-2 rounded-tile border border-line/70 bg-surface/90 p-1.5 pl-3 backdrop-blur-md">
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent-ink">
-                <Icon name="terminal" size={13} />
-                MCP
-              </span>
-              <button
-                type="button"
-                onClick={onCopyMcp}
-                title="Copy Claude Code MCP command"
-                className="min-w-0 flex-1 truncate text-left font-mono text-xs text-fg-muted transition-colors hover:text-fg"
-              >
-                {mcpCommand}
-              </button>
-              <button
-                type="button"
-                onClick={onCopyMcp}
-                className={button("secondary", "sm", "shrink-0")}
-                aria-label="Copy MCP install command"
-              >
-                <Icon name={copiedMcp ? "check" : "copy"} size={13} />
-                {copiedMcp ? "Copied" : "Copy"}
-              </button>
-              <a href="#mcp" className={button("ghost", "sm", "hidden shrink-0 sm:inline-flex")}>
-                Setup
-                <Icon name="arrowRight" size={13} />
-              </a>
-            </div>
-            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 pl-1 text-xs text-fg-subtle">
-              <span>Works with Claude Code, Cursor, Codex &amp; VS Code</span>
-              <span aria-hidden="true">·</span>
-              <span>Free Clerk OAuth sign-in</span>
-              <a
-                href="#mcp"
-                className="text-fg-muted underline decoration-line underline-offset-4 hover:text-fg sm:hidden"
-              >
-                All clients
-              </a>
-            </p>
+          <div className="mt-7 w-full min-w-0">
+            <HeroConnect />
           </div>
         </div>
       </div>

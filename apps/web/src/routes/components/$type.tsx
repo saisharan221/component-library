@@ -2,6 +2,7 @@ import { typeLabel } from "@cc/core";
 import { button, buttonRow, chip, chipCount, Icon } from "@cc/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
+import { Breadcrumbs, crumbLink, ShowMore, useProgressive } from "../../components/CompareGrid.tsx";
 import { PreviewCard } from "../../components/PreviewCard.tsx";
 import { fetchComponentTypePage } from "../../lib/catalog.functions.ts";
 import { breadcrumbJsonLd, encodePathSegment, jsonLdScript, seo } from "../../lib/seo.ts";
@@ -54,6 +55,7 @@ function ComponentTypePage() {
   const { type } = Route.useParams();
   const { page } = Route.useLoaderData();
   const [adapter, setAdapter] = useState<string>("all");
+  const pages = useProgressive(`${type}|${adapter}`);
   const label = page?.label ?? typeLabel(type);
 
   if (!page) {
@@ -138,11 +140,23 @@ function ComponentTypePage() {
       </div>
 
       <div className="frame mt-10 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {shown.map((e, i) => (
-          <div key={e.id} className="min-w-0">
+        {shown.slice(0, pages.limit).map((e, i) => (
+          <div
+            key={e.id}
+            className="min-w-0 [contain-intrinsic-size:auto_280px] [content-visibility:auto]"
+          >
             <PreviewCard entry={e} eager={i < 8} />
           </div>
         ))}
+      </div>
+      <div className="frame">
+        <ShowMore
+          shown={Math.min(pages.limit, shown.length)}
+          total={shown.length}
+          noun="previews"
+          onMore={pages.more}
+          onAll={pages.all}
+        />
       </div>
       {page.previewCount > page.entries.length && (
         <p className="frame mt-10 text-meta text-fg-subtle">
@@ -182,12 +196,14 @@ function ComponentTypePage() {
 
 function Breadcrumb({ label }: { label: string }) {
   return (
-    <nav className="mb-8 flex items-center gap-2 text-meta text-fg-subtle" aria-label="Breadcrumb">
-      <Link to="/components" className="transition-colors hover:text-fg">
-        Components
-      </Link>
-      <span aria-hidden="true">/</span>
-      <span className="text-fg-muted">{label}</span>
-    </nav>
+    <Breadcrumbs
+      className="mb-8"
+      trail={[
+        <Link key="components" to="/components" className={crumbLink}>
+          Components
+        </Link>,
+      ]}
+      current={label}
+    />
   );
 }
