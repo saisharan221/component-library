@@ -66,6 +66,20 @@ describe("HTTP surface", () => {
     expect(local.setup.claudeCode).toEndWith("http://localhost:3001/mcp");
   });
 
+  test("GET /server.json and /.well-known/mcp/server-card.json return registry metadata", async () => {
+    const { app } = setup();
+    for (const path of ["/server.json", "/.well-known/mcp/server-card.json"]) {
+      const res = await app.request(`https://mcp.kesai.dev${path}`, {}, TEST_ENV);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+      const body = await res.json();
+      expect(body.name).toBe("dev.kesai/mcp");
+      expect(body.authentication).toEqual({ required: false });
+      expect(body.remotes).toEqual([{ type: "streamable-http", url: "https://mcp.kesai.dev/mcp" }]);
+      expect(body.tools).toEqual([...TOOL_NAMES]);
+    }
+  });
+
   test("GET /health reports DB configuration without caching", async () => {
     const { app } = setup();
     const bare = await app.request("/health", {}, TEST_ENV);

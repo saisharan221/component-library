@@ -78,6 +78,11 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
       REGISTRY_DATA_DIR: ${{ github.workspace }}/.cache/registry
     steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
       - uses: actions/checkout@v4
 
       - uses: oven-sh/setup-bun@v2
@@ -117,6 +122,7 @@ jobs:
           else
             bun run build-adapters --no-manifest
           fi
+          rm -rf .work-adapters
 
       - name: Build registry previews
         working-directory: tools/previews
@@ -124,9 +130,9 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           if [ -n "$ONLY" ]; then
-            bun run build-previews --only "$ONLY"
+            bun run build-previews --clean --only "$ONLY"
           else
-            bun run build-previews
+            bun run build-previews --clean
           fi
 
       - name: Upload built previews bundle

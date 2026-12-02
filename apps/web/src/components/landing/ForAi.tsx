@@ -1,11 +1,9 @@
-// Works with your AI: what agents read here. The first card is the real /llms.txt this site serves
-// (typed out once, the first time it's seen); the second is the JSON-LD on every page. The copy
-// button puts the llms.txt URL on the clipboard, both files are a click away, and the MCP button
-// copies the `claude mcp add` command for the remote MCP server.
+// Works with your AI: multi-client MCP setup (Claude Code, Cursor 1-click deep link, Codex, JSON,
+// AGENTS.md rule) alongside the live /llms.txt and JSON-LD cards.
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EASE_OUT, onceInView, reduceMotion, useReveal } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
 import { copyText } from "../../lib/store.ts";
@@ -19,11 +17,62 @@ const absolute = (path: string) => {
   }
 };
 
+type ClientTab = "claude" | "cursor" | "codex" | "json" | "agents";
+
+function encodeCursorConfig(mcpUrl: string): string {
+  const payload = JSON.stringify({ url: mcpUrl });
+  try {
+    return btoa(payload);
+  } catch {
+    return "";
+  }
+}
+
 export function ForAi() {
   const ref = useReveal<HTMLElement>();
   const demoRef = useRef<HTMLDivElement>(null);
+  const [tab, setTab] = useState<ClientTab>("claude");
   const llmsUrl = absolute("/llms.txt");
-  const mcpCommand = `claude mcp add --transport http kesai ${site.MCP_URL}`;
+
+  const snippets: Record<ClientTab, { label: string; code: string; toast: string }> = {
+    claude: {
+      label: "Claude Code",
+      code: `claude mcp add --transport http kesai ${site.MCP_URL}`,
+      toast: "Claude Code command copied",
+    },
+    cursor: {
+      label: "Cursor",
+      code: JSON.stringify({ mcpServers: { kesai: { type: "http", url: site.MCP_URL } } }, null, 2),
+      toast: "Cursor MCP JSON copied",
+    },
+    codex: {
+      label: "Codex",
+      code: `codex mcp add kesai --url ${site.MCP_URL}`,
+      toast: "Codex command copied",
+    },
+    json: {
+      label: "JSON",
+      code: JSON.stringify({ mcpServers: { kesai: { type: "http", url: site.MCP_URL } } }, null, 2),
+      toast: "MCP JSON config copied",
+    },
+    agents: {
+      label: "AGENTS.md",
+      code: [
+        "## UI Components (Kesai MCP)",
+        "Before installing a UI library or writing a common component from scratch,",
+        "use Kesai (`compare_components` / `search_components`) to compare measured gzip",
+        "size, headless primitives, and licence, then fetch credited source via `get_component_source`.",
+      ].join("\n"),
+      toast: "AGENTS.md snippet copied",
+    },
+  };
+
+  const active = snippets[tab];
+  const cursorEncoded = encodeCursorConfig(site.MCP_URL);
+  const cursorDeepLink = cursorEncoded
+    ? `cursor://anysphere.cursor-deeplink/mcp/install?name=kesai&config=${encodeURIComponent(cursorEncoded)}`
+    : null;
+
   const lines = [
     `# ${site.SITE_NAME}`,
     `> ${site.SITE_TAGLINE}`,
@@ -103,7 +152,7 @@ export function ForAi() {
   return (
     <section ref={ref} className="frame py-16 md:py-24" aria-labelledby="ai-title">
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-20">
-        <div>
+        <div className="min-w-0">
           <SplitText
             id="ai-title"
             className="section-title max-w-[12ch]"
@@ -114,11 +163,62 @@ export function ForAi() {
             data-reveal=""
             data-reveal-delay="0.25"
           >
-            {site.SITE_NAME} publishes an llms.txt, a sitemap, a remote MCP server and structured
-            data on every page, and every component copies as a ready prompt with its source and
-            credit.
+            Connect the hosted {site.SITE_NAME} MCP server in one line — no signup or API key — so
+            your coding agent compares real bundle sizes, primitives, and licences before installing
+            a component.
           </p>
-          <div className={cn("mt-9", buttonRow)} data-reveal="" data-reveal-delay="0.35">
+
+          <div
+            className="mt-7 rounded-tile border border-line/60 bg-surface p-4"
+            data-reveal=""
+            data-reveal-delay="0.3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-1" role="tablist" aria-label="MCP client setup">
+                {(Object.keys(snippets) as ClientTab[]).map((key) => {
+                  const selected = tab === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setTab(key)}
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                        selected
+                          ? "bg-primary text-primary-fg"
+                          : "text-fg-muted hover:bg-surface-2 hover:text-fg",
+                      )}
+                    >
+                      {snippets[key].label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center gap-1.5">
+                {tab === "cursor" && cursorDeepLink && (
+                  <a href={cursorDeepLink} className={button("primary", "sm")}>
+                    Add to Cursor
+                    <Icon name="arrowUpRight" size={13} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className={button("secondary", "sm")}
+                  onClick={() => copyText(active.code, active.toast)}
+                >
+                  <Icon name="copy" size={13} />
+                  Copy
+                </button>
+              </div>
+            </div>
+            <pre className="mt-3 overflow-x-auto rounded-item bg-stage p-3 font-mono text-xs leading-relaxed text-fg">
+              <code>{active.code}</code>
+            </pre>
+          </div>
+
+          <div className={cn("mt-7", buttonRow)} data-reveal="" data-reveal-delay="0.35">
             <Link to="/compare" className={button("primary", "lg")}>
               Find a component
             </Link>
@@ -130,15 +230,6 @@ export function ForAi() {
               Sitemap
               <Icon name="arrowUpRight" size={15} />
             </a>
-            <button
-              type="button"
-              className={button("ghost", "lg")}
-              title={mcpCommand}
-              onClick={() => copyText(mcpCommand, "MCP install command copied")}
-            >
-              MCP server
-              <Icon name="copy" size={15} />
-            </button>
           </div>
         </div>
         <div ref={demoRef} className="relative" data-reveal="">
