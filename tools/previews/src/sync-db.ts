@@ -85,61 +85,68 @@ export function completeLibrarySlugs(manifest: PreviewManifest): string[] {
 }
 
 async function sync(databaseUrl: string, manifest: PreviewManifest, rows: NewPreview[]) {
-  return withDbClient(databaseUrl, async (db) => {
-    const completeSlugs = completeLibrarySlugs(manifest);
-    const slugs = [...new Set([...rows.map((r) => r.librarySlug), ...completeSlugs])];
-    const known = new Set(
-      slugs.length
-        ? (
-            await db
-              .select({ slug: libraries.slug })
-              .from(libraries)
-              .where(inArray(libraries.slug, slugs))
-          ).map((r) => r.slug)
-        : [],
-    );
-    const missing = slugs.filter((s) => !known.has(s));
-    if (missing.length) {
-      console.warn(
-        `[sync-db] skipping ${missing.length} libraries not in app.libraries: ${missing.join(", ")}`,
+  return withDbClient(
+    databaseUrl,
+    async (db) => {
+      const completeSlugs = completeLibrarySlugs(manifest);
+      const slugs = [...new Set([...rows.map((r) => r.librarySlug), ...completeSlugs])];
+      const known = new Set(
+        slugs.length
+          ? (
+              await db
+                .select({ slug: libraries.slug })
+                .from(libraries)
+                .where(inArray(libraries.slug, slugs))
+            ).map((r) => r.slug)
+          : [],
       );
-    }
-    const valid = rows.filter((r) => known.has(r.librarySlug));
-    const byLib = new Map<string, NewPreview[]>();
-    for (const row of valid) {
-      const list = byLib.get(row.librarySlug) ?? [];
-      list.push(row);
-      byLib.set(row.librarySlug, list);
-    }
-    const reconcileSet = new Set(completeSlugs.filter((s) => known.has(s)));
-    const set = Object.fromEntries(
-      UPDATE_COLUMNS.map((key) => [key, sql.raw(`excluded."${previews[key].name}"`)]),
-    );
+      const missing = slugs.filter((s) => !known.has(s));
+      if (missing.length) {
+        console.warn(
+          `[sync-db] skipping ${missing.length} libraries not in app.libraries: ${missing.join(", ")}`,
+        );
+      }
+      const valid = rows.filter((r) => known.has(r.librarySlug));
+      const byLib = new Map<string, NewPreview[]>();
+      for (const row of valid) {
+        const list = byLib.get(row.librarySlug) ?? [];
+        list.push(row);
+        byLib.set(row.librarySlug, list);
+      }
+      const reconcileSet = new Set(completeSlugs.filter((s) => known.has(s)));
+      const set = Object.fromEntries(
+        UPDATE_COLUMNS.map((key) => [key, sql.raw(`excluded."${previews[key].name}"`)]),
+      );
 
-    let deleted = 0;
-    for (const slug of new Set([...byLib.keys(), ...reconcileSet])) {
-      const libRows = byLib.get(slug) ?? [];
-      await db.transaction(async (tx) => {
-        for (let i = 0; i < libRows.length; i += BATCH) {
-          await tx
-            .insert(previews)
-            .values(libRows.slice(i, i + BATCH))
-            .onConflictDoUpdate({ target: previews.id, set });
-        }
-        // Only remove stale rows when this library completed cleanly (`status === "ok"`).
-        // Failed, skipped, or out-of-scope libraries keep their previously passing previews.
-        if (reconcileSet.has(slug)) {
-          const keepIds = libRows.map((r) => r.id);
-          const condition = keepIds.length
-            ? and(eq(previews.librarySlug, slug), not(inArray(previews.id, keepIds)))
-            : eq(previews.librarySlug, slug);
-          const removed = await tx.delete(previews).where(condition).returning({ id: previews.id });
-          deleted += removed.length;
-        }
-      });
-    }
-    return { upserted: valid.length, deleted, skipped: rows.length - valid.length };
-  });
+      let deleted = 0;
+      for (const slug of new Set([...byLib.keys(), ...reconcileSet])) {
+        const libRows = byLib.get(slug) ?? [];
+        await db.transaction(async (tx) => {
+          for (let i = 0; i < libRows.length; i += BATCH) {
+            await tx
+              .insert(previews)
+              .values(libRows.slice(i, i + BATCH))
+              .onConflictDoUpdate({ target: previews.id, set });
+          }
+          // Only remove stale rows when this library completed cleanly (`status === "ok"`).
+          // Failed, skipped, or out-of-scope libraries keep their previously passing previews.
+          if (reconcileSet.has(slug)) {
+            const keepIds = libRows.map((r) => r.id);
+            const condition = keepIds.length
+              ? and(eq(previews.librarySlug, slug), not(inArray(previews.id, keepIds)))
+              : eq(previews.librarySlug, slug);
+            const removed = await tx
+              .delete(previews)
+              .where(condition)
+              .returning({ id: previews.id });
+            deleted += removed.length;
+          }
+        });
+      }
+      return { upserted: valid.length, deleted, skipped: rows.length - valid.length };
+    },
+    { max: 1 },
+  );
 }
 
 async function main() {
@@ -154,7 +161,7 @@ async function main() {
     return;
   }
   const env = getServerEnv();
-  const databaseUrl = env.DIRECT_DATABASE_URL ?? env.DATABASE_URL;
+  const databaseUrl = env.DATABASE_URL ?? env.DIRECT_DATABASE_URL;
   if (!databaseUrl) throw new Error("DATABASE_URL (or DIRECT_DATABASE_URL) is not set");
   const result = await sync(databaseUrl, manifest, rows);
   console.log(

@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getServerEnv } from "@cc/config";
-import { eq, libraries, withDbClient } from "@cc/db";
+import { inArray, libraries, sql, withDbClient } from "@cc/db";
 import sharp from "sharp";
 import { databaseUrl, makeLogger, parseArgs } from "./lib/cli.ts";
 import { iconCandidates, isSvgWithText, logoKey } from "./lib/icons.ts";
@@ -33,24 +33,29 @@ interface Target {
   slug: string;
   name: string;
   homepage: string | null;
+  repo: string | null;
   logoUrl: string | null;
 }
 
 async function loadTargets(): Promise<Target[]> {
   if (dbUrl) {
-    return withDbClient(dbUrl, (db) =>
-      db
-        .select({
-          slug: libraries.slug,
-          name: libraries.name,
-          homepage: libraries.homepage,
-          logoUrl: libraries.logoUrl,
-        })
-        .from(libraries),
+    return withDbClient(
+      dbUrl,
+      (db) =>
+        db
+          .select({
+            slug: libraries.slug,
+            name: libraries.name,
+            homepage: libraries.homepage,
+            repo: libraries.repo,
+            logoUrl: libraries.logoUrl,
+          })
+          .from(libraries),
+      { max: 1 },
     );
   }
   if (!args.dryRun) {
-    throw new Error("[logos] DIRECT_DATABASE_URL or DATABASE_URL is required (or pass --dry-run).");
+    throw new Error("[logos] DATABASE_URL or DIRECT_DATABASE_URL is required (or pass --dry-run).");
   }
   log("no database configured: using data/curated.json as the library list");
   const curated = JSON.parse(
@@ -60,15 +65,30 @@ async function loadTargets(): Promise<Target[]> {
     slug: c.name === "shadcn/ui" ? "shadcn" : slugify(c.namespace ?? c.name),
     name: c.name,
     homepage: c.homepage,
+    repo: c.repo ?? null,
     logoUrl: null,
   }));
 }
 
-/** Download candidates in order and return the first that normalises to a non-blank 64px PNG. */
-async function fetchLogo(homepage: string): Promise<Buffer | null> {
-  const page = await get(homepage, { bucket: "homepages", timeoutMs: 10_000, retries: 1 });
-  if (!page.ok || !page.body) return null;
-  for (const url of iconCandidates(page.body, page.url ?? homepage).slice(0, 4)) {
+function githubAvatarCandidate(repo: string | null): string | null {
+  if (!repo) return null;
+  const match = repo.match(/^(?:https?:\/\/github\.com\/)?([A-Za-z0-9_.-]+)\/[A-Za-z0-9_.-]+/);
+  return match?.[1] ? `https://github.com/${match[1]}.png?size=128` : null;
+}
+
+/** Download candidates in order and return the first that normalises to a non-blank 128px PNG. */
+async function fetchLogo(homepage: string | null, repo: string | null): Promise<Buffer | null> {
+  const candidates: string[] = [];
+  if (homepage) {
+    const page = await get(homepage, { bucket: "homepages", timeoutMs: 10_000, retries: 1 });
+    if (page.ok && page.body) {
+      candidates.push(...iconCandidates(page.body, page.url ?? homepage).slice(0, 4));
+    }
+  }
+  const avatar = githubAvatarCandidate(repo);
+  if (avatar) candidates.push(avatar);
+
+  for (const url of candidates) {
     const buf = await getBinary(url);
     if (!buf || buf.length <= 100 || isSvgWithText(buf)) continue;
     try {
@@ -76,7 +96,7 @@ async function fetchLogo(homepage: string): Promise<Buffer | null> {
       const meta = await img.metadata();
       if (!meta.width || meta.width < 16) continue;
       const png = await img
-        .resize(64, 64, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .resize(128, 128, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
         .png()
         .toBuffer();
       const { channels } = await sharp(png).stats();
@@ -112,7 +132,7 @@ if (!args.dryRun && !r2 && !args.out) {
 }
 
 const targets = (await loadTargets()).filter(
-  (t) => t.homepage && matchesOnly(args.only, { slug: t.slug, name: t.name }),
+  (t) => (t.homepage || t.repo) && matchesOnly(args.only, { slug: t.slug, name: t.name }),
 );
 const todo = targets.filter((t) => args.force || !t.logoUrl);
 log(`${todo.length} libraries to process (${targets.length - todo.length} already have a logo)`);
@@ -125,7 +145,7 @@ const found = new Map<string, Buffer>();
 await Promise.all(
   todo.map((t) =>
     limit(async () => {
-      const png = await fetchLogo(t.homepage ?? "");
+      const png = await fetchLogo(t.homepage, t.repo);
       if (!png) return;
       found.set(t.slug, png);
       if (outDir) fs.writeFileSync(path.join(outDir, `${t.slug}.png`), png);
@@ -163,15 +183,18 @@ if (args.dryRun) {
   log(`uploaded ${uploaded.length} logos to r2://${env.R2_BUCKET_NAME}/logos/`);
 
   if (dbUrl && uploaded.length) {
-    await withDbClient(dbUrl, (db) =>
-      db.transaction(async (tx) => {
-        for (const slug of uploaded) {
-          await tx
+    await withDbClient(
+      dbUrl,
+      async (db) => {
+        for (let i = 0; i < uploaded.length; i += 200) {
+          const batch = uploaded.slice(i, i + 200);
+          await db
             .update(libraries)
-            .set({ logoUrl: logoKey(slug) })
-            .where(eq(libraries.slug, slug));
+            .set({ logoUrl: sql`'logos/' || ${libraries.slug} || '.png'` })
+            .where(inArray(libraries.slug, batch));
         }
-      }),
+      },
+      { max: 1 },
     );
     log(`updated logo_url for ${uploaded.length} libraries`);
   }

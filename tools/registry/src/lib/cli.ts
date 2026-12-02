@@ -59,10 +59,10 @@ export function chunk<T>(rows: readonly T[], size: number): T[][] {
   return out;
 }
 
-/** Resolve the connection string for batch jobs (direct connection preferred over the pooler). */
+/** Resolve the connection string for batch jobs (transaction pooler preferred to avoid session limits). */
 export function databaseUrl(): string | undefined {
   const env = getServerEnv();
-  return env.DIRECT_DATABASE_URL ?? env.DATABASE_URL;
+  return env.DATABASE_URL ?? env.DIRECT_DATABASE_URL;
 }
 
 export function requireDatabaseUrl(tool: string): string {
