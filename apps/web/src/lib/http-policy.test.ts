@@ -57,11 +57,13 @@ describe("security headers", () => {
       clerkPublishableKey: customKey,
     });
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://clerk.example.com");
+    expect(csp).toContain("https://*.clerk.com");
+    expect(csp).toContain("font-src 'self' data:");
     expect(csp).toContain(
-      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.accounts.dev",
+      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
     );
     expect(csp).toContain("https://challenges.cloudflare.com");
-    expect(csp).toContain("https://api.clerk.com");
+    expect(csp).toContain("https://clerk-telemetry.com");
   });
 
   it("skips HSTS and CSP off the production host", () => {
