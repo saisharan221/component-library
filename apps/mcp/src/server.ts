@@ -81,6 +81,10 @@ function round(n: number | null): number | null {
   return n === null ? null : Math.round(n * 10) / 10;
 }
 
+function isDemoItem(item: string): boolean {
+  return /(?:^|[-_/])demo$/i.test(item);
+}
+
 function componentView(c: ComponentRecord, site: SiteConfig) {
   const urls = kesaiUrls(site.siteUrl);
   return {
@@ -88,13 +92,17 @@ function componentView(c: ComponentRecord, site: SiteConfig) {
     title: c.title,
     library: c.library,
     librarySlug: c.lib,
+    stars: c.libraryStars,
     componentType: c.componentType,
+    isDemo: isDemoItem(c.item),
     adapter: c.adapter,
     licence: c.licence,
     licenceClass: c.licenceClass,
     sizeKB: round(c.sizeKB),
+    sizeTotalKB: round(c.sizeTotalKB),
     primitives: c.facts.primitives,
     engines: c.facts.engines,
+    packages: c.facts.packages,
     filesAdded: c.facts.filesAdded,
     installCmd: c.installCmd,
     previewUrl: previewAssetUrl(site.previewOrigin, c.previewPath),
@@ -108,14 +116,16 @@ function compareRow(c: ComponentRecord, site: SiteConfig) {
     id: v.id,
     title: v.title,
     library: v.library,
-    stars: c.libraryStars,
+    stars: v.stars,
+    isDemo: v.isDemo,
     licence: v.licence,
     adapter: v.adapter,
     primitives: v.primitives,
     engines: v.engines,
-    packages: c.facts.packages,
+    packages: v.packages,
     filesAdded: v.filesAdded,
     sizeKB: v.sizeKB,
+    sizeTotalKB: v.sizeTotalKB,
     installCmd: v.installCmd,
     previewUrl: v.previewUrl,
     kesaiUrl: v.kesaiUrl,
@@ -133,6 +143,7 @@ function libraryView(l: LibraryRecord, site: SiteConfig) {
     stars: l.stars,
     itemCount: l.itemCount,
     previewCount: l.previewCount,
+    hasMeasuredPreviews: l.previewCount > 0,
     featured: l.featured,
     homepage: l.homepage,
     kesaiUrl: kesaiUrls(site.siteUrl).library(l.slug),
@@ -142,10 +153,17 @@ function libraryView(l: LibraryRecord, site: SiteConfig) {
 export function compareData(record: CompareRecord, site: SiteConfig) {
   const rows = record.entries.map((e) => compareRow(e, site));
   const sized = rows.filter((r) => r.sizeKB !== null);
-  const lightest = sized.reduce<(typeof rows)[number] | null>(
-    (best, r) => (best === null || (r.sizeKB ?? 0) < (best.sizeKB ?? 0) ? r : best),
-    null,
-  );
+  const lightest = sized.reduce<(typeof rows)[number] | null>((best, r) => {
+    if (best === null) return r;
+    const rSize = r.sizeKB ?? Number.POSITIVE_INFINITY;
+    const bSize = best.sizeKB ?? Number.POSITIVE_INFINITY;
+    if (rSize !== bSize) return rSize < bSize ? r : best;
+    // On an exact size tie, prefer a real library component over a demo item, then lower total bundle cost.
+    if (r.isDemo !== best.isDemo) return r.isDemo ? best : r;
+    const rTotal = r.sizeTotalKB ?? Number.POSITIVE_INFINITY;
+    const bTotal = best.sizeTotalKB ?? Number.POSITIVE_INFINITY;
+    return rTotal < bTotal ? r : best;
+  }, null);
   const primitiveCounts = new Map<string, number>();
   for (const r of rows)
     for (const p of new Set(r.primitives)) {
@@ -291,6 +309,7 @@ export function createMcpServer(deps: ServerDeps): McpServer {
           query,
           adapter: args.adapter,
           licenceClass: args.licenceClass,
+          hasPreviews: true,
           limit: 5,
         }),
       ]);
@@ -371,7 +390,13 @@ export function createMcpServer(deps: ServerDeps): McpServer {
         includeCredit: z
           .boolean()
           .default(true)
-          .describe("Bundle files under the author/licence credit header (recommended)."),
+          .describe("Include the author/licence credit header (recommended)."),
+        format: z
+          .enum(["bundled", "files", "both"])
+          .default("bundled")
+          .describe(
+            "Payload shape for source code: `bundled` (single string, fewest tokens), `files` (per-file array), or `both`.",
+          ),
       },
       annotations: { title: "Get component source", ...READ_ONLY, openWorldHint: false },
     },
@@ -421,11 +446,21 @@ export function createMcpServer(deps: ServerDeps): McpServer {
       ]
         .filter((l) => l !== null)
         .join("\n");
+      const sourcePayload =
+        args.format === "both"
+          ? { files, bundled, creditIncluded: args.includeCredit }
+          : args.format === "files" || !bundled
+            ? { files, bundled: null, creditIncluded: args.includeCredit }
+            : {
+                filePaths: files.map((f) => f.path),
+                bundled,
+                creditIncluded: args.includeCredit,
+              };
       return {
         content: [{ type: "text", text: md }],
         structuredContent: {
           ...meta,
-          source: { files, bundled, creditIncluded: args.includeCredit },
+          source: sourcePayload,
         },
       };
     }),
@@ -444,6 +479,10 @@ export function createMcpServer(deps: ServerDeps): McpServer {
         framework: z.string().min(1).max(40).optional().describe("e.g. `react`, `vue`, `svelte`."),
         licenceClass: licenceClassSchema.optional(),
         featuredOnly: z.boolean().optional(),
+        hasPreviews: z
+          .boolean()
+          .optional()
+          .describe("Only return libraries that have live, measured previews."),
         limit: z.number().int().min(1).max(50).default(20),
       },
       annotations: { title: "List libraries", ...READ_ONLY, openWorldHint: false },
@@ -455,6 +494,7 @@ export function createMcpServer(deps: ServerDeps): McpServer {
         framework: args.framework?.trim() || undefined,
         licenceClass: args.licenceClass,
         featuredOnly: args.featuredOnly,
+        hasPreviews: args.hasPreviews,
         limit: args.limit,
       });
       const views = libs.map((l) => libraryView(l, site));

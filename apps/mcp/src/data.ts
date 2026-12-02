@@ -56,7 +56,10 @@ export interface ComponentRecord {
   licenceClass: LicenceClass;
   author: string | null;
   homepage: string | null;
+  /** Incremental gzip size in KB (falls back to total when incremental is unavailable). */
   sizeKB: number | null;
+  /** Total first-component gzip size in KB (including runtime/peer bundle cost when measured). */
+  sizeTotalKB: number | null;
   facts: PreviewFacts;
   installCmd: string | null;
   /** Raw (relative or absolute) path on the preview origin; resolve with `previewAssetUrl`. */
@@ -126,6 +129,8 @@ export interface LibrarySearch {
   framework?: string;
   licenceClass?: LicenceClass;
   featuredOnly?: boolean;
+  /** When true, only return libraries with at least one live measured preview. */
+  hasPreviews?: boolean;
   limit: number;
 }
 
@@ -446,6 +451,7 @@ export function toComponentRecord(p: Preview, lib: Library | null): ComponentRec
     author: credit?.author ?? lib?.author ?? null,
     homepage: credit?.sourceUrl ?? lib?.homepage ?? null,
     sizeKB: p.sizeIncrementalGzipKb ?? p.sizeTotalGzipKb ?? null,
+    sizeTotalKB: p.sizeTotalGzipKb ?? null,
     facts: { ...EMPTY_FACTS, ...(p.facts ?? {}) },
     installCmd: p.installCmd,
     previewPath: p.previewPath,
@@ -632,6 +638,11 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
         if (search.framework)
           conditions.push(ilike(libraries.framework, likePattern(search.framework.trim())));
         if (search.featuredOnly) conditions.push(eq(libraries.featured, true));
+        if (search.hasPreviews) {
+          conditions.push(
+            sql`exists (select 1 from ${previews} where ${previews.librarySlug} = ${libraries.slug})`,
+          );
+        }
         const rows = await db
           .select()
           .from(libraries)

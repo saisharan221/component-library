@@ -54,6 +54,7 @@ function component(
     author: library.author,
     homepage: library.homepage,
     sizeKB: null,
+    sizeTotalKB: null,
     facts: { ...EMPTY_FACTS },
     installCmd: null,
     previewPath: `${id}/index.html`,
