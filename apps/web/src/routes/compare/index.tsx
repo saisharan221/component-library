@@ -38,7 +38,8 @@ export const Route = createFileRoute("/compare/")({
   component: CompareIndex,
 });
 
-const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4";
+// Three across beside the sidebar keeps each collage big enough to read.
+const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
 
 function CompareIndex() {
   const { sets } = Route.useLoaderData();

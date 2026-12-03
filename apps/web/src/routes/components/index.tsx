@@ -135,7 +135,7 @@ function ComponentsHub() {
       ) : (
         <>
           <nav
-            className="sticky top-[var(--header-h)] z-30 mt-8 bg-bg/85 py-3 backdrop-blur-xl max-lg:top-14"
+            className="sticky top-14 z-30 mt-8 bg-bg/85 py-3 backdrop-blur-xl lg:hidden"
             aria-label="Component groups"
           >
             <div className="frame flex gap-2 overflow-x-auto [scrollbar-width:none]">

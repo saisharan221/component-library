@@ -1373,6 +1373,65 @@ export function getCompareHubData(): Promise<CompareHubSet[]> {
   });
 }
 
+/** One row in the /compare and /components sidebar. */
+export interface CatalogNavType {
+  type: string;
+  label: string;
+  previewCount: number;
+  /** Libraries on the compare page, or 0 when the type has no compare page. */
+  compareCount: number;
+}
+
+const NAV_TTL_MS = 60_000;
+let navCache: { value: CatalogNavType[]; expiresAt: number } | null = null;
+
+/** Every type with previews or a compare page, with counts only (no tiles): the sidebar's data.
+ *  Two narrow aggregate queries, cached per isolate like the header/footer summary. */
+export async function getCatalogNav(): Promise<CatalogNavType[]> {
+  if (!isDbConfigured()) return [];
+  const now = Date.now();
+  if (navCache && now < navCache.expiresAt) return navCache.value;
+  const value = await query("getCatalogNav", [] as CatalogNavType[], async (db) => {
+    const [typeRows, setRows] = await Promise.all([
+      db
+        .select({ type: previews.componentType, n: count() })
+        .from(previews)
+        .where(ne(previews.componentType, "other"))
+        .groupBy(previews.componentType),
+      db
+        .select({
+          type: compareSets.type,
+          label: compareSets.label,
+          libraryCount: compareSets.libraryCount,
+        })
+        .from(compareSets),
+    ]);
+    const byType = new Map<string, CatalogNavType>();
+    for (const r of typeRows) {
+      byType.set(r.type, {
+        type: r.type,
+        label: typeLabel(r.type),
+        previewCount: Number(r.n),
+        compareCount: 0,
+      });
+    }
+    for (const s of setRows) {
+      const row = byType.get(s.type);
+      if (row) row.compareCount = s.libraryCount;
+      else
+        byType.set(s.type, {
+          type: s.type,
+          label: s.label || typeLabel(s.type),
+          previewCount: 0,
+          compareCount: s.libraryCount,
+        });
+    }
+    return [...byType.values()];
+  });
+  if (value.length) navCache = { value, expiresAt: now + NAV_TTL_MS };
+  return value;
+}
+
 /** Every classified component type with counts and up to four sample tiles (one per library). */
 export function listComponentTypes(): Promise<ComponentTypeSummary[]> {
   return query("listComponentTypes", [], async (db) => {

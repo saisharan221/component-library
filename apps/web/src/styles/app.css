@@ -4,3 +4,12 @@
 @import "@cc/ui/tokens.css";
 
 @source "../../../../packages/ui/src";
+
+/* /compare and /components put a type sidebar beside the page on desktop (CatalogShell). Pages
+   keep using `.frame`; inside the content column it fills the column with no extra inset. */
+@media (min-width: 64rem) {
+  .catalog-main {
+    --frame-x: 0px;
+    --frame-w: 100%;
+  }
+}

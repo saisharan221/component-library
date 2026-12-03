@@ -132,7 +132,7 @@ function TypeSwitcher({ current, types }: { current: string; types: SwitcherType
     rail.scrollLeft = pill.offsetLeft - rail.clientWidth / 2 + pill.offsetWidth / 2;
   }, [current]);
   return (
-    <nav aria-label="Compared component types" className="-mx-[var(--frame-x)] mt-8">
+    <nav aria-label="Compared component types" className="-mx-[var(--frame-x)] mt-8 lg:hidden">
       <div
         ref={railRef}
         className="relative flex gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
