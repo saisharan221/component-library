@@ -214,6 +214,25 @@ export interface ClassifiableItem {
   title?: string | null;
 }
 
+/** Pure icon and SVG-logo packs whose glyph names collide with UI component types (e.g. `chart-bar-decreasing`, `modal`, `textarea`). */
+export const ICON_PACK_LIBRARIES: ReadonlySet<string> = new Set([
+  "animateicons",
+  "coolicons",
+  "heroicons-animated",
+  "hugeicons-animated",
+  "iconaut",
+  "logoforge",
+  "lucide-animated",
+  "svgl",
+  "vadivam",
+]);
+
+/** True when `slug` is a pure icon or SVG-logo pack rather than a UI component library. */
+export function isIconPackLibrary(slug: string | null | undefined): boolean {
+  if (!slug) return false;
+  return ICON_PACK_LIBRARIES.has(slug.trim().toLowerCase());
+}
+
 /** True for standalone SVG icon entries (e.g. `icons-hugeicons-chart-bar-decreasing`, `chart-icon`). */
 export function isStandaloneIconItem(item: ClassifiableItem): boolean {
   const name = words(item.name);
@@ -234,6 +253,18 @@ export function isVideoLightboxItem(item: ClassifiableItem): boolean {
     combined.includes(" video dialog ") ||
     combined.includes(" video modal ")
   );
+}
+
+/** True when a preview should be excluded from component-type comparisons (icon/logo packs, standalone icons, video lightboxes in dialog). */
+export function isCompareExcluded(
+  item: ClassifiableItem,
+  type: string,
+  librarySlug?: string | null,
+): boolean {
+  if (isIconPackLibrary(librarySlug)) return true;
+  if (isStandaloneIconItem(item)) return true;
+  if (type === "dialog" && isVideoLightboxItem(item)) return true;
+  return false;
 }
 
 /** The component type of a registry item, from its name first, then name + title. */

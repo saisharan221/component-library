@@ -1,5 +1,13 @@
 import { describe, expect, it } from "bun:test";
-import { classifyRole, classifyType, isComponentType, TYPE_RULES, TYPES } from "./taxonomy.ts";
+import {
+  classifyRole,
+  classifyType,
+  isCompareExcluded,
+  isComponentType,
+  isIconPackLibrary,
+  TYPE_RULES,
+  TYPES,
+} from "./taxonomy.ts";
 
 describe("classifyType", () => {
   it("maps names to canonical types, specific before generic", () => {
@@ -91,6 +99,38 @@ describe("classifyType", () => {
     expect(classifyType({ name: "calendar-icon" })).toBe("other");
     // Real icon buttons still classify as button.
     expect(classifyType({ name: "icon-button", title: "Icon Button" })).toBe("button");
+  });
+
+  it("excludes pure icon and logo packs from component comparisons without affecting mixed UI libraries", () => {
+    expect(isIconPackLibrary("lucide-animated")).toBe(true);
+    expect(isIconPackLibrary("coolicons")).toBe(true);
+    expect(isIconPackLibrary("animateicons")).toBe(true);
+    expect(isIconPackLibrary("logoforge")).toBe(true);
+    expect(isIconPackLibrary("animate-ui")).toBe(false);
+    expect(isIconPackLibrary("motion-lexicon")).toBe(false);
+
+    expect(
+      isCompareExcluded(
+        { name: "chart-bar-decreasing", title: "Chart bar decreasing" },
+        "chart",
+        "lucide-animated",
+      ),
+    ).toBe(true);
+    expect(isCompareExcluded({ name: "modal", title: "Modal" }, "dialog", "coolicons")).toBe(true);
+    expect(
+      isCompareExcluded({ name: "hu-chart-line", title: "Chart line" }, "chart", "animateicons"),
+    ).toBe(true);
+    expect(isCompareExcluded({ name: "hero-video-dialog-demo" }, "dialog", "magicui")).toBe(true);
+    expect(
+      isCompareExcluded(
+        { name: "area-chart-01", title: "Area chart" },
+        "chart",
+        "shadcn-dashboard",
+      ),
+    ).toBe(false);
+    expect(isCompareExcluded({ name: "buttons-theme-toggler" }, "button", "animate-ui")).toBe(
+      false,
+    );
   });
 
   it("prefers the name over the title, then falls back to the title", () => {
