@@ -1,0 +1,183 @@
+{
+  "v": "kesai-audit/1",
+  "url": "slop-landing.html",
+  "title": "FlowAI — slop landing",
+  "vp": { "w": 390, "h": 844 },
+  "page": { "h": 2965 },
+  "theme": "dark",
+  "elements": 68,
+  "truncated": false,
+  "textChars": 725,
+  "type": {
+    "sizes": [[16, 224], [20, 218], [40, 114], [18.7, 72], [13, 36], [64, 31], [12, 30]],
+    "weights": [[400, 468], [700, 225], [600, 32]],
+    "families": [["Inter", 725]],
+    "bodyPx": 16,
+    "h1Px": 64,
+    "small": 0,
+    "smallExamples": [],
+    "upper": 41.4,
+    "mono": 0,
+    "serifHeadings": 0,
+    "italicDisplay": 0,
+    "tightBody": 0,
+    "tightLeading": 0,
+    "twoTone": 0,
+    "accentWord": 0,
+    "h1Share": 318.4,
+    "titleCase": 0
+  },
+  "text": {
+    "centered": 580.7,
+    "flush": 2,
+    "slogans": 1,
+    "arrowLinks": 0,
+    "heroPill": null,
+    "eyebrows": 4,
+    "eyebrowExamples": [
+      "div.eyebrow \"FEATURES\"",
+      "div.eyebrow \"TESTIMONIALS\"",
+      "div.eyebrow \"PRICING\""
+    ],
+    "indices": 0,
+    "subStacks": 1,
+    "subExamples": ["h3 \"Pro\""],
+    "echoes": 0,
+    "paragraphs": 0,
+    "longLines": 0,
+    "hype": [
+      "unlock",
+      "supercharge",
+      "seamless",
+      "effortless",
+      "elevate",
+      "game-changer",
+      "all-in-one",
+      "blazing fast",
+      "lightning fast",
+      "transform your",
+      "robust"
+    ],
+    "fake": ["jane doe", "acme", "loved by", "10,000+"],
+    "emDash": 18,
+    "words": 111
+  },
+  "color": {
+    "families": [
+      { "f": "indigo", "uses": 17, "area": 186.7, "text": 41.4 },
+      { "f": "violet", "uses": 2, "area": 101.1, "text": 0 },
+      { "f": "blue", "uses": 2, "area": 20.9, "text": 0 },
+      { "f": "pink", "uses": 1, "area": 19, "text": 0 }
+    ]
+  },
+  "gradients": {
+    "n": 3,
+    "area": 224.2,
+    "text": 1,
+    "purple": true,
+    "families": ["indigo", "blue", "pink", "violet"]
+  },
+  "effects": {
+    "borderShadow": 0,
+    "hardShadows": 0,
+    "loops": 0,
+    "shadows": 5,
+    "distinctShadows": 3,
+    "glows": 5,
+    "glass": 4,
+    "textGlow": 0,
+    "blobs": 1,
+    "patternBg": 0,
+    "infinite": 0,
+    "entrance": 0,
+    "revealHidden": 0,
+    "slowTransitions": 0
+  },
+  "shape": {
+    "surfaces": 14,
+    "pills": 4,
+    "radius": [[20, 6], [14, 3], [50, 1]],
+    "topRadiusShare": 600
+  },
+  "spacing": {
+    "values": [
+      [28, 24],
+      [40, 20],
+      [16, 16],
+      [24, 12],
+      [19, 12],
+      [80, 10],
+      [14, 8],
+      [12, 8],
+      [20, 4],
+      [32, 3],
+      [6, 2]
+    ],
+    "distinct": 11,
+    "off4": 184.9
+  },
+  "frames": {
+    "n": 1,
+    "nested": 0,
+    "nestedData": 0,
+    "examples": [],
+    "cardedShare": 47.8,
+    "fieldCards": 0
+  },
+  "marks": {
+    "sepDots": 0,
+    "statusDots": 0,
+    "bareDots": 0,
+    "dotExamples": [],
+    "stripes": 0,
+    "stripeExamples": [],
+    "hairlines": 0,
+    "iconTiles": 3,
+    "tileExamples": [
+      "div.f \"Lightning fast Blazing fast performa\"",
+      "div.f \"Secure by default Robust, enterprise\"",
+      "div.f \"Seamless integrations Connect the to\""
+    ],
+    "bulletIcons": 0,
+    "steppers": 0,
+    "bareDeltas": 0,
+    "deltaExamples": [],
+    "emoji": 1,
+    "emojiExamples": ["strong \"✨ FlowAI\""],
+    "sparkles": 2
+  },
+  "badges": { "n": 0, "hues": 0, "inRows": 0, "hype": 0, "examples": [] },
+  "grids": [],
+  "deadBand": { "share": 0, "px": 0 },
+  "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 2 },
+  "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
+  "contrast": { "checked": 27, "fails": 0, "greyOnTint": 0, "worst": [] },
+  "targets": { "n": 4, "under24": 1, "under44": 0 },
+  "focus": { "tested": 4, "none": 0, "fv": true, "examples": [] },
+  "fold": {
+    "buttons": ["Get started", "Learn more"],
+    "filled": 0,
+    "headings": ["Transform your workflow with AI"],
+    "firstControlY": 636,
+    "summaryCardsH": 0,
+    "gradientShare": 800.7
+  },
+  "style": {
+    "warmNeutralBg": false,
+    "bigImages": 0,
+    "lucide": 0,
+    "svgIcons": 8,
+    "landingTemplate": 6,
+    "dashboardTemplate": 1
+  },
+  "layout": { "overflowX": true, "overflowText": 0, "flushCards": 1, "brokenImages": 0 },
+  "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
+  "polish": {
+    "justified": 0,
+    "cramped": 0,
+    "bounce": 0,
+    "wideTrack": 0,
+    "halos": 1,
+    "blobShapes": 0
+  }
+}

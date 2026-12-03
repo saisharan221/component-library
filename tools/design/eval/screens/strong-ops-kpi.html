@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispatch board — legit KPI row</title>
+<style>
+  :root { --bg:#f4f5f6; --panel:#fff; --line:#dfe2e6; --fg:#16181b; --muted:#555b63; --accent:#b3470b; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  main { padding:20px 24px; max-width:1360px; }
+  header { display:flex; align-items:baseline; gap:12px; margin-bottom:16px; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  .updated { color:var(--muted); }
+  .kpis { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:var(--panel); border-radius:8px; padding:14px 16px; }
+  .kpi .label { color:var(--muted); }
+  .kpi .value { font-size:28px; line-height:36px; font-weight:600; font-variant-numeric: tabular-nums; }
+  .grid { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap:20px; }
+  h2 { font-size:15px; margin:0 0 8px; font-weight:600; }
+  .list { background:var(--panel); border-radius:8px; }
+  .item { display:grid; grid-template-columns: 1fr auto auto; gap:16px; align-items:center; min-height:44px; padding:0 16px; border-bottom:1px solid var(--line); }
+  .item:last-child { border-bottom:0; }
+  .state { display:inline-flex; align-items:center; gap:6px; font-weight:500; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); }
+  .eta { font-variant-numeric: tabular-nums; color:var(--muted); }
+  button { font:inherit; min-height:32px; padding:0 12px; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+  .primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  :focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
+  .note { background:var(--panel); border-radius:8px; padding:16px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; background:#fde8dc; color:#7a2e05; font-size:13px; font-weight:500; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .grid { grid-template-columns:1fr; } main { padding:16px; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Dispatch</h1><span class="updated">Live, updated every 10 s</span><span style="flex:1"></span><button class="primary">Assign driver</button></header>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Waiting for pickup</div><div class="value">23</div></div>
+    <div class="kpi"><div class="label">On the road</div><div class="value">57</div></div>
+    <div class="kpi"><div class="label">Late (&gt; 15 min)</div><div class="value">4</div></div>
+    <div class="kpi"><div class="label">Drivers free</div><div class="value">9</div></div>
+  </div>
+  <div class="grid">
+    <div>
+      <h2>Late now</h2>
+      <div class="list">
+        <div class="item"><span>Order 88412, Keizersgracht 120</span><span class="state"><span class="dot"></span>Late 22 min</span><button>Reassign</button></div>
+        <div class="item"><span>Order 88397, Ceintuurbaan 301</span><span class="state"><span class="dot"></span>Late 18 min</span><button>Reassign</button></div>
+        <div class="item"><span>Order 88405, Javastraat 44</span><span class="eta">ETA 12:41</span><button>Call driver</button></div>
+        <div class="item"><span>Order 88420, Overtoom 15</span><span class="eta">ETA 12:47</span><button>Call driver</button></div>
+      </div>
+    </div>
+    <div>
+      <h2>Shift</h2>
+      <div class="note"><p style="margin:0 0 8px">Evening shift starts at 17:00 with 14 drivers.</p><span class="badge">2 short</span></div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

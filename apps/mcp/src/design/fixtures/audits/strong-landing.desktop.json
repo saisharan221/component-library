@@ -1,0 +1,153 @@
+{
+  "v": "kesai-audit/1",
+  "url": "strong-landing.html",
+  "title": "Tidewater — strong landing",
+  "vp": { "w": 1440, "h": 900 },
+  "page": { "h": 1251 },
+  "theme": "light",
+  "elements": 53,
+  "truncated": false,
+  "textChars": 1020,
+  "type": {
+    "sizes": [[17, 595], [14, 191], [22, 119], [48, 54], [16, 39], [30, 22]],
+    "weights": [[400, 760], [700, 123], [650, 76], [600, 61]],
+    "families": [["Söhne", 1020]],
+    "bodyPx": 17,
+    "h1Px": 48,
+    "small": 0,
+    "smallExamples": [],
+    "upper": 0,
+    "mono": 0,
+    "serifHeadings": 0,
+    "italicDisplay": 0,
+    "tightBody": 0,
+    "tightLeading": 0,
+    "twoTone": 0,
+    "accentWord": 0,
+    "h1Share": 172.8,
+    "titleCase": 0
+  },
+  "text": {
+    "centered": 0,
+    "flush": 0,
+    "slogans": 0,
+    "arrowLinks": 0,
+    "heroPill": null,
+    "eyebrows": 0,
+    "eyebrowExamples": [],
+    "indices": 0,
+    "subStacks": 0,
+    "subExamples": [],
+    "echoes": 0,
+    "paragraphs": 2,
+    "longLines": 0,
+    "hype": [],
+    "fake": [],
+    "emDash": 0,
+    "words": 178
+  },
+  "color": {
+    "families": [
+      { "f": "orange", "uses": 2, "area": 0, "text": 32.4 },
+      { "f": "teal", "uses": 2, "area": 7.8, "text": 0 }
+    ]
+  },
+  "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
+  "effects": {
+    "borderShadow": 0,
+    "hardShadows": 0,
+    "loops": 0,
+    "shadows": 0,
+    "distinctShadows": 0,
+    "glows": 0,
+    "glass": 0,
+    "textGlow": 0,
+    "blobs": 0,
+    "patternBg": 0,
+    "infinite": 0,
+    "entrance": 0,
+    "revealHidden": 0,
+    "slowTransitions": 0
+  },
+  "shape": { "surfaces": 3, "pills": 0, "radius": [[8, 2], [10, 1]], "topRadiusShare": 666.7 },
+  "spacing": {
+    "values": [
+      [8, 40],
+      [6, 40],
+      [20, 10],
+      [48, 9],
+      [56, 5],
+      [18, 4],
+      [72, 3],
+      [24, 2],
+      [28, 1],
+      [96, 1],
+      [12, 1]
+    ],
+    "distinct": 11,
+    "off4": 379.3
+  },
+  "frames": {
+    "n": 1,
+    "nested": 0,
+    "nestedData": 0,
+    "examples": [],
+    "cardedShare": 105.3,
+    "fieldCards": 0
+  },
+  "marks": {
+    "sepDots": 0,
+    "statusDots": 0,
+    "bareDots": 0,
+    "dotExamples": [],
+    "stripes": 0,
+    "stripeExamples": [],
+    "hairlines": 0,
+    "iconTiles": 0,
+    "tileExamples": [],
+    "bulletIcons": 0,
+    "steppers": 0,
+    "bareDeltas": 0,
+    "deltaExamples": [],
+    "emoji": 0,
+    "emojiExamples": [],
+    "sparkles": 0
+  },
+  "badges": { "n": 0, "hues": 0, "inRows": 0, "hype": 0, "examples": [] },
+  "grids": [],
+  "deadBand": { "share": 0, "px": 0 },
+  "buttons": { "n": 2, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
+  "tables": { "numeric": 4, "tabular": 4, "mixedCols": 0 },
+  "contrast": { "checked": 36, "fails": 0, "greyOnTint": 2, "worst": [] },
+  "targets": { "n": 5, "under24": 0, "under44": 0 },
+  "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
+  "fold": {
+    "buttons": ["Connect a bank", "Connect a bank"],
+    "filled": 2,
+    "headings": [
+      "Know which invoices will be paid late before they are.",
+      "How the forecast works"
+    ],
+    "firstControlY": 20,
+    "summaryCardsH": 0,
+    "gradientShare": 0
+  },
+  "style": {
+    "warmNeutralBg": false,
+    "bigImages": 0,
+    "lucide": 0,
+    "svgIcons": 0,
+    "landingTemplate": 1,
+    "dashboardTemplate": 0
+  },
+  "layout": { "overflowX": false, "overflowText": 0, "flushCards": 0, "brokenImages": 0 },
+  "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
+  "polish": {
+    "justified": 0,
+    "cramped": 0,
+    "bounce": 0,
+    "wideTrack": 0,
+    "halos": 0,
+    "blobShapes": 0
+  }
+}

@@ -14,6 +14,8 @@ import {
   verifyClerkBearerToken,
 } from "./auth.ts";
 import { type CatalogProvider, createDbCatalog } from "./data.ts";
+import { AUDIT_PATH } from "./design/audit.ts";
+import { auditScriptResponse } from "./design/tools.ts";
 import {
   clerkAuthConfig,
   connectionString,
@@ -257,6 +259,8 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  app.get(AUDIT_PATH, () => auditScriptResponse());
+
   app.get("/health", (c) =>
     c.json(
       {
@@ -379,6 +383,7 @@ export function createApp(options: AppOptions = {}) {
         catalog: makeCatalog(c.env),
         sites: makeSites(c.env),
         site: siteConfig(c.env),
+        auditUrl: new URL(AUDIT_PATH, publicEndpoint(c.req.url)).toString(),
         fetch: options.fetch,
       });
       const transport = new WebStandardStreamableHTTPServerTransport({
