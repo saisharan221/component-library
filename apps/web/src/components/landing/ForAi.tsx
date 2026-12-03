@@ -211,7 +211,7 @@ export function ForAi() {
                   onClick={() => selectClient(id)}
                   className={chip(selected)}
                 >
-                  <ClientMark id={id} size={14} />
+                  <ClientMark id={id} size={18} className="-ml-1.5 rounded-[5px]" />
                   {clients[id].name}
                 </button>
               );
@@ -333,21 +333,17 @@ export function ForAi() {
                 {example.prompt}
               </p>
 
-              <div className="rounded-item bg-stage px-3.5 py-2.5 font-mono text-xs">
-                <div className="flex items-center gap-3">
-                  <span className="text-accent-ink">kesai</span>
-                  <span className="min-w-0 truncate text-fg">{example.tool}</span>
-                  <span className="ml-auto shrink-0 text-2xs text-fg-subtle tabular-nums">
-                    {example.ms} ms
-                  </span>
-                </div>
-                <p className="mt-1.5 break-words text-fg-muted">{example.args}</p>
+              <div className="flex items-center gap-2 font-mono text-2xs text-fg-subtle">
+                <Icon name="check" size={12} className="text-accent-ink" />
+                <span>
+                  Called <span className="text-fg-muted">{example.tool}</span> in {example.ms} ms
+                </span>
               </div>
 
-              {example.rows && <ResultTable rows={example.rows} />}
-              {example.source && <SourcePreview source={example.source} />}
+              <p className="text-ui leading-relaxed text-fg">{example.summary}</p>
 
-              <p className="text-meta leading-relaxed text-fg">{example.summary}</p>
+              {example.rows && <ResultChart rows={example.rows} />}
+              {example.source && <SourcePreview source={example.source} />}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-5">
@@ -374,65 +370,54 @@ export function ForAi() {
   );
 }
 
-function ResultTable({ rows }: { rows: Row[] }) {
+/** The agent's evidence as a ranked size chart: one row per library, a bar for gzip size (shorter is
+ *  lighter), the licence at the end, and the pick highlighted. Readable at a glance. */
+function ResultChart({ rows }: { rows: Row[] }) {
+  const max = Math.max(...rows.map((r) => r.kb));
   return (
-    <div className="overflow-hidden rounded-item bg-stage">
-      <table className="w-full text-left text-meta">
-        <thead className="text-2xs text-fg-subtle">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Library
-            </th>
-            <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">
-              Primitive
-            </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
-              gzip
-            </th>
-            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium">
-              Licence
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr
-              key={r.library}
-              className={cn("ai-row border-t border-line/60", r.pick && "bg-accent-soft")}
-              style={{ "--i": i } as CSSProperties}
-            >
-              <td className="px-3 py-2.5 align-top">
-                <span className="flex items-center gap-1.5">
-                  <span className="truncate font-medium text-fg">{r.library}</span>
-                  {r.pick && (
-                    <Icon
-                      name="check"
-                      size={13}
-                      label="Pick"
-                      className="shrink-0 text-accent-ink"
-                    />
-                  )}
+    <ol className="flex flex-col gap-1.5" aria-label="Results by gzip size">
+      {rows.map((r, i) => (
+        <li
+          key={r.library}
+          className={cn(
+            "ai-row grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-4 rounded-item px-3 py-2.5",
+            r.pick ? "bg-accent-soft" : "bg-stage",
+          )}
+          style={{ "--i": i } as CSSProperties}
+        >
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5 truncate text-meta font-medium text-fg">
+              {r.library}
+              {r.pick && (
+                <span className="rounded-full bg-accent px-1.5 text-2xs leading-4 font-medium text-accent-fg">
+                  Pick
                 </span>
-                <span className="block truncate font-mono text-2xs text-fg-subtle">
-                  {r.component}
-                </span>
-                <span className="mt-1 block text-2xs text-fg-muted sm:hidden">{r.primitive}</span>
-              </td>
-              <td className="hidden px-3 py-2.5 align-top sm:table-cell">
-                <span className="text-fg-muted">{r.primitive}</span>
-              </td>
-              <td className="px-3 py-2.5 text-right align-top whitespace-nowrap">
-                <span className="text-fg tabular-nums">{r.kb.toFixed(1)}</span>
-                <span className="text-fg-subtle"> KB</span>
-              </td>
-              <td className="py-2.5 pr-3 pl-1 text-right align-top">
-                <span className={cn(badge, "font-mono whitespace-nowrap")}>{r.licence}</span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              )}
+            </span>
+            <span className="block truncate text-2xs text-fg-subtle">
+              {/* The headless base, unless it is the library itself; then the component name. */}
+              {r.primitive === r.library ? r.component : `on ${r.primitive}`}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-3">
+              <span
+                className={cn(
+                  "ai-bar block h-full rounded-full",
+                  r.pick ? "bg-accent" : "bg-fg-subtle",
+                )}
+                style={{ width: `${Math.max(8, (r.kb / max) * 100)}%` }}
+              />
+            </span>
+            <span className="w-16 shrink-0 text-right text-meta text-fg tabular-nums">
+              {r.kb.toFixed(1)}
+              <span className="text-fg-subtle"> KB</span>
+            </span>
+          </span>
+          <span className={cn(badge, "font-mono")}>{r.licence}</span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

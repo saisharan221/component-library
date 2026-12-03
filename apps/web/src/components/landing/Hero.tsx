@@ -3,13 +3,12 @@
 // dissolve in gradual blur. Hovering stops the drift and names the library under the pointer, and
 // every preview tile is a link to its component page. With no previews yet, quiet architectural
 // blocks hold the wall's shape. The copy layer passes the pointer through, so visible tiles respond.
-// Under the CTAs, one quiet line for agent users that leads to the setup in #mcp.
+// Under the CTAs, the MCP bar (HeroAgent): pick your agent, copy its line.
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import type { McpClientId } from "../../lib/mcp-clients.ts";
 import { useReveal } from "../../lib/reveal.ts";
-import { ClientMark } from "./ClientMark.tsx";
+import { HeroAgent } from "./HeroAgent.tsx";
 import { ComponentLink, isPreviewUrl, SplitText } from "./primitives.tsx";
 import type { HeroTile } from "./types.ts";
 
@@ -71,9 +70,6 @@ function buildColumns(tiles: HeroTile[]): WallTile[][] {
   });
   return columns;
 }
-
-/** The agents the hero names; every client and its setup is in #mcp. */
-const AGENT_MARKS: McpClientId[] = ["cursor", "claude-code", "codex", "vscode"];
 
 export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }: HeroProps) {
   const ref = useReveal<HTMLElement>();
@@ -188,25 +184,7 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
               Browse libraries
             </Link>
           </div>
-          {/* One quiet line for agent users; the full setup for every client lives in #mcp. */}
-          <a
-            href="#mcp"
-            className="group mt-8 inline-flex items-center gap-3 text-meta text-fg-muted transition-colors hover:text-fg"
-            data-reveal=""
-            data-reveal-delay="0.72"
-          >
-            <span className="flex items-center gap-2 text-fg-subtle" aria-hidden="true">
-              {AGENT_MARKS.map((id) => (
-                <ClientMark key={id} id={id} size={14} />
-              ))}
-            </span>
-            Use it from your AI agent
-            <Icon
-              name="arrowRight"
-              size={13}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </a>
+          <HeroAgent />
         </div>
       </div>
     </section>

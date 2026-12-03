@@ -8,7 +8,7 @@ import { bundleSource, type CreditInfo, creditHeader } from "@cc/core";
 import { button, cn, Icon, toggle } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { EASE_OUT, onceInView, reduceMotion, useReveal, waveDelay } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
 import { copyText, shortlist, shortlistSearch, toast } from "../../lib/store.ts";
@@ -69,6 +69,8 @@ export function Features({
   const [copying, setCopying] = useState(false);
   const currentRef = useRef<TabId>("views");
   const autoRef = useRef(true);
+  // Mirrors the auto-advance timer so the active tab can show how long it stays on.
+  const [running, setRunning] = useState(false);
   const visibleRef = useRef(false);
   const timer = useRef(0);
   const timeouts = useRef<number[]>([]);
@@ -122,7 +124,9 @@ export function Features({
   // stops it for good, so it never takes the panel away from someone reading it.
   const runAuto = useCallback(() => {
     clearTimeout(timer.current);
-    if (!autoRef.current || !visibleRef.current) return;
+    const on = autoRef.current && visibleRef.current;
+    setRunning(on);
+    if (!on) return;
     timer.current = window.setTimeout(() => {
       const i = TABS.findIndex((t) => t.id === currentRef.current);
       const next = TABS[(i + 1) % TABS.length];
@@ -286,6 +290,8 @@ export function Features({
         <div
           className="flex flex-col gap-1.5"
           role="tablist"
+          data-running={running ? "true" : undefined}
+          style={{ "--tour-step": `${STEP}s` } as CSSProperties}
           aria-label="Features"
           aria-orientation="vertical"
           data-stagger=""
@@ -325,7 +331,7 @@ export function Features({
                 <span className="block text-lg font-medium tracking-[-0.02em] text-fg">
                   {t.title}
                 </span>
-                <span className="tour-copy text-ui leading-snug text-fg-muted">
+                <span className="tour-copy text-ui leading-snug">
                   <span className="min-h-0">{t.copy}</span>
                 </span>
               </span>
@@ -335,7 +341,7 @@ export function Features({
 
         <div ref={stageRef} className="tour-stage theme-dark" data-reveal="lead">
           <img
-            src="/media/slabs-soft.webp"
+            src="/media/fluid-3.webp"
             alt=""
             loading="lazy"
             decoding="async"
