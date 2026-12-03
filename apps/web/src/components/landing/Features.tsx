@@ -1,14 +1,14 @@
-// Built for choosing: one stage instead of a row of cards. Four things the site does, listed on the
-// left; the stage on the right is a soft white-and-cobalt light with a glass panel on it, and the
-// panel becomes the selected feature, working for real: thumbnails switch light/dark/phone, the copy
-// buttons put real install commands and credited source on the clipboard, the facts are measured,
-// and the stars write to the same shortlist the header tray shows. It advances on its own (a ring
-// fills around the number) until the reader chooses.
+// Built for choosing: four things the site does, listed on the left, and one stage on the right (a
+// blue-hour photograph) where the selected feature works for real. The first is the live component
+// itself, switching light, dark and phone; then the credit header that travels with copied code,
+// measured sizes, and the shortlist with a share link. The tour moves on by itself (a soft fill
+// sweeps the active feature) until the reader picks one.
 import { bundleSource, type CreditInfo, creditHeader } from "@cc/core";
 import { button, cn, Icon, toggle } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { PREVIEW_SANDBOX } from "../../lib/preview-sandbox.ts";
 import { EASE_OUT, onceInView, reduceMotion, useReveal, waveDelay } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
 import { copyText, shortlist, shortlistSearch, toast } from "../../lib/store.ts";
@@ -62,7 +62,6 @@ export function Features({
   const ref = useReveal<HTMLElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<TabId, HTMLButtonElement>());
-  const ringRefs = useRef(new Map<TabId, SVGCircleElement>());
   const panelRefs = useRef(new Map<TabId, HTMLDivElement>());
   const [current, setCurrent] = useState<TabId>("views");
   const [leaving, setLeaving] = useState<TabId | null>(null);
@@ -70,8 +69,9 @@ export function Features({
   const [copying, setCopying] = useState(false);
   const currentRef = useRef<TabId>("views");
   const autoRef = useRef(true);
+  // Mirrors the auto-advance timer so the active tab can show how long it stays on.
+  const [running, setRunning] = useState(false);
   const visibleRef = useRef(false);
-  const ringAnim = useRef<{ stop: () => void } | null>(null);
   const timer = useRef(0);
   const timeouts = useRef<number[]>([]);
   const picked = shortlist.use();
@@ -88,8 +88,8 @@ export function Features({
     if (id === "views") {
       setMode("light");
       if (!autoRef.current) return;
-      later(() => currentRef.current === "views" && autoRef.current && setMode("dark"), 1700);
-      later(() => currentRef.current === "views" && autoRef.current && setMode("phone"), 3600);
+      later(() => currentRef.current === "views" && autoRef.current && setMode("dark"), 2000);
+      later(() => currentRef.current === "views" && autoRef.current && setMode("phone"), 4200);
       return;
     }
     if (reduceMotion()) return;
@@ -120,20 +120,13 @@ export function Features({
     }
   }, []);
 
-  // The ring around the active number fills over STEP seconds, then the tour moves on.
-  const runRing = useCallback(() => {
-    ringAnim.current?.stop();
-    ringAnim.current = null;
+  // While the tour is in view and untouched, it moves on every STEP seconds. Picking a feature
+  // stops it for good, so it never takes the panel away from someone reading it.
+  const runAuto = useCallback(() => {
     clearTimeout(timer.current);
-    for (const r of ringRefs.current.values()) r.style.strokeDashoffset = "100";
-    if (!autoRef.current || !visibleRef.current) return;
-    const ring = ringRefs.current.get(currentRef.current);
-    if (!ring) return;
-    ringAnim.current = animate(
-      ring,
-      { strokeDashoffset: [100, 0] },
-      { duration: STEP, ease: "linear" },
-    );
+    const on = autoRef.current && visibleRef.current;
+    setRunning(on);
+    if (!on) return;
     timer.current = window.setTimeout(() => {
       const i = TABS.findIndex((t) => t.id === currentRef.current);
       const next = TABS[(i + 1) % TABS.length];
@@ -173,7 +166,7 @@ export function Features({
       }
     }
     play(id);
-    runRing();
+    runAuto();
   };
   goRef.current = go;
 
@@ -181,7 +174,7 @@ export function Features({
   const stopAuto = () => {
     if (!autoRef.current) return;
     autoRef.current = false;
-    runRing();
+    runAuto();
   };
 
   useEffect(() => {
@@ -194,9 +187,8 @@ export function Features({
       ([e]) => {
         const was = visibleRef.current;
         visibleRef.current = Boolean(e?.isIntersecting);
-        if (visibleRef.current && !was) runRing();
+        if (visibleRef.current && !was) runAuto();
         if (!visibleRef.current) {
-          ringAnim.current?.stop();
           clearTimeout(timer.current);
         }
       },
@@ -207,12 +199,11 @@ export function Features({
     return () => {
       io.disconnect();
       stop();
-      ringAnim.current?.stop();
       clearTimeout(timer.current);
       for (const t of timeouts.current) clearTimeout(t);
       timeouts.current = [];
     };
-  }, [play, runRing, ref]);
+  }, [play, runAuto, ref]);
 
   const { viewer, credit, facts, shortlist: shortlistItems } = data;
 
@@ -299,6 +290,8 @@ export function Features({
         <div
           className="flex flex-col gap-1.5"
           role="tablist"
+          data-running={running ? "true" : undefined}
+          style={{ "--tour-step": `${STEP}s` } as CSSProperties}
           aria-label="Features"
           aria-orientation="vertical"
           data-stagger=""
@@ -334,27 +327,11 @@ export function Features({
                 if (next) go(next.id, true);
               }}
             >
-              <span className="tour-num" aria-hidden="true">
-                <svg viewBox="0 0 36 36" aria-hidden="true">
-                  <circle cx="18" cy="18" r="16" />
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="16"
-                    className="tour-ring"
-                    pathLength={100}
-                    ref={(el) => {
-                      if (el) ringRefs.current.set(t.id, el);
-                    }}
-                  />
-                </svg>
-                <span>{i + 1}</span>
-              </span>
               <span className="min-w-0 text-left">
                 <span className="block text-lg font-medium tracking-[-0.02em] text-fg">
                   {t.title}
                 </span>
-                <span className="tour-copy text-ui leading-snug text-fg-muted">
+                <span className="tour-copy text-ui leading-snug">
                   <span className="min-h-0">{t.copy}</span>
                 </span>
               </span>
@@ -364,12 +341,12 @@ export function Features({
 
         <div ref={stageRef} className="tour-stage theme-dark" data-reveal="lead">
           <img
-            src="/media/slabs-soft.webp"
+            src="/media/dunes.webp"
             alt=""
             loading="lazy"
             decoding="async"
-            width={960}
-            height={540}
+            width={2400}
+            height={1350}
             className="tour-photo"
           />
           <div className="tour-shade" aria-hidden="true" />
@@ -379,9 +356,12 @@ export function Features({
             {viewer && isPreviewUrl(viewer.light) ? (
               <>
                 <div className="tour-glass flex items-center justify-between gap-3 px-4 py-3">
-                  <p className="truncate text-meta text-fg-muted">
+                  <ComponentLink
+                    id={viewer.id}
+                    className="min-w-0 truncate text-meta text-fg-muted transition-colors hover:text-fg"
+                  >
                     {viewer.title} <span className="text-fg-subtle">from {viewer.library}</span>
-                  </p>
+                  </ComponentLink>
                   <fieldset className="m-0 flex shrink-0 gap-1.5 border-0 p-0">
                     <legend className="sr-only">Preview as</legend>
                     {(["light", "dark", "phone"] as const).map((m) => (
@@ -404,13 +384,9 @@ export function Features({
                     ))}
                   </fieldset>
                 </div>
-                <ComponentLink
-                  id={viewer.id}
-                  className="mt-3 block"
-                  aria-label={`Open ${viewer.title} from ${viewer.library}`}
-                >
-                  <ViewerShots viewer={viewer} mode={mode} />
-                </ComponentLink>
+                <div className="mt-3">
+                  <LiveViewer viewer={viewer} mode={mode} />
+                </div>
               </>
             ) : (
               <EmptyGlass
@@ -656,43 +632,127 @@ export function Features({
   );
 }
 
-function ViewerShots({
+/** The preview URL with its mode set (the preview origin's own query contract). */
+function previewSrc(path: string, params: Record<string, string>): string {
+  try {
+    const url = new URL(path);
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The real component, live. Three frames load once, when the stage is near the viewport: light and
+ * dark at desktop width (1024px), and light at phone width (390px), so switching never reloads a
+ * page. Light and dark crossfade in place; phone is its own device frame that rises in while the
+ * desktop one eases back. Only opacity and transform animate, on the house ease-out, so the switch
+ * stays smooth. Each frame shows its screenshot until it has loaded.
+ */
+function LiveViewer({
   viewer,
   mode,
 }: {
   viewer: NonNullable<FeatureTourData["viewer"]>;
   mode: ViewMode;
 }) {
-  const dark = isPreviewUrl(viewer.dark) ? viewer.dark : viewer.light;
-  const phone = isPreviewUrl(viewer.phone) ? viewer.phone : null;
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [near, setNear] = useState(false);
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setNear(true);
+        io.disconnect();
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+    };
+  }, []);
+
+  const live = near && isPreviewUrl(viewer.path);
+  const phoneW = Math.min(box.w, 224);
+  const deskScale = box.w ? box.w / 1024 : 0;
+  const phoneScale = phoneW ? phoneW / 390 : 0;
+  // Each frame fits its component's own height (plus breathing room), never taller than the box.
+  const fit = (own: number, scale: number) =>
+    scale && own ? Math.min(box.h, Math.round((own + 40) * scale)) : box.h;
+  const deskH = fit(viewer.height.desktop, deskScale);
+  const phoneH = fit(viewer.height.phone, phoneScale);
+  const shown = (key: string) => (ready[key] ? "opacity-0" : "");
+
+  const frame = (key: "light" | "dark" | "phone", logical: number, scale: number, h: number) =>
+    live && scale > 0 ? (
+      <iframe
+        src={previewSrc(viewer.path, { mode: key === "dark" ? "dark" : "light" })}
+        title={`${viewer.title} from ${viewer.library}, ${key === "phone" ? "phone" : key} preview`}
+        sandbox={PREVIEW_SANDBOX}
+        loading="lazy"
+        tabIndex={-1}
+        onLoad={() => window.setTimeout(() => setReady((r) => ({ ...r, [key]: true })), 120)}
+        className={cn("live-iframe", ready[key] ? "opacity-100" : "opacity-0")}
+        style={{ width: logical, height: h / scale, transform: `scale(${scale})` }}
+      />
+    ) : null;
+
   return (
-    <span className="viewer-stage" data-mode={phone || mode !== "phone" ? mode : "light"}>
-      <span className="viewer-desk">
-        <img
-          src={viewer.light}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="viewer-img"
-          data-shot="light"
-          style={{ background: viewer.toneLight }}
-        />
-        <img
-          src={dark}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="viewer-img"
-          data-shot="dark"
-          style={{ background: viewer.toneDark }}
-        />
-      </span>
-      {phone ? (
-        <span className="viewer-phone" style={{ background: viewer.toneLight }}>
-          <img src={phone} alt="" loading="lazy" decoding="async" className="w-full" />
-        </span>
-      ) : null}
-    </span>
+    <div ref={boxRef} className="live-viewer" data-mode={mode}>
+      <div className="live-desk" style={{ height: deskH || undefined }}>
+        <div className="live-layer" data-shot="light" style={{ background: viewer.toneLight }}>
+          <img
+            src={viewer.light}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn("live-thumb", shown("light"))}
+          />
+          {frame("light", 1024, deskScale, deskH)}
+        </div>
+        <div className="live-layer" data-shot="dark" style={{ background: viewer.toneDark }}>
+          <img
+            src={isPreviewUrl(viewer.dark) ? viewer.dark : viewer.light}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn("live-thumb", shown("dark"))}
+          />
+          {frame("dark", 1024, deskScale, deskH)}
+        </div>
+      </div>
+      <div
+        className="live-phone"
+        style={{
+          width: phoneW || undefined,
+          height: phoneH || undefined,
+          background: viewer.toneLight,
+        }}
+      >
+        {isPreviewUrl(viewer.phone) && (
+          <img
+            src={viewer.phone}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn("live-thumb", shown("phone"))}
+          />
+        )}
+        {frame("phone", 390, phoneScale, phoneH)}
+      </div>
+    </div>
   );
 }
 

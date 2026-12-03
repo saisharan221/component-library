@@ -35,7 +35,7 @@ export function Faq({ items = FAQ }: FaqProps) {
           lines={["Questions."]}
         />
       </div>
-      <div className="space-y-2" data-stagger="">
+      <div className="border-t border-line" data-stagger="">
         {items.map((it, i) => {
           const isOpen = open.has(i);
           const btn = `${base}-q${i}`;
@@ -43,7 +43,7 @@ export function Faq({ items = FAQ }: FaqProps) {
           return (
             <div
               key={it.q}
-              className="faq-item rounded-tile bg-surface transition-colors duration-200 hover:bg-surface-2 data-[open=true]:bg-surface-2"
+              className="faq-item border-b border-line"
               data-open={isOpen ? "true" : "false"}
             >
               <h3 className="text-base font-medium tracking-[-0.01em]">
@@ -53,19 +53,17 @@ export function Faq({ items = FAQ }: FaqProps) {
                   aria-expanded={isOpen}
                   aria-controls={panel}
                   onClick={() => toggle(i)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-6 rounded-tile px-6 py-5 text-left text-fg"
+                  className="flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left text-fg transition-colors hover:text-fg-muted"
                 >
                   {it.q}
-                  <span className="faq-icon flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-3 text-fg-muted">
+                  <span className="faq-icon flex size-8 shrink-0 items-center justify-center text-fg-subtle">
                     <Icon name="x" size={14} className="rotate-45" />
                   </span>
                 </button>
               </h3>
               <section id={panel} aria-labelledby={btn} className="faq-panel" inert={!isOpen}>
                 <div>
-                  <p className="max-w-2xl px-6 pb-6 text-ui leading-relaxed text-fg-muted">
-                    {it.a}
-                  </p>
+                  <p className="max-w-2xl pb-6 text-ui leading-relaxed text-fg-muted">{it.a}</p>
                 </div>
               </section>
             </div>

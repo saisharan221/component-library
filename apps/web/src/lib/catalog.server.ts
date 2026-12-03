@@ -795,7 +795,6 @@ export interface LandingData {
   stats: LandingStats;
   heroTiles: HeroTile[];
   stage: { type: string; label: string; totalCount: number; entries: CompareEntry[] } | null;
-  stripLibraries: StripLibrary[];
   wallLibraries: StripLibrary[];
   swipePairs: SwipePair[];
   explorerGroups: ExplorerGroup[];
@@ -1067,7 +1066,6 @@ const EMPTY_LANDING: LandingData = {
   stats: { libraries: 0, items: 0, previews: 0, previewLibraryCount: 0, compareSets: 0 },
   heroTiles: [],
   stage: null,
-  stripLibraries: [],
   wallLibraries: [],
   swipePairs: [],
   explorerGroups: [],
@@ -1140,7 +1138,15 @@ export function getLandingData(): Promise<LandingData> {
             isNotNull(previews.thumbPhone),
           ),
         )
-        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(previews.id))
+        // The chosen chart first; otherwise the fullest chart (a lone chart icon would leave the
+        // tour's stage nearly empty), then featured and ranked libraries.
+        .orderBy(
+          sql`${previews.id} = ${VIEWER_ID} desc`,
+          sql`coalesce(${previews.heightDesktop}, 0) >= 240 desc`,
+          desc(libraries.featured),
+          desc(libraries.rankingScore),
+          asc(previews.id),
+        )
         .limit(6),
     ]);
 
@@ -1297,6 +1303,8 @@ export function getLandingData(): Promise<LandingData> {
           phone: e.thumbs.phone,
           toneLight: e.tone?.light ?? "#ffffff",
           toneDark: e.tone?.dark ?? "#000000",
+          path: e.path,
+          height: e.height,
         };
       }
     }
@@ -1346,7 +1354,6 @@ export function getLandingData(): Promise<LandingData> {
       },
       heroTiles,
       stage,
-      stripLibraries: ranked.slice(0, 40),
       wallLibraries: ranked.slice(0, 24),
       swipePairs,
       explorerGroups,

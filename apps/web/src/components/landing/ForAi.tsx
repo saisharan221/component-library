@@ -1,43 +1,26 @@
-// Works with your AI (#mcp). Three calm parts:
-//   1. The flow, in three steps: pick a client → free OAuth sign-in opens on its own → ask.
-//   2. Setup: every client at equal weight (Cursor, Claude Code, Claude Desktop, Codex, VS Code,
+// Works with your AI (#mcp). Two parts side by side:
+//   1. Setup: every client at equal weight (Cursor, Claude Code, Claude Desktop, Codex, VS Code,
 //      Windsurf / any, AGENTS.md, the bare endpoint), each with its exact snippet, a copy with
 //      checkmark feedback and, where the client has one, a one-click install link.
-//   3. A showcase of what the agent gets back: switchable example prompts that redraw the tool call
+//   2. A showcase of what the agent gets back: switchable example prompts that redraw the tool call
 //      and a structured result (library, primitive, measured gzip KB, licence), with Copy prompt.
 // Motion is CSS only (landing.css `mcp-*`), and switches off under prefers-reduced-motion.
-import { badge, button, cn, Icon, segment, segmented } from "@cc/ui";
-import { type CSSProperties, useState } from "react";
-import { type McpClientId, mcpClients, SETUP_CLIENTS } from "../../lib/mcp-clients.ts";
+import { badge, button, chip, cn, Icon } from "@cc/ui";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { mcpClients, SETUP_CLIENTS } from "../../lib/mcp-clients.ts";
 import { useReveal } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
 import { ClientMark } from "./ClientMark.tsx";
 import { tabKeys, useCopied } from "./mcp-ui.ts";
 import { SplitText } from "./primitives.tsx";
+import type { ExplorerGroup, ExplorerPick } from "./types.ts";
 
 const clients = mcpClients(site.MCP_URL);
 
+/** Seconds each example stays on while they play on their own (the answer plays out in ~1.6s). */
+const EXAMPLE_STEP = 7;
+
 type SetupClient = (typeof SETUP_CLIENTS)[number];
-
-const FLOW_MARKS: McpClientId[] = ["cursor", "claude-code", "codex", "vscode", "windsurf", "url"];
-
-const STEPS = [
-  {
-    icon: "grid",
-    title: "Pick your client",
-    body: "One click in Cursor or VS Code, one line in a terminal, or a URL anywhere else.",
-  },
-  {
-    icon: "lock",
-    title: "Sign in, free",
-    body: "Clerk OAuth opens in your browser on first use. No API key to paste or rotate.",
-  },
-  {
-    icon: "sparkle",
-    title: "Ask your agent",
-    body: "It answers from measured sizes, primitives and licences, then pulls credited source.",
-  },
-] as const;
 
 interface Row {
   library: string;
@@ -58,6 +41,86 @@ interface Example {
   summary: string;
   rows?: Row[];
   source?: { file: string; meta: string; tags: string[]; lines: string[] };
+  /** Real previews the agent found, shown as a visual answer; the first is the pick. */
+  picks?: ExplorerPick[];
+}
+
+/** Prompts people actually ask: "make it not look like everyone else's". Each one is answered with
+ *  real previews from the catalog (the explorer's picks for that type), first match wins. */
+const VISUAL_ASKS: {
+  type: string;
+  label: string;
+  prompt: string;
+  args: string;
+  ms: number;
+  summary: (pick: ExplorerPick) => string;
+  skipLib?: string;
+}[] = [
+  {
+    type: "date-picker",
+    label: "Not stock shadcn",
+    prompt:
+      "Find a date picker that doesn't look like default shadcn. Show me a few, then install the one I pick.",
+    args: '{ type: "date-picker", exclude: ["shadcn"] }',
+    ms: 131,
+    skipLib: "shadcn",
+    summary: (p) =>
+      `Four date pickers from different libraries, none of them stock. Installed ${p.library}'s with its exact command.`,
+  },
+  {
+    type: "pricing",
+    label: "Pricing, five libraries",
+    prompt:
+      "Show me pricing sections from different libraries side by side, then add the best one.",
+    args: '{ type: "pricing", limit: 4 }',
+    ms: 118,
+    summary: (p) =>
+      `Compared four live. Added ${p.library}'s ${p.title.toLowerCase()} to the page.`,
+  },
+  {
+    type: "dialog",
+    label: "A dialog with taste",
+    prompt:
+      "I want a dialog that feels premium, not the default. Compare a few and add the best one.",
+    args: '{ type: "dialog", limit: 4 }',
+    ms: 96,
+    summary: (p) =>
+      `Four dialogs from different libraries, live. Added ${p.library}'s with its exact install command.`,
+  },
+  {
+    type: "data-table",
+    label: "A better data table",
+    prompt: "Our data table looks like every admin template. Show me better ones and add the best.",
+    args: '{ type: "data-table", limit: 4 }',
+    ms: 124,
+    summary: (p) =>
+      `Four data tables from different libraries, live. Added ${p.library}'s with its exact install command.`,
+  },
+];
+
+/** Up to three visual examples, from whatever types the catalog actually has previews for. */
+function visualExamples(groups: readonly ExplorerGroup[]): Example[] {
+  const byType = new Map(groups.flatMap((g) => g.items).map((t) => [t.type, t]));
+  const out: Example[] = [];
+  for (const ask of VISUAL_ASKS) {
+    const t = byType.get(ask.type);
+    const picks = (t?.picks ?? [])
+      .filter((p) => !ask.skipLib || !p.id.startsWith(`${ask.skipLib}/`))
+      .slice(0, 4);
+    if (picks.length < 3 || !picks[0]) continue;
+    out.push({
+      id: ask.type,
+      label: ask.label,
+      prompt: ask.prompt,
+      tool: "compare_components",
+      args: ask.args,
+      ms: ask.ms,
+      summary: ask.summary(picks[0]),
+      picks,
+    });
+    if (out.length === 3) break;
+  }
+  return out;
 }
 
 // Illustrative responses in the shape the tools return (the card says so); live numbers come from
@@ -152,7 +215,7 @@ const EXAMPLES: Example[] = [
     summary: "Wrote components/ui/dialog.tsx with the MIT credit header intact.",
     source: {
       file: "components/ui/dialog.tsx",
-      meta: "1 file · 4.1 KB gzip",
+      meta: "1 file, 4.1 KB gzip",
       tags: ["Radix", "MIT", "Credit header"],
       lines: [
         "/**",
@@ -169,22 +232,56 @@ const EXAMPLES: Example[] = [
   },
 ];
 
-const pill =
-  "inline-flex items-center rounded-full border border-line bg-surface-2 px-2 py-0.5 text-2xs font-medium whitespace-nowrap text-fg-muted";
-
-export function ForAi() {
+export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
   const ref = useReveal<HTMLElement>();
   const [client, setClient] = useState<SetupClient>("cursor");
-  const [exampleId, setExampleId] = useState(EXAMPLES[0]?.id ?? "date");
+  // Stable across renders, so the example timer isn't reset by unrelated state changes.
+  const examples = useMemo(() => {
+    const visual = visualExamples(groups);
+    return visual.length >= 2 ? visual : EXAMPLES;
+  }, [groups]);
+  const [chosen, setExampleId] = useState<string | null>(null);
+  const exampleId =
+    chosen && examples.some((e) => e.id === chosen) ? chosen : (examples[0]?.id ?? "");
   const { copied, copy, reset } = useCopied();
 
   const active = clients[client];
-  const example = EXAMPLES.find((e) => e.id === exampleId) ?? EXAMPLES[0];
+  const example = examples.find((e) => e.id === exampleId) ?? examples[0];
   const selectClient = (id: SetupClient) => {
     setClient(id);
     reset();
   };
-  const exampleIds = EXAMPLES.map((e) => e.id);
+  const exampleIds = examples.map((e) => e.id);
+  // The answer plays once it is on screen (not while it sits below the fold), then on every switch.
+  const showRef = useRef<HTMLDivElement>(null);
+  const [played, setPlayed] = useState(false);
+  const [inView, setInView] = useState(false);
+  // Examples play in turn while the card is on screen; picking one hands control to the reader.
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    const el = showRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        const on = Boolean(e?.isIntersecting);
+        setInView(on);
+        if (on) setPlayed(true);
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setAuto(false);
+    return () => io.disconnect();
+  }, []);
+  const running = auto && inView && examples.length > 1;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => {
+      const i = examples.findIndex((e) => e.id === exampleId);
+      setExampleId(examples[(i + 1) % examples.length]?.id ?? null);
+    }, EXAMPLE_STEP * 1000);
+    return () => window.clearTimeout(timer);
+  }, [running, exampleId, examples]);
 
   return (
     <section
@@ -194,179 +291,102 @@ export function ForAi() {
       aria-labelledby="ai-title"
     >
       <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
-        <div className="min-w-0">
-          <p
-            className="mb-5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-fg-muted"
-            data-reveal="fade"
-          >
-            <Icon name="sparkle" size={13} className="text-accent-ink" />
-            <span className="text-fg">Kesai MCP</span>
-            <span aria-hidden="true" className="text-fg-subtle">
-              ·
-            </span>
-            <span>Streamable HTTP</span>
-            <span aria-hidden="true" className="text-fg-subtle">
-              ·
-            </span>
-            <span>OAuth 2.1</span>
-          </p>
-          <SplitText
-            id="ai-title"
-            className="section-title max-w-[15ch]"
-            lines={["Bring Kesai into", "any AI client."]}
-          />
-        </div>
+        <SplitText
+          id="ai-title"
+          className="section-title max-w-[22ch]"
+          lines={["Stop your agent shipping", "the same UI as everyone."]}
+        />
         <p
           className="max-w-lg text-lg leading-relaxed text-fg-muted"
           data-reveal=""
           data-reveal-delay="0.15"
         >
-          Your coding agent checks measured gzip sizes, headless primitives, licences and credited
-          source before it installs a thing. Pick your client; the free sign-in takes care of
-          itself.
+          Kesai shows your coding agent the real components from 600+ libraries, live and side by
+          side. It picks one with taste, installs the exact thing instead of guessing, and keeps the
+          credit. Free sign-in on first use, no API key.
         </p>
       </header>
 
-      <ol className="mt-10 grid gap-2 sm:grid-cols-3" data-stagger="">
-        {STEPS.map((step, i) => (
-          <li
-            key={step.title}
-            className="ai-step relative flex gap-3.5 rounded-tile border border-line bg-surface p-4"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-item border border-line bg-bg text-accent-ink">
-              <Icon name={step.icon} size={16} />
-            </span>
-            <div className="min-w-0">
-              <p className="font-mono text-2xs text-fg-subtle tabular-nums">Step {i + 1}</p>
-              <p className="mt-0.5 text-ui font-medium text-fg">{step.title}</p>
-              <p className="mt-1 text-meta leading-relaxed text-fg-muted">{step.body}</p>
-              {i === 0 && (
-                <p className="mt-3 flex items-center gap-2 text-fg-subtle" aria-hidden="true">
-                  {FLOW_MARKS.map((id) => (
-                    <ClientMark key={id} id={id} size={14} />
-                  ))}
-                </p>
-              )}
-              {i === 1 && (
-                <p className="mt-3 flex flex-wrap gap-1.5">
-                  <span className={pill}>Clerk</span>
-                  <span className={pill}>OAuth 2.1</span>
-                  <span className={pill}>Dynamic registration</span>
-                </p>
-              )}
-              {i === 2 && (
-                <p className="mt-3 flex flex-wrap gap-1.5 font-mono">
-                  <span className={pill}>search_components</span>
-                  <span className={pill}>compare_components</span>
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
-        {/* Setup: every client, equal weight. */}
+      <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8">
+        {/* Setup: every client at equal weight, then its exact snippet in one frame. */}
         <div className="min-w-0" data-reveal="">
-          <div className="rounded-card border border-line bg-surface p-2 shadow-tile">
-            <div
-              role="tablist"
-              aria-label="Choose your AI client"
-              className="grid grid-cols-2 gap-1 sm:grid-cols-4"
-              onKeyDown={(e) => tabKeys(e, SETUP_CLIENTS, client, selectClient)}
-            >
-              {SETUP_CLIENTS.map((id) => {
-                const c = clients[id];
-                const selected = id === client;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    id={`mcp-tab-${id}`}
-                    data-tab={id}
-                    aria-selected={selected}
-                    aria-controls="mcp-panel"
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => selectClient(id)}
-                    className={cn(
-                      "ai-client flex min-w-0 items-center gap-2.5 rounded-item px-2.5 py-2.5 text-left transition-[background-color,box-shadow] duration-200 sm:flex-col sm:items-start sm:gap-3 sm:p-3",
-                      selected
-                        ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line-strong)]"
-                        : "hover:bg-surface-2/60",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "grid size-8 shrink-0 place-items-center rounded-[10px] border transition-colors duration-200",
-                        selected
-                          ? "border-transparent bg-primary text-primary-fg"
-                          : "border-line bg-bg text-fg-muted",
-                      )}
-                    >
-                      <ClientMark id={id} size={15} />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-meta font-medium text-fg">{c.name}</span>
-                      <span className="block truncate text-2xs text-fg-subtle">{c.kind}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+          <div
+            role="tablist"
+            aria-label="Choose your AI client"
+            className="flex flex-wrap gap-2"
+            onKeyDown={(e) => tabKeys(e, SETUP_CLIENTS, client, selectClient)}
+          >
+            {SETUP_CLIENTS.map((id) => {
+              const selected = id === client;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`mcp-tab-${id}`}
+                  data-tab={id}
+                  aria-selected={selected}
+                  aria-controls="mcp-panel"
+                  tabIndex={selected ? 0 : -1}
+                  title={clients[id].kind}
+                  onClick={() => selectClient(id)}
+                  className={chip(
+                    selected,
+                    selected ? undefined : "bg-surface-2 text-fg hover:bg-surface-3",
+                  )}
+                >
+                  <ClientMark id={id} size={18} className="-ml-1.5 rounded-[5px]" />
+                  {clients[id].name}
+                </button>
+              );
+            })}
+          </div>
 
-            <div
-              id="mcp-panel"
-              role="tabpanel"
-              aria-labelledby={`mcp-tab-${client}`}
-              className="mt-2 overflow-hidden rounded-tile border border-line bg-stage"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 pr-2 pl-3.5">
-                <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-2xs text-fg-subtle">
-                  <Icon name={active.lang === "shell" ? "terminal" : "code"} size={12} />
-                  <span className="truncate">{active.where}</span>
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {active.install && (
-                    <a href={active.install.href} className={button("primary", "sm", "gap-1.5")}>
-                      <ClientMark id={client} size={13} />
-                      {active.install.label}
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className={button(active.install ? "secondary" : "primary", "sm", "gap-1.5")}
-                    onClick={() => copy(`client:${client}`, active.code, active.toast)}
-                    aria-label={`Copy ${active.name} setup`}
-                  >
-                    <Icon name={copied === `client:${client}` ? "check" : "copy"} size={13} />
-                    <span aria-live="polite">
-                      {copied === `client:${client}` ? "Copied" : "Copy"}
-                    </span>
-                  </button>
-                </div>
+          <div
+            id="mcp-panel"
+            role="tabpanel"
+            aria-labelledby={`mcp-tab-${client}`}
+            className="mt-5 overflow-hidden rounded-card bg-surface-2 shadow-[0_0_0_1px_var(--line),var(--shadow-tile)]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 pr-2.5 pl-4">
+              <span className="min-w-0 truncate font-mono text-2xs text-fg-subtle">
+                {active.where}
+              </span>
+              <div className="flex items-center gap-1.5">
+                {active.install && (
+                  <a href={active.install.href} className={button("primary", "sm", "gap-1.5")}>
+                    <ClientMark id={client} size={13} />
+                    {active.install.label}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className={button(active.install ? "secondary" : "primary", "sm", "gap-1.5")}
+                  onClick={() => copy(`client:${client}`, active.code, active.toast)}
+                  aria-label={`Copy ${active.name} setup`}
+                >
+                  <Icon name={copied === `client:${client}` ? "check" : "copy"} size={13} />
+                  <span aria-live="polite">
+                    {copied === `client:${client}` ? "Copied" : "Copy"}
+                  </span>
+                </button>
               </div>
-              <pre
-                key={client}
-                className="mcp-swap min-h-[7.5rem] overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fg"
-              >
-                <code>
-                  {active.lang === "shell" && (
-                    <span className="text-fg-subtle select-none">$ </span>
-                  )}
-                  {active.code}
-                </code>
-              </pre>
-              <p className="flex items-start gap-2 border-t border-line px-3.5 py-3 text-xs leading-relaxed text-fg-muted">
-                <Icon name="lock" size={13} className="mt-0.5 shrink-0 text-accent-ink" />
-                <span>{active.hint}</span>
-              </p>
             </div>
+            <pre
+              key={client}
+              className="mcp-swap overflow-x-auto bg-stage px-4 py-4 font-mono text-xs leading-relaxed text-fg"
+            >
+              <code>
+                {active.lang === "shell" && <span className="text-fg-subtle select-none">$ </span>}
+                {active.code}
+              </code>
+            </pre>
+            <p className="px-4 py-3 text-meta leading-relaxed text-fg-muted">{active.hint}</p>
           </div>
 
           <nav
             aria-label="MCP documentation"
-            className="mt-4 flex flex-wrap gap-x-5 gap-y-2 px-1 text-meta"
+            className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-meta"
           >
             {[
               { href: "/auth.md", label: "Auth guide" },
@@ -389,107 +409,106 @@ export function ForAi() {
           </nav>
         </div>
 
-        {/* Showcase: what the agent gets back. */}
+        {/* Showcase: one card standing on a blue-hour photo. It plays out like a real agent run:
+            the prompt, a moment of searching, then the answer and the evidence, in that order. */}
         {example && (
           <div
-            className="ai-show flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-lift"
+            ref={showRef}
+            className="ai-play relative isolate overflow-hidden rounded-stage p-4 pt-10 shadow-lift sm:p-8 sm:pt-16 lg:p-10 lg:pt-20"
+            data-play={played ? "" : undefined}
             data-reveal=""
             data-reveal-delay="0.1"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-              <span className="inline-flex min-w-0 items-center gap-2 text-meta font-medium text-fg">
-                <span className="ai-live size-1.5 shrink-0 rounded-full bg-ok" aria-hidden="true" />
-                kesai
-                <span className="truncate font-normal text-fg-subtle">connected · OAuth</span>
-              </span>
-              <span className="hidden shrink-0 text-2xs text-fg-subtle sm:inline">
-                What your agent gets back
-              </span>
-            </div>
-
-            <div className="border-b border-line px-3 py-2.5">
-              <div
-                role="tablist"
-                aria-label="Example prompts"
-                className={cn(segmented, "mcp-tabs max-w-full overflow-x-auto")}
-                onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
-              >
-                {EXAMPLES.map((ex) => {
-                  const selected = ex.id === exampleId;
-                  return (
-                    <button
-                      key={ex.id}
-                      type="button"
-                      role="tab"
-                      id={`mcp-ex-${ex.id}`}
-                      data-tab={ex.id}
-                      aria-selected={selected}
-                      aria-controls="mcp-ex-panel"
-                      tabIndex={selected ? 0 : -1}
-                      onClick={() => setExampleId(ex.id)}
-                      className={cn(segment(selected), "shrink-0 whitespace-nowrap")}
-                    >
-                      {ex.label}
-                    </button>
-                  );
-                })}
+            <img
+              src="/media/lake.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={1600}
+              height={900}
+              className="absolute inset-0 -z-10 size-full object-cover"
+            />
+            <div className="ai-card theme-dark flex min-w-0 flex-col rounded-card">
+              <div className="px-4 pt-4 sm:px-5 sm:pt-5">
+                <p className="text-meta text-fg-subtle">Try asking</p>
+                <div
+                  role="tablist"
+                  aria-label="Example prompts"
+                  className="-mx-1 mt-2 flex max-w-full gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]"
+                  onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
+                >
+                  {examples.map((ex) => {
+                    const selected = ex.id === exampleId;
+                    return (
+                      <button
+                        key={ex.id}
+                        type="button"
+                        role="tab"
+                        id={`mcp-ex-${ex.id}`}
+                        data-tab={ex.id}
+                        aria-selected={selected}
+                        aria-controls="mcp-ex-panel"
+                        tabIndex={selected ? 0 : -1}
+                        onClick={() => {
+                          setAuto(false);
+                          setExampleId(ex.id);
+                        }}
+                        // While the examples play on their own, the active chip fills over the
+                        // time it stays on, like a timer; once someone picks, it's a plain chip.
+                        data-run={selected && running ? "" : undefined}
+                        style={{ "--ex-step": `${EXAMPLE_STEP}s` } as CSSProperties}
+                        className={
+                          selected && running
+                            ? "ex-run relative isolate inline-flex h-8 shrink-0 items-center overflow-hidden rounded-full bg-surface-3 px-3 text-meta font-medium text-fg"
+                            : chip(selected, "h-8 px-3")
+                        }
+                      >
+                        {ex.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            <div
-              key={example.id}
-              id="mcp-ex-panel"
-              role="tabpanel"
-              aria-labelledby={`mcp-ex-${example.id}`}
-              className="mcp-swap flex flex-1 flex-col gap-4 p-4 sm:p-5"
-            >
-              <div className="flex items-start gap-3">
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-surface-2 text-2xs font-semibold text-fg-muted">
-                  You
-                </span>
-                <p className="min-w-0 rounded-item rounded-tl-sm bg-surface-2 px-3.5 py-2.5 text-meta leading-relaxed text-fg">
+              <div
+                key={example.id}
+                id="mcp-ex-panel"
+                role="tabpanel"
+                aria-labelledby={`mcp-ex-${example.id}`}
+                className="mcp-swap flex flex-1 flex-col gap-4 p-4 sm:p-5"
+              >
+                <p
+                  className="ai-seq ml-auto max-w-[85%] rounded-item rounded-br-sm bg-surface-3 px-3.5 py-2.5 text-meta leading-relaxed text-fg"
+                  style={{ "--d": "0s" } as CSSProperties}
+                >
                   {example.prompt}
                 </p>
-              </div>
 
-              <div className="rounded-item border border-line bg-stage px-3.5 py-2.5 font-mono text-xs">
-                <div className="flex items-center gap-2">
-                  <ClientMark id="url" size={12} className="shrink-0 text-accent-ink" />
-                  <span className="text-accent-ink">kesai</span>
-                  <span className="text-fg-subtle">·</span>
-                  <span className="min-w-0 truncate text-fg">{example.tool}</span>
-                  <span className="ml-auto shrink-0 text-2xs text-fg-subtle tabular-nums">
-                    {example.ms} ms
+                <div className="ai-status grid font-mono text-2xs text-fg-subtle">
+                  <span className="ai-think col-start-1 row-start-1">Searching Kesai…</span>
+                  <span
+                    className="ai-seq col-start-1 row-start-1 flex items-center gap-2"
+                    style={{ "--d": "0.95s" } as CSSProperties}
+                  >
+                    <Icon name="check" size={12} className="text-accent-ink" />
+                    <span>
+                      Called <span className="text-fg-muted">{example.tool}</span> in {example.ms}{" "}
+                      ms
+                    </span>
                   </span>
                 </div>
-                <p className="mt-1.5 break-words text-fg-muted">{example.args}</p>
+
+                <p
+                  className="ai-seq text-ui leading-relaxed text-fg"
+                  style={{ "--d": "1.1s" } as CSSProperties}
+                >
+                  {example.summary}
+                </p>
+
+                {example.picks && <PickGrid picks={example.picks} />}
+                {example.rows && <ResultChart rows={example.rows} />}
+                {example.source && <SourcePreview source={example.source} />}
               </div>
-
-              {example.rows && <ResultTable rows={example.rows} />}
-              {example.source && <SourcePreview source={example.source} />}
-
-              <p className="flex items-start gap-2 text-meta leading-relaxed text-fg-muted">
-                <Icon name="sparkle" size={14} className="mt-0.5 shrink-0 text-accent-ink" />
-                <span>{example.summary}</span>
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-              <span className="text-2xs text-fg-subtle">
-                Illustrative response. Live data once connected.
-              </span>
-              <button
-                type="button"
-                className={button("primary", "sm", "gap-1.5")}
-                onClick={() =>
-                  copy(`prompt:${example.id}`, example.prompt, "Example prompt copied")
-                }
-              >
-                <Icon name={copied === `prompt:${example.id}` ? "check" : "copy"} size={13} />
-                <span aria-live="polite">
-                  {copied === `prompt:${example.id}` ? "Copied" : "Copy prompt"}
-                </span>
-              </button>
             </div>
           </div>
         )}
@@ -498,80 +517,111 @@ export function ForAi() {
   );
 }
 
-function ResultTable({ rows }: { rows: Row[] }) {
+/** The agent's answer as the components themselves: real previews from different libraries, the
+ *  pick ringed in the accent. Each card opens its component page. */
+function PickGrid({ picks }: { picks: ExplorerPick[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2.5" aria-label="Components found">
+      {picks.map((p, i) => (
+        <li
+          key={p.id}
+          className="ai-seq min-w-0"
+          style={{ "--d": `${1.25 + i * 0.08}s` } as CSSProperties}
+        >
+          <a
+            href={p.href}
+            className={cn(
+              "group/pick block overflow-hidden rounded-item transition-transform duration-200 ease-out active:scale-[0.98]",
+              i === 0 ? "shadow-[0_0_0_2px_var(--accent)]" : "shadow-[0_0_0_1px_oklch(1_0_0_/_8%)]",
+            )}
+          >
+            <span className="relative block aspect-[16/10]" style={{ background: p.toneLight }}>
+              <img
+                src={p.cardLight}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 ease-out group-hover/pick:scale-[1.03]"
+              />
+            </span>
+            <span className="flex items-center justify-between gap-2 bg-stage px-2.5 py-2">
+              <span className="truncate text-2xs font-medium text-fg">{p.library}</span>
+              {i === 0 && (
+                <span className="shrink-0 rounded-full bg-accent px-1.5 text-2xs leading-4 font-medium text-accent-fg">
+                  Pick
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The agent's evidence as a ranked size chart: one row per library, a bar for gzip size (shorter is
+ *  lighter), the licence at the end, and the pick highlighted. Readable at a glance. */
+function ResultChart({ rows }: { rows: Row[] }) {
   const max = Math.max(...rows.map((r) => r.kb));
   return (
-    <div className="overflow-hidden rounded-item border border-line">
-      <table className="w-full text-left text-meta">
-        <thead className="bg-surface-2/60 text-2xs text-fg-subtle">
-          <tr>
-            <th scope="col" className="px-3 py-2 font-medium">
-              Library
-            </th>
-            <th scope="col" className="hidden px-3 py-2 font-medium sm:table-cell">
-              Primitive
-            </th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">
-              gzip
-            </th>
-            <th scope="col" className="py-2 pr-3 pl-1 text-right font-medium">
-              Licence
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr
-              key={r.library}
-              className={cn("ai-row border-t border-line", r.pick && "bg-accent-soft")}
-              style={{ "--i": i } as CSSProperties}
-            >
-              <td className="px-3 py-2.5 align-top">
-                <span className="flex items-center gap-1.5">
-                  <span className="truncate font-medium text-fg">{r.library}</span>
-                  {r.pick && (
-                    <Icon
-                      name="check"
-                      size={13}
-                      label="Pick"
-                      className="shrink-0 text-accent-ink"
-                    />
-                  )}
+    <ol className="flex flex-col gap-1.5" aria-label="Results by gzip size">
+      {rows.map((r, i) => (
+        <li
+          key={r.library}
+          className={cn(
+            "ai-row ai-seq grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-item px-3 py-2.5 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto]",
+            r.pick ? "bg-accent-soft" : "bg-stage",
+          )}
+          style={{ "--i": i, "--d": `${1.25 + i * 0.07}s` } as CSSProperties}
+        >
+          <span className="col-start-1 row-start-1 min-w-0">
+            <span className="flex items-center gap-1.5 truncate text-meta font-medium text-fg">
+              {r.library}
+              {r.pick && (
+                <span className="rounded-full bg-accent px-1.5 text-2xs leading-4 font-medium text-accent-fg">
+                  Pick
                 </span>
-                <span className="block truncate font-mono text-2xs text-fg-subtle">
-                  {r.component}
-                </span>
-                <span className={cn(pill, "mt-1.5 sm:hidden")}>{r.primitive}</span>
-              </td>
-              <td className="hidden px-3 py-2.5 align-top sm:table-cell">
-                <span className={pill}>{r.primitive}</span>
-              </td>
-              <td className="px-3 py-2.5 text-right align-top whitespace-nowrap">
-                <span className="text-fg tabular-nums">{r.kb.toFixed(1)}</span>
-                <span className="text-fg-subtle"> KB</span>
-                <span className="mt-1.5 ml-auto block h-0.5 w-12 overflow-hidden rounded-full bg-surface-3">
-                  <span
-                    className="ai-bar block h-full rounded-full bg-accent"
-                    style={{ width: `${(r.kb / max) * 100}%` }}
-                  />
-                </span>
-              </td>
-              <td className="py-2.5 pr-3 pl-1 text-right align-top">
-                <span className={cn(badge, "font-mono whitespace-nowrap")}>{r.licence}</span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              )}
+            </span>
+            <span className="block truncate text-2xs text-fg-subtle">
+              {/* The headless base, unless it is the library itself; then the component name. */}
+              {r.primitive === r.library ? r.component : `on ${r.primitive}`}
+            </span>
+          </span>
+          <span className="col-span-2 row-start-2 flex min-w-0 items-center gap-3 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+            <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-3">
+              <span
+                className={cn(
+                  "ai-bar block h-full rounded-full",
+                  r.pick ? "bg-accent" : "bg-fg-subtle",
+                )}
+                style={{ width: `${Math.max(8, (r.kb / max) * 100)}%` }}
+              />
+            </span>
+            <span className="w-16 shrink-0 text-right text-meta text-fg tabular-nums">
+              {r.kb.toFixed(1)}
+              <span className="text-fg-subtle"> KB</span>
+            </span>
+          </span>
+          <span
+            className={cn(
+              badge,
+              "col-start-2 row-start-1 justify-self-end font-mono sm:col-start-3",
+            )}
+          >
+            {r.licence}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
 function SourcePreview({ source }: { source: NonNullable<Example["source"]> }) {
   return (
     <div>
-      <div className="overflow-hidden rounded-item border border-line bg-stage">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2 font-mono text-2xs text-fg-subtle">
+      <div className="overflow-hidden rounded-item bg-stage">
+        <div className="flex items-center justify-between gap-3 px-3 pt-2.5 font-mono text-2xs text-fg-subtle">
           <span className="truncate">{source.file}</span>
           <span className="shrink-0 tabular-nums">{source.meta}</span>
         </div>
@@ -592,12 +642,10 @@ function SourcePreview({ source }: { source: NonNullable<Example["source"]> }) {
           </code>
         </pre>
       </div>
-      <p className="mt-2.5 flex flex-wrap gap-1.5">
+      <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-2xs text-fg-muted">
         {source.tags.map((t) => (
-          <span key={t} className={pill}>
-            {t === "Credit header" && (
-              <Icon name="check" size={11} className="mr-1 text-accent-ink" />
-            )}
+          <span key={t} className="inline-flex items-center gap-1">
+            <Icon name="check" size={11} className="text-accent-ink" />
             {t}
           </span>
         ))}
