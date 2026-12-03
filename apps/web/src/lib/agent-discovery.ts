@@ -212,7 +212,7 @@ export function buildOpenApiSpec(site: AgentDiscoverySite) {
       description: `${site.siteTagline} Read-only catalog search, health, and agent discovery endpoints.`,
       license: {
         name: "MIT",
-        url: "https://github.com/saisharan221/component-library/blob/main/LICENSE",
+        url: "https://github.com/saisharan221/kesai/blob/main/LICENSE",
       },
     },
     servers: [{ url: base, description: "Production" }],
@@ -334,7 +334,7 @@ export function buildMcpServerCard(site: AgentDiscoverySite) {
       "Search, compare, and fetch measured open-source UI components with source and credit.",
     websiteUrl: base,
     repository: {
-      url: "https://github.com/saisharan221/component-library",
+      url: "https://github.com/saisharan221/kesai",
       source: "github",
       subfolder: "apps/mcp",
     },

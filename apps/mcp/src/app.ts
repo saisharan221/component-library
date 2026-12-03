@@ -82,7 +82,7 @@ export function buildServerCard(env: Env, requestUrl: string) {
     description: REGISTRY_DESCRIPTION,
     websiteUrl: site.siteUrl,
     repository: {
-      url: "https://github.com/saisharan221/component-library",
+      url: "https://github.com/saisharan221/kesai",
       source: "github",
       subfolder: "apps/mcp",
     },

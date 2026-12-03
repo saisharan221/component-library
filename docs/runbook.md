@@ -47,10 +47,10 @@ commit Deploy web deployed, and it's idempotent, so extra runs are harmless. Con
 publish, `/sites` shows its empty state and nothing else changes.
 
 **Republish now.** Actions → Publish sites → Run workflow (or
-`gh workflow run "Publish sites" --repo saisharan221/component-library`).
+`gh workflow run "Publish sites" --repo saisharan221/kesai`).
 
 **Pause / stop.** Set the Actions variable `SITES_ENABLED` to `false`
-(`gh variable set SITES_ENABLED --body false --repo saisharan221/component-library`). Unset or any
+(`gh variable set SITES_ENABLED --body false --repo saisharan221/kesai`). Unset or any
 other value means enabled. Pages keep serving the last published rows.
 
 **Takedown.** A product asks to be removed (or a screenshot shows something it shouldn't):
@@ -124,7 +124,7 @@ Check it with `curl -s https://kesai.dev/api/health` (`"cmsConfigured": true`) a
 The cloud agent token cannot change branch protection, Dependabot security updates, or secret scanning (`Resource not accessible by integration`). Run these as the repo owner. The check name is `ci` (the job in `.github/workflows/ci.yml`).
 
 ```bash
-gh api -X PUT repos/saisharan221/component-library/branches/main/protection \
+gh api -X PUT repos/saisharan221/kesai/branches/main/protection \
   --input - <<'JSON'
 {
   "required_status_checks": { "strict": true, "contexts": ["ci"] },
@@ -136,9 +136,9 @@ gh api -X PUT repos/saisharan221/component-library/branches/main/protection \
 }
 JSON
 
-gh api -X PUT repos/saisharan221/component-library/vulnerability-alerts
-gh api -X PUT repos/saisharan221/component-library/automated-security-fixes
-gh api -X PATCH repos/saisharan221/component-library --input - <<'JSON'
+gh api -X PUT repos/saisharan221/kesai/vulnerability-alerts
+gh api -X PUT repos/saisharan221/kesai/automated-security-fixes
+gh api -X PATCH repos/saisharan221/kesai --input - <<'JSON'
 {
   "security_and_analysis": {
     "secret_scanning": { "status": "enabled" },

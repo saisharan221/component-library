@@ -19,7 +19,7 @@ export const Route = createFileRoute("/about/")({
   component: AboutPage,
 });
 
-const DEFAULT_REPO = "saisharan221/component-library";
+const DEFAULT_REPO = "saisharan221/kesai";
 const REPO_PATTERN = /^[\w.-]+\/[\w.-]+$/;
 
 const num = (n: number) => n.toLocaleString("en");
