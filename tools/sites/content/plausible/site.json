@@ -1,0 +1,288 @@
+{
+  "slug": "plausible",
+  "name": "Plausible",
+  "url": "https://plausible.io",
+  "category": "analytics",
+  "summary": "Privacy-friendly web analytics on one calm page. Its own public dashboard is the live demo.",
+  "ossAlternativeTo": "Google Analytics",
+  "captureMethod": "public",
+  "position": 20,
+  "logo": {
+    "source": "https://plausible.io/assets/images/icon/apple-touch-icon.png"
+  },
+  "hero": "custom-range/range-calendar",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "React",
+      "tag": "confirmed",
+      "url": "https://github.com/plausible/analytics/blob/master/assets/package.json",
+      "note": "The dashboard is a React app inside the Phoenix (Elixir) server."
+    },
+    {
+      "name": "Headless UI",
+      "tag": "confirmed",
+      "url": "https://github.com/plausible/analytics/blob/master/assets/package.json",
+      "note": "@headlessui/react for popovers and menus."
+    },
+    {
+      "name": "Tailwind CSS",
+      "tag": "confirmed",
+      "url": "https://github.com/plausible/analytics/blob/master/config/config.exs",
+      "note": "Built through the Elixir tailwind package rather than npm."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "dashboard",
+      "title": "Public dashboard",
+      "url": "https://plausible.io/plausible.io",
+      "capture": {
+        "waitFor": "[data-testid=\"graph-line-series-1\"]",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:09:16.763Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "top-stats",
+          "label": "Top stats",
+          "type": "tabs",
+          "selector": "div.relative.w-full:has([data-testid=\"change-arrow\"]) > div:first-child",
+          "pad": 0,
+          "box": { "x": 0.1222, "y": 0.1511, "w": 0.7556, "h": 0.0898 },
+          "builtWith": null,
+          "notes": "Row of metric tiles: small caps label, large number and a coloured change arrow; the selected tile drives the chart.",
+          "status": "hidden",
+          "review": "Metric tiles that act as tabs; the tab previews are ordinary tab bars.",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.612 },
+            { "id": "heroui/tabs", "score": 0.554 },
+            { "id": "mantine/tabs", "score": 0.535 },
+            { "id": "radix-themes/tabs", "score": 0.515 },
+            { "id": "headless-ui/tabs", "score": 0.486 },
+            { "id": "chakra-ui/tabs", "score": 0.478 }
+          ]
+        },
+        {
+          "slug": "visitors-chart",
+          "label": "Visitors chart",
+          "type": "chart",
+          "selector": "div.relative.mt-4:has([data-testid=\"graph-line-series-1\"])",
+          "pad": 4,
+          "box": { "x": 0.1278, "y": 0.2542, "w": 0.7417, "h": 0.4178 },
+          "builtWith": null,
+          "notes": "Single indigo line with a soft gradient fill, light grid lines, dates along the bottom.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "report-tabs",
+          "label": "Report tabs",
+          "type": "tabs",
+          "selector": "[data-testid=\"report-sources\"] div.flex.gap-x-3:has([data-testid=\"tab-button\"])",
+          "pad": 4,
+          "box": { "x": 0.1333, "y": 0.7209, "w": 0.1731, "h": 0.0456 },
+          "builtWith": {
+            "name": "Plausible TabButton",
+            "tag": "confirmed",
+            "url": "https://github.com/plausible/analytics/blob/master/assets/js/dashboard/components/tabs.tsx",
+            "note": "data-testid=\"tab-button\" in the served markup matches components/tabs.tsx."
+          },
+          "notes": "Small text tabs with an underline on the active one, a trailing dropdown tab.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.757 },
+            { "id": "heroui/tabs", "score": 0.708 },
+            { "id": "mantine/tabs", "score": 0.691 },
+            { "id": "radix-themes/tabs", "score": 0.685 },
+            { "id": "chakra-ui/tabs", "score": 0.607 },
+            { "id": "ant-design/tabs", "score": 0.587 }
+          ]
+        },
+        {
+          "slug": "sources-report",
+          "label": "Sources report",
+          "type": "data-table",
+          "selector": "[data-testid=\"report-sources\"]",
+          "pad": 0,
+          "box": { "x": 0.1222, "y": 0.7031, "w": 0.3708, "h": 0.2969 },
+          "builtWith": {
+            "name": "Plausible report table",
+            "tag": "likely",
+            "url": "https://github.com/plausible/analytics/blob/master/assets/js/dashboard/components/table.tsx",
+            "note": "Report rows are rendered by the dashboard's own table components."
+          },
+          "notes": "Two-column ranked list: label with favicon over a tinted bar showing share, value right-aligned.",
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/table", "score": 0.755 },
+            { "id": "ant-design/data-table", "score": 0.751 },
+            { "id": "mantine/data-table", "score": 0.74 },
+            { "id": "heroui/data-table", "score": 0.735 },
+            { "id": "react-aria-components/data-table", "score": 0.724 },
+            { "id": "radix-themes/data-table", "score": 0.662 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "period-menu",
+      "title": "Date range menu",
+      "url": "https://plausible.io/plausible.io",
+      "capture": {
+        "waitFor": "[data-testid=\"query-period-picker\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[data-testid=\"query-period-picker\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "[data-testid=\"datemenu\"]"
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:09:28.052Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "period-menu",
+          "label": "Date range menu",
+          "type": "dropdown-menu",
+          "selector": "[data-testid=\"datemenu\"]",
+          "pad": 4,
+          "box": { "x": 0.6917, "y": 0.1422, "w": 0.1611, "h": 0.6456 },
+          "builtWith": {
+            "name": "Plausible DashboardPeriodPicker",
+            "tag": "confirmed",
+            "url": "https://github.com/plausible/analytics/blob/master/assets/js/dashboard/nav-menu/query-periods/dashboard-period-picker.tsx",
+            "note": "data-testid=\"query-period-picker\" in the served markup."
+          },
+          "notes": "Menu of preset periods in groups with dividers, keyboard shortcut chips on the right, a check on the active item.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "period-trigger",
+          "label": "Period button",
+          "type": "button",
+          "selector": "[data-testid=\"query-period-picker\"]",
+          "pad": 4,
+          "box": { "x": 0.7609, "y": 0.0978, "w": 0.0919, "h": 0.0444 },
+          "builtWith": {
+            "name": "Plausible DashboardPeriodPicker",
+            "tag": "confirmed",
+            "url": "https://github.com/plausible/analytics/blob/master/assets/js/dashboard/nav-menu/query-periods/dashboard-period-picker.tsx",
+            "note": "data-testid=\"query-period-picker\" in the served markup."
+          },
+          "notes": "Quiet button with a calendar icon and the current period.",
+          "status": "hidden",
+          "review": "Only two button previews exist and one is a decorative shimmer effect, so the matches would mislead.",
+          "matches": [
+            { "id": "magicui/shiny-button-demo", "score": 0.502 },
+            { "id": "shadcn/button", "score": 0.38 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "custom-range",
+      "title": "Custom date range",
+      "url": "https://plausible.io/plausible.io",
+      "capture": {
+        "waitFor": "[data-testid=\"query-period-picker\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[data-testid=\"query-period-picker\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "[data-testid=\"datemenu\"]"
+          },
+          {
+            "do": "click",
+            "selector": "[data-testid=\"datemenu\"] >> text=Custom Range"
+          },
+          {
+            "do": "wait",
+            "ms": 800
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:10:14.743Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "range-calendar",
+          "label": "Range calendar",
+          "type": "date-picker",
+          "selector": ".flatpickr-calendar",
+          "pad": 4,
+          "box": { "x": 0.6472, "y": 0.1422, "w": 0.2056, "h": 0.3556 },
+          "builtWith": {
+            "name": "Plausible DateRangeCalendar",
+            "tag": "confirmed",
+            "url": "https://github.com/plausible/analytics/blob/master/assets/js/dashboard/nav-menu/query-periods/date-range-calendar.tsx",
+            "note": "Wraps flatpickr in range mode (the served markup has flatpickr-calendar.rangeMode)."
+          },
+          "notes": "Inline range calendar in a popover: month and year selects, seven-column day grid, muted days outside the range.",
+          "status": "approved",
+          "matches": [
+            { "id": "mantine/date-picker", "score": 0.731 },
+            { "id": "mui/date-picker", "score": 0.731 },
+            { "id": "chakra-ui/date-picker", "score": 0.723 },
+            { "id": "react-aria-components/date-picker", "score": 0.705 },
+            { "id": "heroui/date-picker", "score": 0.692 },
+            { "id": "ant-design/date-picker", "score": 0.561 }
+          ]
+        }
+      ]
+    }
+  ]
+}

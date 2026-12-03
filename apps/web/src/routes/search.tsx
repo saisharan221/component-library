@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { componentParams } from "../components/landing/primitives.tsx";
+import { SiteLogo } from "../components/sites/SiteLogo.tsx";
 import { fetchSearchResults } from "../lib/catalog.functions.ts";
 import type { SearchHit } from "../lib/catalog.server.ts";
 import { seo } from "../lib/seo.ts";
@@ -102,6 +103,7 @@ function SearchPage() {
     return {
       compare: by("compare"),
       component: by("component"),
+      site: by("site"),
       liveLibs: libs.filter((h) => h.hasPreviews !== false),
       indexedLibs: libs.filter((h) => h.hasPreviews === false),
     };
@@ -217,6 +219,20 @@ function SearchPage() {
           </Section>
         )}
 
+        {groups.site.length > 0 && (
+          <Section title="Sites" count={groups.site.length}>
+            <ul className="grid gap-2 md:grid-cols-2">
+              {groups.site.map((h) => (
+                <li key={h.id} className="min-w-0">
+                  <HitLink hit={h}>
+                    <HitBody hit={h} icon="desktop" />
+                  </HitLink>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
         {groups.liveLibs.length + groups.indexedLibs.length > 0 && (
           <Section
             title="Libraries"
@@ -310,6 +326,7 @@ const inlineLink =
 function summary(groups: {
   compare: SearchHit[];
   component: SearchHit[];
+  site: SearchHit[];
   liveLibs: SearchHit[];
   indexedLibs: SearchHit[];
 }): string {
@@ -317,6 +334,7 @@ function summary(groups: {
   const parts = [
     groups.compare.length && plural(groups.compare.length, "comparison", "comparisons"),
     groups.component.length && plural(groups.component.length, "live component", "live components"),
+    groups.site.length && plural(groups.site.length, "site result", "site results"),
     groups.liveLibs.length &&
       plural(groups.liveLibs.length, "library with previews", "libraries with previews"),
     groups.indexedLibs.length &&
@@ -375,6 +393,19 @@ function HitLink({
 }) {
   const key = hit.id.slice(hit.id.indexOf(":") + 1);
   const cls = rowClass(className);
+  if (hit.kind === "site") {
+    const [slug = "", screen, part] = key.split("/");
+    return (
+      <Link
+        to="/sites/$slug"
+        params={{ slug }}
+        search={screen && part ? { part: `${screen}/${part}` } : {}}
+        className={cls}
+      >
+        {children}
+      </Link>
+    );
+  }
   if (hit.kind === "compare") {
     return (
       <Link to="/compare/$type" params={{ type: key }} className={cls}>
@@ -425,7 +456,11 @@ function HitBody({
           muted ? "text-fg-subtle" : "text-fg-muted",
         )}
       >
-        <Icon name={icon} size={15} />
+        {hit.logo ? (
+          <SiteLogo name={hit.title} logo={hit.logo} size={20} />
+        ) : (
+          <Icon name={icon} size={15} />
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span

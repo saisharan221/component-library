@@ -30,12 +30,14 @@ const KIND_LABEL: Record<Kind, string> = {
   compare: "Compare",
   library: "Libraries",
   component: "Components",
+  site: "Sites",
   page: "Go to",
 };
 const KIND_ICON: Record<Kind, IconName> = {
   compare: "layers",
   library: "book",
   component: "grid",
+  site: "desktop",
   page: "arrowRight",
 };
 const ORDER: Kind[] = ["compare", "library", "component", "page"];

@@ -1,0 +1,216 @@
+{
+  "slug": "excalidraw",
+  "name": "Excalidraw",
+  "url": "https://excalidraw.com",
+  "category": "design",
+  "summary": "A hand-drawn style whiteboard in the browser. Floating toolbars and menus over an endless canvas.",
+  "ossAlternativeTo": "Miro",
+  "captureMethod": "public",
+  "position": 50,
+  "logo": {
+    "source": "https://excalidraw.com/apple-touch-icon.png"
+  },
+  "hero": "help/help-dialog",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Radix UI",
+      "tag": "confirmed",
+      "url": "https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/package.json",
+      "note": "The unified radix-ui package, used for menus, popovers and tabs; most other UI is custom."
+    },
+    {
+      "name": "React",
+      "tag": "confirmed",
+      "url": "https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/package.json",
+      "note": null
+    }
+  ],
+  "screens": [
+    {
+      "slug": "main-menu",
+      "title": "Main menu",
+      "url": "https://excalidraw.com/",
+      "capture": {
+        "waitFor": "[data-testid=\"main-menu-trigger\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[data-testid=\"main-menu-trigger\"]"
+          },
+          {
+            "do": "wait",
+            "ms": 600
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:14:12.113Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "main-menu",
+          "label": "Main menu",
+          "type": "dropdown-menu",
+          "selector": ".dropdown-menu-container, .dropdown-menu",
+          "pad": 4,
+          "box": { "x": 0.0083, "y": 0.0622, "w": 0.1651, "h": 0.7289 },
+          "builtWith": {
+            "name": "Excalidraw DropdownMenu",
+            "tag": "confirmed",
+            "url": "https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/components/dropdownMenu/DropdownMenu.tsx",
+            "note": null
+          },
+          "notes": "Dense menu with icons, shortcut hints, separators and inline theme and colour controls at the bottom.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "help",
+      "title": "Help dialog",
+      "url": "https://excalidraw.com/",
+      "capture": {
+        "waitFor": "button[aria-label=\"Help\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "button[aria-label=\"Help\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "[role=\"dialog\"]"
+          },
+          {
+            "do": "wait",
+            "ms": 500
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:15:25.198Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "help-dialog",
+          "label": "Help dialog",
+          "type": "dialog",
+          "selector": ".Modal__content",
+          "pad": 4,
+          "box": { "x": 0.1639, "y": 0.04, "w": 0.6722, "h": 0.92 },
+          "builtWith": {
+            "name": "Excalidraw Dialog",
+            "tag": "confirmed",
+            "url": "https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/components/Dialog.tsx",
+            "note": null
+          },
+          "notes": "Large modal with a title, link buttons and two columns of shortcut rows with keycap chips.",
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/dialog", "score": 0.802 },
+            { "id": "radix-themes/dialog", "score": 0.708 },
+            { "id": "headless-ui/dialog", "score": 0.671 },
+            { "id": "heroui/dialog", "score": 0.597 },
+            { "id": "mui/dialog", "score": 0.596 },
+            { "id": "chakra-ui/dialog", "score": 0.595 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "library",
+      "title": "Library sidebar",
+      "url": "https://excalidraw.com/",
+      "capture": {
+        "waitFor": "button[aria-label=\"Library\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "button[aria-label=\"Library\"]"
+          },
+          {
+            "do": "wait",
+            "ms": 800
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:14:35.984Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "library-sidebar",
+          "label": "Library sidebar",
+          "type": "sidebar",
+          "selector": ".sidebar",
+          "pad": 0,
+          "box": { "x": 0.7958, "y": 0, "w": 0.2042, "h": 1 },
+          "builtWith": {
+            "name": "Excalidraw Sidebar",
+            "tag": "confirmed",
+            "url": "https://github.com/excalidraw/excalidraw/blob/master/packages/excalidraw/components/Sidebar/Sidebar.tsx",
+            "note": null
+          },
+          "notes": "Docked right panel with icon tabs on top, an empty state and a primary button.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "zoom",
+          "label": "Zoom and undo controls",
+          "type": "button",
+          "selector": ".layer-ui__wrapper__footer-left, footer .Stack:has([data-testid=\"zoom-menu-trigger\"])",
+          "pad": 4,
+          "box": { "x": 0.0083, "y": 0.9378, "w": 0.1289, "h": 0.0489 },
+          "builtWith": null,
+          "notes": "Grouped zoom and undo buttons on a soft tinted pill.",
+          "status": "hidden",
+          "review": "Only two button previews exist and one is a decorative shimmer effect, so the matches would mislead.",
+          "matches": [
+            { "id": "magicui/shiny-button-demo", "score": 0.515 },
+            { "id": "shadcn/button", "score": 0.311 }
+          ]
+        }
+      ]
+    }
+  ]
+}

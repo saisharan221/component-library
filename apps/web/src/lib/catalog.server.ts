@@ -52,6 +52,7 @@ import { EMPTY_FACETS, type LibraryFacets } from "./library-filters.ts";
 import { MAX_SHORTLIST } from "./limits.ts";
 import { encodePathSegment, encodeSplatPath } from "./seo.ts";
 import { site } from "./site.ts";
+import { searchSites } from "./sites.server.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Shapes returned to routes (all JSON-serialisable).
@@ -133,7 +134,7 @@ export interface ComponentDetail {
   others: CompareEntry[];
 }
 
-export type SearchKind = "compare" | "library" | "component";
+export type SearchKind = "compare" | "library" | "component" | "site";
 
 export interface SearchHit {
   id: string;
@@ -145,6 +146,8 @@ export interface SearchHit {
   previewCount?: number;
   /** Library hits only: true when the library has at least one live preview. */
   hasPreviews?: boolean;
+  /** Site hits only: the product's own icon. */
+  logo?: { url: string; tone: "dark" | "light" | null } | null;
 }
 
 export interface SitemapEntry {
@@ -701,7 +704,9 @@ export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<Search
       ...rankedLibs.filter((r) => r.n > 0).map(libraryHit),
       ...rankedLibs.filter((r) => r.n === 0).map(libraryHit),
     ];
-    return balanceHits(hits, max);
+    // Sites run on their own connection and swallow their own errors (no sites tables yet).
+    const siteHits = await searchSites(term, max >= 30 ? 8 : 4);
+    return balanceHits([...hits, ...siteHits.map((h): SearchHit => ({ ...h, kind: "site" }))], max);
   });
 }
 
@@ -711,7 +716,7 @@ export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<Search
  */
 function balanceHits(hits: SearchHit[], max: number): SearchHit[] {
   if (hits.length <= max) return hits;
-  const kinds: SearchKind[] = ["compare", "component", "library"];
+  const kinds: SearchKind[] = ["compare", "component", "library", "site"];
   const byKind = new Map(kinds.map((k) => [k, hits.filter((h) => h.kind === k)]));
   const share = Math.max(1, Math.floor(max / kinds.length));
   const keep = new Set<string>();

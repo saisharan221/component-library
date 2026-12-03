@@ -80,3 +80,23 @@ describe.skipIf(!DATABASE_URL)("live Postgres catalog", () => {
     expect(body.result.structuredContent.dbConfigured).toBeUndefined();
   });
 });
+
+describe.skipIf(!DATABASE_URL)("live Postgres sites", () => {
+  const env = { DATABASE_URL, SITE_URL: "https://kesai.dev" };
+
+  test("lists live sites and only approved parts", async () => {
+    const { createDbSites } = await import("./sites.ts");
+    const sites = createDbSites(env);
+    const all = await sites.listSites();
+    if (!all.length) return; // Sites not published into this database.
+    const first = must(all[0], "a site");
+    const detail = must(await sites.getSite(first.slug), "a site detail");
+    expect(detail.screens.length).toBeGreaterThan(0);
+    const type = detail.parts[0]?.componentType;
+    if (type) {
+      const parts = await sites.partsOfType(type, 10);
+      expect(parts.every((p) => p.part.componentType === type)).toBe(true);
+    }
+    expect(await sites.getSite("definitely-not-a-site")).toBeNull();
+  });
+});

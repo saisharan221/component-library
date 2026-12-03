@@ -8,10 +8,8 @@ on:
       - "packages/db/src/migrate.ts"
       - ".github/workflows/migrate-db.yml"
   workflow_dispatch:
-
-concurrency:
-  group: migrate-db
-  cancel-in-progress: false
+  # Deploy web calls this first and deploys only if it succeeds.
+  workflow_call:
 
 permissions:
   contents: read
@@ -19,6 +17,10 @@ permissions:
 jobs:
   migrate:
     if: ${{ vars.DEPLOY_WEB_ENABLED == 'true' }}
+    # Job-level so it also serialises runs started from Deploy web (workflow_call).
+    concurrency:
+      group: migrate-db
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

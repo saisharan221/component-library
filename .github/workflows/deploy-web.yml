@@ -6,6 +6,9 @@ on:
     paths:
       - "apps/web/**"
       - "packages/**"
+      # Sites content ships through here too: Publish sites runs after a successful deploy.
+      - "tools/sites/content/**"
+      - "tools/sites/src/**"
       - "package.json"
       - "bun.lock"
       - "turbo.json"
@@ -20,7 +23,15 @@ permissions:
   contents: read
 
 jobs:
+  # Apply pending Drizzle migrations before the new Worker goes out, so the code never runs against
+  # an older schema. Fails closed: no deploy if a migration fails. All pending migrations run in one
+  # transaction, so a cancelled run rolls back cleanly.
+  migrate:
+    uses: ./.github/workflows/migrate-db.yml
+    secrets: inherit
+
   deploy:
+    needs: migrate
     if: ${{ vars.DEPLOY_WEB_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

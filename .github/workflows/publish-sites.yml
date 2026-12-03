@@ -1,0 +1,153 @@
+name: Publish sites
+
+# Publishes /sites content (tools/sites/content) to R2 and Postgres. Screenshots are captured and
+# reviewed locally and committed; nothing here visits a third-party site.
+#
+# Runs on its own, with nothing to do by hand:
+# - after every successful Deploy web on main. Deploy web runs the database migrations first, so
+#   publishing never races a migration, and it publishes exactly the commit that was deployed.
+#   Deploy web also triggers on tools/sites changes, so content-only commits flow through it.
+#   Publishing is idempotent (content-hashed R2 keys are skipped when present, rows are upserted),
+#   so running it after a deploy that changed nothing is cheap and harmless.
+# - Mondays after Build previews, to re-match parts against new previews.
+# - by hand: Actions -> Publish sites -> Run workflow (forces a republish).
+# Kill switch: set the Actions variable SITES_ENABLED to `false` (unset means enabled).
+on:
+  workflow_run:
+    workflows: ["Deploy web"]
+    branches: [main]
+    types: [completed]
+  schedule:
+    # Mondays 07:00 UTC, after Build previews (04:00): re-match parts against new previews.
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      rematch:
+        description: "Re-rank matches against the live previews before publishing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-sites
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: Trusted, read-only. Exports the live previews to match against, so the next job
+  # needs no credentials.
+  candidates:
+    if: >-
+      ${{ vars.SITES_ENABLED != 'false' && (github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Export live previews
+        working-directory: tools/sites
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: bun run candidates -- --out "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites-candidates
+          path: .cache/sites/candidates.json
+          retention-days: 1
+
+  # Job 2: No secrets. Validates content, re-ranks matches (thumbnails come from the public
+  # preview origin) and builds the hashed image bundle + rows.json.
+  build:
+    needs: candidates
+    if: ${{ needs.candidates.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites-candidates
+          path: .cache/sites
+
+      - name: Validate reviewed content
+        working-directory: tools/sites
+        run: bun run check
+
+      - name: Re-rank matches against live previews
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.rematch }}
+        working-directory: tools/sites
+        run: bun run match -- --candidates "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
+
+      - name: Build bundle
+        working-directory: tools/sites
+        run: bun run build-sites
+
+      - name: Plan (dry run)
+        working-directory: tools/sites
+        run: bun run publish-sites --dry-run
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites-dist
+          path: tools/sites/dist
+          retention-days: 3
+
+  # Job 3: Trusted publish from a fresh checkout with step-scoped credentials. Images first,
+  # then one database transaction; matches to previews that are gone are dropped there.
+  publish:
+    needs: build
+    if: ${{ needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites-dist
+          path: tools/sites/dist
+
+      - name: Upload screenshots to R2 and upsert rows
+        working-directory: tools/sites
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+        run: bun run publish-sites

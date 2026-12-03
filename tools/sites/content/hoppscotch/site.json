@@ -1,0 +1,286 @@
+{
+  "slug": "hoppscotch",
+  "name": "Hoppscotch",
+  "url": "https://hoppscotch.io",
+  "category": "developer-tools",
+  "summary": "An API client that runs in the browser: requests, collections and environments in a compact three-pane layout.",
+  "ossAlternativeTo": "Postman",
+  "captureMethod": "public",
+  "position": 40,
+  "logo": {
+    "source": "https://hoppscotch.io/icon.png"
+  },
+  "hero": "method-menu/method-options",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "@hoppscotch/ui",
+      "tag": "confirmed",
+      "url": "https://github.com/hoppscotch/hoppscotch/blob/main/packages/hoppscotch-common/package.json",
+      "note": "Hoppscotch's own Vue component library (HoppSmart components)."
+    },
+    {
+      "name": "Vue 3, Tailwind CSS and Tippy",
+      "tag": "confirmed",
+      "url": "https://github.com/hoppscotch/hoppscotch/blob/main/packages/hoppscotch-common/package.json",
+      "note": "vue-tippy and tippy.js drive the popovers."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "rest-client",
+      "title": "REST request",
+      "url": "https://hoppscotch.io/",
+      "capture": {
+        "waitFor": "#send",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T14:42:56.129Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "method",
+          "label": "Method select",
+          "type": "select",
+          "selector": "div.select-wrapper:has(#method)",
+          "pad": 1,
+          "box": { "x": 0.0451, "y": 0.1711, "w": 0.0736, "h": 0.0378 },
+          "builtWith": {
+            "name": "HoppSmartSelectWrapper",
+            "tag": "confirmed",
+            "url": "https://github.com/hoppscotch/ui/blob/main/src/components/smart/SelectWrapper.vue",
+            "note": "The served markup has the select-wrapper class from @hoppscotch/ui."
+          },
+          "notes": "Coloured HTTP method label with a chevron, joined to the URL field.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/select", "score": 0.613 },
+            { "id": "shadcn/native-select", "score": 0.561 },
+            { "id": "mui/select", "score": 0.543 },
+            { "id": "radix-themes/select", "score": 0.497 },
+            { "id": "chakra-ui/select", "score": 0.476 },
+            { "id": "heroui/select", "score": 0.472 }
+          ]
+        },
+        {
+          "slug": "url",
+          "label": "URL field",
+          "type": "input",
+          "selector": "div[aria-label=\"Enter a URL or paste a cURL command\"]",
+          "pad": 2,
+          "box": { "x": 0.1174, "y": 0.17, "w": 0.4101, "h": 0.04 },
+          "builtWith": null,
+          "notes": "Wide joined input on a tinted background, monospace-free, no border radius on the joined side.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "send",
+          "label": "Send and save buttons",
+          "type": "button",
+          "selector": "div.mt-2.flex:has(#send)",
+          "pad": 2,
+          "box": { "x": 0.531, "y": 0.1689, "w": 0.1683, "h": 0.0422 },
+          "builtWith": {
+            "name": "HoppButtonPrimary",
+            "tag": "confirmed",
+            "url": "https://github.com/hoppscotch/ui/blob/main/src/components/button/Primary.vue",
+            "note": null
+          },
+          "notes": "Solid indigo split button (Send + menu) next to an outlined Save split button.",
+          "status": "hidden",
+          "review": "Only two button previews exist and one is a decorative shimmer effect, so the matches would mislead.",
+          "matches": [
+            { "id": "magicui/shiny-button-demo", "score": 0.564 },
+            { "id": "shadcn/button", "score": 0.322 }
+          ]
+        },
+        {
+          "slug": "request-tabs",
+          "label": "Request tabs",
+          "type": "tabs",
+          "selector": "div.flex.flex-1.justify-between:has(> div > button[aria-label=\"Parameters\"])",
+          "pad": 0,
+          "box": { "x": 0.034, "y": 0.2267, "w": 0.675, "h": 0.0356 },
+          "builtWith": {
+            "name": "HoppSmartTabs",
+            "tag": "confirmed",
+            "url": "https://github.com/hoppscotch/ui/blob/main/src/components/smart/Tabs.vue",
+            "note": "The served markup has the tabs class from @hoppscotch/ui."
+          },
+          "notes": "Text tabs with an indigo underline on the active one, trailing tab aligned right.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.535 },
+            { "id": "mantine/tabs", "score": 0.496 },
+            { "id": "heroui/tabs", "score": 0.488 },
+            { "id": "radix-themes/tabs", "score": 0.451 },
+            { "id": "mui/tabs", "score": 0.444 },
+            { "id": "headless-ui/tabs", "score": 0.436 }
+          ]
+        },
+        {
+          "slug": "params",
+          "label": "Parameters table",
+          "type": "data-table",
+          "selector": "div.flex.flex-1.flex-col:has(> div div[aria-label=\"Key \"]):not(:has(button[aria-label=\"Parameters\"]))",
+          "pad": 0,
+          "box": { "x": 0.034, "y": 0.2633, "w": 0.675, "h": 0.1731 },
+          "builtWith": null,
+          "notes": "Editable key-value grid with inline icon actions per row.",
+          "status": "hidden",
+          "review": "An editable key-value grid; the table previews are read-only data tables.",
+          "matches": [
+            { "id": "ant-design/data-table", "score": 0.527 },
+            { "id": "heroui/data-table", "score": 0.524 },
+            { "id": "mantine/data-table", "score": 0.512 },
+            { "id": "mui/data-table", "score": 0.511 },
+            { "id": "react-aria-components/data-table", "score": 0.506 },
+            { "id": "chakra-ui/data-table", "score": 0.495 }
+          ]
+        },
+        {
+          "slug": "side-panel",
+          "label": "Collections side panel",
+          "type": "sidebar",
+          "selector": "div.flex.h-full.flex-1:has(button[aria-label=\"Collections\"])",
+          "pad": 0,
+          "box": { "x": 0.7104, "y": 0.0544, "w": 0.2896, "h": 0.9089 },
+          "builtWith": null,
+          "notes": "Narrow vertical icon tabs beside a collections panel with breadcrumbs and an empty state.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "method-menu",
+      "title": "Method menu",
+      "url": "https://hoppscotch.io/",
+      "capture": {
+        "waitFor": "#method",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "#method"
+          },
+          {
+            "do": "wait",
+            "ms": 600
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:13:16.501Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "method-options",
+          "label": "Method options",
+          "type": "select",
+          "selector": "[data-tippy-root] .tippy-box, .tippy-box",
+          "pad": 4,
+          "box": { "x": 0.0407, "y": 0.2148, "w": 0.0822, "h": 0.3844 },
+          "builtWith": null,
+          "notes": "Small popover list of HTTP methods, each in its own colour.",
+          "status": "approved",
+          "matches": [
+            { "id": "heroui/select", "score": 0.657 },
+            { "id": "headless-ui/select", "score": 0.616 },
+            { "id": "shadcn/select", "score": 0.584 },
+            { "id": "mantine/select", "score": 0.567 },
+            { "id": "react-aria-components/select", "score": 0.551 },
+            { "id": "chakra-ui/select", "score": 0.543 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "command-menu",
+      "title": "Search and commands",
+      "url": "https://hoppscotch.io/",
+      "capture": {
+        "waitFor": "button[aria-label=\"button\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "button:has-text(\"Search and commands\")"
+          },
+          {
+            "do": "waitFor",
+            "selector": "#command"
+          },
+          {
+            "do": "fill",
+            "selector": "#command",
+            "text": "theme"
+          },
+          {
+            "do": "wait",
+            "ms": 900
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:13:30.373Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "spotlight",
+          "label": "Search and commands",
+          "type": "command-menu",
+          "selector": "div.inline-block.w-full.overflow-hidden:has(#command)",
+          "pad": 4,
+          "box": { "x": 0.3194, "y": 0.0667, "w": 0.3611, "h": 0.6111 },
+          "builtWith": null,
+          "notes": "Top-anchored command palette: large input, grouped results with breadcrumb paths, key hints in the footer.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    }
+  ]
+}

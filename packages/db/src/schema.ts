@@ -192,3 +192,5 @@ export type ShortlistItem = typeof shortlistItems.$inferSelect;
 export type NewShortlistItem = typeof shortlistItems.$inferInsert;
 export type Submission = typeof submissions.$inferSelect;
 export type NewSubmission = typeof submissions.$inferInsert;
+
+export * from "./sites-schema.ts";

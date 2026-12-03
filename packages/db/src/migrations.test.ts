@@ -39,4 +39,46 @@ describe("drizzle migrations", () => {
     const actualSqlFiles = readdirSync(MIGRATIONS_FOLDER).filter((f) => f.endsWith(".sql"));
     expect(new Set(actualSqlFiles)).toEqual(expectedSqlFiles);
   });
+
+  // Production was built with `db:push` before migrations existed, and a migration may meet tables
+  // an earlier draft created by hand: every statement must be safe to run on a database that
+  // already has what it creates, and must never drop anything.
+  const statements = (file: string) =>
+    readFileSync(join(MIGRATIONS_FOLDER, file), "utf8")
+      .split("--> statement-breakpoint")
+      .map((s) =>
+        s
+          .split("\n")
+          .filter((l) => !l.trim().startsWith("--"))
+          .join("\n")
+          .trim(),
+      )
+      .filter(Boolean);
+  const files = readdirSync(MIGRATIONS_FOLDER).filter((f) => f.endsWith(".sql"));
+
+  it("guards every statement so re-running on an existing database changes nothing", () => {
+    for (const file of files) {
+      for (const st of statements(file)) {
+        const where = `${file}: ${st.slice(0, 70)}`;
+        if (/^CREATE (SCHEMA|TABLE|INDEX|UNIQUE INDEX)\b/i.test(st)) {
+          expect(st, where).toMatch(/^CREATE (\w+ ){1,2}IF NOT EXISTS/i);
+        } else if (/ADD CONSTRAINT/i.test(st)) {
+          expect(st, where).toMatch(/^DO \$\$[\s\S]*duplicate_object/i);
+        } else if (/^ALTER TABLE/i.test(st)) {
+          expect(st, where).toMatch(/ADD COLUMN IF NOT EXISTS/i);
+        } else {
+          expect(st, where).toMatch(/^(DO \$\$|REVOKE|GRANT)/i);
+        }
+        expect(st, `${where}: never drops`).not.toMatch(/\bDROP\b/i);
+      }
+    }
+  });
+
+  it("grants to the Worker roles only when they exist", () => {
+    for (const file of files) {
+      for (const st of statements(file)) {
+        if (/kesai_(web_rw|mcp_ro)/.test(st)) expect(st, file).toMatch(/pg_roles/);
+      }
+    }
+  });
 });

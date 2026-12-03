@@ -1,0 +1,238 @@
+{
+  "slug": "umami",
+  "name": "Umami",
+  "url": "https://umami.is",
+  "category": "analytics",
+  "summary": "Simple, self-hostable web analytics. The public share dashboard for umami.is is its live demo.",
+  "ossAlternativeTo": "Google Analytics",
+  "captureMethod": "public",
+  "position": 30,
+  "logo": {
+    "source": "https://umami.is/apple-touch-icon.png"
+  },
+  "hero": "date-range/period-options",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "@umami/react-zen",
+      "tag": "confirmed",
+      "url": "https://github.com/umami-software/umami/blob/master/package.json",
+      "note": "Umami's own component library."
+    },
+    {
+      "name": "Base UI and Tailwind CSS",
+      "tag": "confirmed",
+      "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/package.json",
+      "note": "react-zen is built on @base-ui/react with Tailwind CSS 4."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "overview",
+      "title": "Overview",
+      "url": "https://cloud.umami.is/analytics/eu/share/LGazGOecbDtaIwDr/umami.is",
+      "capture": {
+        "waitFor": "canvas",
+        "settleMs": 2500,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 1400
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:32:26.386Z",
+      "width": 1440,
+      "height": 1400,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "side-nav",
+          "label": "Side navigation",
+          "type": "sidebar",
+          "selector": "div.border-r.border-edge.px-3",
+          "pad": 0,
+          "box": { "x": 0, "y": 0, "w": 0.1667, "h": 1 },
+          "builtWith": {
+            "name": "react-zen Sidebar",
+            "tag": "confirmed",
+            "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/src/components/ui/sidebar.tsx",
+            "note": null
+          },
+          "notes": "Grouped navigation: bold section labels, icon + label rows, generous spacing.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "metrics",
+          "label": "Metrics bar",
+          "type": "card",
+          "selector": "div.bg-surface.border:has-text(\"Bounce rate\"):not(:has(canvas))",
+          "pad": 4,
+          "box": { "x": 0.1806, "y": 0.1093, "w": 0.8056, "h": 0.1043 },
+          "builtWith": null,
+          "notes": "Five metric cells in one bordered card: label, very large number, small tinted change pill.",
+          "status": "hidden",
+          "review": "The card previews are decorative Magic UI cards; none is a stat or detail card.",
+          "matches": [
+            { "id": "magicui/dither-card-demo", "score": 0.438 },
+            { "id": "magicui/bento-demo", "score": 0.428 },
+            { "id": "magicui/tweet-card-demo", "score": 0.416 }
+          ]
+        },
+        {
+          "slug": "chart",
+          "label": "Visitors chart",
+          "type": "chart",
+          "selector": "div.bg-surface.border:has(canvas)",
+          "pad": 4,
+          "box": { "x": 0.1806, "y": 0.2164, "w": 0.8056, "h": 0.3786 },
+          "builtWith": null,
+          "notes": "Stacked bar chart in two blues, light gridlines, legend under the plot.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "period",
+          "label": "Date range select",
+          "type": "select",
+          "selector": "button[data-slot=\"select-trigger\"]",
+          "pad": 4,
+          "box": { "x": 0.8829, "y": 0.075, "w": 0.1032, "h": 0.0314 },
+          "builtWith": {
+            "name": "react-zen Select",
+            "tag": "confirmed",
+            "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/src/components/ui/select.tsx",
+            "note": "data-slot=\"select-trigger\" in the served markup, a Base UI select."
+          },
+          "notes": "Outlined 36px select trigger with a chevron.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/select", "score": 0.654 },
+            { "id": "mui/select", "score": 0.639 },
+            { "id": "shadcn/native-select", "score": 0.561 },
+            { "id": "headless-ui/select", "score": 0.487 },
+            { "id": "chakra-ui/select", "score": 0.479 },
+            { "id": "mantine/select", "score": 0.459 }
+          ]
+        },
+        {
+          "slug": "pages-table",
+          "label": "Pages table",
+          "type": "data-table",
+          "selector": "div.bg-surface.border:has-text(\"Pages\"):not(:has(canvas)):not(:has-text(\"Sources\"))",
+          "pad": 4,
+          "box": { "x": 0.1806, "y": 0.5979, "w": 0.4014, "h": 0.4021 },
+          "builtWith": {
+            "name": "react-zen DataTable",
+            "tag": "likely",
+            "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/src/components/DataTable.tsx",
+            "note": "Umami's tables come from react-zen; this one was not traced in source."
+          },
+          "notes": "Card with a title, underline tabs and a two-metric table: value plus percentage in a muted column.",
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/table", "score": 0.625 },
+            { "id": "ant-design/data-table", "score": 0.619 },
+            { "id": "mantine/data-table", "score": 0.611 },
+            { "id": "heroui/data-table", "score": 0.607 },
+            { "id": "react-aria-components/data-table", "score": 0.601 },
+            { "id": "mui/data-table", "score": 0.566 }
+          ]
+        },
+        {
+          "slug": "report-tabs",
+          "label": "Report tabs",
+          "type": "tabs",
+          "selector": "[role=\"tablist\"]",
+          "pad": 4,
+          "box": { "x": 0.1979, "y": 0.6471, "w": 0.3667, "h": 0.0321 },
+          "builtWith": {
+            "name": "react-zen Tabs",
+            "tag": "confirmed",
+            "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/src/components/ui/tabs.tsx",
+            "note": null
+          },
+          "notes": "Text tabs with an underline on the active one.",
+          "status": "approved",
+          "matches": [
+            { "id": "mantine/tabs", "score": 0.629 },
+            { "id": "react-aria-components/tabs", "score": 0.601 },
+            { "id": "heroui/tabs", "score": 0.587 },
+            { "id": "radix-themes/tabs", "score": 0.549 },
+            { "id": "mui/tabs", "score": 0.534 },
+            { "id": "chakra-ui/tabs", "score": 0.511 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "date-range",
+      "title": "Date range select open",
+      "url": "https://cloud.umami.is/analytics/eu/share/LGazGOecbDtaIwDr/umami.is",
+      "capture": {
+        "waitFor": "button[data-slot=\"select-trigger\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "button[data-slot=\"select-trigger\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "[role=\"listbox\"]"
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:11:41.252Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "period-options",
+          "label": "Date range options",
+          "type": "select",
+          "selector": "[data-slot=\"select-content\"]",
+          "pad": 4,
+          "box": { "x": 0.8551, "y": 0.1615, "w": 0.1444, "h": 0.5767 },
+          "builtWith": {
+            "name": "react-zen Select",
+            "tag": "confirmed",
+            "url": "https://github.com/umami-software/zen/blob/master/packages/react-zen/src/components/ui/select.tsx",
+            "note": null
+          },
+          "notes": "Popover list of presets in groups with dividers, generous row height, a check on the selected item.",
+          "status": "approved",
+          "matches": [
+            { "id": "headless-ui/select", "score": 0.658 },
+            { "id": "heroui/select", "score": 0.648 },
+            { "id": "radix-themes/select", "score": 0.634 },
+            { "id": "shadcn/select", "score": 0.632 },
+            { "id": "react-aria-components/select", "score": 0.58 },
+            { "id": "mantine/select", "score": 0.568 }
+          ]
+        }
+      ]
+    }
+  ]
+}

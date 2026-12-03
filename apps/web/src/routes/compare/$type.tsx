@@ -21,6 +21,7 @@ import {
   type CompareState,
   crumbLink,
 } from "../../components/CompareGrid.tsx";
+import { SeenIn } from "../../components/sites/SeenIn.tsx";
 import { fetchComparePage } from "../../lib/catalog.functions.ts";
 import {
   breadcrumbJsonLd,
@@ -30,6 +31,7 @@ import {
   seo,
 } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
+import { fetchSeenIn } from "../../lib/sites.functions.ts";
 
 // Keep canonical URLs clean: default-valued params are omitted from the URL.
 const SEARCH_DEFAULTS = compareSearchSchema.parse({});
@@ -40,7 +42,14 @@ type CompareSearchInput = Partial<CompareSearchParams> & SearchSchemaInput;
 export const Route = createFileRoute("/compare/$type")({
   validateSearch: (search: CompareSearchInput) => compareSearchSchema.parse(search),
   search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
-  loader: ({ params }) => fetchComparePage({ data: { type: params.type } }),
+  loader: async ({ params }) => {
+    const [page, seenIn] = await Promise.all([
+      fetchComparePage({ data: { type: params.type } }),
+      // The strip is optional: a bad type or a database without sites just hides it.
+      fetchSeenIn({ data: { type: params.type } }).catch(() => []),
+    ]);
+    return { ...page, seenIn };
+  },
   head: ({ params, loaderData }) => {
     const page = loaderData?.page;
     const label = page?.label ?? typeLabel(params.type);
@@ -190,7 +199,7 @@ function atAGlance(entries: CompareEntry[]): Fact[] {
 
 function CompareType() {
   const { type } = Route.useParams();
-  const { page, dbConfigured } = Route.useLoaderData();
+  const { page, dbConfigured, seenIn } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const label = page?.label ?? typeLabel(type);
@@ -334,6 +343,8 @@ function CompareType() {
           </section>
         </>
       )}
+
+      <SeenIn parts={seenIn} typeLabel={label} />
 
       {group && siblings.length > 0 && (
         <nav
