@@ -44,6 +44,7 @@ const caps = await capture(target, {
 });
 const input: CheckInput = {
   audits: caps.map((c) => c.audit),
+  console: [...new Set(caps.flatMap((c) => c.console))].slice(0, 10),
   pattern: values.pattern as CheckInput["pattern"],
   mode: values.mode as CheckInput["mode"],
   specs: values.specs ? JSON.parse(readFileSync(values.specs, "utf8")) : undefined,

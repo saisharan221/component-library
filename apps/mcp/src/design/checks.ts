@@ -134,12 +134,39 @@ export interface AuditReport {
   };
   layout: {
     overflowX: boolean;
+    overflowXBy: number;
+    overflowXExamples: string[];
     overflowText: number;
+    overflowTextExamples: string[];
     flushCards: number;
     brokenImages: number;
+    brokenImageExamples: string[];
+    distorted: number;
+    distortedExamples: string[];
+    cropped: number;
+    croppedExamples: string[];
     crushed: number;
     crushedExamples: string[];
   };
+  /** Things drawn over other things (audit v2). Examples carry CSS paths and page rects. */
+  overlap: {
+    sampled: number;
+    text: number;
+    textExamples: string[];
+    boxes: number;
+    boxExamples: string[];
+    seams: number;
+    seamExamples: string[];
+  };
+  /** Content cut off by its container (audit v2). */
+  clip: {
+    text: number;
+    textExamples: string[];
+    scrollNoCue: number;
+    scrollCued: number;
+    scrollExamples: string[];
+  };
+  resources: { failed: number; examples: string[] };
   headings: { skipped: number; rhythm: number; stragglers: number };
   polish: {
     justified: number;
@@ -177,7 +204,16 @@ export interface SelfReport {
   numericTabular?: boolean;
   primaryActionVisible?: boolean;
   contrastFails?: number;
+  /** Text or blocks covered by / colliding with other elements. */
+  overlaps?: number;
+  /** Text cut off by its container, or tables scrolling with no visible cue. */
+  clippedText?: number;
 }
+
+/** One console message from the agent's browser (Playwright `page.on("console")`, DevTools). */
+export type ConsoleEntry =
+  | string
+  | { type?: string; level?: string; text?: string; message?: string; url?: string };
 
 export interface Specs {
   typeSizes?: number[];
@@ -209,6 +245,8 @@ export interface CheckInput {
   decisions?: string[];
   exceptions?: string[];
   verbose?: boolean;
+  /** Console output the agent captured while rendering (errors, warnings, page errors). */
+  console?: ConsoleEntry[];
   /** References resolved from `references` by the tool (find_references records). */
   resolvedRefs?: ResolvedRef[];
   /** `references` entries that matched no find_references result. */
@@ -257,6 +295,8 @@ export interface Finding {
   measured: string;
   fix: string;
   where?: string[];
+  /** Measured evidence: selector, page rect [x,y w×h], what was found, prefixed by viewport. */
+  evidence?: string[];
   lookAt?: string;
   swap?: string;
   exception?: string;
@@ -283,6 +323,8 @@ interface Ctx {
   specs?: Specs;
   primaryAction?: string;
   phone: boolean;
+  /** Console entries; only set for the first audit so they're counted once. */
+  console: ConsoleEntry[];
 }
 
 const STATUS_FAMILIES = new Set(["red", "green", "yellow"]);
@@ -325,6 +367,7 @@ interface Outcome {
   status: Status;
   measured: string;
   fix?: string;
+  evidence?: string[];
 }
 
 interface CheckDef {
@@ -341,6 +384,35 @@ interface CheckDef {
 
 const pass = (measured: string): Outcome => ({ status: "pass", measured });
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const strs = (xs: unknown): string[] =>
+  Array.isArray(xs) ? xs.filter((x): x is string => typeof x === "string").slice(0, 3) : [];
+
+const CONSOLE_NOISE =
+  /favicon\.ico|chrome-extension:|moz-extension:|safari-extension:|DevTools failed to load source map|source ?map|\[HMR\]|\[vite\]|webpack-dev-server|Download the React DevTools|React DevTools/i;
+const CONSOLE_ERROR =
+  /^\s*(\[?error\]?[:\s]|uncaught|pageerror)|\b(TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError|DOMException)\b|Failed to load resource|Unhandled( promise)? rejection|ChunkLoadError|net::ERR_/i;
+
+/** Console entries that are real errors, as short strings; noise and warnings dropped. */
+export function consoleErrors(entries: ConsoleEntry[] | undefined): string[] {
+  const out: string[] = [];
+  for (const e of entries ?? []) {
+    let level = "";
+    let text = "";
+    if (typeof e === "string") text = e;
+    else if (e && typeof e === "object") {
+      level = String(e.type ?? e.level ?? "").toLowerCase();
+      text = String(e.text ?? e.message ?? "");
+      if (e.url && !text.includes(e.url)) text += ` (${e.url})`;
+    }
+    text = text.replace(/\s+/g, " ").trim();
+    if (!text || CONSOLE_NOISE.test(text)) continue;
+    const isError = level
+      ? /^(error|pageerror|exception|assert|fatal)$/.test(level)
+      : CONSOLE_ERROR.test(text);
+    if (isError) out.push(text.slice(0, 200));
+  }
+  return out;
+}
 
 export const CHECKS: CheckDef[] = [
   // Task priority ----------------------------------------------------------------------------
@@ -1231,13 +1303,12 @@ export const CHECKS: CheckDef[] = [
     id: "overflow",
     title: "No horizontal overflow",
     measures:
-      "Page wider than the viewport; text overflowing its box; text cells squeezed under 56px and truncated; broken images.",
+      "Page wider than the viewport (and which element pushes it); text overflowing its box; text cells squeezed under 56px and truncated; cards touching the viewport edge.",
     fix: "Find the overflowing element at this width; let it wrap or scroll inside its own container.",
     run(a) {
       const o = a.layout?.overflowX;
       if (o === undefined) return null;
       const t = a.layout?.overflowText ?? 0;
-      const img = a.layout?.brokenImages ?? 0;
       const flushC = a.layout?.flushCards ?? 0;
       const crushed = a.layout?.crushed ?? 0;
       if (crushed >= 2)
@@ -1245,21 +1316,168 @@ export const CHECKS: CheckDef[] = [
           status: "fail",
           measured: `${crushed} text cells squeezed under 56px and cut off (${list(a.layout?.crushedExamples as string[], 2)})`,
           fix: "At this width, reflow the row (stack fields, drop secondary columns into the row's detail) instead of truncating every cell.",
+          evidence: strs(a.layout?.crushedExamples),
         };
-      if (o || t >= 1 || img >= 1)
+      if (o || t >= 1)
         return {
           status: "fail",
           measured: [
-            o ? `page scrolls sideways at ${a.vp?.w}px` : "",
+            o
+              ? `page scrolls sideways at ${a.vp?.w}px${a.layout?.overflowXBy ? ` (${a.layout.overflowXBy}px too wide)` : ""}`
+              : "",
             t ? `${t} text elements overflow their box` : "",
-            img ? `${img} broken images` : "",
           ]
             .filter(Boolean)
             .join("; "),
+          fix: o
+            ? "Fix the element named in the evidence at this width: min-width: 0 on grid/flex children, minmax(0, 1fr) tracks, wrap long strings (overflow-wrap: anywhere), or give wide content (tables, code) its own overflow-x: auto wrapper with a visible scroll cue. Don't hide it with overflow-x: hidden on body."
+            : "Let the text wrap (overflow-wrap: anywhere for long strings, no fixed width/white-space: nowrap) or truncate it on purpose with text-overflow: ellipsis and the full value in a tooltip.",
+          evidence: [...strs(a.layout?.overflowXExamples), ...strs(a.layout?.overflowTextExamples)],
         };
       if (flushC >= 1)
         return { status: "warn", measured: `${flushC} cards touch the viewport edge` };
       return pass("no overflow");
+    },
+  },
+  {
+    id: "overlap",
+    title: "Nothing covers or collides with content",
+    measures:
+      "Text covered by another painted element (sampled with elementFromPoint on every text line, scrolling the page; fixed/sticky bars only count where they can never scroll away); cards and controls whose boxes intersect without being nested; joined cards whose shared edges are offset 3–48px. Open menus, dialogs, popovers and tooltips, avatar stacks, rotated compositions, backdrops behind content and faint (<30% opacity) washes are ignored.",
+    fix: "Give every block its own space: no negative margins or absolute offsets that push one block onto another.",
+    run(a) {
+      const o = a.overlap;
+      if (!o || !isNum(o.text)) return null;
+      const text = o.text ?? 0;
+      const boxes = o.boxes ?? 0;
+      const seams = o.seams ?? 0;
+      if (!text && !boxes && !seams) return pass(`${o.sampled ?? 0} text points clear`);
+      const fixes = [
+        text
+          ? "Covered text: reserve the space a fixed/sticky bar takes (padding-top or scroll-padding-top equal to its height; bottom padding for a bottom bar), and move badges or decoration beside the text instead of on it (or behind it with z-index)."
+          : "",
+        boxes
+          ? "Colliding blocks: remove the negative margin / absolute offset / fixed height that pulls one onto the other and let grid or flex place them with a gap; if content overflows a grid cell, use minmax(0, 1fr) tracks and min-width: 0."
+          : "",
+        seams
+          ? "Offset joined cards: either separate them with a gap so the featured card reads as raised on its own, or keep the edges aligned (no negative margin) and mark the featured one with colour or a label."
+          : "",
+      ].filter(Boolean);
+      return {
+        status: "fail",
+        measured: [
+          text ? `${text} text elements covered by another element` : "",
+          boxes ? `${boxes} overlapping card/control pairs` : "",
+          seams
+            ? `${seams} joined cards with offset edges (one appears to lie on top of the next)`
+            : "",
+        ]
+          .filter(Boolean)
+          .join("; "),
+        fix: fixes.join(" "),
+        evidence: [...strs(o.textExamples), ...strs(o.boxExamples), ...strs(o.seamExamples)],
+      };
+    },
+  },
+  {
+    id: "clipping",
+    title: "Nothing is cut off",
+    measures:
+      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
+    fix: "Show all content, or make the cut deliberate and visible.",
+    run(a) {
+      const c = a.clip;
+      if (!c || !isNum(c.text)) return null;
+      const text = c.text ?? 0;
+      const scroll = c.scrollNoCue ?? 0;
+      if (!text && !scroll)
+        return pass(c.scrollCued ? `${c.scrollCued} scrollers show a cue` : "nothing cut off");
+      const fixes = [
+        text
+          ? "Cut text: remove the fixed height/width or overflow: hidden so the box grows with its text; if truncation is the design, use text-overflow: ellipsis (one line) or line-clamp (several) and expose the full text (title, tooltip or a show-more)."
+          : "",
+        scroll
+          ? "Hidden table columns: show that the table scrolls (fade or shadow on the cut edge, e.g. a gradient ::after on a wrapper; a visible 'Scroll for more →' hint; or a sticky first column so the cut column visibly slides), or on phones drop secondary columns / stack each row as a card."
+          : "",
+      ].filter(Boolean);
+      return {
+        status: "fail",
+        measured: [
+          text ? `${text} text elements cut off by their container` : "",
+          scroll ? `${scroll} tables scroll sideways with no visible cue` : "",
+        ]
+          .filter(Boolean)
+          .join("; "),
+        fix: fixes.join(" "),
+        evidence: [...strs(c.scrollExamples), ...strs(c.textExamples)],
+      };
+    },
+  },
+  {
+    id: "images",
+    title: "Images load and keep their shape",
+    measures:
+      "Broken images (loaded with no pixels); raster images drawn at a different aspect ratio than their file with object-fit: fill (stretched); object-fit: cover crops that show under 40% of the image.",
+    fix: "Fix the source; keep the image's aspect ratio (aspect-ratio + object-fit: cover, with object-position on the subject).",
+    run(a) {
+      const b = a.layout?.brokenImages;
+      if (!isNum(b)) return null;
+      const d = a.layout?.distorted ?? 0;
+      const cr = a.layout?.cropped ?? 0;
+      if (b || d)
+        return {
+          status: "fail",
+          measured: [b ? `${b} broken images` : "", d ? `${d} stretched images` : ""]
+            .filter(Boolean)
+            .join("; "),
+          fix: [
+            b ? "Broken: fix the path or remove the image; never ship an empty frame." : "",
+            d
+              ? "Stretched: set aspect-ratio (or one dimension auto) and object-fit: cover with object-position on the subject."
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+          evidence: [...strs(a.layout?.brokenImageExamples), ...strs(a.layout?.distortedExamples)],
+        };
+      if (cr)
+        return {
+          status: "warn",
+          measured: `${cr} images cropped to under 40% of their area`,
+          fix: "Use an image closer to the frame's shape, or set object-position so the subject stays in frame.",
+          evidence: strs(a.layout?.croppedExamples),
+        };
+      return pass("images ok");
+    },
+  },
+  {
+    id: "console-errors",
+    title: "No script errors or failed requests",
+    measures:
+      "Console errors and uncaught exceptions the agent passes in `console` (extension, favicon, source-map and dev-server noise ignored); requests that returned HTTP ≥400 (Resource Timing).",
+    fix: "Fix the error at its source; a page that throws or 404s is not done, however it looks.",
+    run(a, c) {
+      const res = a.resources;
+      const errs = consoleErrors(c.console);
+      if (!res && !c.console.length) return null;
+      const failed = res?.failed ?? 0;
+      if (!errs.length && !failed)
+        return pass(
+          c.console.length
+            ? `${c.console.length} console entries, no errors`
+            : "no failed requests",
+        );
+      return {
+        status: "fail",
+        measured: [
+          errs.length ? `${errs.length} console errors` : "",
+          failed ? `${failed} failed requests` : "",
+        ]
+          .filter(Boolean)
+          .join("; "),
+        fix: "Fix each error listed (missing module, undefined data, 404 asset) and re-render; capture the console with page.on('console') and page.on('pageerror') and pass it again.",
+        evidence: [...errs.slice(0, 3), ...strs(res?.examples)],
+      };
     },
   },
   {
@@ -1438,6 +1656,8 @@ export function auditFromSelfReport(s: SelfReport): Audit {
   if (s.numericTabular !== undefined)
     a.tables = { numeric: 10, tabular: s.numericTabular ? 10 : 0, mixedCols: 0 };
   if (isNum(s.contrastFails)) a.contrast = { fails: s.contrastFails, checked: 0 };
+  if (isNum(s.overlaps)) a.overlap = { text: s.overlaps, boxes: 0, seams: 0, sampled: 0 };
+  if (isNum(s.clippedText)) a.clip = { text: s.clippedText, scrollNoCue: 0 };
   if (isNum(s.accentColors))
     a.color = {
       families: Array.from({ length: s.accentColors }, (_, i) => ({
@@ -1527,8 +1747,8 @@ export function checkDesign(input: CheckInput): CheckResult {
   const findings: Finding[] = [];
   let skipped = 0;
   for (const def of CHECKS) {
-    let worst: (Outcome & { where: string[] }) | null = null;
-    for (const { audit, label } of parsed) {
+    let worst: (Outcome & { where: string[]; ev: string[] }) | null = null;
+    for (const [index, { audit, label }] of parsed.entries()) {
       const ctx: Ctx = {
         mode,
         pattern: input.pattern,
@@ -1536,6 +1756,7 @@ export function checkDesign(input: CheckInput): CheckResult {
         specs,
         primaryAction: input.primaryAction,
         phone: (audit.vp?.w ?? 1440) <= 480,
+        console: index === 0 ? (input.console ?? []) : [],
       };
       // Task-priority checks only make sense on the widest viewport the agent rendered.
       if (
@@ -1553,10 +1774,14 @@ export function checkDesign(input: CheckInput): CheckResult {
         out = null;
       }
       if (!out) continue;
+      const kind = label.split(" ")[0] ?? label;
+      const ev = (out.evidence ?? []).map((e) => (parsed.length > 1 ? `${kind}: ${e}` : e));
       if (!worst || RANK[out.status] > RANK[worst.status])
-        worst = { ...out, where: out.status === "pass" ? [] : [label] };
-      else if (RANK[out.status] === RANK[worst.status] && out.status !== "pass")
+        worst = { ...out, where: out.status === "pass" ? [] : [label], ev };
+      else if (RANK[out.status] === RANK[worst.status] && out.status !== "pass") {
         worst.where.push(label);
+        worst.ev.push(...ev);
+      }
     }
     // A reference's own font is its identity, not a target: matching it would make every
     // product converge on a few faces. Its structure (type scale, spacing, radius) is comparable.
@@ -1574,6 +1799,8 @@ export function checkDesign(input: CheckInput): CheckResult {
       fix: worst.fix ?? def.fix,
     };
     if (worst.where.length && parsed.length > 1) finding.where = worst.where;
+    if (worst.status !== "pass" && worst.ev.length)
+      finding.evidence = [...new Set(worst.ev)].slice(0, 6);
     if (worst.status !== "pass") {
       const detail = REF_DETAIL[def.id];
       const measuredThere = resolved
@@ -1690,6 +1917,7 @@ export function renderCheckResult(r: CheckResult): string {
       `${icon[f.status]} **${f.id}** — ${f.measured}${f.where ? ` [${f.where.join("; ")}]` : ""}${f.exception ? ` (exception: ${f.exception})` : ""}`,
     );
     if (f.status !== "pass") {
+      for (const e of f.evidence ?? []) lines.push(`  - ${e}`);
       lines.push(
         `  Fix: ${f.fix}${f.lookAt ? ` Look: ${f.lookAt}` : ""}${f.swap ? ` Swap: ${f.swap}` : ""}`,
       );

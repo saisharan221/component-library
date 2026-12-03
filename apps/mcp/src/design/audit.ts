@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/1";
+export const AUDIT_VERSION = "kesai-audit/2";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/1";
+  const VERSION = "kesai-audit/2";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -97,6 +97,7 @@ const SOURCE = String.raw`(() => {
   const isHeading = (el) => el && (/^H[1-3]$/.test(el.tagName) || (rects.has(el) && px(st(el).fontSize) >= 24 && px(st(el).fontWeight) >= 500));
   const inTabs = (el) => !!el.closest("[role=tab],[role=tablist],[aria-selected=true],[aria-current],progress,meter,[role=progressbar],[role=slider],nav");
   const words = (t) => (t || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+  const inScrollX = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(st(a).overflowX)) return true; return false; };
 
   // Text: type roles, colour, contrast, copy marks -------------------------------------------------
   const SERIF = /serif|playfair|fraunces|garamond|cormorant|lora|newsreader|baskerville|crimson|tiempos|sectra|canela|instrument serif|dm serif|merriweather|caslon|georgia|times|recoleta|ivar|editorial/i;
@@ -135,7 +136,7 @@ const SOURCE = String.raw`(() => {
     if (el.tagName === "P" && words(t).length >= 20) paragraphs++;
     if (s.textAlign === "center" && n > 20) centered += n;
     const rr = rects.get(el);
-    if (n > 20 && (rr.left < 6 || rr.right > W - 6) && rr.width < W - 12) flush++;
+    if (n > 20 && (rr.left < 6 || rr.right > W - 6) && rr.width < W - 12 && !inScrollX(el)) flush++;
     if (el.tagName === "P" && n > 80 && px(s.lineHeight) > 0 && px(s.lineHeight) / px(s.fontSize) < 1.3) tightLeading++;
     if (isHeading(el) && s.fontStyle === "italic") italicDisplay++;
     if (el.closest("h1,h2,h3,button,[role=button]")) {
@@ -425,6 +426,300 @@ const SOURCE = String.raw`(() => {
   if (prev && prev.focus) prev.focus({ preventScroll: true });
   scrollTo(sx, sy);
 
+  // Overlap, occlusion and clipping ---------------------------------------------------------------
+  // Evidence uses short CSS paths and page-coordinate rects [x,y w×h] so the agent can find the node.
+  const esc = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : v);
+  const sel = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && n !== document.body && n !== root && parts.length < 4; n = n.parentElement) {
+      let p = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(p + "#" + esc(n.id).slice(0, 32)); break; }
+      const c = typeof n.className === "string" && n.className.trim() ? n.className.trim().split(/\s+/)[0] : "";
+      if (c) p += "." + esc(c).slice(0, 28);
+      else if (n.parentElement) { const same = Array.from(n.parentElement.children).filter((k) => k.tagName === n.tagName); if (same.length > 1) p += ":nth-of-type(" + (same.indexOf(n) + 1) + ")"; }
+      parts.unshift(p);
+    }
+    return parts.join(" > ") || el.tagName.toLowerCase();
+  };
+  const box = (r) => "[" + Math.round(r.left + scrollX) + "," + Math.round(r.top + scrollY) + " " + Math.round(r.width) + "×" + Math.round(r.height) + "]";
+  const at = (el) => sel(el) + " " + box(el.getBoundingClientRect());
+  const ex2 = (arr, s) => { if (arr.length < 3) arr.push(s.slice(0, 220)); };
+  const LAYER = "dialog[open],[role=dialog],[role=alertdialog],[aria-modal=true],[role=menu],[role=menubar] [aria-expanded=true]+*,[role=listbox],[role=tooltip],[popover],[data-state=open],[data-open],[data-headlessui-state~=open],[class*=dropdown],[class*=popover],[class*=tooltip],[class*=toast],[class*=menu-panel]";
+  const layerSet = new Set();
+  for (const t of document.querySelectorAll("[aria-expanded=true]")) {
+    for (const id of ((t.getAttribute("aria-controls") || "") + " " + (t.getAttribute("aria-owns") || "")).split(/\s+/)) { const n = id && document.getElementById(id); if (n) layerSet.add(n); }
+    const sib = t.nextElementSibling; if (sib && /absolute|fixed/.test(st(sib).position)) layerSet.add(sib);
+  }
+  const layered = (el) => { for (let n = el; n && n.nodeType === 1; n = n.parentElement) if (layerSet.has(n)) return true; return !!el.closest(LAYER); };
+  const pinned = (el) => { for (let n = el; n && n.nodeType === 1 && n !== root; n = n.parentElement) { const p = st(n).position; if (p === "fixed" || p === "sticky") return n; } return null; };
+  const rotated = (el, stop) => { for (let n = el; n && n !== stop && n.nodeType === 1; n = n.parentElement) { const t = st(n).transform; if (/matrix3d/.test(t)) return true; const m = /matrix\(([^)]+)\)/.exec(t); if (m) { const v = m[1].split(",").map(Number); if (Math.abs(v[1]) > 0.01 || Math.abs(v[2]) > 0.01) return true; } } return false; };
+  const placed = (el, stop) => { for (let n = el; n && n !== stop && n.nodeType === 1; n = n.parentElement) if (/absolute|fixed/.test(st(n).position)) return true; return false; };
+  const circle = (el) => { const r = el.getBoundingClientRect(); return px(st(el).borderTopLeftRadius) >= Math.min(r.width, r.height) / 2 - 1 && Math.abs(r.width - r.height) <= 4; };
+  const pseudoPaint = (el) => { for (const p of ["::before", "::after"]) { const ps = getComputedStyle(el, p); if (ps.content !== "none" && ps.content !== "normal") { const c = rgba(ps.backgroundColor); if ((c && c.a >= 0.35) || ps.backgroundImage !== "none") return true; } } return false; };
+  const paints = (el) => {
+    if (el instanceof SVGElement || /^(IMG|VIDEO|CANVAS|IFRAME|INPUT|SELECT|TEXTAREA|PICTURE)$/.test(el.tagName)) return true;
+    const s = st(el), c = rgba(s.backgroundColor);
+    return !!((c && c.a >= 0.35) || (s.backgroundImage && s.backgroundImage !== "none") || pseudoPaint(el));
+  };
+  // The part of an element that can show: its box cut by every overflow-clipping ancestor.
+  const vrCache = new Map();
+  const visRect = (el) => {
+    if (vrCache.has(el)) return vrCache.get(el);
+    const r = el.getBoundingClientRect();
+    let l = r.left, t = r.top, rr = r.right, b = r.bottom;
+    for (let n = el.parentElement; n && n !== root && n !== document.body; n = n.parentElement) {
+      const ns = st(n);
+      if (ns.overflowX === "visible" && ns.overflowY === "visible" && ns.clipPath === "none") continue;
+      const q = n.getBoundingClientRect();
+      if (ns.overflowX !== "visible" || ns.clipPath !== "none") { l = Math.max(l, q.left); rr = Math.min(rr, q.right); }
+      if (ns.overflowY !== "visible" || ns.clipPath !== "none") { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+    }
+    const out = rr - l >= 1 && b - t >= 1 ? { left: l, top: t, right: rr, bottom: b, width: rr - l, height: b - t, whole: l === r.left && t === r.top && rr === r.right && b === r.bottom } : null;
+    vrCache.set(el, out); return out;
+  };
+  const lineRects = new Map();
+  const glyphs = (el) => {
+    let out = lineRects.get(el);
+    if (out) return out;
+    out = [];
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3 || !n.nodeValue.trim()) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) if (q.width >= 4 && q.height >= 4 && out.length < 12) out.push(q);
+    }
+    lineRects.set(el, out); return out;
+  };
+
+  // 1) Text covered by something else: sample points on each text line with elementFromPoint,
+  // scrolling in half-viewport steps. Pointer-events are forced on so decorative overlays count.
+  const occl = new Map(), occlEx = [];
+  let sampled = 0;
+  const shown = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  const textEls = visible.filter((el) => directText(el).length >= 2 && shown(el) && visRect(el) && !pinned(el) && !layered(el)).slice(0, 1500);
+  const maxY = Math.max(0, Math.min(pageH - H, H * 8));
+  const steps = []; for (let y = 0; y < maxY; y += Math.round(H / 2)) steps.push(y); steps.push(maxY);
+  const stepOf = (el) => { const y = absTop(el); let best = 0, d = Infinity; steps.forEach((s, i) => { const k = y - s; if (k >= 0 && k < H) { const dd = Math.abs(k - H * 0.4); if (dd < d) { d = dd; best = i; } } }); return d === Infinity ? -1 : best; };
+  const byStep = steps.map(() => []);
+  for (const el of textEls) { const i = stepOf(el); if (i >= 0) byStep[i].push(el); }
+  const force = document.createElement("style");
+  force.textContent = "*,*::before,*::after{pointer-events:auto!important;scroll-behavior:auto!important}";
+  (document.head || root).appendChild(force);
+  const sx0 = scrollX, sy0 = scrollY;
+  try {
+    steps.forEach((y, i) => {
+      if (!byStep[i].length) return;
+      scrollTo(0, y);
+      lineRects.clear();
+      for (const el of byStep[i]) {
+        let pts = 0, hit = 0, by = null;
+        // Only sample where the text can show: inside every clipping ancestor (ellipsis, line-clamp).
+        let cl = 0, ct = 0, cr = W, cb = H;
+        for (let n = el; n && n !== root && n !== document.body; n = n.parentElement) {
+          const ns = st(n);
+          if (ns.overflowX !== "visible" || ns.overflowY !== "visible") { const b = n.getBoundingClientRect(); if (ns.overflowX !== "visible") { cl = Math.max(cl, b.left); cr = Math.min(cr, b.right); } if (ns.overflowY !== "visible") { ct = Math.max(ct, b.top); cb = Math.min(cb, b.bottom); } }
+        }
+        for (const q of glyphs(el).slice(0, 4)) {
+          for (const f of [0.2, 0.5, 0.8]) {
+            const x = q.left + q.width * f, yy = q.top + q.height / 2;
+            if (x < Math.max(1, cl + 1) || yy < Math.max(1, ct + 1) || x > Math.min(W, cr) - 1 || yy > Math.min(H, cb) - 1) continue;
+            pts++;
+            const h = document.elementFromPoint(x, yy);
+            if (!h || h === el || el.contains(h) || h.contains(el)) continue;
+            // Walk from the hit up to the shared ancestor: does anything on that path paint here?
+            let o = null;
+            for (let n = h; n && !n.contains(el); n = n.parentElement) {
+              if (paints(n)) { o = n; break; }
+              if (directText(n) && glyphs(n).some((g) => x >= g.left && x <= g.right && yy >= g.top && yy <= g.bottom)) { o = n; break; }
+            }
+            if (!o || layered(o)) continue;
+            let op = 1; for (let n = o; n && n.nodeType === 1; n = n.parentElement) op *= px(st(n).opacity);
+            if (op < 0.3) continue; // a faint wash, text still reads
+            const pin = pinned(o);
+            if (pin) { const pr = pin.getBoundingClientRect(), mid = (pr.top + pr.bottom) / 2; if (!((i === 0 && mid < H / 2) || (i === steps.length - 1 && mid >= H / 2))) continue; }
+            let host = el; while (host && !paints(host)) host = host.parentElement;
+            if (host && circle(host) && circle(o)) continue; // stacked avatars
+            hit++; by = o;
+          }
+        }
+        sampled += pts;
+        if (hit && pts && hit / pts >= 0.25) occl.set(el, by);
+      }
+    });
+  } finally {
+    force.remove();
+    scrollTo(sx0, sy0);
+    lineRects.clear();
+  }
+  for (const [el, o] of occl) ex2(occlEx, sel(el) + " " + JSON.stringify(clip(directText(el), 30)) + " covered by " + at(o) + (pinned(o) ? " (" + st(pinned(o)).position + ")" : ""));
+
+  // 2) Blocks that collide: cards and controls whose boxes intersect without being nested.
+  const block = (el) => {
+    const r = rects.get(el);
+    if (!r || (r.left <= 1 && r.right >= W - 1) || pinned(el) || layered(el) || !shown(el) || el.closest("[aria-hidden=true],[inert]")) return false; // full-bleed bands are backdrops; aria-hidden is decoration
+    if (el.matches("button,input,select,textarea,[role=button]")) return r.width >= 12 && r.height >= 12;
+    if (r.width * r.height < 2500 || !(clip(el.textContent, 2) || el.querySelector("img,svg,video,canvas,input,button,select,textarea"))) return false; // empty boxes are decoration
+    const s = st(el), c = rgba(s.backgroundColor);
+    const bordered = px(s.borderTopWidth) >= 1 && px(s.borderBottomWidth) >= 1 && px(s.borderLeftWidth) >= 1 && px(s.borderRightWidth) >= 1;
+    return !!((c && c.a >= 0.35) || bordered || s.boxShadow !== "none");
+  };
+  const blocks = visible.filter(block).slice(0, 700).map((el) => { const r = visRect(el); return r && { el, l: r.left, t: r.top + scrollY, r: r.right, b: r.bottom + scrollY }; }).filter(Boolean).sort((a, b) => a.l - b.l);
+  let collisions = 0; const collEx = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const A = blocks[i];
+    for (let j = i + 1; j < blocks.length && blocks[j].l < A.r - 3; j++) {
+      const B = blocks[j];
+      const ix = Math.min(A.r, B.r) - Math.max(A.l, B.l), iy = Math.min(A.b, B.b) - Math.max(A.t, B.t);
+      if (ix < 3 || iy < 3 || A.el.contains(B.el) || B.el.contains(A.el)) continue;
+      const aa = (A.r - A.l) * (A.b - A.t), ba = (B.r - B.l) * (B.b - B.t), small = Math.min(aa, ba);
+      const inside = (P, Q) => P.l >= Q.l - 1 && P.r <= Q.r + 1 && P.t >= Q.t - 1 && P.b <= Q.b + 1;
+      if ((inside(A, B) || inside(B, A)) && Math.max(aa, ba) >= 3 * small) continue; // placed on top on purpose
+      if (circle(A.el) && circle(B.el)) continue; // avatar stack
+      const ra = rects.get(A.el), rb = rects.get(B.el);
+      if (Math.abs(ra.width - rb.width) <= 4 && Math.abs(ra.height - rb.height) <= 4 && Math.abs(ra.left - rb.left) >= 3 && Math.abs(ra.top - rb.top) >= 3) continue; // a deliberate stack of identical sheets
+      let common = A.el.parentElement; while (common && !common.contains(B.el)) common = common.parentElement;
+      if (rotated(A.el, common) || rotated(B.el, common)) continue; // fanned / tilted compositions
+      if (placed(A.el, common) || placed(B.el, common)) continue; // absolute layering is deliberate; covered text is caught above
+      const sa = st(A.el), sb = st(B.el);
+      if (sa.gridRowStart !== "auto" && sa.gridRowStart === sb.gridRowStart && sa.gridColumnStart === sb.gridColumnStart) continue; // stacked in one grid cell
+      collisions++;
+      ex2(collEx, at(A.el) + " overlaps " + at(B.el) + " by " + Math.round(ix) + "×" + Math.round(iy));
+    }
+  }
+
+  // 3) Joined surfaces with offset edges: neighbours that share an edge (no gap, square seam) but
+  // one sticks out 3–48px past the other. It reads as one card lying on top of the next.
+  let seams = 0; const seamEx = [];
+  const square = (s, side) => side === "r" ? px(s.borderTopRightRadius) + px(s.borderBottomRightRadius) === 0 : side === "l" ? px(s.borderTopLeftRadius) + px(s.borderBottomLeftRadius) === 0 : side === "b" ? px(s.borderBottomLeftRadius) + px(s.borderBottomRightRadius) === 0 : px(s.borderTopLeftRadius) + px(s.borderTopRightRadius) === 0;
+  const rounded = (s) => px(s.borderTopLeftRadius) + px(s.borderTopRightRadius) + px(s.borderBottomLeftRadius) + px(s.borderBottomRightRadius) > 0;
+  const surf = (el) => { const r = rects.get(el); if (!r || r.width * r.height < 8000 || (r.left <= 1 && r.right >= W - 1) || !shown(el) || !(visRect(el) || {}).whole) return false; const s = st(el), c = rgba(s.backgroundColor); return !!((c && c.a >= 0.35) || px(s.borderTopWidth) >= 1 || px(s.borderLeftWidth) >= 1 || s.boxShadow !== "none"); };
+  for (const p of visible) {
+    const kids = Array.from(p.children).filter(surf);
+    if (kids.length < 2 || kids.length > 12) continue;
+    for (let i = 0; i < kids.length; i++) for (let j = 0; j < kids.length; j++) {
+      if (i === j) continue;
+      const a = kids[i], b = kids[j], ra = rects.get(a), rb = rects.get(b), sa = st(a), sb = st(b);
+      let off = 0;
+      if (Math.abs(ra.right - rb.left) <= 1) {
+        const ov = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (ov < 0.6 * Math.min(ra.height, rb.height)) continue;
+        if (!(square(sa, "r") && (rounded(sa) || px(sa.borderRightWidth) === 0)) && !(square(sb, "l") && (rounded(sb) || px(sb.borderLeftWidth) === 0))) continue;
+        off = Math.max(Math.abs(ra.top - rb.top), Math.abs(ra.bottom - rb.bottom));
+      } else if (Math.abs(ra.bottom - rb.top) <= 1) {
+        const ov = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        if (ov < 0.6 * Math.min(ra.width, rb.width)) continue;
+        if (!(square(sa, "b") && (rounded(sa) || px(sa.borderBottomWidth) === 0)) && !(square(sb, "t") && (rounded(sb) || px(sb.borderTopWidth) === 0))) continue;
+        off = Math.max(Math.abs(ra.left - rb.left), Math.abs(ra.right - rb.right));
+      } else continue;
+      if (off >= 3 && off <= 48) { seams++; ex2(seamEx, at(a) + " joins " + at(b) + " with edges offset " + Math.round(off) + "px"); }
+    }
+  }
+
+  // 4) Text cut off by an overflow:hidden/clip box (not ellipsis or line-clamp, not a carousel).
+  const cutText = new Set(); const cutEx = [];
+  const CAROUSEL = /carousel|slider|swiper|marquee|ticker|splide|embla|slick|glide|flickity|keen-slider/i;
+  for (const el of visible) {
+    const s = st(el);
+    const hx = s.overflowX === "hidden" || s.overflowX === "clip", hy = (s.overflowY === "hidden" || s.overflowY === "clip") && el !== document.body;
+    if (!hx && !hy) continue;
+    const r = rects.get(el);
+    if (r.width < 24 || r.height < 12) continue; // visually-hidden helpers
+    if ((!hx || el.scrollWidth <= el.clientWidth + 1) && (!hy || el.scrollHeight <= el.clientHeight + 1)) continue;
+    if (s.textOverflow === "ellipsis" || (s.webkitLineClamp && s.webkitLineClamp !== "none")) continue;
+    if (/gradient/.test((s.maskImage || "") + (s.webkitMaskImage || "")) || pseudoPaint(el)) continue; // faded on purpose
+    if (CAROUSEL.test((typeof el.className === "string" ? el.className : "") + " " + (el.getAttribute("aria-roledescription") || "")) || s.scrollSnapType !== "none" || Array.from(el.children).some((k) => st(k).transform !== "none" && Array.from(k.children).length >= 2)) continue;
+    const more = el.parentElement && Array.from(el.parentElement.querySelectorAll("button,[aria-expanded=false],summary,a")).some((b) => b.getAttribute("aria-expanded") === "false" || /show more|read more|see more|show all|expand/i.test(clip(b.innerText || b.getAttribute("aria-label"), 40)));
+    if (more) continue;
+    const cl = r.left + px(s.borderLeftWidth), cr = r.right - px(s.borderRightWidth), ct = r.top + px(s.borderTopWidth), cb = r.bottom - px(s.borderBottomWidth);
+    const kids = [el, ...Array.from(el.querySelectorAll("*")).slice(0, 1500)];
+    for (const t of kids) {
+      if (cutText.has(t) || !rects.has(t) || !directText(t) || !shown(t)) continue;
+      // Only text that belongs to this box: a surface or absolutely placed layer in between means a
+      // mock or composition cropped by a frame (deliberate), unless it is an open popover/menu.
+      let scroller = false, ell = false, nested = false;
+      for (let n = t; n && n !== el; n = n.parentElement) {
+        const ns = st(n);
+        if (/auto|scroll/.test(ns.overflowX + ns.overflowY)) scroller = true;
+        if (ns.textOverflow === "ellipsis" || (ns.webkitLineClamp && ns.webkitLineClamp !== "none")) ell = true;
+        if (n !== t && (paints(n) || /absolute|fixed/.test(ns.position))) nested = true;
+        if (ns.pointerEvents === "none" || n.getAttribute("aria-hidden") === "true") nested = true;
+      }
+      if (scroller || ell || (nested && !layered(t)) || rotated(t, el)) continue;
+      let inside = 0, cut = 0, gone = 0, lost = 0;
+      for (const q of glyphs(t)) {
+        const outX = hx ? Math.max(0, q.right - cr, cl - q.left) : 0, outY = hy ? Math.max(0, q.bottom - cb, ct - q.top) : 0;
+        if ((hx && (q.left >= cr || q.right <= cl)) || (hy && (q.top >= cb || q.bottom <= ct))) gone++;
+        else if (outX > 2 || outY > q.height * 0.5) { cut++; lost = Math.max(lost, outX); }
+        else inside++;
+      }
+      if (cut || (inside && gone)) {
+        cutText.add(t);
+        ex2(cutEx, sel(t) + " " + JSON.stringify(clip(directText(t), 30)) + " cut by " + at(el) + " overflow:" + (hx ? s.overflowX : s.overflowY) + (lost ? ", " + Math.round(lost) + "px hidden" : gone ? ", " + gone + " lines hidden" : ""));
+      }
+    }
+  }
+
+  // 5) Horizontal scrollers holding a table with no visible sign that they scroll.
+  let scrollNoCue = 0, scrollCued = 0; const scrollEx = [];
+  const fade = (n) => {
+    if (!n || n.nodeType !== 1) return false;
+    const s = st(n);
+    if (/gradient/.test((s.maskImage || "") + (s.webkitMaskImage || ""))) return true;
+    if (/inset/.test(s.boxShadow) || /local/.test(s.backgroundAttachment)) return true;
+    for (const p of ["::before", "::after"]) { const ps = getComputedStyle(n, p); if (ps.content !== "none" && ps.content !== "normal" && (/gradient/.test(ps.backgroundImage) || /absolute|sticky|fixed/.test(ps.position) && ps.boxShadow !== "none")) return true; }
+    return false;
+  };
+  const HINT = /scroll|swipe|drag|slide|→|⟶|⇢|›|more columns/i;
+  for (const el of visible) {
+    const s = st(el);
+    if (!/auto|scroll/.test(s.overflowX)) continue;
+    const hidden = el.scrollWidth - el.clientWidth;
+    if (hidden < 16 || !(el.matches("table,[role=table],[role=grid]") || el.querySelector("table,[role=table],[role=grid]"))) continue;
+    const bar = el.offsetHeight - el.clientHeight - px(s.borderTopWidth) - px(s.borderBottomWidth) > 2;
+    const par = el.parentElement;
+    const sibs = par ? Array.from(par.children).filter((k) => k !== el) : [];
+    const overlay = sibs.some((k) => /absolute|sticky/.test(st(k).position) && (/gradient/.test(st(k).backgroundImage) || st(k).boxShadow !== "none"));
+    const hint = [...sibs, ...(par && par.parentElement ? Array.from(par.parentElement.children).filter((k) => k !== par) : [])].some((k) => { const t = clip(k.innerText || k.getAttribute("aria-label"), 90); return t && t.length <= 80 && HINT.test(t); }) || !!el.querySelector("[aria-label*=scroll i]") || HINT.test(el.getAttribute("aria-label") || "");
+    if (bar || fade(el) || fade(par) || overlay || hint) { scrollCued++; continue; }
+    scrollNoCue++;
+    const r = rects.get(el), edge = r.right - px(s.borderRightWidth);
+    const cell = Array.from(el.querySelectorAll("th,td,[role=cell],[role=gridcell],[role=columnheader]")).find((c) => { const q = c.getBoundingClientRect(); return q.left < edge - 4 && q.right > edge + 2 && clip(c.innerText, 2); });
+    ex2(scrollEx, at(el) + " hides " + Math.round(hidden) + " of " + el.scrollWidth + "px (" + Math.round((hidden / el.scrollWidth) * 100) + "%) with no scroll cue" + (cell ? "; cut at the edge: " + JSON.stringify(clip(cell.innerText, 24)) : ""));
+  }
+
+  // 6) Page overflow source, images, failed requests.
+  const overXEx = [];
+  if (root.scrollWidth > W + 1) {
+    for (const el of visible) {
+      const r = rects.get(el);
+      if (r.right <= W + 1 || pinned(el)) continue;
+      const p = el.parentElement, pr = p && rects.get(p);
+      if (pr && pr.right > W + 1 && p !== document.body) continue;
+      let inScroller = false; for (let n = p; n && n !== document.body; n = n.parentElement) if (/auto|scroll|hidden|clip/.test(st(n).overflowX)) inScroller = true;
+      if (inScroller) continue;
+      ex2(overXEx, at(el) + " ends at x=" + Math.round(r.right) + " (viewport " + W + ")");
+    }
+  }
+  const overTextEx = [];
+  for (const el of visible) { const s = st(el); if (directText(el) && s.overflow === "visible" && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) ex2(overTextEx, at(el) + " content " + el.scrollWidth + "px in " + el.clientWidth + "px"); }
+  const tail = (u) => (u || "").split(/[?#]/)[0].split("/").slice(-2).join("/").slice(-60);
+  const brokenEx = [], distortEx = [], cropEx = [];
+  let distorted = 0, cropped = 0;
+  for (const im of Array.from(document.images)) {
+    const r = im.getBoundingClientRect();
+    if (r.width < 1 || st(im).visibility === "hidden") continue;
+    if (im.complete && im.naturalWidth === 0) { ex2(brokenEx, sel(im) + " " + box(r) + " src " + tail(im.currentSrc || im.src)); continue; }
+    if (!im.complete || !im.naturalWidth || r.width < 24 || r.height < 24 || /\.svg(\?|$)/i.test(im.currentSrc || im.src)) continue;
+    const s = st(im);
+    const cw = r.width - px(s.paddingLeft) - px(s.paddingRight) - px(s.borderLeftWidth) - px(s.borderRightWidth);
+    const ch = r.height - px(s.paddingTop) - px(s.paddingBottom) - px(s.borderTopWidth) - px(s.borderBottomWidth);
+    if (cw < 8 || ch < 8) continue;
+    const nr = im.naturalWidth / im.naturalHeight, rr = cw / ch;
+    if (s.objectFit === "fill" && Math.abs(Math.log(rr / nr)) > 0.06) { distorted++; ex2(distortEx, sel(im) + " " + box(r) + " drawn " + r1(rr) + ":1, image " + r1(nr) + ":1"); }
+    else if (s.objectFit === "cover" && Math.min(rr / nr, nr / rr) < 0.4) { cropped++; ex2(cropEx, sel(im) + " " + box(r) + " shows " + Math.round(Math.min(rr / nr, nr / rr) * 100) + "% of the image"); }
+  }
+  const failedRes = (performance.getEntriesByType ? performance.getEntriesByType("resource") : []).filter((e) => e.responseStatus >= 400 && !/favicon/i.test(e.name));
+  const resEx = failedRes.slice(0, 3).map((e) => e.responseStatus + " " + e.initiatorType + " " + tail(e.name));
+
   const sumSp = Array.from(spacing.values()).reduce((a, c) => a + c, 0);
   const famRows = Array.from(new Set([...famUse.keys(), ...famArea.keys(), ...famText.keys()]))
     .map((f) => ({ f, uses: famUse.get(f) || 0, area: per(famArea.get(f) || 0, pageArea), text: per(famText.get(f) || 0, textChars) }))
@@ -452,7 +747,7 @@ const SOURCE = String.raw`(() => {
     const s = st(el), r = rects.get(el);
     if (s.textAlign === "justify" && directText(el).length > 40) justified++;
     if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth < 56 && (s.textOverflow === "ellipsis" || s.overflow !== "visible") && clip(el.textContent, 40).length >= 4) { crushed++; ex(crushedEx, el); }
-    if (/^(BUTTON|A)$/.test(el.tagName) && rgba(s.backgroundColor) && (px(s.paddingLeft) < 8 || r.height < 26) && clip(el.innerText, 2)) cramped++;
+    if (/^(BUTTON|A)$/.test(el.tagName) && rgba(s.backgroundColor) && (px(s.paddingLeft) < 8 || r.height < 26) && clip(el.innerText, 2) && !(el.querySelector("svg,img") && /^\d{1,3}\+?$/.test(clip(el.innerText, 8)))) cramped++; // icon buttons with a count badge aren't cramped text
     if (/cubic-bezier\([^)]*,\s*(1\.[1-9]|[2-9])/.test(s.transitionTimingFunction + s.animationTimingFunction)) bounce++;
     if (s.textTransform !== "uppercase" && px(s.letterSpacing) > 0.1 * px(s.fontSize) && directText(el).length > 12) wideTrack++;
     if (directText(el) && s.overflow === "visible" && el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) overflowText++;
@@ -488,7 +783,10 @@ const SOURCE = String.raw`(() => {
     focus: { tested, none: noRing, fv, examples: focusEx },
     fold: { buttons: foldBtns.slice(0, 8).map(label).filter(Boolean), filled: filled.length, headings: firstFold.filter((el) => /^H[1-3]$/.test(el.tagName)).slice(0, 4).map((el) => clip(el.innerText, 60)), firstControlY, summaryCardsH: Math.round(summaryH), gradientShare: per(gradFold, W * H) },
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
-    layout: { overflowX: root.scrollWidth > W + 1, overflowText, flushCards, brokenImages, crushed, crushedExamples: crushedEx },
+    layout: { overflowX: root.scrollWidth > W + 1, overflowXBy: Math.max(0, root.scrollWidth - W), overflowXExamples: overXEx, overflowText, overflowTextExamples: overTextEx, flushCards, brokenImages, brokenImageExamples: brokenEx, distorted, distortedExamples: distortEx, cropped, croppedExamples: cropEx, crushed, crushedExamples: crushedEx },
+    overlap: { sampled, text: occl.size, textExamples: occlEx, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
+    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx },
+    resources: { failed: failedRes.length, examples: resEx },
     headings: { skipped, rhythm, stragglers },
     polish: { justified, cramped, bounce, wideTrack, halos, blobShapes },
   });

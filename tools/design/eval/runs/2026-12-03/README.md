@@ -34,6 +34,17 @@ Observations:
 - Real references didn't clearly beat memory references at this sample size; both beat the
   baseline every time. The judge noted references-arm defects the checker missed (an
   overlapping plan card and a comparison table cut off inside its phone scroll container).
+  The table above is the original v1 scoring.
+
+Re-scored with audit `kesai-audit/2` (overlap/clipping checks); `results.json` is now this
+scoring:
+
+| Brief | Arm | check fails | New failing checks |
+| --- | --- | ---: | --- |
+| pricing | playbook-refs | 2 | `overlap` (desktop: Team card pulled 16px past its joined neighbours), `clipping` (phone: comparison table hides 210 of 560px with no scroll cue) |
+| pricing | baseline | 5 | `clipping` (phone: comparison table hides 270 of 620px with no scroll cue) |
+
+Fail counts on every other build are unchanged (one `type-details` warn dropped: table text inside a sideways scroller no longer counts as touching the viewport edge). Both judge-only misses are now caught.
 
 Limits: n = 3 briefs, one build per arm, one judge (same model family as the builders, blind to
 arm), screenshots only. Playbook arms iterated against the same checker, so their check numbers

@@ -4,7 +4,14 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
-import { type Audit, CHECK_IDS, type CheckInput, checkDesign } from "./checks.ts";
+import {
+  type Audit,
+  CHECK_IDS,
+  type CheckInput,
+  checkDesign,
+  consoleErrors,
+  renderCheckResult,
+} from "./checks.ts";
 import { CALIBRATION, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION, TELLS } from "./content.ts";
 import { renderPlaybook, SECTIONS } from "./render.ts";
 
@@ -187,6 +194,183 @@ describe("check_design rules", () => {
   });
 });
 
+describe("overlap, clipping, images, console (benchmark misses)", () => {
+  const one = (
+    name: string,
+    vp: "desktop" | "phone",
+    id: string,
+    extra: Partial<CheckInput> = {},
+  ) =>
+    checkDesign({ audits: [audit(name, vp)], verbose: true, ...extra }).findings.find(
+      (f) => f.id === id,
+    );
+  // biome-ignore lint/suspicious/noExplicitAny: tests poke arbitrary audit fields
+  const mutate = (fn: (a: Record<string, any>) => void, vp: "desktop" | "phone" = "desktop") => {
+    const a = JSON.parse(audit("strong-layered", vp));
+    fn(a);
+    return JSON.stringify(a);
+  };
+
+  test("benchmark miss 1: a plan card pulled past its joined neighbours fails overlap on desktop", () => {
+    const r = run("slop-pricing");
+    const f = r.findings.find((x) => x.id === "overlap");
+    expect(f?.status).toBe("fail");
+    expect(f?.measured).toContain("joined cards with offset edges");
+    expect(f?.where).toEqual(["desktop 1440×900 light"]);
+    expect(f?.evidence?.[0]).toMatch(
+      /^desktop: .*section\.plan \[\d+,\d+ \d+×\d+\] joins .* offset 16px$/,
+    );
+    expect(f?.fix).toContain("gap");
+  });
+
+  test("benchmark miss 2: a comparison table cut at phone width with no scroll cue fails clipping", () => {
+    const f = run("slop-pricing").findings.find((x) => x.id === "clipping");
+    expect(f?.status).toBe("fail");
+    expect(f?.where).toEqual(["phone 390×844 light"]);
+    expect(f?.evidence?.[0]).toMatch(
+      /^phone: .*div\.scroll .* hides \d+ of 560px .* no scroll cue/,
+    );
+    expect(f?.fix).toContain("Scroll for more");
+    // Same page on desktop: the table fits, nothing to report.
+    expect(one("slop-pricing", "desktop", "clipping")?.status).toBe("pass");
+  });
+
+  test("covered text, colliding cards, cut text and broken images are each named with evidence", () => {
+    const r = run("slop-overlap");
+    const by = Object.fromEntries(r.findings.map((f) => [f.id, f]));
+    const ov = by.overlap?.evidence?.join("\n") ?? "";
+    expect(ov).toContain('h1 "Release notes" covered by header.top');
+    expect(ov).toContain("(fixed)");
+    expect(ov).toContain("covered by main > div.grid > section.card > span.new");
+    expect(ov).toMatch(/overlaps .* by \d+×24/);
+    expect(by.clipping?.evidence?.join("\n")).toContain("overflow:hidden");
+    expect(by.images?.status).toBe("fail");
+    expect(by.images?.evidence?.[0]).toContain("missing-screenshot.png");
+    const md = renderCheckResult(r);
+    expect(md).toContain("  - desktop: main > h1");
+  });
+
+  test("intentional layering passes: open menu, avatar stack, badge on icon, sticky bar, cued scroller", () => {
+    for (const vp of ["desktop", "phone"] as const) {
+      expect(one("strong-layered", vp, "overlap")?.status).toBe("pass");
+      expect(one("strong-layered", vp, "clipping")?.status).toBe("pass");
+      expect(one("strong-layered", vp, "images")?.status).toBe("pass");
+    }
+    const phone = JSON.parse(audit("strong-layered", "phone"));
+    expect(phone.clip.scrollCued).toBeGreaterThanOrEqual(1);
+    expect(phone.overlap.sampled).toBeGreaterThan(20);
+    // The fade/hint is what makes it pass: the same scroller without one fails.
+    const bare = mutate((a) => {
+      a.clip.scrollNoCue = 1;
+      a.clip.scrollExamples = [
+        "div.table-wrap [16,300 358×280] hides 400 of 760px (53%) with no scroll cue",
+      ];
+    }, "phone");
+    expect(checkDesign({ audits: [bare] }).findings.find((f) => f.id === "clipping")?.status).toBe(
+      "fail",
+    );
+  });
+
+  test("each overlap kind alone fails, and the fix addresses that kind only", () => {
+    const kinds = [
+      ["text", "Covered text"],
+      ["boxes", "Colliding blocks"],
+      ["seams", "Offset joined cards"],
+    ] as const;
+    for (const [k, fixHead] of kinds) {
+      const f = checkDesign({ audits: [mutate((a) => (a.overlap[k] = 1))] }).findings.find(
+        (x) => x.id === "overlap",
+      );
+      expect(f?.status).toBe("fail");
+      expect(f?.fix.startsWith(fixHead)).toBe(true);
+    }
+  });
+
+  test("audits from the previous script version skip the new checks instead of passing them", () => {
+    const old = mutate((a) => {
+      a.v = "kesai-audit/1";
+      delete a.overlap;
+      delete a.clip;
+      delete a.resources;
+    });
+    const r = checkDesign({ audits: [old], verbose: true });
+    for (const id of ["overlap", "clipping", "console-errors"])
+      expect(r.findings.find((f) => f.id === id)).toBeUndefined();
+  });
+
+  test("page overflow names the element that pushes it", () => {
+    const f = checkDesign({
+      audits: [
+        mutate((a) => {
+          a.layout.overflowX = true;
+          a.layout.overflowXBy = 170;
+          a.layout.overflowXExamples = [
+            "table.compare [16,900 560×400] ends at x=576 (viewport 390)",
+          ];
+        }, "phone"),
+      ],
+    }).findings.find((x) => x.id === "overflow");
+    expect(f?.measured).toContain("170px too wide");
+    expect(f?.evidence?.[0]).toContain("ends at x=576");
+  });
+
+  test("stretched images fail, heavy crops warn", () => {
+    const st = (d: number, c: number) =>
+      checkDesign({
+        audits: [mutate((a) => Object.assign(a.layout, { distorted: d, cropped: c }))],
+      }).findings.find((x) => x.id === "images")?.status;
+    expect(st(1, 0)).toBe("fail");
+    expect(st(0, 1)).toBe("warn");
+    expect(st(0, 0)).toBeUndefined();
+  });
+
+  test("console: real errors fail once, noise and warnings don't", () => {
+    expect(
+      consoleErrors([
+        "Uncaught TypeError: Cannot read properties of undefined (reading 'map')",
+        "Failed to load resource: the server responded with a status of 404 () (app.css)",
+        "GET /favicon.ico 404",
+        "DevTools failed to load source map: Could not load content for chrome-extension://abc",
+        "[vite] connected.",
+        { type: "warning", text: "TypeError-looking warning" },
+        { type: "error", text: "Hydration failed" },
+        { level: "log", message: "hello" },
+      ]),
+    ).toEqual([
+      "Uncaught TypeError: Cannot read properties of undefined (reading 'map')",
+      "Failed to load resource: the server responded with a status of 404 () (app.css)",
+      "Hydration failed",
+    ]);
+    const r = checkDesign({
+      audits: [audit("strong-layered", "desktop"), audit("strong-layered", "phone")],
+      console: [{ type: "error", text: "ReferenceError: chart is not defined" }],
+    });
+    const f = r.findings.find((x) => x.id === "console-errors");
+    expect(f?.status).toBe("fail");
+    expect(f?.where).toEqual(["desktop 1440×900 light"]); // counted once, not per viewport
+    expect(f?.evidence).toEqual(["desktop: ReferenceError: chart is not defined"]);
+    const quiet = checkDesign({
+      audits: [audit("strong-layered", "desktop")],
+      console: ["[HMR] connected", { type: "warning", text: "slow network" }],
+      verbose: true,
+    });
+    expect(quiet.findings.find((x) => x.id === "console-errors")?.status).toBe("pass");
+  });
+
+  test("failed requests from Resource Timing fail console-errors without a console log", () => {
+    const f = checkDesign({
+      audits: [mutate((a) => (a.resources = { failed: 1, examples: ["404 script js/app.js"] }))],
+    }).findings.find((x) => x.id === "console-errors");
+    expect(f?.status).toBe("fail");
+    expect(f?.evidence).toEqual(["404 script js/app.js"]);
+  });
+
+  test("self-report can state overlaps and clipped text", () => {
+    const r = checkDesign({ selfReport: { overlaps: 1, clippedText: 2 } });
+    expect(ids(r, "fail").sort()).toEqual(["clipping", "overlap"]);
+  });
+});
+
 describe("playbook content", () => {
   test("every tell maps to real checks and every pattern to real tells", () => {
     expect(TELLS.length).toBe(30);
@@ -229,6 +413,7 @@ describe("playbook content", () => {
     expect(() => new Function(`return ${AUDIT_SCRIPT}`)).not.toThrow();
     expect(AUDIT_SCRIPT).toContain(`"${AUDIT_VERSION}"`);
     expect(AUDIT_SCRIPT).not.toContain("__name");
-    expect(AUDIT_SCRIPT.length).toBeLessThan(40_000);
+    // Served from auditUrl; the inline copy is only a fallback. Overlap/clipping sampling grew it.
+    expect(AUDIT_SCRIPT.length).toBeLessThan(60_000);
   });
 });

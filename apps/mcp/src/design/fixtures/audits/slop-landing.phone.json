@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/1",
+  "v": "kesai-audit/2",
   "url": "slop-landing.html",
   "title": "FlowAI — slop landing",
   "vp": { "w": 390, "h": 844 },
@@ -177,12 +177,43 @@
   },
   "layout": {
     "overflowX": true,
+    "overflowXBy": 154,
+    "overflowXExamples": [
+      "section:nth-of-type(1) > div.features > div.f [378,1218 166×333] ends at x=544 (viewport 390)",
+      "section:nth-of-type(3) > div.price > div.p [323,2330 151×203] ends at x=474 (viewport 390)"
+    ],
     "overflowText": 0,
+    "overflowTextExamples": [],
     "flushCards": 1,
     "brokenImages": 0,
+    "brokenImageExamples": [],
+    "distorted": 0,
+    "distortedExamples": [],
+    "cropped": 0,
+    "croppedExamples": [],
     "crushed": 0,
     "crushedExamples": []
   },
+  "overlap": {
+    "sampled": 155,
+    "text": 2,
+    "textExamples": [
+      "div.hero > h1 \"Transform your workflow with A\" covered by div.blob [-100,200 400×400]",
+      "div.hero > p.sub \"The all-in-one platform that h\" covered by div.blob [-100,200 400×400]"
+    ],
+    "boxes": 0,
+    "boxExamples": [],
+    "seams": 0,
+    "seamExamples": []
+  },
+  "clip": {
+    "text": 0,
+    "textExamples": [],
+    "scrollNoCue": 0,
+    "scrollCued": 0,
+    "scrollExamples": []
+  },
+  "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
   "polish": {
     "justified": 0,

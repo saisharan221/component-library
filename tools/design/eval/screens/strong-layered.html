@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects — strong layered</title>
+<!-- Intentional layering that check_design must not flag: a sticky top bar that reserves its own
+     space, an open sort menu over the list, avatar stacks, a count badge anchored on an icon
+     button, a picture behind the summary text, ellipsis and line-clamp truncation, and a table
+     that scrolls sideways on narrow screens with a visible fade and hint. -->
+<style>
+  :root { --bg:#fbfbfa; --panel:#fff; --line:#e7e6e3; --fg:#1d1d1b; --muted:#5f5e5a; --accent:#1f5f4a; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 14px/1.45 "Inter Tight", ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  .top { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:12px; height:56px; padding:0 32px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .top strong { font-size:14px; }
+  .spacer { flex:1; }
+  button { font:inherit; border-radius:6px; min-height:32px; padding:0 12px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; border:0; font-weight:500; }
+  .secondary { background:var(--panel); color:var(--fg); border:1px solid var(--line); }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .icon-btn { position:relative; width:32px; padding:0; display:inline-grid; place-items:center; }
+  .icon-btn svg { width:16px; height:16px; }
+  .count-badge { position:absolute; top:-6px; right:-6px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#a32020; color:#fff; font-size:12px; line-height:16px; font-weight:600; text-align:center; }
+  main { max-width:1120px; margin:0 auto; padding:24px 32px 48px; }
+  .summary { position:relative; display:grid; grid-template-columns:1fr 280px; gap:24px; align-items:center; padding:20px 24px; margin-bottom:20px; border:1px solid var(--line); border-radius:8px; background:var(--panel); overflow:hidden; }
+  .summary h1 { font-size:20px; line-height:28px; margin:0 0 4px; font-weight:600; }
+  .summary p { margin:0; color:var(--muted); max-width:56ch; }
+  .summary img { width:100%; height:96px; object-fit:cover; border-radius:6px; display:block; }
+  .bar { position:relative; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .menu { position:absolute; top:40px; right:0; z-index:5; width:220px; padding:4px; background:var(--panel); border:1px solid var(--line); border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+  .menu [role=menuitemradio] { display:flex; width:100%; align-items:center; min-height:32px; padding:0 8px; border:0; background:none; color:var(--fg); text-align:left; border-radius:6px; }
+  .menu [aria-checked=true] { background:#efeeeb; font-weight:500; }
+  .table-frame { position:relative; }
+  .table-wrap { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+  .hint { display:none; color:var(--muted); margin:0 0 8px; }
+  table { width:100%; border-collapse:collapse; table-layout:fixed; min-width:760px; }
+  th, td { text-align:left; padding:0 12px; height:48px; border-bottom:1px solid var(--line); }
+  th { font-weight:500; color:var(--muted); font-size:13px; }
+  th.num, td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom:0; }
+  .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .note { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; color:var(--muted); }
+  .avatars { display:flex; }
+  .avatars span { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:600; color:var(--fg); background:#e9e7e2; border:2px solid var(--panel); }
+  .avatars span + span { margin-left:-8px; }
+  footer { display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--muted); }
+  @media (max-width: 1100px) {
+    .table-frame::after { content:""; position:absolute; top:1px; right:1px; bottom:1px; width:40px; border-radius:0 8px 8px 0; background:linear-gradient(to right, rgba(255,255,255,0), var(--panel)); pointer-events:none; }
+    .hint { display:block; }
+  }
+  @media (max-width: 720px) {
+    .top { padding:0 16px; }
+    main { padding:16px; }
+    .summary { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <strong>Fieldnote</strong>
+  <span class="spacer"></span>
+  <button class="secondary icon-btn" aria-label="Notifications, 3 unread" title="Notifications">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 11V7a4 4 0 0 1 8 0v4l1 1H3z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>
+    <span class="count-badge">3</span>
+  </button>
+  <button class="primary">New project</button>
+</header>
+<main>
+  <section class="summary">
+    <div>
+      <h1>Projects</h1>
+      <p>Twelve active surveys across four regions. Two are waiting on a site visit before the report can be signed.</p>
+    </div>
+    <img alt="Coastal survey site at low tide" width="560" height="192" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='192'%3E%3Crect width='560' height='192' fill='%23dfe7e2'/%3E%3Cpath d='M0 140 C120 110 220 170 340 130 S500 120 560 140 V192 H0Z' fill='%23b9cbbf'/%3E%3C/svg%3E">
+  </section>
+  <div class="bar">
+    <button class="secondary">Region: all</button>
+    <span class="spacer"></span>
+    <button class="secondary" aria-haspopup="menu" aria-expanded="true" aria-controls="sort-menu">Sort: due date</button>
+    <div class="menu" id="sort-menu" role="menu" aria-label="Sort projects">
+      <button role="menuitemradio" aria-checked="true">Due date</button>
+      <button role="menuitemradio" aria-checked="false">Last updated</button>
+      <button role="menuitemradio" aria-checked="false">Project name</button>
+    </div>
+  </div>
+  <p class="hint">Scroll the table sideways for owners and budget →</p>
+  <div class="table-frame"><div class="table-wrap">
+    <table>
+      <colgroup><col style="width:30%"><col style="width:30%"><col style="width:18%"><col style="width:22%"></colgroup>
+      <thead><tr><th>Project</th><th>Latest note</th><th>Team</th><th class="num">Budget used</th></tr></thead>
+      <tbody>
+        <tr><td><div class="name">Saltmarsh erosion baseline, northern transect</div></td><td><div class="note">Drone pass done; ground truth samples still at the lab until Monday.</div></td><td><div class="avatars"><span>AK</span><span>MR</span><span>TS</span></div></td><td class="num">€18,240</td></tr>
+        <tr><td><div class="name">Harbour wall condition survey</div></td><td><div class="note">Diver report received, two sections flagged for repair.</div></td><td><div class="avatars"><span>JL</span><span>OB</span></div></td><td class="num">€9,705</td></tr>
+        <tr><td><div class="name">Dune vegetation recount</div></td><td><div class="note">Waiting on the second site visit.</div></td><td><div class="avatars"><span>EN</span></div></td><td class="num">€2,310</td></tr>
+        <tr><td><div class="name">River mouth sediment cores, autumn series</div></td><td><div class="note">Cores logged; grain size analysis booked for next week.</div></td><td><div class="avatars"><span>AK</span><span>PV</span></div></td><td class="num">€14,060</td></tr>
+        <tr><td><div class="name">Footpath drainage review</div></td><td><div class="note">Report signed and sent to the council.</div></td><td><div class="avatars"><span>MR</span></div></td><td class="num">€1,180</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <footer><span>5 of 12</span><span class="spacer"></span><button class="secondary">Previous</button><button class="secondary">Next</button></footer>
+</main>
+</body>
+</html>

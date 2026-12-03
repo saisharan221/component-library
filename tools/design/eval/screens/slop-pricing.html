@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — benchmark misses</title>
+<!-- Reproduces the two defects the 2026-12-03 benchmark judge found and check_design missed:
+     1. plans joined into one frame (square inner corners, shared borders) with the middle plan
+        pulled 16px past its neighbours by a negative margin, so it reads as lying on top of them;
+     2. the comparison table scrolls sideways inside its wrapper on phones with nothing showing
+        that it scrolls: the third column is cut mid-word at the edge. -->
+<style>
+  :root { --bg:#f6f5f2; --surface:#fbfaf8; --line:#e2e0db; --ink:#1b1b1a; --muted:#5d5c58; --dark:#17171a; --accent:#1d4ed8; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  h1 { font-size:40px; line-height:1.1; margin:48px 0 12px; font-weight:600; }
+  .lede { color:var(--muted); max-width:52ch; margin:0 0 32px; }
+  .plans { display:grid; grid-template-columns:1fr 1.3fr 1fr; }
+  .plan { padding:24px; display:flex; flex-direction:column; gap:16px; border:1px solid var(--line); background:var(--surface); }
+  .plan.free { border-radius:8px 0 0 8px; border-right:0; }
+  .plan.biz { border-radius:0 8px 8px 0; border-left:0; }
+  .plan.team { background:var(--dark); color:#f2f2f0; border-color:var(--dark); border-radius:8px; margin:-16px 0; padding:40px 24px; }
+  .plan h2 { font-size:16px; margin:0; font-weight:600; }
+  .price { font-size:48px; line-height:1; font-weight:600; font-variant-numeric:tabular-nums; }
+  .plan ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+  .plan button { font:inherit; min-height:44px; border-radius:6px; border:1px solid var(--ink); background:transparent; color:inherit; cursor:pointer; }
+  .plan.team button { background:#f2f2f0; color:var(--dark); border:0; font-weight:500; }
+  .plan.biz button { background:var(--accent); color:#fff; border:0; font-weight:500; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  h3 { font-size:24px; margin:64px 0 16px; font-weight:600; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:12px 16px 12px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  thead th { font-size:13px; color:var(--muted); font-weight:500; }
+  td { font-variant-numeric:tabular-nums; }
+  footer { padding:48px 0; color:var(--muted); font-size:13px; }
+  @media (max-width:900px) {
+    .plans { grid-template-columns:1fr; gap:16px; }
+    .plan, .plan.free, .plan.biz { border:1px solid var(--line); border-radius:8px; }
+    .plan.team { margin:0; order:-1; }
+    table { min-width:560px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Pay for how often we check</h1>
+  <p class="lede">Every plan includes unlimited teammates. What changes is how many monitors you run and how fast you hear about a failure.</p>
+  <div class="plans">
+    <section class="plan free"><h2>Free</h2><div class="price">$0</div><button>Create account</button><ul><li>5 monitors</li><li>Checks every 5 minutes</li><li>7 days of history</li></ul></section>
+    <section class="plan team"><h2>Team</h2><div class="price">$30</div><button>Start 14-day trial</button><ul><li>50 monitors</li><li>Checks every minute from 6 regions</li><li>90 days of history</li></ul></section>
+    <section class="plan biz"><h2>Business</h2><div class="price">$120</div><button>Start 14-day trial</button><ul><li>500 monitors</li><li>Checks every 15 seconds</li><li>400 days of history</li></ul></section>
+  </div>
+  <h3>Compare plans</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Feature</th><th>Free</th><th>Team</th><th>Business</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Monitors</th><td>5</td><td>50</td><td>500</td></tr>
+        <tr><th scope="row">Shortest interval</th><td>5 min</td><td>1 min</td><td>15 sec</td></tr>
+        <tr><th scope="row">Alert channels</th><td>Email</td><td>Email, Slack, PagerDuty</td><td>All, plus SMS and phone call</td></tr>
+        <tr><th scope="row">Retention</th><td>7 days</td><td>90 days</td><td>400 days</td></tr>
+        <tr><th scope="row">Support</th><td>Community</td><td>Email, next business day</td><td>Email, 4 hour response</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer>Sample pricing for a calibration screen.</footer>
+</main>
+</body>
+</html>

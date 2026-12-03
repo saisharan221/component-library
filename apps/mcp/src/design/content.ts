@@ -6,7 +6,7 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-03.v1";
+export const PLAYBOOK_VERSION = "2026-12-03.v2";
 
 export const PATTERNS = [
   "dashboard",
@@ -117,7 +117,8 @@ export const WORKFLOW: Step[] = [
     id: "check",
     title: "Measure: check_design",
     do: [
-      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (only values you changed from the reference), states and decisions.",
+      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (only values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
+      "Run it at scroll top with the page settled (fonts and images loaded, menus in the state you're showing). It measures what screenshots hide: text covered by sticky bars, badges or decoration; cards pulled onto each other; text cut by overflow: hidden; tables that scroll sideways on phones with no visible cue; broken or stretched images; failed requests. Each finding names the element (CSS path), its page rect and the viewport.",
       "No browser? Pass `selfReport` with what you measured from screenshots and code; it is scored at lower confidence.",
     ],
     output: "check_design verdict and findings.",
@@ -600,6 +601,7 @@ export const SELF_CHECK = [
   "Is any button a sentence or unclear about what it does? Does it have a tooltip?",
   "Does the first viewport serve the main job, with the primary action visible without scrolling?",
   "Did text shrink anywhere to fit? Did you check every page and state you changed?",
+  "At phone width: is anything covered, overlapping or cut off? Does every sideways-scrolling table show that it scrolls?",
 ];
 
 export interface PatternGuide {
