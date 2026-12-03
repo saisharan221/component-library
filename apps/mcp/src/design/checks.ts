@@ -209,7 +209,41 @@ export interface CheckInput {
   decisions?: string[];
   exceptions?: string[];
   verbose?: boolean;
+  /** References resolved from `references` by the tool (find_references records). */
+  resolvedRefs?: ResolvedRef[];
+  /** `references` entries that matched no find_references result. */
+  unknownRefs?: string[];
 }
+
+/** A find_references result named by the agent, with its measured specs. */
+export interface ResolvedRef {
+  id: string;
+  name: string;
+  url: string;
+  specs: Specs | null;
+}
+
+/** What a reference measured for the dimension a check is about, for `lookAt`. */
+const REF_DETAIL: Record<string, (s: Specs) => string | null> = {
+  "type-scale": (s) =>
+    s.typeSizes?.length
+      ? `${s.typeSizes.length} sizes, ${[...s.typeSizes].sort((a, b) => a - b).join("/")}px`
+      : null,
+  "spec-type": (s) =>
+    s.typeSizes?.length ? `type ${[...s.typeSizes].sort((a, b) => a - b).join("/")}px` : null,
+  "min-text-size": (s) =>
+    s.typeSizes?.length ? `smallest text ${Math.min(...s.typeSizes)}px` : null,
+  "accent-count": (s) =>
+    s.accentCount !== undefined ? `${s.accentCount} accent${s.accentCount === 1 ? "" : "s"}` : null,
+  "spacing-scale": (s) => (s.spacing?.length ? `spacing ${s.spacing.join("/")}px` : null),
+  "spec-spacing": (s) => (s.spacing?.length ? `spacing ${s.spacing.join("/")}px` : null),
+  "uniform-shape": (s) => (s.radius?.length ? `radius ${s.radius.join("/")}px` : null),
+  "spec-radius": (s) => (s.radius?.length ? `radius ${s.radius.join("/")}px` : null),
+  "spec-fonts": (s) => (s.fontFamilies?.length ? `fonts ${s.fontFamilies.join(", ")}` : null),
+  "tasteful-default": (s) => (s.fontFamilies?.length ? `fonts ${s.fontFamilies.join(", ")}` : null),
+  "default-kit": (s) => (s.fontFamilies?.length ? `fonts ${s.fontFamilies.join(", ")}` : null),
+  "spec-density": (s) => (s.density ? `${s.density}` : null),
+};
 
 // ---------------------------------------------------------------------------------------------
 // Outputs
@@ -1478,6 +1512,10 @@ export function checkDesign(input: CheckInput): CheckResult {
 
   const exceptions = parseExceptions(input.exceptions);
   const refs = (input.references ?? []).filter(Boolean);
+  const resolved = input.resolvedRefs ?? [];
+  // Spec drift: the agent's committed specs, or the first named reference's measured ones.
+  const specSource = input.specs ? null : (resolved.find((r) => r.specs) ?? null);
+  const specs = input.specs ?? specSource?.specs ?? undefined;
   const findings: Finding[] = [];
   let skipped = 0;
   for (const def of CHECKS) {
@@ -1487,7 +1525,7 @@ export function checkDesign(input: CheckInput): CheckResult {
         mode,
         pattern: input.pattern,
         dials,
-        specs: input.specs,
+        specs,
         primaryAction: input.primaryAction,
         phone: (audit.vp?.w ?? 1440) <= 480,
       };
@@ -1525,10 +1563,26 @@ export function checkDesign(input: CheckInput): CheckResult {
     };
     if (worst.where.length && parsed.length > 1) finding.where = worst.where;
     if (worst.status !== "pass") {
-      if (def.lookFor)
-        finding.lookAt = refs.length
-          ? `In ${refs.slice(0, 3).join(", ")}: ${def.lookFor}.`
-          : `find_references({ pattern: "${input.pattern ?? "…"}" }): ${def.lookFor}.`;
+      const detail = REF_DETAIL[def.id];
+      const measuredThere = resolved
+        .map((r) => {
+          const d = r.specs && detail ? detail(r.specs) : null;
+          return d ? `${r.name}: ${d} (${r.url})` : null;
+        })
+        .filter(Boolean)
+        .slice(0, 2);
+      if (measuredThere.length)
+        finding.lookAt = `${def.lookFor ? `${def.lookFor[0]?.toUpperCase()}${def.lookFor.slice(1)}. ` : ""}Measured in your references: ${measuredThere.join("; ")}.`;
+      else if (def.lookFor)
+        finding.lookAt = resolved.length
+          ? `In ${resolved
+              .map((r) => `${r.name} (${r.url})`)
+              .slice(0, 2)
+              .join(", ")}: ${def.lookFor}.`
+          : refs.length
+            ? `In ${refs.slice(0, 3).join(", ")}: ${def.lookFor}.`
+            : `find_references({ pattern: "${input.pattern ?? "…"}" }): ${def.lookFor}.`;
+      if (def.id.startsWith("spec-") && specSource) finding.measured += ` (vs ${specSource.name})`;
       if (def.swap) finding.swap = `compare_components({ type: "${def.swap}" })`;
       const reason = exceptions.get(def.id);
       if (reason) {
@@ -1572,7 +1626,13 @@ export function checkDesign(input: CheckInput): CheckResult {
       missing.push(`Changed screens without an audit: ${unaudited.join(", ")}.`);
   }
   if (!refs.length)
-    missing.push("References: name the find_references results (or site teardowns) you used.");
+    missing.push(
+      "References: pass the find_references results you used as `site/screen` (or site teardowns when a pattern has none).",
+    );
+  if (input.unknownRefs?.length)
+    missing.push(
+      `Not find_references results: ${input.unknownRefs.join(", ")}. Pass \`site/screen\` exactly as returned so their measured specs can be compared.`,
+    );
   if ((input.decisions ?? []).length < 3)
     missing.push(
       "Decisions: your 3 most visible decisions as 'decision → mechanism → what the user gets'.",

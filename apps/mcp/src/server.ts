@@ -27,12 +27,7 @@ import {
   registerDesignTools,
 } from "./design/tools.ts";
 import type { SiteConfig } from "./env.ts";
-import {
-  REFERENCE_INSTRUCTIONS,
-  REFERENCE_RESOURCE_URIS,
-  REFERENCE_TOOL_NAMES,
-  registerReferences,
-} from "./references.ts";
+import { REFERENCE_RESOURCE_URIS, REFERENCE_TOOL_NAMES, registerReferences } from "./references.ts";
 import { emptySites, registerSiteTools, SITE_TOOL_NAMES, type SitesProvider } from "./sites.ts";
 
 export const SERVER_VERSION = "0.1.0";
@@ -71,8 +66,7 @@ export interface ServerDeps {
 }
 
 const INSTRUCTIONS = `Kesai (kesai.dev) indexes open-source UI component libraries and measures every live preview (gzip size, primitives like Radix/React Aria, engines, packages, files added, licence).
-Typical flow: compare_components for a component type → pick by constraints → get_component_source for the chosen id. Use search_components for free-text lookups, list_libraries/get_library to explore libraries, get_shortlist for a public shortlist slug. To build something like a real product's UI, use get_site / find_components_like. Always cite the kesaiUrl and keep the credit header when reusing source.
-${DESIGN_INSTRUCTIONS}`;
+Typical flow: compare_components for a component type → pick by constraints → get_component_source for the chosen id. Use search_components for free-text lookups, list_libraries/get_library to explore libraries, get_shortlist for a public shortlist slug. To build something like a real product's UI, use get_site / find_components_like. Always cite the kesaiUrl and keep the credit header when reusing source.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true } as const;
 
@@ -284,7 +278,9 @@ export function createMcpServer(deps: ServerDeps): McpServer {
   const server = new McpServer(
     { name: "kesai", title: "Kesai MCP", version: SERVER_VERSION, websiteUrl: site.siteUrl },
     {
-      instructions: `${INSTRUCTIONS}\n${REFERENCE_INSTRUCTIONS}`,
+      // One line for all UI work: the playbook routes agents to find_references, so
+      // REFERENCE_INSTRUCTIONS would repeat it.
+      instructions: `${INSTRUCTIONS}\n${DESIGN_INSTRUCTIONS}`,
       // Workers forbid `eval`/`new Function`, so never fall back to AJV code generation.
       jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
       maxToolInputElements: 64,
@@ -760,7 +756,11 @@ export function createMcpServer(deps: ServerDeps): McpServer {
   );
 
   // Design workflow: get_design_playbook, check_design, design_ui (design/tools.ts) -----------
-  registerDesignTools(server, { auditUrl: deps.auditUrl });
+  registerDesignTools(server, {
+    auditUrl: deps.auditUrl,
+    sites: deps.sites ?? emptySites,
+    siteUrl: site.siteUrl,
+  });
 
   return server;
 }

@@ -59,19 +59,20 @@ export const WORKFLOW: Step[] = [
     id: "references",
     title: "References",
     do: [
-      "Call `find_references({ pattern, mode, density, theme })` and pick 2–3 that differ from each other. For each, write one decision to carry over (a mechanism, not a skin) and one thing to leave out.",
-      "If `find_references` is not in your tool list: `get_site()` to list real product teardowns, `get_site({ slug })` for the closest, and `find_components_like({ type })` to see where real products use a part.",
-      "Do not copy a whole screen or mix unrelated looks. A reference shows what good looks like; your brief decides what fits.",
+      "Call `find_references` with the query below (add `theme` if the brief fixes one). Open each `imageUrl`, read its `whyItWorks`, and pick 2–3 that differ from each other. For each, write one mechanism to carry over (not a skin) and one thing to leave out.",
+      "Only if it returns no references (its `note` says so): `get_site()` to list real product teardowns, `get_site({ slug })` for the closest, and `find_components_like({ type })` for where real products use each part.",
+      "Study, don't copy: never ship their screenshots, logos, copy or brand colours. Your brief decides what fits.",
     ],
-    output: "References used (name + screen) with carry-over and leave-out for each.",
+    output:
+      "References used as `site/screen` (as returned) with carry-over and leave-out for each.",
   },
   {
     id: "specs",
     title: "Commit to specs",
     do: [
-      "Write the spec before code: type sizes (usually 4–6), spacing steps, radius (1–3 values), accent count (usually 1, plus status colours), fonts, density, components per part.",
+      "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (1–3 values), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
       "Each value gets a reason tied to the brief or a reference ('14px body: dense daily table, matches <reference>'). 'Library default' is not a reason; 'the default fits because…' is.",
-      "Pass these specs to `check_design`; it compares the rendered page against them.",
+      "Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your `specs`, or with the first reference's measured specs when you send none.",
     ],
     output: "A spec block with a reason per value.",
   },
@@ -116,7 +117,7 @@ export const WORKFLOW: Step[] = [
     id: "check",
     title: "Measure: check_design",
     do: [
-      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, specs, references, states and decisions.",
+      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (only values you changed from the reference), states and decisions.",
       "No browser? Pass `selfReport` with what you measured from screenshots and code; it is scored at lower confidence.",
     ],
     output: "check_design verdict and findings.",
@@ -608,7 +609,8 @@ export interface PatternGuide {
   states: string[];
   components: string[];
   /** find_references query defaults */
-  refs: { mode: Mode; density?: "dense" | "balanced" | "airy" };
+  /** find_references query defaults; `pattern` when its taxonomy names it differently. */
+  refs: { mode: Mode; density?: "dense" | "balanced" | "airy"; pattern?: string };
 }
 
 export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
@@ -683,7 +685,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
     avoid: ["stepper", "subtitle-stack", "fake-specificity", "thin-empty"],
     states: ["error", "skip", "back", "resume"],
     components: ["form", "input", "radio-group", "progress", "button"],
-    refs: { mode: "platform", density: "airy" },
+    refs: { mode: "platform", density: "airy", pattern: "form" },
   },
   auth: {
     job: "Sign in or sign up without friction or doubt.",

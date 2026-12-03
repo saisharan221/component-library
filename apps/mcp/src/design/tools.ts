@@ -1,12 +1,20 @@
 // Design workflow on MCP: get_design_playbook, check_design, the design_ui prompt and two
 // resources. Registered from server.ts with one call so it stays independent of other tool
-// modules. Pure and stateless: no catalog or network access.
+// modules. Stateless: check_design only reads find_references records to resolve the references
+// the agent names, so it can compare the rendered page with their measured specs.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import type { ReferenceRecord, SitesProvider } from "../sites.ts";
 import { AUDIT_PATH, AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
-import { type CheckInput, checkDesign, renderCheckResult } from "./checks.ts";
+import {
+  type CheckInput,
+  checkDesign,
+  type ResolvedRef,
+  renderCheckResult,
+  type Specs,
+} from "./checks.ts";
 import { MODES, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION } from "./content.ts";
 import { renderPlaybook, SECTIONS } from "./render.ts";
 
@@ -16,9 +24,54 @@ export const DESIGN_RESOURCE_URIS = ["kesai://design/playbook", "kesai://design/
 
 export const DEFAULT_AUDIT_URL = `https://mcp.kesai.dev${AUDIT_PATH}`;
 
-/** Connect-time instruction line for server.ts INSTRUCTIONS. */
+/** Connect-time instruction line for UI work (covers find_references too). */
 export const DESIGN_INSTRUCTIONS =
-  "Before building or changing any UI (screen, page, component layout), call get_design_playbook with the pattern and follow its steps: references first, committed specs, real components, all states, then check_design on the rendered page until it passes.";
+  "Before building or changing UI (a screen, page or layout), call get_design_playbook with its pattern and follow it: find_references for real shipped screens (study the mechanisms; never copy their screenshots, logos or brand), specs from them with a reason per value, real components, every state, then check_design on the rendered page until it passes.";
+
+/** Find the find_references records an agent named (`site/screen`, or a site slug). */
+export async function resolveReferences(
+  provider: SitesProvider | undefined,
+  names: readonly string[],
+  siteUrl: string,
+): Promise<{ resolved: ResolvedRef[]; unknown: string[] }> {
+  if (!names.length || !provider?.configured) return { resolved: [], unknown: [] };
+  const all: ReferenceRecord[] = await provider.listReferences();
+  const resolved: ResolvedRef[] = [];
+  const unknown: string[] = [];
+  for (const raw of names) {
+    const key = raw
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\/[^/]+\/sites\//, "");
+    const [siteKey, screenKey] = key.split(/[/\s:]+/);
+    const hit =
+      all.find((r) => r.site.slug === siteKey && r.screen.slug === screenKey) ??
+      (screenKey ? undefined : all.find((r) => r.site.slug === siteKey)) ??
+      all.find((r) => `${r.site.name} ${r.screen.title}`.toLowerCase() === key);
+    if (!hit) {
+      unknown.push(raw);
+      continue;
+    }
+    const s = hit.screen.specs;
+    const specs: Specs | null = s
+      ? {
+          typeSizes: s.typeSizes,
+          spacing: s.spacing,
+          radius: s.radius,
+          accentCount: s.accentCount,
+          fontFamilies: s.fonts,
+          density: hit.screen.density ?? undefined,
+        }
+      : null;
+    resolved.push({
+      id: `${hit.site.slug}/${hit.screen.slug}`,
+      name: `${hit.site.name} ${hit.screen.title}`,
+      url: `${siteUrl.replace(/\/+$/, "")}/sites/${encodeURIComponent(hit.site.slug)}`,
+      specs,
+    });
+  }
+  return { resolved, unknown };
+}
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true } as const;
 
@@ -45,10 +98,15 @@ const specsSchema = z
     radius: z.array(z.number().nonnegative().max(100)).max(4).optional(),
     accentCount: z.number().int().min(0).max(6).optional(),
     fontFamilies: z.array(z.string().min(1).max(60)).max(3).optional(),
+    fonts: z
+      .array(z.string().min(1).max(60))
+      .max(3)
+      .optional()
+      .describe("Same as fontFamilies (find_references spelling)."),
     density: z.enum(["dense", "balanced", "airy"]).optional(),
   })
   .describe(
-    "Your committed specs (px), usually derived from find_references specs. Rendered values are compared against them.",
+    "Only if you changed values from your main reference: committed specs in px (find_references `specs` format). Without them the first reference's measured specs are used.",
   );
 
 const selfReportSchema = z
@@ -85,8 +143,12 @@ function result(text: string, data: Record<string, unknown>): CallToolResult {
   };
 }
 
-export function registerDesignTools(server: McpServer, deps: { auditUrl?: string } = {}): void {
+export function registerDesignTools(
+  server: McpServer,
+  deps: { auditUrl?: string; sites?: SitesProvider; siteUrl?: string } = {},
+): void {
   const auditUrl = deps.auditUrl ?? DEFAULT_AUDIT_URL;
+  const siteUrl = deps.siteUrl ?? "https://kesai.dev";
 
   server.registerTool(
     "get_design_playbook",
@@ -151,7 +213,9 @@ export function registerDesignTools(server: McpServer, deps: { auditUrl?: string
           .array(z.string().min(1).max(120))
           .max(4)
           .optional()
-          .describe("References you used (site + screen)."),
+          .describe(
+            "find_references results you used, as `site/screen` (e.g. `grafana/dashboard`).",
+          ),
         states: z
           .array(z.string().min(1).max(40))
           .max(8)
@@ -177,7 +241,18 @@ export function registerDesignTools(server: McpServer, deps: { auditUrl?: string
       annotations: { title: "Check rendered design", ...READ_ONLY, openWorldHint: false },
     },
     async (args) => {
-      const out = checkDesign(args as CheckInput);
+      const input = args as CheckInput & { specs?: Specs & { fonts?: string[] } };
+      if (input.specs?.fonts && !input.specs.fontFamilies) {
+        const { fonts, ...rest } = input.specs;
+        input.specs = { ...rest, fontFamilies: fonts };
+      }
+      let refs: Awaited<ReturnType<typeof resolveReferences>> = { resolved: [], unknown: [] };
+      try {
+        refs = await resolveReferences(deps.sites, input.references ?? [], siteUrl);
+      } catch {
+        // References are optional context: a database hiccup must not block the check.
+      }
+      const out = checkDesign({ ...input, resolvedRefs: refs.resolved, unknownRefs: refs.unknown });
       return result(renderCheckResult(out), out as unknown as Record<string, unknown>);
     },
   );
@@ -247,9 +322,9 @@ export function registerDesignTools(server: McpServer, deps: { auditUrl?: string
         "",
         `1. Call \`get_design_playbook(${call === "{}" ? "" : call})\`${pattern ? "" : " with the closest pattern"} and follow its steps in order.`,
         "2. Write the brief (who, the one job, frequency, mode, what only this product does) and set the dials with a reason each.",
-        "3. Call `find_references` (or `get_site` / `find_components_like` if it isn't available), pick 2–3 different references, and commit to specs with a reason per value.",
+        "3. Call `find_references` (`get_site` / `find_components_like` only if it returns none), pick 2–3 different references, and start your specs from their measured specs, with a reason per value.",
         "4. Build with the project's components plus matched ones from `find_components_like` / `compare_components`; composition before polish; render every state.",
-        "5. Screenshot desktop, tablet and phone (light/dark if shipped), run the audit script on each, and call `check_design` until the verdict is pass.",
+        "5. Screenshot desktop, tablet and phone (light/dark if shipped), run the audit script on each, and call `check_design` with the references as `site/screen` until the verdict is pass.",
         "6. Report the references used, your 3 most visible decisions with their mechanism, the check result, and what you couldn't verify.",
       ].join("\n");
       return {

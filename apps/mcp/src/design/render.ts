@@ -78,7 +78,7 @@ function patternSection(p: Pattern): string {
     ...g.structure.map((s) => `- ${s}`),
     `Watch for: ${avoid}.`,
     `States to render: ${g.states.join(", ")}.`,
-    `References: \`find_references({ pattern: "${p}", mode: "${g.refs.mode}"${g.refs.density ? `, density: "${g.refs.density}"` : ""} })\`. Components to compare: ${g.components.map((c) => `\`${c}\``).join(", ")}.`,
+    `References: \`find_references({ pattern: "${g.refs.pattern ?? p}", mode: "${g.refs.mode}"${g.refs.density ? `, density: "${g.refs.density}"` : ""} })\`. Components to compare: ${g.components.map((c) => `\`${c}\``).join(", ")}.`,
   ].join("\n");
 }
 

@@ -205,7 +205,7 @@ describe("playbook content", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
       expect(text.length).toBeLessThan(13_000);
-      expect(text).toContain(`find_references({ pattern: "${p}"`);
+      expect(text).toContain(`find_references({ pattern: "${PATTERN_GUIDES[p].refs.pattern ?? p}"`);
       expect(text).toContain("get_site");
       expect(text).toContain("https://mcp.test/design/audit.js");
       expect(text).toContain(PLAYBOOK_VERSION);

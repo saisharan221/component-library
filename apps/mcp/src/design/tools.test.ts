@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createApp } from "../app.ts";
+import { createMemorySites, type MemorySitesData } from "../sites.ts";
 import { fakeFetch, fixtureCatalog, TEST_ENV } from "../testing.ts";
 import { AUDIT_PATH, AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
 import { PLAYBOOK_VERSION } from "./content.ts";
@@ -11,8 +12,63 @@ const ACCEPT = "application/json, text/event-stream";
 const fixture = (name: string) =>
   readFileSync(join(import.meta.dir, "fixtures", "audits", `${name}.json`), "utf8");
 
+// One approved find_references screen with measured specs, as published from tools/sites.
+const SITES: MemorySitesData = {
+  sites: [
+    {
+      slug: "grafana",
+      name: "Grafana",
+      url: "https://grafana.example",
+      category: "observability",
+      summary: "Fixture.",
+      ossAlternativeTo: null,
+      builtWith: [],
+      position: 10,
+    },
+  ],
+  screens: [
+    {
+      id: "grafana/dashboard",
+      siteSlug: "grafana",
+      slug: "dashboard",
+      title: "Dashboard",
+      imageLight: "sites/grafana/dashboard-light.webp",
+      imageDark: null,
+      sourceUrl: "https://grafana.example/d",
+      capturedAt: "2026-12-01T00:00:00.000Z",
+      reference: {
+        status: "approved",
+        patterns: ["dashboard"],
+        mode: "platform",
+        density: "dense",
+        themes: ["dark"],
+        why: ["Panels share one grid and one header height, so the eye scans across rows."],
+        specs: {
+          typeSizes: [12, 14, 16],
+          fonts: ["Inter"],
+          spacing: [4, 8, 16],
+          radius: [2],
+          accentCount: 1,
+          method: {
+            typeSizes: "dom",
+            fonts: "dom",
+            spacing: "dom",
+            radius: "dom",
+            accentCount: "dom",
+          },
+        },
+      },
+    },
+  ],
+  parts: [],
+};
+
 function setup() {
-  const app = createApp({ catalog: () => fixtureCatalog(), fetch: fakeFetch().fetch });
+  const app = createApp({
+    catalog: () => fixtureCatalog(),
+    sites: () => createMemorySites(SITES),
+    fetch: fakeFetch().fetch,
+  });
   let id = 1;
   // biome-ignore lint/suspicious/noExplicitAny: JSON-RPC payloads are untyped in tests.
   const rpc = async (method: string, params?: unknown): Promise<any> => {
@@ -51,6 +107,8 @@ describe("design tools on MCP", () => {
     });
     expect(init.result.instructions).toContain("call get_design_playbook");
     expect(init.result.instructions).toContain("check_design");
+    // One coherent line for UI work: find_references is named once, inside the playbook route.
+    expect(init.result.instructions.match(/find_references/g)).toHaveLength(1);
   });
 
   test("get_design_playbook returns the workflow, pattern and the audit URL for this host", async () => {
@@ -117,6 +175,47 @@ describe("design tools on MCP", () => {
     });
     expect(r.isError).toBeFalsy();
     expect(r.structuredContent.verdict).toBeDefined();
+  });
+
+  test("check_design compares the page with a named reference's measured specs", async () => {
+    const { call } = setup();
+    const r = await call("check_design", {
+      audits: [fixture("strong-table.desktop")],
+      pattern: "table",
+      references: ["grafana/dashboard", "linear/issues"],
+    });
+    const findings = r.structuredContent.findings as {
+      id: string;
+      measured: string;
+      lookAt?: string;
+    }[];
+    const spec = findings.find((f) => f.id === "spec-type");
+    expect(spec?.measured).toContain("spec 12/14/16px");
+    expect(spec?.measured).toContain("(vs Grafana Dashboard)");
+    expect(spec?.lookAt).toContain(
+      "Grafana Dashboard: type 12/14/16px (https://kesai.test/sites/grafana)",
+    );
+    expect(findings.find((f) => f.id === "spec-radius")?.lookAt).toContain("radius 2px");
+    expect(r.structuredContent.missing.join(" ")).toContain(
+      "Not find_references results: linear/issues",
+    );
+  });
+
+  test("committed specs win over the reference's, and `fonts` is accepted", async () => {
+    const { call } = setup();
+    const r = await call("check_design", {
+      audits: [fixture("strong-table.desktop")],
+      references: ["grafana/dashboard"],
+      specs: { typeSizes: [13, 14, 20], fonts: ["Inter Tight"], radius: [6, 8] },
+      verbose: true,
+    });
+    const by = Object.fromEntries(
+      (r.structuredContent.findings as { id: string; status: string; measured: string }[]).map(
+        (f) => [f.id, f],
+      ),
+    );
+    expect(by["spec-type"]?.measured).not.toContain("vs Grafana");
+    expect(by["spec-fonts"]?.status).toBe("pass");
   });
 
   test("GET /design/audit.js serves the script cross-origin", async () => {
