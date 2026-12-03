@@ -11,7 +11,13 @@ import { Gate } from "./pipeline/gate.mjs";
 import { DIST, LibraryProject, pickExport, safeName } from "./pipeline/library.mjs";
 import { OVERRIDES, STATUS_DIR } from "./pipeline/paths.mjs";
 import { startRegistryProxy } from "./pipeline/registry-proxy.mjs";
-import { loadItems, loadLibraries, selectItems, selectLibraries } from "./pipeline/select.mjs";
+import {
+  loadItems,
+  loadLibraries,
+  selectItems,
+  selectLibraries,
+  withComposedItems,
+} from "./pipeline/select.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -46,7 +52,7 @@ async function processLibrary(lib, phase, gate) {
   const override = readOverride(lib.slug);
   if (override.proxyBareDeps && proxy) override.proxyOrigin = proxy.origin;
   const deadline = Date.now() + LIB_BUDGET_MS;
-  const items = loadItems(lib.slug);
+  const items = withComposedItems(loadItems(lib.slug), override.composed);
   const wanted = selectItems(lib, items, {
     phase,
     skip: override.skip ?? [],
@@ -106,13 +112,14 @@ async function processLibrary(lib, phase, gate) {
       };
       continue;
     }
-    const res = await project.add(it.name);
+    const res = it.composedOf ? await project.addAll(it.composedOf) : await project.add(it.name);
     const base = {
       componentType: it.componentType,
       role: it.role,
       title: it.title,
       description: it.description,
       phase,
+      ...(it.composedOf ? { composedOf: it.composedOf } : {}),
     };
     if (!res.ok) {
       status.items[it.name] = { ...base, status: "failed", reason: `install: ${tail(res.out)}` };
@@ -236,7 +243,7 @@ async function buildAndGate(project, status, entries, gate) {
         phone: `${project.lib.slug}/thumbs/${file}-phone.webp`,
       },
       facts: project.facts(s),
-      install: project.installCommand(e.name),
+      install: project.installCommand(s.composedOf ?? [e.name]),
       sourceFile: `${project.lib.slug}/src/${file}.json`,
       gatedAt: new Date().toISOString(),
     });

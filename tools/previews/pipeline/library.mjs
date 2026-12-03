@@ -160,8 +160,24 @@ export class LibraryProject {
       : name;
   }
 
-  installCommand(name) {
-    return `npx shadcn@latest add ${this.itemRef(name)}`;
+  /** `npx shadcn@latest add <ref…>` for one item name or several (a composed demo). */
+  installCommand(names) {
+    const refs = (Array.isArray(names) ? names : [names]).map((n) => this.itemRef(n));
+    return `npx shadcn@latest add ${refs.join(" ")}`;
+  }
+
+  /** Add several items in turn (a composed demo); merged like one add, ok only if all were. */
+  async addAll(names) {
+    const merged = { ok: true, out: "", changed: [], created: [], deps: [], ms: 0 };
+    for (const name of names) {
+      const res = await this.add(name);
+      merged.ms += res.ms ?? 0;
+      merged.changed.push(...res.changed.filter((f) => !merged.changed.includes(f)));
+      merged.created.push(...res.created.filter((f) => !merged.created.includes(f)));
+      merged.deps.push(...res.deps.filter((d) => !merged.deps.includes(d)));
+      if (!res.ok) return { ...merged, ok: false, out: `${name}: ${res.out}` };
+    }
+    return merged;
   }
 
   /** shadcn add one item; returns the files it created or changed and the deps it added. */

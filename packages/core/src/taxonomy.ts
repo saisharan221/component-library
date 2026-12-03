@@ -2,6 +2,7 @@
 
 export const TYPES = [
   "date-picker",
+  "date-range-picker",
   "data-table",
   "combobox",
   "select",
@@ -57,18 +58,21 @@ export function isComponentType(value: string): value is ComponentType {
 
 // Ordered: the first rule that matches wins, so specific phrases come before generic words.
 export const TYPE_RULES: ReadonlyArray<readonly [ComponentType, readonly string[]]> = [
+  // Before date-picker, so "date-range-picker" / "date-picker-with-range" get their own type.
   [
-    "date-picker",
+    "date-range-picker",
     [
-      "date picker",
-      "datepicker",
       "date range picker",
       "date range",
       "daterangepicker",
-      "date time picker",
-      "datetime picker",
-      "date input",
+      "date picker with range",
+      "datepicker with range",
+      "range date picker",
     ],
+  ],
+  [
+    "date-picker",
+    ["date picker", "datepicker", "date time picker", "datetime picker", "date input"],
   ],
   ["data-table", ["data table", "datatable", "data grid", "datagrid", "table"]],
   ["command-menu", ["command menu", "command palette", "command", "cmdk", "spotlight", "cmd k"]],

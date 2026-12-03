@@ -34,30 +34,48 @@ export const LIBS = {
       "@emotion/react",
       "@emotion/styled",
       "@mui/x-date-pickers",
+      "@mui/x-charts",
       "dayjs",
+      "lucide-react",
     ],
     base: ["@mui/material", "@emotion/react", "@emotion/styled"],
     primitives: [],
     licence: {
       spdx: "MIT",
       evidence:
-        "https://github.com/mui/material-ui/blob/master/LICENSE (x-date-pickers: https://github.com/mui/mui-x/blob/master/packages/x-date-pickers/LICENSE)",
+        "https://github.com/mui/material-ui/blob/master/LICENSE (x-date-pickers, x-charts: https://github.com/mui/mui-x/blob/master/LICENSE)",
     },
   },
   mantine: {
-    packages: ["@mantine/core", "@mantine/hooks", "@mantine/dates", "dayjs"],
+    packages: [
+      "@mantine/core",
+      "@mantine/hooks",
+      "@mantine/dates",
+      "@mantine/spotlight",
+      "@mantine/notifications",
+      "@mantine/charts",
+      "recharts",
+      "dayjs",
+      "lucide-react",
+    ],
     base: ["@mantine/core", "@mantine/hooks"],
     primitives: [],
     licence: { spdx: "MIT", evidence: "https://github.com/mantinedev/mantine/blob/master/LICENSE" },
   },
   "chakra-ui": {
-    packages: ["@chakra-ui/react", "@emotion/react"],
+    packages: [
+      "@chakra-ui/react",
+      "@emotion/react",
+      "@chakra-ui/charts",
+      "recharts",
+      "lucide-react",
+    ],
     base: ["@chakra-ui/react", "@emotion/react"],
     primitives: ["Ark UI"],
     licence: { spdx: "MIT", evidence: "https://github.com/chakra-ui/chakra-ui/blob/main/LICENSE" },
   },
   "ant-design": {
-    packages: ["antd"],
+    packages: ["antd", "@ant-design/plots", "lucide-react"],
     base: ["antd"],
     primitives: [],
     licence: {
@@ -66,7 +84,7 @@ export const LIBS = {
     },
   },
   heroui: {
-    packages: ["@heroui/react", "@heroui/styles"],
+    packages: ["@heroui/react", "@heroui/styles", "lucide-react"],
     base: ["@heroui/react", "@heroui/styles"],
     primitives: ["React Aria"],
     tailwind: true,
@@ -76,13 +94,13 @@ export const LIBS = {
     },
   },
   "radix-themes": {
-    packages: ["@radix-ui/themes"],
+    packages: ["@radix-ui/themes", "lucide-react"],
     base: ["@radix-ui/themes"],
     primitives: ["Radix UI"],
     licence: { spdx: "MIT", evidence: "https://github.com/radix-ui/themes/blob/main/LICENSE" },
   },
   "react-aria-components": {
-    packages: ["react-aria-components"],
+    packages: ["react-aria-components", "lucide-react"],
     base: ["react-aria-components"],
     primitives: ["React Aria"],
     tailwind: true,
@@ -92,7 +110,7 @@ export const LIBS = {
     },
   },
   "headless-ui": {
-    packages: ["@headlessui/react"],
+    packages: ["@headlessui/react", "lucide-react"],
     base: ["@headlessui/react"],
     primitives: ["Headless UI"],
     tailwind: true,
@@ -140,8 +158,9 @@ export async function buildNpmLibrary(slug, gate) {
     .map((f) => ({ name: f.replace(/\.tsx$/, ""), ...readDemo(path.join(demoDir, f)) }));
   log(`▶ ${slug} [npm] ${demos.length} demos`);
 
-  // Project: template clone + the library's packages (kept between runs).
-  if (!fs.existsSync(path.join(dir, "node_modules", cfg.packages[0]))) {
+  // Project: template clone + the library's packages (kept between runs; a package added to
+  // LIBS since the last run triggers a fresh install).
+  if (cfg.packages.some((p) => !fs.existsSync(path.join(dir, "node_modules", p, "package.json")))) {
     fs.mkdirSync(path.dirname(dir), { recursive: true });
     if (!fs.existsSync(dir)) {
       ensureTemplateInstalled();
@@ -225,7 +244,9 @@ export async function buildNpmLibrary(slug, gate) {
           ([p]) =>
             d.imports.includes(p) ||
             d.extra.includes(p) ||
-            (p === "dayjs" && slug === "ant-design" && d.type === "date-picker"),
+            (p === "dayjs" &&
+              slug === "ant-design" &&
+              (d.type === "date-picker" || d.type === "date-range-picker")),
         ).map(([, l]) => l),
         packages,
         versions: Object.fromEntries(packages.map((p) => [p, version(p)])),

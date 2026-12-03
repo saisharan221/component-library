@@ -4,7 +4,7 @@ import { classifyRole, classifyType, isComponentType, TYPE_RULES, TYPES } from "
 describe("classifyType", () => {
   it("maps names to canonical types, specific before generic", () => {
     expect(classifyType({ name: "date-picker-demo" })).toBe("date-picker");
-    expect(classifyType({ name: "date-range-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "date-range-picker" })).toBe("date-range-picker");
     expect(classifyType({ name: "sonner-demo" })).toBe("toast");
     expect(classifyType({ name: "cmdk" })).toBe("command-menu");
     expect(classifyType({ name: "modal" })).toBe("dialog");
@@ -42,6 +42,34 @@ describe("classifyType", () => {
     // Whole words only.
     expect(classifyType({ name: "transform-card" })).toBe("card");
     expect(classifyType({ name: "platform" })).toBe("other");
+  });
+
+  it("gives date range pickers their own type, ahead of single date pickers", () => {
+    for (const name of [
+      "date-range-picker",
+      "date-range-picker-demo",
+      "date-picker-with-range",
+      "daterangepicker",
+      "range-date-picker",
+    ]) {
+      expect(classifyType({ name })).toBe("date-range-picker");
+    }
+    expect(classifyType({ name: "picker", title: "Date range" })).toBe("date-range-picker");
+    // Single dates, calendars and other range controls keep their type.
+    expect(classifyType({ name: "date-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "date-picker-demo" })).toBe("date-picker");
+    expect(classifyType({ name: "date-time-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "range-slider" })).toBe("slider");
+  });
+
+  it("classifies the six app-shell types", () => {
+    expect(classifyType({ name: "sidebar-07" })).toBe("sidebar");
+    expect(classifyType({ name: "app-sidebar" })).toBe("sidebar");
+    expect(classifyType({ name: "command-demo" })).toBe("command-menu");
+    expect(classifyType({ name: "command-dialog" })).toBe("command-menu");
+    expect(classifyType({ name: "chart-bar-default" })).toBe("chart");
+    expect(classifyType({ name: "dropdown-menu-demo" })).toBe("dropdown-menu");
+    expect(classifyType({ name: "sonner-demo" })).toBe("toast");
   });
 
   it("matches whole words only", () => {
