@@ -6,7 +6,9 @@ import { cn, Icon, type IconName } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import type { CatalogNavType } from "../lib/catalog.server.ts";
+import { openConsentManager } from "../lib/consent.ts";
 import type { LibraryFacets } from "../lib/library-filters.ts";
+import { site } from "../lib/site.ts";
 import { shortlist } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { LibraryFilters, sideRow, sideRowState, TypeList } from "./CatalogSidebar.tsx";
@@ -168,6 +170,18 @@ export function AppSidebar({
               </Link>
             </li>
           ))}
+          {site.GTM_ID && (
+            <li>
+              <button
+                type="button"
+                onClick={openConsentManager}
+                className={cn(sideRow, sideRowState(false), "w-full text-left")}
+              >
+                <Icon name="lock" size={16} className="shrink-0 opacity-80" />
+                Cookie settings
+              </button>
+            </li>
+          )}
         </ul>
         <div className="mt-2 flex items-center gap-1 px-0.5">
           <ThemeToggle />

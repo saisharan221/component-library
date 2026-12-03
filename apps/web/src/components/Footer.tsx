@@ -4,6 +4,7 @@ import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { ChromeData } from "../lib/catalog.functions.ts";
+import { openConsentManager } from "../lib/consent.ts";
 import { site } from "../lib/site.ts";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
@@ -245,6 +246,13 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 Opt out or correct
               </Link>
             </li>
+            {site.GTM_ID && (
+              <li>
+                <button type="button" onClick={openConsentManager} className={linkClass}>
+                  Cookie settings
+                </button>
+              </li>
+            )}
           </Column>
         </div>
 
