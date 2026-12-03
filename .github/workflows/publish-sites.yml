@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -78,7 +78,7 @@ jobs:
     env:
       PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
