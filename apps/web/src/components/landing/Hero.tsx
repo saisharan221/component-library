@@ -31,8 +31,8 @@ export function heroSubtitle({
 }: Pick<HeroProps, "libraryCount" | "previewCount" | "previewLibraryCount">): string {
   if (previewCount > 0 && previewLibraryCount > 0) {
     const libs = previewLibraryCount === 1 ? "library" : "libraries";
-    const indexed = libraryCount > 0 ? `, plus ${fmt(libraryCount)} indexed` : "";
-    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Pick the one that doesn't look like everyone else's, and let your agent install it.`;
+    // The pain first (agents reach for the same defaults), then what Kesai gives them instead.
+    return `AI agents reach for the same defaults. Kesai shows yours ${fmt(previewCount)} real ${previewCount === 1 ? "component" : "components"} from ${fmt(previewLibraryCount)} ${libs}, live and side by side, so you ship the one you'd actually pick.`;
   }
   if (libraryCount > 0) {
     return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;
@@ -164,8 +164,9 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
             className="hero-title"
             delay={0.15}
             lines={[
-              { text: "Every component,", className: "whitespace-nowrap" },
-              { text: "compared side by side.", className: "lg:whitespace-nowrap" },
+              // Two tones, one size: the promise in white, the reason in grey.
+              { text: "Ship UI that doesn't look", className: "lg:whitespace-nowrap" },
+              { text: "like everyone else's.", className: "text-fg-subtle lg:whitespace-nowrap" },
             ]}
           />
           <p

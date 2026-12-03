@@ -2,10 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { heroSubtitle } from "./Hero.tsx";
 
 describe("hero subtitle", () => {
-  it("separates live previews from the indexed catalog", () => {
-    expect(heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 })).toBe(
-      "1,240 live previews from 8 libraries, plus 637 indexed. Pick the one that doesn't look like everyone else's, and let your agent install it.",
+  it("leads with the pain and counts only live previews", () => {
+    const text = heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 });
+    expect(text).toBe(
+      "AI agents reach for the same defaults. Kesai shows yours 1,240 real components from 8 libraries, live and side by side, so you ship the one you'd actually pick.",
     );
+    expect(text).not.toContain("637");
   });
 
   it("never claims previews before any exist", () => {

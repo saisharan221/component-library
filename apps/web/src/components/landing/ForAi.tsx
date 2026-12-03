@@ -85,13 +85,13 @@ const VISUAL_ASKS: {
       `Four dialogs from different libraries, live. Added ${p.library}'s with its exact install command.`,
   },
   {
-    type: "text-effect",
-    label: "Hero text effect",
-    prompt: "Give the hero headline a text effect from a real library, not something you make up.",
-    args: '{ type: "text-effect", limit: 4 }',
-    ms: 104,
+    type: "data-table",
+    label: "A better data table",
+    prompt: "Our data table looks like every admin template. Show me better ones and add the best.",
+    args: '{ type: "data-table", limit: 4 }',
+    ms: 124,
     summary: (p) =>
-      `Four real text effects, live. Installed ${p.library}'s with its source and credit.`,
+      `Four data tables from different libraries, live. Added ${p.library}'s with its exact install command.`,
   },
 ];
 
