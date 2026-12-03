@@ -150,3 +150,57 @@ describe.skipIf(!DATABASE_URL)("live Postgres references", () => {
     }
   });
 });
+
+describe.skipIf(!DATABASE_URL)("live Postgres design workflow", () => {
+  const env = {
+    DATABASE_URL,
+    SITE_URL: "https://kesai.dev",
+    PREVIEW_ORIGIN: "https://previews.kesai.dev",
+  };
+
+  test("find_references → check_design compares the page with the chosen reference's specs", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const app = createApp();
+    const call = async (name: string, args: Record<string, unknown>) => {
+      const res = await app.request(
+        "/mcp",
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+          },
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "tools/call",
+            params: { name, arguments: args },
+          }),
+        },
+        env,
+      );
+      return (await res.json()).result;
+    };
+    const found = await call("find_references", { pattern: "table", mode: "platform" });
+    const refs = found.structuredContent.references as { site: string; screen: string }[];
+    if (!refs.length) return; // References not published into this database.
+    const ids = refs.slice(0, 2).map((r) => `${r.site}/${r.screen}`);
+    const audit = readFileSync(
+      join(import.meta.dir, "design/fixtures/audits/strong-table.desktop.json"),
+      "utf8",
+    );
+    const checked = await call("check_design", {
+      audits: [audit],
+      pattern: "table",
+      references: ids,
+      verbose: true,
+    });
+    const data = checked.structuredContent;
+    expect(data.missing.join(" ")).not.toContain("Not find_references results");
+    const spec = (data.findings as { id: string; measured: string }[]).find(
+      (f) => f.id === "spec-type",
+    );
+    expect(spec).toBeDefined();
+  });
+});
