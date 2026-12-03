@@ -141,6 +141,37 @@ describe("content schema", () => {
     expect(messages).toContain("home/tabs: approved without matches");
     expect(messages).toContain("home/weak: hidden without a review note");
   });
+
+  it("requires tags on every screen and notes plus measured specs on approved references", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sites-"));
+    const s = site();
+    const screen = must(s.screens[0]);
+    screen.patterns = [];
+    screen.mode = undefined;
+    screen.density = undefined;
+    screen.reference = "approved";
+    screen.why = ["Filters sit directly above the table they filter."];
+    screen.specs = { typeSizes: [14], method: {} };
+    const messages = checkSite(s, dir).map((p) => p.message);
+    expect(messages).toContain("home: no screen pattern");
+    expect(messages).toContain("home: no mode (platform or website)");
+    expect(messages).toContain("home: no density (dense, balanced or airy)");
+    expect(messages).toContain("home: approved reference needs 2–4 why notes");
+    expect(messages).toContain("home: approved reference without measured specs");
+    expect(messages).toContain("home: specs.typeSizes has no method (how it was obtained)");
+  });
+
+  it("rejects unknown patterns, repeated patterns and generic praise", () => {
+    const withScreen = (patch: Record<string, unknown>) => {
+      const raw = JSON.parse(formatSite(site()));
+      Object.assign(raw.screens[0], patch);
+      return () => parseSite(raw);
+    };
+    expect(withScreen({ patterns: ["spaceship"] })).toThrow();
+    expect(withScreen({ patterns: ["table", "table"] })).toThrow(/repeats a pattern/);
+    expect(withScreen({ why: ["A clean and modern layout everyone loves."] })).toThrow(/mechanism/);
+    expect(withScreen({ patterns: ["table"], why: [] })).not.toThrow();
+  });
 });
 
 describe("committed content", () => {

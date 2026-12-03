@@ -141,6 +141,34 @@ export async function logoTone(png: Buffer): Promise<"dark" | "light" | null> {
   return mean < 0.3 ? "dark" : mean > 0.8 ? "light" : null;
 }
 
+/** Mean relative luminance of an image, 0–1 (sampled small). */
+export async function meanLuminance(image: Buffer): Promise<number> {
+  const { data, info } = await sharp(image)
+    .resize(96, 60, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let sum = 0;
+  const n = info.width * info.height;
+  for (let i = 0; i < n; i++) {
+    sum +=
+      (0.2126 * (data[i * 3] ?? 0) +
+        0.7152 * (data[i * 3 + 1] ?? 0) +
+        0.0722 * (data[i * 3 + 2] ?? 0)) /
+      255;
+  }
+  return n ? sum / n : 1;
+}
+
+/**
+ * Themes a screen is shown in, measured: the "light" capture of a dark-only product is dark, and
+ * a dark variant adds "dark".
+ */
+export async function screenThemes(light: Buffer, hasDark: boolean): Promise<("light" | "dark")[]> {
+  const base = (await meanLuminance(light)) < 0.4 ? "dark" : "light";
+  return hasDark && base === "light" ? ["light", "dark"] : [base];
+}
+
 export async function buildSite(
   site: Site,
   files: Files,
@@ -181,6 +209,10 @@ export async function buildSite(
     keys.thumb = imageKey(site.slug, screen.slug, "thumb", shortHash(thumb));
     files.put(keys.thumb, thumb);
     const screenId = `${site.slug}/${screen.slug}`;
+    const light = fs.readFileSync(imageFile(site.slug, screen.slug, "light", contentDir));
+    const dark = keys.dark
+      ? fs.readFileSync(imageFile(site.slug, screen.slug, "dark", contentDir))
+      : null;
     screens.push({
       id: screenId,
       siteSlug: site.slug,
@@ -197,11 +229,14 @@ export async function buildSite(
       phoneHeight: keys.phone ? (screen.phoneHeight ?? null) : null,
       capturedAt: screen.capturedAt,
       sourceUrl: screen.url,
+      patterns: screen.patterns,
+      mode: screen.mode ?? null,
+      density: screen.density ?? null,
+      themes: await screenThemes(light, Boolean(keys.dark)),
+      why: screen.why,
+      specs: screen.specs ?? null,
+      referenceStatus: screen.reference,
     });
-    const light = fs.readFileSync(imageFile(site.slug, screen.slug, "light", contentDir));
-    const dark = keys.dark
-      ? fs.readFileSync(imageFile(site.slug, screen.slug, "dark", contentDir))
-      : null;
     for (const [j, part] of screen.parts.entries()) {
       if (!part.box) continue;
       let crop: PartCrop | null = null;

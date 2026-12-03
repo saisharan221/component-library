@@ -3,6 +3,7 @@
  *
  *   bun run capture -- --only grafana             capture every screen of one site
  *   bun run capture -- --only grafana --screen explore --variants light,dark
+ *   bun run capture -- --only grafana --specs-only   re-measure specs, keep the screenshots
  *
  * Rules this tool enforces, not just documents:
  * - Public pages only: no logins, no cookies carried between pages, a fresh browser context per
@@ -12,9 +13,12 @@
  * - Polite: one page at a time, at least 6 seconds between page loads on the same host (longer
  *   if the host asks for a Crawl-delay), and an honest user agent that names us.
  * - No bot-challenge bypassing: a challenge, captcha or 4xx/5xx page stops that site.
+ *
+ * On the light desktop variant it also reads computed styles of the visible interface (type
+ * sizes, spacing, radii, colours, control heights) into `screen.specs`; see specs.ts.
  */
 import fs from "node:fs";
-import type { PartBox, ScreenVariant } from "@cc/core/sites";
+import type { PartBox, ScreenSpecs, ScreenVariant } from "@cc/core/sites";
 import { normalizeBox } from "@cc/core/sites";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright";
 import sharp from "sharp";
@@ -30,6 +34,7 @@ import {
 } from "./content.ts";
 import { flagValue, onlyList } from "./paths.ts";
 import { allowedForCapture, crawlDelayFor, parseRobots, type RobotsGroup } from "./robots.ts";
+import { collectStyleSamples, summarizeSamples } from "./specs.ts";
 
 export const AGENT_TOKEN = "KesaiSites";
 const USER_AGENT = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 ${AGENT_TOKEN}/1.0 (+https://kesai.dev/sites)`;
@@ -177,6 +182,8 @@ interface Shot {
   width: number;
   height: number;
   boxes: Map<string, PartBox | null>;
+  /** Measured on the light desktop variant only. */
+  specs?: ScreenSpecs;
 }
 
 async function shoot(
@@ -184,6 +191,7 @@ async function shoot(
   site: Site,
   screen: Screen,
   variant: ScreenVariant,
+  options: { specsOnly?: boolean } = {},
 ): Promise<Shot> {
   const config = screen.capture;
   const phone = variant === "phone";
@@ -215,6 +223,14 @@ async function shoot(
     await page.evaluate(() => document.fonts?.ready);
     await page.waitForTimeout(config.settleMs);
 
+    // Computed styles of what is on screen, read once on the light desktop page (read-only).
+    const specs =
+      variant === "light" ? summarizeSamples(await page.evaluate(collectStyleSamples)) : undefined;
+    if (options.specsOnly) {
+      console.log(`[capture] ${site.slug}/${screen.slug}: specs measured, screenshot kept`);
+      return { width: viewport.width, height: viewport.height, boxes: new Map(), specs };
+    }
+
     const boxes = new Map<string, PartBox | null>();
     for (const part of screen.parts) {
       const selector = phone ? part.phoneSelector : part.selector;
@@ -226,7 +242,7 @@ async function shoot(
     console.log(
       `[capture] ${site.slug}/${screen.slug} ${variant}: ${info.width}×${info.height}, ${(info.size / 1024).toFixed(0)} KB`,
     );
-    return { width: viewport.width, height: viewport.height, boxes };
+    return { width: viewport.width, height: viewport.height, boxes, specs };
   } finally {
     await context.close();
   }
@@ -261,13 +277,19 @@ function boxesDiffer(a: PartBox, b: PartBox): boolean {
 export async function captureSite(
   browser: Browser,
   site: Site,
-  options: { screen?: string; variants?: ScreenVariant[] } = {},
+  options: { screen?: string; variants?: ScreenVariant[]; specsOnly?: boolean } = {},
 ): Promise<Site> {
   fs.mkdirSync(siteDir(site.slug), { recursive: true });
   const screens: Screen[] = [];
   for (const screen of site.screens) {
     if (options.screen && screen.slug !== options.screen) {
       screens.push(screen);
+      continue;
+    }
+    if (options.specsOnly) {
+      // Re-measure styles on the same page and steps; screenshots, boxes and dates stay as reviewed.
+      const shot = await shoot(browser, site, screen, "light", { specsOnly: true });
+      screens.push(shot.specs ? { ...screen, specs: shot.specs } : screen);
       continue;
     }
     const wanted: ScreenVariant[] = ["light"];
@@ -288,6 +310,7 @@ export async function captureSite(
         continue;
       }
       done.add(variant);
+      if (shot.specs) next.specs = shot.specs;
       if (variant === "phone") {
         next.phoneWidth = shot.width;
         next.phoneHeight = shot.height;
@@ -323,13 +346,14 @@ async function main() {
     throw new Error("Pass --only <site,...>: capture is deliberate, one site at a time");
   const screen = flagValue(argv, "screen");
   const variants = flagValue(argv, "variants")?.split(",") as ScreenVariant[] | undefined;
+  const specsOnly = argv.includes("--specs-only");
   const sites = loadSites(undefined, only);
   const browser = await chromium.launch();
   let failed = 0;
   try {
     for (const site of sites) {
       try {
-        const captured = await captureSite(browser, site, { screen, variants });
+        const captured = await captureSite(browser, site, { screen, variants, specsOnly });
         saveSite(captured);
       } catch (error) {
         failed++;
