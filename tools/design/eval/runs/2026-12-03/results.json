@@ -1,0 +1,95 @@
+[
+  {
+    "brief": "dashboard",
+    "arm": "playbook",
+    "fail": 1,
+    "warn": 2,
+    "fails": [
+      "overflow"
+    ],
+    "warns": [
+      "subtitle-stack",
+      "min-text-size"
+    ]
+  },
+  {
+    "brief": "dashboard",
+    "arm": "baseline",
+    "fail": 4,
+    "warn": 8,
+    "fails": [
+      "accent-stripe",
+      "type-scale",
+      "min-text-size",
+      "contrast"
+    ],
+    "warns": [
+      "primary-action",
+      "eyebrow",
+      "subtitle-stack",
+      "gradient-text",
+      "spacing-scale",
+      "tasteful-default",
+      "type-details",
+      "targets"
+    ]
+  },
+  {
+    "brief": "settings",
+    "arm": "playbook",
+    "fail": 0,
+    "warn": 2,
+    "fails": [],
+    "warns": [
+      "min-text-size",
+      "contrast"
+    ]
+  },
+  {
+    "brief": "settings",
+    "arm": "baseline",
+    "fail": 2,
+    "warn": 3,
+    "fails": [
+      "contrast",
+      "focus"
+    ],
+    "warns": [
+      "dots",
+      "spacing-scale",
+      "targets"
+    ]
+  },
+  {
+    "brief": "pricing",
+    "arm": "playbook",
+    "fail": 0,
+    "warn": 1,
+    "fails": [],
+    "warns": [
+      "contrast"
+    ]
+  },
+  {
+    "brief": "pricing",
+    "arm": "baseline",
+    "fail": 4,
+    "warn": 8,
+    "fails": [
+      "type-scale",
+      "contrast",
+      "targets",
+      "tabular-nums"
+    ],
+    "warns": [
+      "subtitle-stack",
+      "hype-copy",
+      "dots",
+      "gradient-text",
+      "pattern-bg",
+      "spacing-scale",
+      "landing-template",
+      "min-text-size"
+    ]
+  }
+]

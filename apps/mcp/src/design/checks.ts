@@ -132,7 +132,14 @@ export interface AuditReport {
     landingTemplate: number;
     dashboardTemplate: number;
   };
-  layout: { overflowX: boolean; overflowText: number; flushCards: number; brokenImages: number };
+  layout: {
+    overflowX: boolean;
+    overflowText: number;
+    flushCards: number;
+    brokenImages: number;
+    crushed: number;
+    crushedExamples: string[];
+  };
   headings: { skipped: number; rhythm: number; stragglers: number };
   polish: {
     justified: number;
@@ -1181,7 +1188,8 @@ export const CHECKS: CheckDef[] = [
   {
     id: "overflow",
     title: "No horizontal overflow",
-    measures: "Page wider than the viewport.",
+    measures:
+      "Page wider than the viewport; text overflowing its box; text cells squeezed under 56px and truncated; broken images.",
     fix: "Find the overflowing element at this width; let it wrap or scroll inside its own container.",
     run(a) {
       const o = a.layout?.overflowX;
@@ -1189,6 +1197,13 @@ export const CHECKS: CheckDef[] = [
       const t = a.layout?.overflowText ?? 0;
       const img = a.layout?.brokenImages ?? 0;
       const flushC = a.layout?.flushCards ?? 0;
+      const crushed = a.layout?.crushed ?? 0;
+      if (crushed >= 2)
+        return {
+          status: "fail",
+          measured: `${crushed} text cells squeezed under 56px and cut off (${list(a.layout?.crushedExamples as string[], 2)})`,
+          fix: "At this width, reflow the row (stack fields, drop secondary columns into the row's detail) instead of truncating every cell.",
+        };
       if (o || t >= 1 || img >= 1)
         return {
           status: "fail",

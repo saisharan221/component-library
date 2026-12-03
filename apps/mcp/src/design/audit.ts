@@ -446,10 +446,12 @@ const SOURCE = String.raw`(() => {
       if (tn) { const rg = document.createRange(); rg.selectNodeContents(tn); const lines = Array.from(rg.getClientRects()); const last = lines[lines.length - 1]; if (lines.length >= 2 && last && last.width < 0.18 * hr.width && !/\s/.test(tn.nodeValue.trim().slice(-Math.ceil(tn.nodeValue.trim().length * 0.25)).trim())) stragglers++; }
     }
   }
+  let crushed = 0; const crushedEx = [];
   let justified = 0, cramped = 0, bounce = 0, wideTrack = 0, overflowText = 0, halos = 0, blobShapes = 0, flushCards = 0;
   for (const el of visible) {
     const s = st(el), r = rects.get(el);
     if (s.textAlign === "justify" && directText(el).length > 40) justified++;
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth < 56 && (s.textOverflow === "ellipsis" || s.overflow !== "visible") && clip(el.textContent, 40).length >= 4) { crushed++; ex(crushedEx, el); }
     if (/^(BUTTON|A)$/.test(el.tagName) && rgba(s.backgroundColor) && (px(s.paddingLeft) < 8 || r.height < 26) && clip(el.innerText, 2)) cramped++;
     if (/cubic-bezier\([^)]*,\s*(1\.[1-9]|[2-9])/.test(s.transitionTimingFunction + s.animationTimingFunction)) bounce++;
     if (s.textTransform !== "uppercase" && px(s.letterSpacing) > 0.1 * px(s.fontSize) && directText(el).length > 12) wideTrack++;
@@ -486,7 +488,7 @@ const SOURCE = String.raw`(() => {
     focus: { tested, none: noRing, fv, examples: focusEx },
     fold: { buttons: foldBtns.slice(0, 8).map(label).filter(Boolean), filled: filled.length, headings: firstFold.filter((el) => /^H[1-3]$/.test(el.tagName)).slice(0, 4).map((el) => clip(el.innerText, 60)), firstControlY, summaryCardsH: Math.round(summaryH), gradientShare: per(gradFold, W * H) },
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
-    layout: { overflowX: root.scrollWidth > W + 1, overflowText, flushCards, brokenImages },
+    layout: { overflowX: root.scrollWidth > W + 1, overflowText, flushCards, brokenImages, crushed, crushedExamples: crushedEx },
     headings: { skipped, rhythm, stragglers },
     polish: { justified, cramped, bounce, wideTrack, halos, blobShapes },
   });

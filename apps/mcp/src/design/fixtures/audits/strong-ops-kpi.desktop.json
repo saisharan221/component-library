@@ -120,7 +120,14 @@
     "landingTemplate": 2,
     "dashboardTemplate": 1
   },
-  "layout": { "overflowX": false, "overflowText": 0, "flushCards": 0, "brokenImages": 0 },
+  "layout": {
+    "overflowX": false,
+    "overflowText": 0,
+    "flushCards": 0,
+    "brokenImages": 0,
+    "crushed": 0,
+    "crushedExamples": []
+  },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {
     "justified": 0,

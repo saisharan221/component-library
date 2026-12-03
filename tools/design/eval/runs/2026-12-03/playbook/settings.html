@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* SPEC (reasons in report): type 12/13/14/18/22; space 4/8/12/16/24/32; radius 6 (controls) 8 (dialog); one accent; rows 44px */
+:root{
+  --bg:#f6f5f2; --surface:#fff; --sunken:#efede8; --ink:#1d1c1a; --ink2:#5d5a54; --ink3:#5e5a53;
+  --line:#e2dfd8; --accent:#1f6f5c; --accent-ink:#fff; --accent-soft:#e3efe9; --danger:#b3261e; --danger-soft:#fbeceb;
+  --warn:#8a5a00; --warn-soft:#fbf1da; --ok:#1f6f5c;
+  --r:6px; --font:'Instrument Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171715; --surface:#1f1f1c; --sunken:#262622; --ink:#ecebe6; --ink2:#b3b0a7; --ink3:#9b978d;
+  --line:#34342f; --accent:#5fb89e; --accent-ink:#0f1f1a; --accent-soft:#1e2e29; --danger:#f0948c; --danger-soft:#33201e;
+  --warn:#e3b95c; --warn-soft:#31290f; --ok:#5fb89e;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);height:48px;display:flex;align-items:center;padding:0 24px;gap:12px}
+.mark{width:24px;height:24px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:600 12px var(--font)}
+.crumb{font-weight:500}.crumb span{color:var(--ink3);font-weight:400}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:500 12px var(--font);background:var(--sunken);color:var(--ink);flex:none}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 24px 120px;display:grid;grid-template-columns:184px minmax(0,1fr);gap:48px}
+nav.side{position:sticky;top:80px;align-self:start}
+nav.side a{display:flex;justify-content:space-between;align-items:center;min-height:32px;padding:4px 12px;border-radius:var(--r);color:var(--ink2);text-decoration:none;font-size:14px}
+nav.side a:hover{background:var(--sunken);color:var(--ink)}
+nav.side a[aria-current=true]{background:var(--sunken);color:var(--ink);font-weight:500}
+nav.side a.d{margin-top:16px}
+nav.side .n{font:400 13px var(--mono);color:var(--ink2)}
+h1{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 32px;letter-spacing:-.01em}
+section{margin-bottom:48px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 8px;min-height:24px}
+h2{font-size:18px;line-height:1.3;font-weight:600;margin:0;letter-spacing:-.005em}
+.saved{font-size:12px;color:var(--ok)}
+.saved:empty{display:none}
+.frame{background:var(--surface);border-radius:8px;border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:center;min-height:56px;padding:8px 16px}
+.row+.row{border-top:1px solid var(--line)}
+.row label,.row .lbl{font-weight:500}
+.hint{display:block;font-weight:400;font-size:13px;color:var(--ink3);margin-top:2px}
+.ctl{display:flex;align-items:center;gap:8px;min-width:0}
+input[type=text],input[type=email],select{height:32px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:0 8px;min-width:0}
+input[type=text]:hover,select:hover{border-color:var(--ink3)}
+input[type=text]:focus-visible{border-color:var(--accent)}
+select{padding-right:24px}
+.w-name{width:100%;max-width:320px}.w-slug{width:160px;font-family:var(--mono);font-size:13px}.w-pre{width:72px;font-family:var(--mono);font-size:13px;text-transform:uppercase}
+.affix{color:var(--ink3);font:400 13px var(--mono);white-space:nowrap}
+.btn{height:32px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dng{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn.dng:hover{background:var(--danger-soft)}
+.btn.solid{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.sm{height:28px;padding:0 8px;font-size:13px}
+.sw{position:relative;width:34px;height:20px;flex:none;display:inline-block}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.sw i{position:absolute;inset:0;border-radius:10px;background:var(--line);transition:background .15s;pointer-events:none}
+.sw i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0003;transition:transform .15s}
+.sw input:checked+i{background:var(--accent)}
+.sw input:checked+i:after{transform:translateX(14px)}
+.sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.sw input:disabled{cursor:not-allowed}.sw input:disabled+i{opacity:.5}
+/* members */
+.inv{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.inv input{flex:1;max-width:360px}
+.seats{margin-left:auto;align-self:center;font:400 12px var(--mono);color:var(--ink3);white-space:nowrap}
+.m{display:grid;grid-template-columns:minmax(0,1fr) 128px 104px 32px;gap:16px;align-items:center;min-height:52px;padding:8px 16px}
+.m+.m{border-top:1px solid var(--line)}
+.m .who{display:flex;gap:12px;align-items:center;min-width:0}
+.m .who div{min-width:0}
+.m .nm{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .em{font-size:12px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m .act{font-size:12px;color:var(--ink3)}
+.pend{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:4px;padding:0 6px;margin-left:8px;font-weight:500}
+.x{width:32px;height:32px;border:0;background:none;border-radius:var(--r);cursor:pointer;color:var(--ink3);font-size:18px;line-height:1}
+.x:hover{background:var(--sunken);color:var(--ink)}
+.roleTxt{font-size:14px;color:var(--ink2)}
+/* matrix */
+.mx{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,72px);align-items:center;min-height:44px;padding:0 16px}
+.mx+.mx{border-top:1px solid var(--line)}
+.mx.h{min-height:36px;font-size:13px;color:var(--ink2);font-weight:500;background:var(--sunken);border-radius:8px 8px 0 0}
+.mx>span.c{display:flex;justify-content:center}
+.mx.g{min-height:32px;font-size:13px;font-weight:500;color:var(--ink2);background:transparent;border-top:1px solid var(--line)}
+.digest .ctl{justify-content:flex-start}
+/* integrations */
+.int{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;min-height:60px}
+.int+.int{border-top:1px solid var(--line)}
+.logo{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;font:600 13px var(--mono);background:var(--sunken);color:var(--ink)}
+.int .nm{font-weight:500}.int .ds{font-size:12px;color:var(--ink3)}
+.int .ds b{font-weight:500;color:var(--ink2);font-family:var(--mono);font-size:12px}
+.st{font-size:12px;font-weight:500;color:var(--ok)}.st.off{color:var(--ink3)}.st.bad{color:var(--warn)}
+.tag{font-family:var(--mono);font-size:13px;background:var(--sunken);border-radius:4px;padding:1px 6px;color:var(--ink)}
+/* danger */
+.dz{border:1px solid color-mix(in srgb,var(--danger) 35%,var(--line));border-radius:8px;background:var(--surface)}
+.dz .row+.row{border-top-color:color-mix(in srgb,var(--danger) 20%,var(--line))}
+/* save bar */
+.dirty{font-size:13px;color:var(--ink2)}
+.bar{position:fixed;left:50%;bottom:16px;display:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;align-items:center;gap:16px;z-index:30;box-shadow:0 8px 24px #0004;max-width:calc(100vw - 32px)}
+.bar.on{display:flex;animation:up .18s ease-out}
+@keyframes up{from{transform:translate(-50%,16px)}}
+.bar .btn{border-color:transparent;background:#ffffff22;color:inherit}
+.bar .btn.pri{background:var(--accent);color:var(--accent-ink)}
+/* banners & states */
+.banner{display:flex;align-items:center;gap:12px;padding:8px 16px;border-radius:8px;margin-bottom:16px;font-size:13px}
+.banner.err{background:var(--danger-soft);color:var(--danger)}
+.banner.info{background:var(--warn-soft);color:var(--warn)}
+.banner .btn{margin-left:auto}
+.sk{display:none}
+body.loading .sk{display:block}body.loading .real{display:none}
+.sk .row{min-height:56px}.bone{height:12px;border-radius:4px;background:linear-gradient(90deg,var(--sunken),var(--line),var(--sunken));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.bone{animation:none}html{scroll-behavior:auto}}
+.demo{margin-top:24px;padding:0 12px;font-size:13px;color:var(--ink2)}
+.demo select{height:28px;width:100%;margin-top:4px;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:24px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#0006}
+dialog h3{margin:0 0 8px;font-size:18px}
+dialog p{margin:0 0 16px;color:var(--ink2)}
+dialog input{width:100%;margin-bottom:16px}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px}
+.toast{position:fixed;top:56px;right:24px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:40}
+.toast.on{opacity:1}
+@media (max-width:860px){
+  .hint,.m .em,.m .act,.int .ds,.seats,.pend,.st,.saved,.mx.h,.mx.g{font-size:13px}
+  .int .ds b{font-size:13px}
+  .wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 16px 120px}
+  nav.side{position:sticky;top:48px;z-index:10;background:var(--bg);margin:0 -16px;padding:8px 16px;display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+  nav.side a{flex:none}nav.side a.d{margin-top:0}nav.side .n{display:none}
+  .demo{display:none}
+  h1{margin-bottom:16px}
+  .top{padding:0 16px}
+}
+@media (max-width:600px){
+  input[type=text],input[type=email],select,.btn,.btn.sm{height:44px}.x{width:44px;height:44px}.m{grid-template-columns:minmax(0,1fr) 112px 44px}nav.side a{min-height:44px}.sw{width:44px;height:44px}.sw i{inset:12px 5px}.sw input{width:44px}.mx{min-height:48px}
+  .row{grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 16px}
+  .w-name{max-width:none}
+  .m .act{display:none}
+  .mx{grid-template-columns:minmax(0,1fr) repeat(3,56px);padding:0 12px}
+  .inv{flex-wrap:wrap}.inv input{flex:1 1 100%;max-width:none}.seats{margin-left:0}
+  .int{grid-template-columns:32px minmax(0,1fr)}.int>.ctl{grid-column:2}
+  .me .nmx{display:none}
+  .toast{right:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="mark" aria-hidden="true">N</div>
+  <div class="crumb">Northwind Labs <span>/ Settings</span></div>
+  <div class="me"><span class="nmx" id="meRole">Owner</span><div class="av" aria-hidden="true">PR</div></div>
+</header>
+
+<div class="wrap">
+<nav class="side" aria-label="Settings sections">
+  <a href="#general" aria-current="true">General</a>
+  <a href="#members">Members <span class="n" id="navCount">11</span></a>
+  <a href="#notifications">Notifications</a>
+  <a href="#integrations">Integrations <span class="n" id="navInt">3</span></a>
+  <a href="#danger" class="d">Danger zone</a>
+  <div class="demo"><label for="demoState">Demo state</label>
+    <select id="demoState"><option value="ready">Ready</option><option value="loading">Loading</option><option value="error">Load error</option><option value="noaccess">No access (Member)</option></select>
+  </div>
+</nav>
+
+<main>
+  <h1>Workspace settings</h1>
+  <div id="banner"></div>
+
+  <!-- Loading skeleton -->
+  <div class="sk" aria-busy="true" aria-label="Loading settings">
+    <div class="frame" style="margin-bottom:48px">
+      <div class="row"><div class="bone" style="width:120px"></div><div class="bone" style="width:240px;height:32px"></div></div>
+      <div class="row"><div class="bone" style="width:90px"></div><div class="bone" style="width:160px;height:32px"></div></div>
+      <div class="row"><div class="bone" style="width:140px"></div><div class="bone" style="width:100px;height:32px"></div></div>
+    </div>
+    <div class="frame">
+      <div class="m"><div class="bone" style="width:70%"></div><div class="bone"></div><div class="bone"></div><span></span></div>
+      <div class="m"><div class="bone" style="width:55%"></div><div class="bone"></div><div class="bone"></div><span></span></div>
+      <div class="m"><div class="bone" style="width:62%"></div><div class="bone"></div><div class="bone"></div><span></span></div>
+    </div>
+  </div>
+
+<div class="real" id="settings">
+
+<section id="general">
+  <div class="sh"><h2>General</h2><div class="ctl"><span class="saved" id="sv-general" role="status"></span><span class="dirty" id="barTxt"></span><button class="btn" id="discard" type="button" hidden>Discard</button><button class="btn pri" id="save" type="button" disabled>Save changes</button></div></div>
+  <form class="frame" id="gform" onsubmit="return false">
+    <div class="row"><label for="f-name">Workspace name</label>
+      <div class="ctl"><input type="text" id="f-name" class="w-name" value="Northwind Labs" data-orig="Northwind Labs"></div></div>
+    <div class="row"><label for="f-slug">URL</label>
+      <div class="ctl"><span class="affix">northwind.tessera.app/</span><input type="text" id="f-slug" class="w-slug" value="labs" data-orig="labs" spellcheck="false"></div></div>
+    <div class="row"><label for="f-pre">Issue prefix<span class="hint">New issues read NWL-1</span></label>
+      <div class="ctl"><input type="text" id="f-pre" class="w-pre" value="NWL" data-orig="NWL" maxlength="5" spellcheck="false"></div></div>
+    <div class="row"><label for="f-cycle">Cycle length</label>
+      <div class="ctl"><select id="f-cycle" data-orig="2"><option value="1">1 week</option><option value="2" selected>2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option></select></div></div>
+    <div class="row"><label for="f-est">Estimates</label>
+      <div class="ctl"><select id="f-est" data-orig="fib"><option value="off">Off</option><option value="lin">Linear (1 to 5)</option><option value="fib" selected>Fibonacci (1, 2, 3, 5, 8)</option><option value="tee">T-shirt (S to XL)</option></select></div></div>
+    <div class="row"><label for="f-tz">Time zone</label>
+      <div class="ctl"><select id="f-tz" data-orig="ams"><option value="sf">San Francisco (UTC-8)</option><option value="nyc">New York (UTC-5)</option><option value="ams" selected>Amsterdam (UTC+1)</option><option value="syd">Sydney (UTC+11)</option></select></div></div>
+    <div class="row"><label for="f-wk">Week starts on</label>
+      <div class="ctl"><select id="f-wk" data-orig="mon"><option value="sun">Sunday</option><option value="mon" selected>Monday</option></select></div></div>
+  </form>
+</section>
+
+<section id="members">
+  <div class="sh"><h2>Members</h2><span class="saved" id="sv-members" role="status"></span></div>
+  <div class="frame">
+    <form class="inv" id="invForm" onsubmit="return false">
+      <label class="sr" for="invEmail" style="position:absolute;left:-9999px">Email address</label>
+      <input type="email" id="invEmail" placeholder="name@company.com" autocomplete="off">
+      <select id="invRole" aria-label="Role for invite"><option>Member</option><option>Admin</option><option>Guest</option></select>
+      <button class="btn pri" id="invBtn" type="submit">Invite</button>
+      <span class="seats" id="seats">9 of 15 seats</span>
+    </form>
+    <div id="mlist"></div>
+  </div>
+</section>
+
+<section id="notifications">
+  <div class="sh"><h2>Notifications</h2><span class="saved" id="sv-notifications" role="status"></span></div>
+  <div class="frame">
+    <div class="mx h"><span>Event</span><span class="c">In-app</span><span class="c">Email</span><span class="c">Slack</span></div>
+    <div id="matrix"></div>
+    <div class="row digest"><label for="f-dig" class="lbl">Weekly digest</label>
+      <div class="ctl"><select id="f-dig" data-auto="1"><option>Off</option><option selected>Monday 09:00</option><option>Friday 16:00</option></select></div></div>
+  </div>
+</section>
+
+<section id="integrations">
+  <div class="sh"><h2>Integrations</h2><span class="saved" id="sv-integrations" role="status"></span></div>
+  <div class="frame" id="ilist"></div>
+</section>
+
+<section id="danger">
+  <div class="sh"><h2>Danger zone</h2></div>
+  <div class="dz">
+    <div class="row"><div class="lbl">Transfer ownership<span class="hint">Priya Raghunathan stays an Admin</span></div>
+      <div class="ctl"><button class="btn gate" data-act="transfer">Transfer</button></div></div>
+    <div class="row"><div class="lbl">Export data<span class="hint">Issues, comments and attachments as a zip</span></div>
+      <div class="ctl"><button class="btn gate" data-act="export">Export all</button></div></div>
+    <div class="row"><div class="lbl">Delete workspace<span class="hint">1,284 issues across 7 projects</span></div>
+      <div class="ctl"><button class="btn dng gate" data-act="delete">Delete workspace</button></div></div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><div id="dIn"></div><div class="acts"><button class="btn" id="dNo" type="button">Cancel</button><button class="btn" id="dYes" type="button"></button></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let canEdit=true, timers={};
+const members=[
+ {n:'Priya Raghunathan',e:'priya@northwindlabs.io',r:'Owner',a:'Now',me:1},
+ {n:'Bartholomew Oyelaran-Fitzgerald',e:'bartholomew.oyelaran-fitzgerald@northwindlabs.io',r:'Admin',a:'12 min ago'},
+ {n:'Mei Tanaka',e:'mei@northwindlabs.io',r:'Admin',a:'2 h ago'},
+ {n:'Jonas Lindqvist',e:'jonas@northwindlabs.io',r:'Member',a:'Yesterday'},
+ {n:'Aaliyah Brooks',e:'aaliyah@northwindlabs.io',r:'Member',a:'Yesterday'},
+ {n:'Tomasz Wieczorek',e:'tomasz@northwindlabs.io',r:'Member',a:'3 days ago'},
+ {n:'Sofia Marchetti',e:'sofia@northwindlabs.io',r:'Member',a:'5 days ago'},
+ {n:'Kwame Asante',e:'kwame@northwindlabs.io',r:'Member',a:'Nov 18'},
+ {n:'Hana Sato',e:'hana@studio-sato.jp',r:'Guest',a:'Nov 2'},
+ {n:'',e:'devon.pike@northwindlabs.io',r:'Member',a:'',pend:1},
+ {n:'',e:'ravi@northwindlabs.io',r:'Guest',a:'',pend:1},
+];
+const init=n=>(n||'?').split(/[\s@.]+/).filter(Boolean).slice(0,2).map(s=>s[0].toUpperCase()).join('');
+function renderMembers(){
+  $('#mlist').innerHTML=members.map((m,i)=>`<div class="m"><div class="who"><div class="av">${init(m.n||m.e)}</div><div><div class="nm">${m.n||m.e}${m.pend?'<span class="pend">Invited</span>':''}</div>${m.n?`<div class="em">${m.e}</div>`:''}</div></div>
+   <div>${m.me||!canEdit?`<span class="roleTxt">${m.r}</span>`:`<select data-i="${i}" class="roleSel" aria-label="Role for ${m.n||m.e}"><option${m.r=='Admin'?' selected':''}>Admin</option><option${m.r=='Member'?' selected':''}>Member</option><option${m.r=='Guest'?' selected':''}>Guest</option></select>`}</div>
+   <div class="act">${m.pend?'Pending':m.a}</div>
+   <div>${m.me||!canEdit?'':`<button class="x" data-rm="${i}" aria-label="Remove ${m.n||m.e}" title="Remove">&times;</button>`}</div></div>`).join('');
+  const active=members.filter(m=>!m.pend||true).length;
+  $('#seats').textContent=members.filter(m=>m.r!=='Guest').length+' of 15 seats';
+  $('#navCount').textContent=members.length;
+}
+const ev=[
+ ['Issues',null],['Assigned to me',[1,1,1]],['Mentioned',[1,1,1]],['Status changed on my issues',[1,0,0]],['Comment on issues I follow',[1,0,0]],
+ ['Cycles',null],['Cycle starts',[1,0,1]],['Cycle ends with open issues',[1,1,1]],
+ ['Pull requests',null],['Linked PR merged',[1,0,0]],['Review requested',[1,1,1]],
+];
+function renderMatrix(){
+  $('#matrix').innerHTML=ev.map((e,i)=>e[1]===null?`<div class="mx g">${e[0]}</div>`:
+   `<div class="mx"><span>${e[0]}</span>${['In-app','Email','Slack'].map((c,j)=>`<span class="c"><label class="sw"><input type="checkbox" role="switch" data-auto="1" data-sec="notifications" aria-label="${e[0]} by ${c}" ${e[1][j]?'checked':''}><i></i></label></span>`).join('')}</div>`).join('');
+}
+const ints=[
+ {k:'GH',n:'GitHub',d:'<b>northwind/api</b> and 3 more repos. Merged PR closes its linked issue.',s:'Connected',on:1},
+ {k:'SL',n:'Slack',d:'Posts to <b>#eng-updates</b>. Unfurls issue links.',s:'Connected',on:1},
+ {k:'FG',n:'Figma',d:'Previews frames attached to issues.',s:'Connected',on:1},
+ {k:'SN',n:'Sentry',d:'Token expired Nov 29. New errors are not creating issues.',s:'Needs attention',bad:1,on:1},
+ {k:'ZD',n:'Zendesk',d:'Turn tickets into triage issues.',s:'Not connected',on:0},
+ {k:'GC',n:'Google Calendar',d:'Show cycle dates on your calendar.',s:'Not connected',on:0},
+];
+function renderInts(){
+  $('#ilist').innerHTML=ints.map((x,i)=>`<div class="int"><div class="logo" aria-hidden="true">${x.k}</div><div><div class="nm">${x.n} <span class="st ${x.bad?'bad':x.on?'':'off'}">${x.s}</span></div><div class="ds">${x.d}</div></div>
+   <div class="ctl">${x.bad?`<button class="btn sm gate" data-re="${i}">Reconnect</button>`:''}<button class="btn sm gate ${x.on&&!x.bad?'':'pri'}" data-int="${i}">${x.on?'Disconnect':'Connect'}</button></div></div>`).join('');
+  $('#navInt').textContent=ints.filter(x=>x.on).length;
+}
+function flash(sec){const el=$('#sv-'+sec);el.textContent='Saved';clearTimeout(timers[sec]);timers[sec]=setTimeout(()=>el.textContent='',1800)}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(timers.t);timers.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function applyAccess(){
+  $$('#settings input,#settings select,#settings button.gate,#settings .x').forEach(el=>{ if(!canEdit) el.disabled=true; else el.disabled=false });
+  $('#meRole').textContent=canEdit?'Owner':'Member';
+  $('#banner').innerHTML=!canEdit?'<div class="banner info" role="status">You are a Member. Ask an Owner or Admin to change workspace settings.</div>':'';
+}
+/* dirty form */
+const fields=['#f-name','#f-slug','#f-pre','#f-cycle','#f-est','#f-tz','#f-wk'];
+function dirtyCount(){return fields.filter(s=>$(s).value!==$(s).dataset.orig).length}
+function upd(){const n=dirtyCount();$('#discard').hidden=!n;$('#save').disabled=!n||!canEdit;$('#barTxt').textContent=n?n+(n==1?' unsaved change':' unsaved changes'):''}
+fields.forEach(s=>$(s).addEventListener('input',()=>{ if(s==='#f-slug')$(s).value=$(s).value.toLowerCase().replace(/[^a-z0-9-]/g,''); if(s==='#f-pre')$(s).value=$(s).value.toUpperCase().replace(/[^A-Z]/g,''); upd();
+  if(s==='#f-pre')$('#f-pre').closest('.row').querySelector('.hint').textContent='New issues read '+($(s).value||'NWL')+'-1';}));
+$('#discard').onclick=()=>{fields.forEach(s=>$(s).value=$(s).dataset.orig);$('#f-pre').closest('.row').querySelector('.hint').textContent='New issues read '+$('#f-pre').value+'-1';upd()};
+$('#save').onclick=()=>{
+  if(!$('#f-name').value.trim()||!$('#f-slug').value||!$('#f-pre').value){toast('Name, URL and prefix cannot be empty');return}
+  const b=$('#save');b.disabled=true;b.textContent='Saving';$('#discard').hidden=true;
+  setTimeout(()=>{fields.forEach(s=>$(s).dataset.orig=$(s).value);b.textContent='Save changes';upd();flash('general');
+    document.querySelector('.crumb').firstChild.textContent=$('#f-name').value+' '},700)};
+/* optimistic autosaves */
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.matches('[data-sec=notifications],#f-dig'))flash('notifications');
+  if(t.matches('.roleSel')){members[t.dataset.i].r=t.value;renderMembers();applyAccess();flash('members')}
+});
+$('#invForm').addEventListener('submit',()=>{
+  const v=$('#invEmail').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(v)){toast('Enter a valid email address');$('#invEmail').focus();return}
+  members.push({n:'',e:v,r:$('#invRole').value,a:'',pend:1});$('#invEmail').value='';renderMembers();applyAccess();flash('members');
+});
+/* dialog */
+const dlg=$('#dlg');let onYes=null;
+function ask({t,p,need,yes,danger,fn}){
+  $('#dT').textContent=t;$('#dP').textContent=p;
+  $('#dIn').innerHTML=need?`<label for="dConf" class="hint" style="margin-bottom:4px">Type <b class="tag">${need}</b> to confirm</label><input type="text" id="dConf" autocomplete="off">`:'';
+  const y=$('#dYes');y.textContent=yes;y.className='btn '+(danger?'solid':'pri');y.disabled=!!need;
+  if(need)$('#dConf').oninput=e=>y.disabled=e.target.value!==need;
+  onYes=fn;dlg.showModal();
+}
+$('#dNo').onclick=()=>dlg.close();
+$('#dYes').onclick=()=>{dlg.close();onYes&&onYes()};
+document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const i=+rm.dataset.rm,m=members[i];ask({t:'Remove '+(m.n||m.e)+'?',p:'They lose access to all 7 projects. Their issues stay and become unassigned.',yes:'Remove',danger:1,fn:()=>{members.splice(i,1);renderMembers();applyAccess();flash('members')}})}
+  const it=e.target.closest('[data-int]');
+  if(it){const x=ints[+it.dataset.int];
+    if(x.on)ask({t:'Disconnect '+x.n+'?',p:'Links and automations that use it stop working until you reconnect.',yes:'Disconnect',danger:1,fn:()=>{x.on=0;x.bad=0;x.s='Not connected';renderInts();applyAccess();flash('integrations')}});
+    else{x.on=1;x.s='Connected';renderInts();applyAccess();flash('integrations')}}
+  const re=e.target.closest('[data-re]');
+  if(re){const x=ints[+re.dataset.re];x.bad=0;x.s='Connected';x.d='Token renewed just now.';renderInts();applyAccess();flash('integrations')}
+  const a=e.target.closest('[data-act]');
+  if(a){const k=a.dataset.act;
+    if(k==='delete')ask({t:'Delete Northwind Labs?',p:'This permanently removes 1,284 issues and 7 projects. It cannot be undone.',need:'northwind',yes:'Delete workspace',danger:1,fn:()=>toast('Deletion scheduled (demo)')});
+    if(k==='transfer')ask({t:'Transfer ownership?',p:'Pick the Admin who becomes Owner. You will become an Admin.',need:'transfer',yes:'Transfer',danger:1,fn:()=>toast('Ownership transfer sent (demo)')});
+    if(k==='export'){a.disabled=true;a.textContent='Preparing';setTimeout(()=>{a.disabled=false;a.textContent='Export all';toast('Export link sent to priya@northwindlabs.io')},1400)}}
+});
+/* scroll spy */
+const links=$$('nav.side a[href^="#"]');
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){links.forEach(l=>l.setAttribute('aria-current',l.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+$$('main section').forEach(s=>io.observe(s));
+/* states */
+function setState(s){
+  document.body.classList.toggle('loading',s==='loading');
+  canEdit=s!=='noaccess';
+  $('#demoState').value=s;
+  if(s==='error'){$('#banner').innerHTML='<div class="banner err" role="alert">Could not load the latest settings. Showing the last saved copy. <button class="btn sm" id="retry">Retry</button></div>';$('#retry').onclick=()=>{$('#banner').innerHTML='';setState('loading');setTimeout(()=>setState('ready'),700)};canEdit=false;}
+  if(s!=='loading'){applyAccess();upd();if(s==='error')$('#meRole').textContent='Owner';if(s==='error'){$$('#settings input,#settings select,#settings button.gate,#settings .x').forEach(el=>el.disabled=true)}}
+  upd();
+}
+$('#demoState').onchange=e=>{const v=e.target.value;if(v==='loading'){setState('loading');return}setState(v)};
+renderMembers();renderMatrix();renderInts();
+setState((location.hash.match(/state=(\w+)/)||[])[1]||'ready');
+</script>
+</body>
+</html>
