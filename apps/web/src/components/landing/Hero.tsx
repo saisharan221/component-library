@@ -30,9 +30,8 @@ export function heroSubtitle({
   previewLibraryCount,
 }: Pick<HeroProps, "libraryCount" | "previewCount" | "previewLibraryCount">): string {
   if (previewCount > 0 && previewLibraryCount > 0) {
-    const libs = previewLibraryCount === 1 ? "library" : "libraries";
-    // The pain first (agents reach for the same defaults), then what Kesai gives them instead.
-    return `AI agents reach for the same defaults. Kesai shows yours ${fmt(previewCount)} real ${previewCount === 1 ? "component" : "components"} from ${fmt(previewLibraryCount)} ${libs}, live and side by side, so you ship the one you'd actually pick.`;
+    // Short on purpose: the pain, then the way out. The numbers live further down the page.
+    return "AI agents reach for the same defaults. Compare real components live, and let yours install the one you'd pick.";
   }
   if (libraryCount > 0) {
     return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;

@@ -2,12 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { heroSubtitle } from "./Hero.tsx";
 
 describe("hero subtitle", () => {
-  it("leads with the pain and counts only live previews", () => {
+  it("leads with the pain and stays short, without totals", () => {
     const text = heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 });
     expect(text).toBe(
-      "AI agents reach for the same defaults. Kesai shows yours 1,240 real components from 8 libraries, live and side by side, so you ship the one you'd actually pick.",
+      "AI agents reach for the same defaults. Compare real components live, and let yours install the one you'd pick.",
     );
-    expect(text).not.toContain("637");
+    expect(text).not.toMatch(/\d/);
   });
 
   it("never claims previews before any exist", () => {
