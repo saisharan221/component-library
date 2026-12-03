@@ -62,7 +62,7 @@ jobs:
           DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
         run: bun run candidates -- --out "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sites-candidates
           path: .cache/sites/candidates.json
@@ -111,7 +111,7 @@ jobs:
         working-directory: tools/sites
         run: bun run publish-sites --dry-run
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sites-dist
           path: tools/sites/dist

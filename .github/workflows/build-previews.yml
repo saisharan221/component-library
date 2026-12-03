@@ -62,7 +62,7 @@ jobs:
         run: bun --filter @cc/registry-tool logos -- --force
 
       - name: Upload registry dump for preview build job
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: registry-dump
           path: .cache/registry
@@ -136,7 +136,7 @@ jobs:
           fi
 
       - name: Upload built previews bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: previews-dist
           path: tools/previews/dist
@@ -144,7 +144,7 @@ jobs:
 
       - name: Upload manifest and status report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: previews-manifest
           path: |
