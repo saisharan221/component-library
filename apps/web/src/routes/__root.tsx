@@ -103,13 +103,13 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
         <RouteProgress />
         {/* One header on every page: no chrome jump between the landing and platform pages. */}
         <div className="flex min-h-dvh flex-col">
-          <Header clerkEnabled={clerkEnabled} />
+          <Header clerkEnabled={clerkEnabled} cmsEnabled={Boolean(chrome.cmsOrigin)} />
           <main id="main" className="flex-1">
             {children}
           </main>
           <Footer data={chrome} />
         </div>
-        <CommandMenu />
+        <CommandMenu cmsEnabled={Boolean(chrome.cmsOrigin)} />
         <ShortlistTray />
         <Toaster />
         <Scripts />

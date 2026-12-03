@@ -67,6 +67,29 @@ describe("security headers", () => {
     expect(csp).toContain("https://clerk-telemetry.com");
   });
 
+  it("allows WordPress.com and Gravatar images only when a CMS is configured", () => {
+    const without = contentSecurityPolicy(prod);
+    expect(without).not.toContain("wordpress.com");
+    expect(without).not.toContain("gravatar");
+
+    const csp = contentSecurityPolicy({ ...prod, cmsOrigin: "https://kesai.wordpress.com/" });
+    const imgSrc = csp.split("; ").find((d) => d.startsWith("img-src ")) ?? "";
+    expect(imgSrc).toBe(
+      "img-src 'self' data: blob: https://previews.kesai.dev https://kesai.wordpress.com https://*.wp.com https://*.files.wordpress.com https://*.wordpress.com https://secure.gravatar.com https://*.gravatar.com",
+    );
+    // Images only: scripts, frames and connections stay locked down.
+    expect(csp).toContain("script-src 'self' 'unsafe-inline';");
+    expect(csp).toContain("frame-src https://previews.kesai.dev;");
+  });
+
+  it("adds a custom-domain CMS origin to img-src and ignores invalid ones", () => {
+    const custom = contentSecurityPolicy({ ...prod, cmsOrigin: "https://cms.kesai.dev/blog" });
+    expect(custom).toContain("https://cms.kesai.dev https://*.wp.com");
+    const invalid = contentSecurityPolicy({ ...prod, cmsOrigin: "javascript:alert(1)" });
+    expect(invalid).not.toContain("javascript");
+    expect(invalid).toContain("https://*.files.wordpress.com");
+  });
+
   it("skips HSTS and CSP off the production host", () => {
     const headers = securityHeaders({
       ...prod,
@@ -91,6 +114,10 @@ describe("cache control", () => {
       "/c/shadcn/button",
       "/sitemap.xml",
       "/llms.txt",
+      "/blog",
+      "/blog/",
+      "/blog/my-post",
+      "/blog/rss.xml",
     ]) {
       expect(cacheControlForPath(path)).toBe(PUBLIC_CACHE_CONTROL);
     }
@@ -128,6 +155,11 @@ describe("agent discovery headers and markdown negotiation", () => {
     expect(isAgentPagePath("/compare/dialog")).toBe(true);
     expect(isAgentPagePath("/libraries/mui")).toBe(true);
     expect(isAgentPagePath("/about/methodology")).toBe(true);
+    expect(isAgentPagePath("/blog")).toBe(true);
+    expect(isAgentPagePath("/blog/")).toBe(true);
+    expect(isAgentPagePath("/blog/my-post")).toBe(true);
+    expect(isAgentPagePath("/blog/rss.xml")).toBe(false);
+    expect(isAgentPagePath("/blogroll")).toBe(false);
     expect(isAgentPagePath("/api/search")).toBe(false);
     expect(isAgentPagePath("/.well-known/api-catalog")).toBe(false);
     expect(isAgentPagePath("/assets/app.js")).toBe(false);

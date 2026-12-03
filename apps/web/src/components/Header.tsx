@@ -12,12 +12,12 @@ import { Logo } from "./Logo.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-type NavKey = "compare" | "components" | "libraries" | "mcp" | "shortlist" | "submit";
+type NavKey = "compare" | "components" | "libraries" | "mcp" | "blog" | "shortlist" | "submit";
 
 interface NavItem {
   key: NavKey;
   label: string;
-  to: "/compare" | "/components" | "/libraries" | "/" | "/shortlist" | "/submit";
+  to: "/compare" | "/components" | "/libraries" | "/" | "/blog" | "/shortlist" | "/submit";
   hash?: string;
   icon: IconName;
   /** One line of context, shown in the mobile drawer. */
@@ -56,6 +56,13 @@ export const MAIN_NAV: readonly NavItem[] = [
     hint: "Connect Kesai to your AI agent",
   },
   {
+    key: "blog",
+    label: "Blog",
+    to: "/blog",
+    icon: "list",
+    hint: "Engineering & UI guides",
+  },
+  {
     key: "shortlist",
     label: "Shortlist",
     to: "/shortlist",
@@ -63,6 +70,11 @@ export const MAIN_NAV: readonly NavItem[] = [
     hint: "Components you starred",
   },
 ];
+
+/** Main nav for this deployment: the Blog link only appears when a CMS is configured. */
+export function mainNav(cmsEnabled: boolean): readonly NavItem[] {
+  return cmsEnabled ? MAIN_NAV : MAIN_NAV.filter((item) => item.key !== "blog");
+}
 
 const SUBMIT: NavItem = {
   key: "submit",
@@ -218,9 +230,11 @@ export function RouteProgress() {
 /** Full-width drawer below `lg`. Closes on navigation, Escape and outside click. */
 export function MobileMenu({
   clerkEnabled,
+  cmsEnabled = false,
   className,
 }: {
   clerkEnabled: boolean;
+  cmsEnabled?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -292,7 +306,7 @@ export function MobileMenu({
             </button>
 
             <nav aria-label="Mobile" className="flex flex-col gap-0.5">
-              {[...MAIN_NAV, SUBMIT].map((item) => {
+              {[...mainNav(cmsEnabled), SUBMIT].map((item) => {
                 const active = isActiveItem(item, pathname, hash);
                 return (
                   <NavLink
@@ -355,7 +369,13 @@ export function MobileMenu({
   );
 }
 
-export function Header({ clerkEnabled }: { clerkEnabled: boolean }) {
+export function Header({
+  clerkEnabled,
+  cmsEnabled = false,
+}: {
+  clerkEnabled: boolean;
+  cmsEnabled?: boolean;
+}) {
   const pathname = usePathname();
   const hash = useLocationHash();
   const ids = shortlist.use();
@@ -366,7 +386,7 @@ export function Header({ clerkEnabled }: { clerkEnabled: boolean }) {
         <Logo className="shrink-0" />
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
-          {MAIN_NAV.map((item) => {
+          {mainNav(cmsEnabled).map((item) => {
             const active = isActiveItem(item, pathname, hash);
             return (
               <NavLink
@@ -418,7 +438,7 @@ export function Header({ clerkEnabled }: { clerkEnabled: boolean }) {
               <AuthControls clerkEnabled={clerkEnabled} />
             </span>
           )}
-          <MobileMenu clerkEnabled={clerkEnabled} className="lg:hidden" />
+          <MobileMenu clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />
         </div>
       </div>
     </header>

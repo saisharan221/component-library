@@ -42,7 +42,17 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://kesai.dev' }}
           PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN || 'https://previews.kesai.dev' }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
-        run: bun run deploy
+          # WordPress.com blog origin (e.g. https://kesai.wordpress.com), read at runtime by the
+          # Worker. Optional: without it /blog shows a coming-soon page. See docs/runbook.md.
+          CMS_ORIGIN: ${{ vars.CMS_ORIGIN }}
+        # `bun run deploy -- …` appends the flag to `wrangler deploy` (the last command of the
+        # `vite build && wrangler deploy` script).
+        run: |
+          if [ -n "$CMS_ORIGIN" ]; then
+            bun run deploy -- --var "CMS_ORIGIN:$CMS_ORIGIN"
+          else
+            bun run deploy
+          fi
 
       # HTML names hashed /assets/* files that this deploy just replaced. Purge the edge so cached
       # pages never point at removed CSS/JS. Best effort: skipped without the zone var, and a token

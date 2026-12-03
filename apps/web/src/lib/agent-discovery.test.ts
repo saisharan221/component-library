@@ -171,6 +171,60 @@ describe("agent-discovery endpoints", () => {
     expect(browserRes).toBeNull();
   });
 
+  it("serves real blog articles as Markdown via the blogMarkdown callback", async () => {
+    const seen: string[] = [];
+    const blogMarkdown = async (pathname: string) => {
+      seen.push(pathname);
+      if (pathname === "/blog/radix-vs-aria")
+        return '---\ntitle: "Radix vs Aria"\n---\n\n# Radix vs Aria\n\nBody.\n';
+      return null;
+    };
+    const md = (path: string, method = "GET") =>
+      handleAgentDiscovery(
+        new Request(`https://kesai.dev${path}`, { method, headers: { Accept: "text/markdown" } }),
+        path,
+        { site: SITE, blogMarkdown },
+      );
+
+    const article = await md("/blog/radix-vs-aria");
+    expect(article?.status).toBe(200);
+    expect(article?.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(Number(article?.headers.get("x-markdown-tokens"))).toBeGreaterThan(0);
+    expect(article?.headers.get("vary")).toBe("Accept");
+    expect(await article?.text()).toContain("# Radix vs Aria\n\nBody.");
+
+    const trailing = await md("/blog/radix-vs-aria/");
+    expect(trailing?.status).toBe(200);
+    expect(seen).toContain("/blog/radix-vs-aria");
+
+    const missing = await md("/blog/does-not-exist");
+    expect(missing?.status).toBe(404);
+    expect(await missing?.text()).toContain("# Article not found");
+
+    // With no CMS the index falls back to the generic blog page instead of a 404.
+    const index = await md("/blog");
+    expect(index?.status).toBe(200);
+    expect(await index?.text()).toContain("# Kesai Blog");
+
+    const head = await md("/blog/radix-vs-aria", "HEAD");
+    expect(head?.status).toBe(200);
+    expect(await head?.text()).toBe("");
+
+    // The RSS feed is never negotiated to Markdown.
+    expect(await md("/blog/rss.xml")).toBeNull();
+  });
+
+  it("lists the blog in the root Markdown index", async () => {
+    const res = await handleAgentDiscovery(
+      new Request("https://kesai.dev/", { headers: { Accept: "text/markdown" } }),
+      "/",
+      { site: SITE },
+    );
+    const body = (await res?.text()) ?? "";
+    expect(body).toContain("[Blog](https://kesai.dev/blog)");
+    expect(body).toContain("https://kesai.dev/blog/rss.xml");
+  });
+
   it("handles OPTIONS preflight and rejects POST on discovery endpoints", async () => {
     const optRes = await handleAgentDiscovery(
       new Request("https://kesai.dev/.well-known/ai-catalog.json", { method: "OPTIONS" }),

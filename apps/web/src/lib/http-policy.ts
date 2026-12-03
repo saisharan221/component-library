@@ -26,7 +26,21 @@ export interface SecurityHeaderInput {
   clerkEnabled: boolean;
   /** Optional Clerk publishable key, used to derive custom Frontend API / Account Portal origins. */
   clerkPublishableKey?: string | null;
+  /** WordPress.com blog origin (`CMS_ORIGIN`); when set, its image and avatar hosts are allowed. */
+  cmsOrigin?: string | null;
 }
+
+/**
+ * Image hosts for WordPress.com content: the CMS origin itself, the Photon/files CDNs that serve
+ * featured and inline images, and Gravatar (author avatars).
+ */
+export const WORDPRESS_IMAGE_HOSTS = [
+  "https://*.wp.com",
+  "https://*.files.wordpress.com",
+  "https://*.wordpress.com",
+  "https://secure.gravatar.com",
+  "https://*.gravatar.com",
+] as const;
 
 /** 301 target for `https://www.kesai.dev/*`, or null when the host should stay. */
 export function canonicalRedirectUrl(requestUrl: string): string | null {
@@ -54,7 +68,9 @@ function isKesaiHttps(requestUrl: string): boolean {
   }
 }
 
-function originOf(value: string, fallback: string): string {
+function originOf(value: string, fallback: string): string;
+function originOf(value: string, fallback: null): string | null;
+function originOf(value: string, fallback: string | null): string | null {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return fallback;
@@ -118,6 +134,12 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
     imgSrc.push(...customClerkOrigins, "https://img.clerk.com");
     fontSrc.push("data:");
   }
+  if (input.cmsOrigin?.trim()) {
+    const cms = originOf(input.cmsOrigin.trim(), null);
+    for (const host of [...(cms ? [cms] : []), ...WORDPRESS_IMAGE_HOSTS]) {
+      if (!imgSrc.includes(host)) imgSrc.push(host);
+    }
+  }
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -173,6 +195,9 @@ export function cacheControlForPath(pathname: string): string | null {
     path === "/libraries" ||
     path === "/sitemap.xml" ||
     path === "/llms.txt" ||
+    path === "/blog" ||
+    path === "/blog/rss.xml" ||
+    path.startsWith("/blog/") ||
     path.startsWith("/compare/") ||
     path.startsWith("/components/") ||
     path.startsWith("/libraries/") ||
@@ -193,7 +218,10 @@ export const DISCOVERY_LINK_HEADER = [
   '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json"',
 ].join(", ");
 
-const PAGE_PREFIXES = ["/compare", "/components", "/libraries", "/c", "/about", "/submit"];
+const PAGE_PREFIXES = ["/compare", "/components", "/libraries", "/c", "/about", "/submit", "/blog"];
+
+/** Non-HTML documents under a page prefix (feeds), which never negotiate Markdown. */
+const NON_PAGE_PATHS = new Set(["/blog/rss.xml"]);
 
 /** True for public HTML page routes that support agent Link headers and Markdown negotiation. */
 export function isAgentPagePath(pathname: string): boolean {
@@ -202,6 +230,7 @@ export function isAgentPagePath(pathname: string): boolean {
   if (path.startsWith("/api/") || path.startsWith("/.well-known/") || path.startsWith("/assets/")) {
     return false;
   }
+  if (NON_PAGE_PATHS.has(path)) return false;
   return PAGE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
 }
 
