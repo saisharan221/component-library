@@ -3,13 +3,15 @@ import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { type ReactNode, useEffect } from "react";
+import { AppSidebar } from "../components/AppSidebar.tsx";
 import { CommandMenu } from "../components/CommandMenu.tsx";
 import { Footer } from "../components/Footer.tsx";
-import { Header, RouteProgress } from "../components/Header.tsx";
+import { Header, RouteProgress, usePathname } from "../components/Header.tsx";
+import { isPlatformPath } from "../components/Rail.tsx";
 import { ShortlistTray } from "../components/ShortlistTray.tsx";
 import { THEME_BOOT_SCRIPT } from "../components/ThemeToggle.tsx";
 import { Toaster } from "../components/Toaster.tsx";
-import { fetchChromeSummary } from "../lib/catalog.functions.ts";
+import { fetchCatalogNav, fetchChromeSummary } from "../lib/catalog.functions.ts";
 import { getClerkPublishableKey } from "../lib/env.server.ts";
 import { site } from "../lib/site.ts";
 import { registerWebMcpTools } from "../lib/webmcp.ts";
@@ -22,8 +24,12 @@ const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
 export const Route = createRootRoute({
   staleTime: 5 * 60_000,
   loader: async () => {
-    const [auth, chrome] = await Promise.all([getRootAuth(), fetchChromeSummary()]);
-    return { ...auth, chrome };
+    const [auth, chrome, nav] = await Promise.all([
+      getRootAuth(),
+      fetchChromeSummary(),
+      fetchCatalogNav(),
+    ]);
+    return { ...auth, chrome, navTypes: nav.types, libraryFacets: nav.libraryFacets };
   },
   head: () => {
     const siteUrl = site.SITE_URL.replace(/\/+$/, "");
@@ -85,7 +91,9 @@ function RootComponent() {
 }
 
 function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEnabled: boolean }) {
-  const { chrome } = Route.useLoaderData();
+  const { chrome, navTypes, libraryFacets } = Route.useLoaderData();
+  const platform = isPlatformPath(usePathname());
+  const cmsEnabled = Boolean(chrome.cmsOrigin);
   useEffect(() => registerWebMcpTools(), []);
   return (
     // The theme boot script sets data-theme before hydration.
@@ -101,15 +109,35 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
           Skip to content
         </a>
         <RouteProgress />
-        {/* One header on every page: no chrome jump between the landing and platform pages. */}
-        <div className="flex min-h-dvh flex-col">
-          <Header clerkEnabled={clerkEnabled} cmsEnabled={Boolean(chrome.cmsOrigin)} />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer data={chrome} />
-        </div>
-        <CommandMenu cmsEnabled={Boolean(chrome.cmsOrigin)} />
+        {platform ? (
+          // The platform is an app: on desktop a full-height sidebar replaces the header and the
+          // page uses the full width. Phones keep the header and its drawer.
+          <div className="app-shell flex min-h-dvh flex-col">
+            <Header clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />
+            <AppSidebar
+              types={navTypes}
+              facets={libraryFacets}
+              clerkEnabled={clerkEnabled}
+              cmsEnabled={cmsEnabled}
+            />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <div className="lg:hidden">
+              <Footer data={chrome} />
+            </div>
+          </div>
+        ) : (
+          // The website (landing, about): the header and footer.
+          <div className="flex min-h-dvh flex-col">
+            <Header clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} />
+            <main id="main" className="flex-1">
+              {children}
+            </main>
+            <Footer data={chrome} />
+          </div>
+        )}
+        <CommandMenu cmsEnabled={cmsEnabled} />
         <ShortlistTray />
         <Toaster />
         <Scripts />

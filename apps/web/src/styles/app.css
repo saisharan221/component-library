@@ -4,3 +4,14 @@
 @import "@cc/ui/tokens.css";
 
 @source "../../../../packages/ui/src";
+
+/* Platform pages (AppSidebar): on desktop the sidebar replaces the header, so sticky bars pin to
+   the top edge, and pages use the full width beside the sidebar. `.frame` still sets the inset. */
+@media (min-width: 64rem) {
+  .app-shell {
+    --header-h: 0px;
+    --sidebar-w: 15rem;
+    --frame-w: min(100% - var(--frame-x) * 2, 92rem);
+    padding-left: var(--sidebar-w);
+  }
+}

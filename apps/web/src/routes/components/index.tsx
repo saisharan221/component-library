@@ -91,9 +91,11 @@ function ComponentsHub() {
 
   return (
     <>
-      <div className="frame pt-12">
-        <p className="meta-label">Browse</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">Components</h1>
+      <div className="frame pt-12 lg:pt-10">
+        <p className="meta-label lg:hidden">Browse</p>
+        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:mt-0 lg:text-4xl">
+          Components
+        </h1>
         {types.length > 0 && (
           <p className="mt-3 flex flex-wrap gap-x-5 text-ui text-fg-muted">
             <span>
@@ -135,7 +137,7 @@ function ComponentsHub() {
       ) : (
         <>
           <nav
-            className="sticky top-[var(--header-h)] z-30 mt-8 bg-bg/85 py-3 backdrop-blur-xl max-lg:top-14"
+            className="sticky top-14 z-30 mt-8 bg-bg/85 py-3 backdrop-blur-xl lg:hidden"
             aria-label="Component groups"
           >
             <div className="frame flex gap-2 overflow-x-auto [scrollbar-width:none]">
@@ -167,7 +169,7 @@ function ComponentsHub() {
               >
                 <h2
                   id={`g-${group.id}`}
-                  className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+                  className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em] lg:mb-6 lg:text-xl lg:tracking-[-0.02em]"
                 >
                   {group.label}
                   <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">

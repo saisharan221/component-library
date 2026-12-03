@@ -7,7 +7,7 @@ import {
   typeGroup,
   typeLabel,
 } from "@cc/core";
-import { avatar, button, chip, chipCount, Icon } from "@cc/ui";
+import { avatar, button, chip, chipCount, cn, Icon } from "@cc/ui";
 import {
   createFileRoute,
   Link,
@@ -132,7 +132,7 @@ function TypeSwitcher({ current, types }: { current: string; types: SwitcherType
     rail.scrollLeft = pill.offsetLeft - rail.clientWidth / 2 + pill.offsetWidth / 2;
   }, [current]);
   return (
-    <nav aria-label="Compared component types" className="-mx-[var(--frame-x)] mt-8">
+    <nav aria-label="Compared component types" className="-mx-[var(--frame-x)] mt-8 lg:hidden">
       <div
         ref={railRef}
         className="relative flex gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
@@ -157,14 +157,14 @@ function TypeSwitcher({ current, types }: { current: string; types: SwitcherType
   );
 }
 
-interface Glance {
-  value: string;
+interface Fact {
   label: string;
-  note: string;
+  value: string;
 }
 
-/** Four measured facts about this field, each with the library it comes from. */
-function atAGlance(entries: CompareEntry[], libCount: number): Glance[] {
+/** Measured facts about this field, each naming where it comes from. Shown as one quiet row under
+ *  the title: they inform the choice but are not the thing being compared. */
+function atAGlance(entries: CompareEntry[]): Fact[] {
   const sized = entries
     .filter(
       (e): e is CompareEntry & { sizeKB: number } => typeof e.sizeKB === "number" && e.sizeKB > 0,
@@ -180,18 +180,11 @@ function atAGlance(entries: CompareEntry[], libCount: number): Glance[] {
   }
   const [base, baseCount] = [...tally].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
   const open = entries.filter((e) => /MIT|Apache|BSD|ISC|MPL/i.test(e.licence)).length;
-  const out: Glance[] = [
-    { value: String(libCount), label: "Libraries, live", note: "Open any or all at once" },
-  ];
+  const out: Fact[] = [];
   if (lightest)
-    out.push({ value: `${lightest.sizeKB} KB`, label: "Lightest", note: lightest.library });
-  if (base)
-    out.push({ value: `${baseCount} of ${entries.length}`, label: "Most common base", note: base });
-  out.push({
-    value: `${open} of ${entries.length}`,
-    label: "Open-source licence",
-    note: "MIT, Apache, BSD and similar",
-  });
+    out.push({ label: "Lightest", value: `${lightest.library}, ${lightest.sizeKB} KB` });
+  if (base) out.push({ label: "Most built on", value: `${base} (${baseCount})` });
+  out.push({ label: "Open-source licence", value: `${open} of ${entries.length}` });
   return out;
 }
 
@@ -243,8 +236,9 @@ function CompareType() {
 
   return (
     <>
-      <section className="frame pt-10 pb-10 sm:pt-14">
+      <section className="frame pt-10 pb-10 sm:pt-14 lg:pt-10 lg:pb-8">
         <Breadcrumbs
+          className="mb-5 lg:hidden"
           trail={[
             <Link key="compare" to="/compare" className={crumbLink}>
               Compare
@@ -252,31 +246,38 @@ function CompareType() {
           ]}
           current={label}
         />
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-          <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl">
-            {label}
-          </h1>
-          {libCount > 0 && (
-            <div className="flex items-center gap-3 pb-1">
+        <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl lg:text-4xl lg:tracking-[-0.035em]">
+          {label}
+        </h1>
+        {libCount > 0 && (
+          <dl className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 text-meta">
+            <div className="flex items-center gap-2.5">
               <span className="flex -space-x-2" aria-hidden="true">
                 {marks.map((e) => (
                   <img
                     key={e.lib}
                     src={e.logo ?? ""}
                     alt=""
-                    width={28}
-                    height={28}
-                    className={avatar}
+                    width={24}
+                    height={24}
+                    className={cn(avatar, "size-6")}
                     title={e.library}
                   />
                 ))}
               </span>
-              <span className="text-ui text-fg-muted">
+              <dt className="sr-only">Libraries</dt>
+              <dd className="text-fg-muted">
                 <span className="font-medium text-fg tabular-nums">{libCount}</span> libraries
-              </span>
+              </dd>
             </div>
-          )}
-        </div>
+            {atAGlance(entries).map((f) => (
+              <div key={f.label} className="flex items-baseline gap-2">
+                <dt className="text-fg-subtle">{f.label}</dt>
+                <dd className="text-fg tabular-nums">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         {switcher.length > 1 && <TypeSwitcher current={type} types={switcher} />}
       </section>
 
@@ -303,19 +304,6 @@ function CompareType() {
         </section>
       ) : (
         <>
-          <section className="frame pb-12" aria-label="At a glance">
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {atAGlance(entries, libCount).map((g) => (
-                <div key={g.label} className="flex flex-col rounded-card bg-surface p-5">
-                  <dt className="meta-label order-2 mt-3">{g.label}</dt>
-                  <dd className="order-1 text-3xl leading-none font-medium tracking-tight text-fg tabular-nums">
-                    {g.value}
-                  </dd>
-                  <dd className="order-3 mt-1 truncate text-meta text-fg-subtle">{g.note}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
           <div className="frame relative">
             <CompareGrid
               entries={entries}

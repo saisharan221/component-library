@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   type ChromeSummary,
+  getCatalogNav,
   getChromeSummary,
   getCompareHubData,
   getComparePageData,
@@ -11,6 +12,7 @@ import {
   getComponentTypePageData,
   getLandingData,
   getLibraryDetail,
+  getLibraryFacets,
   getOverviewStats,
   getPreviewsByIds,
   listCompareSets,
@@ -100,6 +102,12 @@ export const fetchCompareHub = createServerFn({ method: "GET" }).handler(async (
   dbConfigured: isDbConfigured(),
   sets: await getCompareHubData(),
 }));
+
+/** Types with counts for the /compare and /components sidebar (no tiles; cached per isolate). */
+export const fetchCatalogNav = createServerFn({ method: "GET" }).handler(async () => {
+  const [types, libraryFacets] = await Promise.all([getCatalogNav(), getLibraryFacets()]);
+  return { types, libraryFacets };
+});
 
 export const fetchComponentTypes = createServerFn({ method: "GET" }).handler(async () => ({
   dbConfigured: isDbConfigured(),

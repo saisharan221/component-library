@@ -38,7 +38,8 @@ export const Route = createFileRoute("/compare/")({
   component: CompareIndex,
 });
 
-const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4";
+// Beside the sidebar: three across, four on very wide screens, so each collage stays readable.
+const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
 function CompareIndex() {
   const { sets } = Route.useLoaderData();
@@ -48,12 +49,12 @@ function CompareIndex() {
   const libraryTotal = sets.reduce((max, s) => Math.max(max, s.libraryCount), 0);
 
   return (
-    <div className="frame pt-14 pb-10">
-      <p className="meta-label">Compare</p>
-      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl">
+    <div className="frame pt-14 pb-10 lg:pt-10">
+      <p className="meta-label lg:hidden">Compare</p>
+      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:mt-0 lg:text-4xl lg:tracking-[-0.035em]">
         Compare components
       </h1>
-      <p className="mt-4 max-w-2xl text-lg text-fg-muted">
+      <p className="mt-4 max-w-2xl text-lg text-fg-muted lg:mt-2 lg:text-ui">
         One component type, every library, live and side by side.
       </p>
       {sets.length > 0 && (
@@ -92,12 +93,12 @@ function CompareIndex() {
           ))}
         </section>
       ) : (
-        <div className="mt-14 space-y-24">
+        <div className="mt-14 space-y-24 lg:mt-12 lg:space-y-16">
           {lead.length > 0 && (
             <section aria-labelledby="lead">
               <h2
                 id="lead"
-                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em] lg:mb-6 lg:text-xl lg:tracking-[-0.02em]"
               >
                 Most compared
                 <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">
@@ -122,7 +123,7 @@ function CompareIndex() {
             <section key={group.id} aria-labelledby={`group-${group.id}`}>
               <h2
                 id={`group-${group.id}`}
-                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+                className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em] lg:mb-6 lg:text-xl lg:tracking-[-0.02em]"
               >
                 {group.label}
                 <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">

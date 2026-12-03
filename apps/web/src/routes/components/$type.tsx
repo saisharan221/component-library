@@ -60,10 +60,12 @@ function ComponentTypePage() {
 
   if (!page) {
     return (
-      <div className="frame pt-12">
+      <div className="frame pt-12 lg:pt-10">
         <Breadcrumb label={label} />
-        <p className="meta-label">Component category</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
+        <p className="meta-label lg:hidden">Component category</p>
+        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:mt-0">
+          {label}
+        </h1>
         <div className="hairline mt-10 rounded-stage p-8">
           <h2 className="text-xl font-semibold tracking-[-0.025em]">No previews yet</h2>
           <p className="mt-2 max-w-2xl text-fg-muted">
@@ -84,13 +86,15 @@ function ComponentTypePage() {
 
   return (
     <>
-      <div className="frame pt-12">
+      <div className="frame pt-12 lg:pt-10">
         <Breadcrumb label={label} />
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0">
-            <p className="meta-label">Component category</p>
-            <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">{label}</h1>
-            <p className="mt-3 max-w-xl text-ui text-fg-muted">
+            <p className="meta-label lg:hidden">Component category</p>
+            <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:mt-0">
+              {label}
+            </h1>
+            <p className="mt-3 max-w-xl text-ui text-fg-muted lg:hidden">
               Every live {label.toLowerCase()} preview in the catalog
               {page.compareCount > 0 ? (
                 <>
@@ -123,7 +127,7 @@ function ComponentTypePage() {
               <Link
                 to="/compare/$type"
                 params={{ type: page.type }}
-                className={button("accent", "lg")}
+                className={button("accent", "lg", "lg:h-10 lg:px-[1.125rem] lg:text-sm")}
                 data-tip="Side by side, live"
               >
                 <Icon name="expand" size={16} />
@@ -218,7 +222,7 @@ function ComponentTypePage() {
 function Breadcrumb({ label }: { label: string }) {
   return (
     <Breadcrumbs
-      className="mb-8"
+      className="mb-8 lg:hidden"
       trail={[
         <Link key="components" to="/components" className={crumbLink}>
           Components
