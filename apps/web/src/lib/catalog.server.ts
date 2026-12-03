@@ -6,6 +6,7 @@ import {
   ADAPTER_LABELS,
   type Adapter,
   type CompareEntry,
+  classifyType,
   displayTitle,
   humanizeSlug,
   LEAD_TYPES,
@@ -603,12 +604,20 @@ export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<Search
   if (!term) return Promise.resolve([]);
   const max = Math.max(1, Math.min(Math.floor(limit), 60));
   const pattern = likePattern(term);
+  // Words people use for a type ("command palette", "snackbar", "date range") find its comparison.
+  const synonym = classifyType({ name: term });
   return query("searchCatalog", [], async (db) => {
     const [setRows, libRows, previewRows] = await Promise.all([
       db
         .select()
         .from(compareSets)
-        .where(or(ilike(compareSets.label, pattern), ilike(compareSets.type, pattern)))
+        .where(
+          or(
+            ilike(compareSets.label, pattern),
+            ilike(compareSets.type, pattern),
+            synonym === "other" ? undefined : eq(compareSets.type, synonym),
+          ),
+        )
         .orderBy(desc(compareSets.libraryCount))
         .limit(max >= 30 ? 8 : 4),
       db

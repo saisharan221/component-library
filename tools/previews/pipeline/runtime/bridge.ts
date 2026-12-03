@@ -10,8 +10,12 @@ declare global {
 // positioner around it); a box that fills the whole frame is a positioner, not content.
 const MODAL_SELECTOR = '[role="dialog"], [role="alertdialog"], dialog[open]';
 
+// Buttons inside a field that clear or remove its value: clicking one would erase the demo state.
+const NOT_A_TRIGGER = /\b(clear|close|remove|reset)\b/i;
+
 const usable = (el: HTMLElement) => {
   if (el.matches(":disabled, [aria-disabled='true'], [inert] *")) return false;
+  if (NOT_A_TRIGGER.test(el.getAttribute("aria-label") ?? "")) return false;
   const rect = el.getBoundingClientRect();
   if (!rect.width || !rect.height) return false;
   const style = getComputedStyle(el);
@@ -46,7 +50,43 @@ function findTrigger(): HTMLElement | null {
     'button[aria-expanded="false"]',
     "main button",
     'main [role="button"]',
+    // Pickers and selects that open from the field itself (Ant Design).
+    'main [role="combobox"]',
+    'main input:not([type="hidden"])',
   ]);
+}
+
+/** Open the overlay: a click, then a pointer press if the click opened nothing (Radix triggers
+ * and MUI Select open on pointerdown/mousedown, not click). */
+function press(trigger: HTMLElement) {
+  const nodes = () => document.body.getElementsByTagName("*").length;
+  const before = nodes();
+  trigger.click();
+  setTimeout(() => {
+    if (trigger.getAttribute("aria-expanded") === "true" || nodes() !== before) return;
+    const init = {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+      pointerType: "mouse",
+      isPrimary: true,
+    };
+    trigger.dispatchEvent(new PointerEvent("pointerdown", { ...init, buttons: 1 }));
+    trigger.dispatchEvent(new MouseEvent("mousedown", { ...init, buttons: 1 }));
+    trigger.dispatchEvent(new PointerEvent("pointerup", init));
+    trigger.dispatchEvent(new MouseEvent("mouseup", init));
+  }, 80);
+}
+
+/** Where an element stops being visible: scroll and overflow-hidden ancestors cut it off (a
+ * calendar's collapsed year grid, a scrolled list), so content below their edge doesn't count. */
+function clippedBottom(el: Element, bottom: number): number {
+  for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+    const { overflowY, position } = getComputedStyle(a);
+    if (position === "fixed") break; // fixed layers are positioned against the frame
+    if (overflowY !== "visible") bottom = Math.min(bottom, a.getBoundingClientRect().bottom);
+  }
+  return bottom;
 }
 
 // Report the real content height (portals included) so the compare tile can fit it.
@@ -70,7 +110,8 @@ function reportHeight() {
       }
       const style = getComputedStyle(el);
       if (style.visibility === "hidden" || style.opacity === "0") continue;
-      bottom = rect.bottom;
+      const visible = clippedBottom(el, rect.bottom);
+      if (visible > bottom) bottom = visible;
     }
     const height = Math.ceil(bottom + window.scrollY);
     if (Math.abs(height - lastHeight) > 2) {
@@ -107,7 +148,7 @@ export function startBridge() {
     const type = event.data?.type;
     if (type === "cmp:open") {
       const trigger = findTrigger();
-      if (trigger && trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+      if (trigger && trigger.getAttribute("aria-expanded") !== "true") press(trigger);
     } else if (type === "cmp:close") {
       const target = document.activeElement ?? document.body;
       target.dispatchEvent(

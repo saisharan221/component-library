@@ -17,6 +17,29 @@ const NOT_VISUAL = new Set([
   "registry:base",
 ]);
 
+/**
+ * Registry items plus the override's `composed` demos. A composed demo is documented usage that
+ * the registry has no single item for (shadcn's date range picker is calendar + popover + button):
+ * it becomes a demo item of its own type, installed by adding `items` one by one.
+ *   "composed": { "date-range-picker": { "type": "date-range-picker", "title": "…", "items": [...] } }
+ * A registry item with the same name wins, so a library that later ships one is not shadowed.
+ */
+export function withComposedItems(items, composed = {}) {
+  const names = new Set(items.map((it) => it.name));
+  const extra = Object.entries(composed)
+    .filter(([name, c]) => !names.has(name) && c?.type && c.items?.length)
+    .map(([name, c]) => ({
+      name,
+      title: c.title ?? null,
+      description: c.description ?? null,
+      type: "registry:example",
+      role: "demo",
+      componentType: c.type,
+      composedOf: [...c.items],
+    }));
+  return [...items, ...extra];
+}
+
 export function isEligibleLibrary(l) {
   return (
     l.adapter === "registry" &&

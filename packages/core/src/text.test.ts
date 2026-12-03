@@ -57,6 +57,9 @@ describe("display titles", () => {
     expect(displayTitle(null, "hyper-text-demo")).toBe("Hyper text");
     expect(displayTitle("date-picker-demo", "date-picker-demo")).toBe("Date picker");
     expect(displayTitle("TanStack Table", "x")).toBe("TanStack Table");
+    // "Sidebar" is a word in its own right, not two glued ones.
+    expect(displayTitle("Sidebar", "sidebar")).toBe("Sidebar");
+    expect(displayTitle(null, "app-sidebar")).toBe("App sidebar");
     expect(displayTitle("Combobox demo", "combobox-demo")).toBe("Combobox");
     expect(displayTitle("constructor", "x")).toBe("Constructor");
   });

@@ -14,6 +14,7 @@ import { makeCard } from "./cards.mjs";
 const DIST = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../dist");
 const OVERLAY_TYPES = new Set([
   "date-picker",
+  "date-range-picker",
   "combobox",
   "select",
   "dropdown-menu",
@@ -24,7 +25,8 @@ const OVERLAY_TYPES = new Set([
 ]);
 // Modals are centred in the viewport (fixed, inset 0), so the frame height decides where they
 // land. A shorter frame keeps the panel in the middle with even backdrop above and below.
-const MODAL_TYPES = new Set(["dialog", "drawer"]);
+// Command palettes open as centred modals too.
+const MODAL_TYPES = new Set(["dialog", "drawer", "command-menu"]);
 const WIDTH = 1024;
 const MAX_H = 900;
 const MODAL_H = 540;
