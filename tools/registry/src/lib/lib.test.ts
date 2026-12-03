@@ -89,7 +89,8 @@ describe("licence", () => {
 
 describe("taxonomy", () => {
   test("classifyType prefers the name, then name + title", () => {
-    expect(classifyType({ name: "date-range-picker" })).toBe("date-picker");
+    expect(classifyType({ name: "date-range-picker" })).toBe("date-range-picker");
+    expect(classifyType({ name: "date-picker-demo" })).toBe("date-picker");
     expect(classifyType({ name: "cmdk" })).toBe("command-menu");
     expect(classifyType({ name: "magic-thing", title: "Animated modal" })).toBe("dialog");
     expect(classifyType({ name: "xyz" })).toBe("other");
@@ -105,6 +106,7 @@ describe("taxonomy", () => {
   test("labels", () => {
     expect(TYPE_LABELS["otp-input"]).toBe("OTP input");
     expect(TYPE_LABELS["dropdown-menu"]).toBe("Dropdown menu");
+    expect(TYPE_LABELS["date-range-picker"]).toBe("Date range picker");
     expect(TYPE_LABELS.other).toBe("Other");
   });
 });

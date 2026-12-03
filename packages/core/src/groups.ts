@@ -22,6 +22,7 @@ export const TYPE_GROUPS: readonly TypeGroup[] = [
       "slider",
       "rating",
       "date-picker",
+      "date-range-picker",
       "calendar",
       "otp-input",
       "file-upload",

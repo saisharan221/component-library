@@ -9,7 +9,14 @@ interface Item {
   componentType: string;
 }
 
-const { selectItems, MAX_ITEMS } = (await import(
+interface Composed {
+  type?: string;
+  title?: string;
+  description?: string;
+  items?: string[];
+}
+
+const { selectItems, withComposedItems, MAX_ITEMS } = (await import(
   new URL("../pipeline/select.mjs", import.meta.url).href
 )) as {
   selectItems: (
@@ -17,6 +24,10 @@ const { selectItems, MAX_ITEMS } = (await import(
     items: Item[],
     opts: { phase: "hero" | "full"; skip?: string[]; prefer?: string[] },
   ) => Item[];
+  withComposedItems: (
+    items: Item[],
+    composed?: Record<string, Composed>,
+  ) => (Item & { composedOf?: string[]; title?: string | null })[];
   MAX_ITEMS: number;
 };
 
@@ -66,6 +77,46 @@ describe("selectItems prefer", () => {
   });
 });
 
+describe("withComposedItems", () => {
+  const composed = {
+    "date-range-picker": {
+      type: "date-range-picker",
+      title: "Date range picker",
+      items: ["button", "calendar", "popover"],
+    },
+  };
+
+  it("adds a composed demo as a typed demo item that knows what to install", () => {
+    const all = withComposedItems(items, composed);
+    expect(all).toHaveLength(items.length + 1);
+    const added = all.at(-1);
+    expect(added).toMatchObject({
+      name: "date-range-picker",
+      title: "Date range picker",
+      role: "demo",
+      type: "registry:example",
+      componentType: "date-range-picker",
+      composedOf: ["button", "calendar", "popover"],
+    });
+  });
+
+  it("lets a real registry item of the same name win, and ignores incomplete entries", () => {
+    const real = [...items, ui("date-range-picker", "date-range-picker")];
+    expect(withComposedItems(real, composed)).toEqual(real);
+    expect(withComposedItems(items, { a: { type: "chart" }, b: { items: ["x"] } })).toEqual(items);
+    expect(withComposedItems(items)).toEqual(items);
+  });
+
+  it("selects a preferred composed demo in the full phase, even in a crowded registry", () => {
+    const names = selectItems({}, withComposedItems(items, composed), {
+      phase: "full",
+      prefer: ["dialog", "date-range-picker"],
+    }).map((it) => it.name);
+    expect(names).toHaveLength(MAX_ITEMS);
+    expect(names).toContain("date-range-picker");
+  });
+});
+
 describe("overrides", () => {
   const dir = new URL("../overrides/", import.meta.url).pathname;
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
@@ -81,6 +132,15 @@ describe("overrides", () => {
       for (const key of ["setupItems", "extraDeps", "skip"]) {
         if (key in override) expect(Array.isArray(override[key])).toBe(true);
       }
+      // A composed demo needs a type, the items it installs, and a demo to render.
+      for (const [name, c] of Object.entries(override.composed ?? {}) as [string, Composed][]) {
+        expect({
+          name,
+          type: typeof c.type,
+          items: Array.isArray(c.items) && c.items.length > 0,
+        }).toEqual({ name, type: "string", items: true });
+        expect(Object.keys(override.demos ?? {})).toContain(name);
+      }
     });
   }
 
@@ -92,17 +152,25 @@ describe("overrides", () => {
         "badge",
         "button",
         "calendar",
+        "chart",
         "checkbox",
         "combobox",
+        "command",
+        "date-range-picker",
         "dialog",
+        "dropdown-menu",
         "form",
         "native-select",
         "select",
+        "sidebar",
         "slider",
+        "sonner",
         "switch",
         "table",
         "tabs",
       ].sort(),
     );
+    // The deprecated bare toast item would compete with sonner for the toast compare set.
+    expect(shadcn.skip).toContain("toast");
   });
 });

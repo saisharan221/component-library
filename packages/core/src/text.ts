@@ -3,6 +3,7 @@ const TYPE_LABELS = new Map<string, string>([
   ["command-menu", "Command menu"],
   ["data-table", "Data table"],
   ["date-picker", "Date picker"],
+  ["date-range-picker", "Date range picker"],
   ["dropdown-menu", "Dropdown menu"],
   ["file-upload", "File upload"],
   ["text-effect", "Text effect"],
@@ -77,7 +78,6 @@ const GLUED: ReadonlyMap<string, string> = new Map(
     "radio group",
     "scroll area",
     "nav bar",
-    "side bar",
   ].map((phrase) => [phrase.replace(/ /g, ""), phrase] as const),
 );
 
