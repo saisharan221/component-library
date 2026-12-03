@@ -1,0 +1,270 @@
+{
+  "slug": "huggingface",
+  "name": "Hugging Face",
+  "url": "https://huggingface.co",
+  "category": "developer-tools",
+  "summary": "The hub for open machine-learning models and datasets. Its dataset viewer is a dense, typed data table; HuggingChat is its open-source chat app.",
+  "ossAlternativeTo": null,
+  "captureMethod": "public",
+  "position": 110,
+  "logo": {
+    "source": "https://huggingface.co/favicon.ico"
+  },
+  "hero": "dataset-viewer/data-table",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Svelte and Tailwind CSS (chat-ui)",
+      "tag": "confirmed",
+      "url": "https://github.com/huggingface/chat-ui/blob/main/package.json",
+      "note": "HuggingChat is the open-source huggingface/chat-ui SvelteKit app, styled with Tailwind CSS."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "dataset-viewer",
+      "title": "Dataset viewer",
+      "url": "https://huggingface.co/datasets/scikit-learn/iris/viewer",
+      "patterns": [
+        "table",
+        "editor"
+      ],
+      "mode": "platform",
+      "density": "dense",
+      "reference": "approved",
+      "why": [
+        "Each column header carries its type (int64, float64, string) and a mini histogram of its values above the first row.",
+        "Numbers are right-aligned in a monospace face (IBM Plex Mono), so decimals line up down each column.",
+        "Search sits directly on top of the table it filters, sharing its border and full width.",
+        "Colour is spent on the column histograms and SQL syntax only; rows, borders and controls stay grey on white."
+      ],
+      "capture": {
+        "waitFor": "main table",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:40.095Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [12, 16, 14],
+        "fonts": [
+          "IBM Plex Mono",
+          "Source Sans Pro"
+        ],
+        "spacing": [2, 4, 8],
+        "grid": 4,
+        "radius": [8, 4, 6],
+        "accentCount": 2,
+        "accents": [
+          "#994400",
+          "#770088"
+        ],
+        "controlHeight": 22,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f9fafb",
+          "text": "#101828",
+          "mutedText": "#6a7282",
+          "border": "#e5e7eb",
+          "accent": "#994400"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "data-table",
+          "label": "Data table",
+          "type": "data-table",
+          "selector": "main table.w-full.table-auto",
+          "pad": 0,
+          "box": { "x": 0.0118, "y": 0.1956, "w": 0.6347, "h": 0.8044 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "niko-table/request-logs-table", "score": 0.794 },
+            { "id": "devl/sparkline-table", "score": 0.788 },
+            { "id": "ns-ui/compare-table-reach-rule", "score": 0.749 },
+            { "id": "spectrumui/data-table-demo", "score": 0.709 },
+            { "id": "heroui/data-table", "score": 0.661 },
+            { "id": "ant-design/data-table", "score": 0.655 }
+          ]
+        },
+        {
+          "slug": "search",
+          "label": "Dataset search",
+          "type": "input",
+          "selector": "form#dataset-search-form",
+          "pad": 4,
+          "box": { "x": 0.009, "y": 0.15, "w": 0.6292, "h": 0.0489 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "ballmac/input-demo", "score": 0.663 },
+            { "id": "esuiss/input-demo", "score": 0.626 },
+            { "id": "devl/money-input", "score": 0.582 },
+            { "id": "siteplane/input-demo", "score": 0.57 },
+            { "id": "aicanvas/glass-search-bar", "score": 0.559 },
+            { "id": "shadcn-dashboard/input-01", "score": 0.55 }
+          ]
+        },
+        {
+          "slug": "split-select",
+          "label": "Split select",
+          "type": "select",
+          "selector": "main div.grid.grid-cols-1:has(select)",
+          "pad": 4,
+          "box": { "x": 0.009, "y": 0.0678, "w": 0.6188, "h": 0.0711 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "shadcnuikit/native-select1", "score": 0.774 },
+            { "id": "mui/select", "score": 0.761 },
+            { "id": "ant-design/select", "score": 0.705 },
+            { "id": "keyframery/listbox", "score": 0.657 },
+            { "id": "ballmac/select-demo", "score": 0.617 },
+            { "id": "cult-ui/halo-select-demo", "score": 0.598 }
+          ]
+        },
+        {
+          "slug": "tabs",
+          "label": "Repository tabs",
+          "type": "tabs",
+          "selector": "div.h-12:has(> a.tab-alternate)",
+          "pad": 2,
+          "box": { "x": 0.5653, "y": 0, "w": 0.425, "h": 0.0556 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top match (aicanvas/expanding-tabs) shows a placeholder thumbnail, not tabs.",
+          "matches": [
+            { "id": "aicanvas/expanding-tabs", "score": 0.639 },
+            { "id": "astryx/example-tab-menu-basic", "score": 0.587 },
+            { "id": "react-aria-components/tabs", "score": 0.57 },
+            { "id": "esuiss/tabs-demo", "score": 0.537 },
+            { "id": "heroui/tabs", "score": 0.513 },
+            { "id": "glassyui/glass-segmented-control", "score": 0.506 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "chat",
+      "title": "Chat",
+      "url": "https://huggingface.co/chat",
+      "patterns": [
+        "chat",
+        "empty-state"
+      ],
+      "mode": "platform",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "The empty state is only the wordmark, centred; suggestions sit as one row of chips right above the composer.",
+        "One rounded box holds input, attach, tool toggles, voice and send, so every control lives where you type.",
+        "The disclaimer is one muted 12px line under the composer, not a banner competing with the input."
+      ],
+      "capture": {
+        "waitFor": "form[aria-label=\"file dropzone\"]",
+        "settleMs": 6000,
+        "steps": [],
+        "hide": [
+          "div.fixed.inset-0.z-40:has(> [role=\"dialog\"])",
+          "section.ml-intern-spotlight"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:56.776Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [14, 12, 13, 18, 41],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [2, 4, 6, 8, 10, 12, 20],
+        "radius": [8, 12, 6],
+        "accentCount": 2,
+        "accents": [
+          "#c4511a",
+          "#1447e6"
+        ],
+        "controlHeight": 24,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f5f5f5",
+          "text": "#000000",
+          "mutedText": "#78716c",
+          "border": "#e5e5e5",
+          "accent": "#c4511a"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "composer",
+          "label": "Message composer",
+          "type": "chat",
+          "selector": "form[aria-label=\"file dropzone\"]",
+          "pad": 6,
+          "box": { "x": 0.2889, "y": 0.8405, "w": 0.6028, "h": 0.1195 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "uploadcn/chat-attachments", "score": 0.723 },
+            { "id": "knowns-ui/chat-composer", "score": 0.714 },
+            { "id": "simple-ai/chat-input", "score": 0.696 },
+            { "id": "reui/code-block", "score": 0.68 },
+            { "id": "blocks-so/ai-01", "score": 0.63 },
+            { "id": "aicanvas/voice-chat-pill", "score": 0.536 }
+          ]
+        }
+      ]
+    }
+  ]
+}

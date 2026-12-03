@@ -31,6 +31,19 @@
       "slug": "step-by-step",
       "title": "Step by step guide",
       "url": "https://www.gov.uk/learn-to-drive-a-car",
+      "patterns": [
+        "docs",
+        "navigation"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "Numbered steps hang off a vertical line, and 'and' marks steps done in parallel.",
+        "Focus is a solid yellow background with a black underline, impossible to miss and never colour alone.",
+        "Body text is 19px with headings at 24px and 36px: large type is the accessibility default.",
+        "Each step shows Show/Hide so the whole journey fits on one screen collapsed."
+      ],
       "capture": {
         "waitFor": ".gem-c-step-nav",
         "settleMs": 1500,
@@ -61,6 +74,35 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [19, 24, 16, 36],
+        "fonts": [
+          "GDS Transport"
+        ],
+        "spacing": [5, 10, 15, 16, 20, 30, 60],
+        "accentCount": 2,
+        "accents": [
+          "#1d70b8",
+          "#ffdd00"
+        ],
+        "controlHeight": 61,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f3f3f3",
+          "text": "#0b0c0c",
+          "border": "#cecece",
+          "accent": "#1d70b8"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "header",
@@ -131,6 +173,17 @@
       "slug": "menu",
       "title": "Navigation menu",
       "url": "https://www.gov.uk/learn-to-drive-a-car",
+      "patterns": [
+        "navigation"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "The menu pushes the page down instead of covering it, so the breadcrumb stays visible below.",
+        "Topic links are underlined and bold in three columns; secondary links carry a one-line description.",
+        "The Menu toggle turns white with a coloured underline when open, so its state is visible."
+      ],
       "capture": {
         "waitFor": "#super-navigation-menu-toggle",
         "settleMs": 1500,
@@ -161,6 +214,34 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [16, 19, 24, 36],
+        "fonts": [
+          "GDS Transport"
+        ],
+        "spacing": [5, 10, 15, 16, 20],
+        "accentCount": 1,
+        "accents": [
+          "#1d70b8"
+        ],
+        "controlHeight": 61,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f4f8fb",
+          "text": "#000000",
+          "border": "#cecece",
+          "accent": "#1d70b8"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "mega-menu",
@@ -186,6 +267,17 @@
       "slug": "guide",
       "title": "Guide page footer",
       "url": "https://www.gov.uk/renew-adult-passport",
+      "patterns": [
+        "docs"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "Content sits in a two-thirds column (about 65 characters a line) with the right third left empty.",
+        "Every link is underlined; Next names the next page title, not just 'Next'.",
+        "Feedback (Is this page useful?) is one row of plain buttons at the end of the content."
+      ],
       "capture": {
         "waitFor": "nav[aria-label=\"Pages in this guide\"]",
         "settleMs": 1500,
@@ -212,6 +304,34 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [19, 24, 16],
+        "fonts": [
+          "GDS Transport"
+        ],
+        "spacing": [7, 8, 10, 15, 20, 30, 40],
+        "accentCount": 1,
+        "accents": [
+          "#1a65a6"
+        ],
+        "controlHeight": 37,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f4f8fb",
+          "text": "#0b0c0c",
+          "border": "#0b0c0c",
+          "accent": "#1a65a6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "footer",
@@ -230,6 +350,113 @@
           "status": "draft",
           "review": "No live previews of this type on Kesai yet; approve once matches exist.",
           "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "question",
+      "title": "Question page",
+      "url": "https://www.gov.uk/calculate-your-holiday-entitlement/y",
+      "patterns": [
+        "form"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "One question per page, asked as the page heading, with the service name small above it.",
+        "Radios are 40px circles with 19px labels, so each answer is a large, easy target.",
+        "Continue is the only button, green, directly under the answers on the left edge.",
+        "The explanation sits between the question and the answers, in a two-thirds column."
+      ],
+      "capture": {
+        "waitFor": "#content form",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [
+          "#global-cookie-message"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:47:03.790Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [19, 36, 16, 24],
+        "fonts": [
+          "GDS Transport"
+        ],
+        "spacing": [7, 8, 10, 15, 20, 40],
+        "accentCount": 1,
+        "accents": [
+          "#1d70b8"
+        ],
+        "controlHeight": 37.5,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f4f8fb",
+          "text": "#0b0c0c",
+          "mutedText": "#484949",
+          "border": "#0b0c0c",
+          "accent": "#1d70b8"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "question-form",
+          "label": "Question form",
+          "type": "form",
+          "selector": "#content form",
+          "pad": 8,
+          "box": { "x": 0.1611, "y": 0.1589, "w": 0.4486, "h": 0.53 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/form", "score": 0.687 },
+            { "id": "shadcn-space/alert-18", "score": 0.646 },
+            { "id": "mui/form", "score": 0.634 },
+            { "id": "smoothui/auth-form", "score": 0.625 },
+            { "id": "siteplane/form-demo", "score": 0.613 },
+            { "id": "chakra-ui/form", "score": 0.598 }
+          ]
+        },
+        {
+          "slug": "continue",
+          "label": "Continue button",
+          "type": "button",
+          "selector": "#content form button.govuk-button",
+          "pad": 8,
+          "box": { "x": 0.1611, "y": 0.5844, "w": 0.0801, "h": 0.06 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "shadcnuikit/button1", "score": 0.585 },
+            { "id": "esuiss/button-demo", "score": 0.584 },
+            { "id": "ballmac/button-demo", "score": 0.574 },
+            { "id": "microkit/secure-purchase-button", "score": 0.556 },
+            { "id": "flx/cta-02", "score": 0.53 },
+            { "id": "kokonutui/tear-button", "score": 0.523 }
+          ]
         }
       ]
     }

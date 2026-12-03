@@ -37,6 +37,19 @@
       "slug": "dashboard",
       "title": "Public dashboard",
       "url": "https://plausible.io/plausible.io",
+      "patterns": [
+        "analytics",
+        "dashboard"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Six KPI tiles double as chart tabs: the selected metric gets a tinted tile and drives the one chart below.",
+        "Each KPI carries its delta inline as a small arrow and percentage, one size down from the number.",
+        "Breakdown lists draw their bars as faint row backgrounds behind the label, so the numbers stay right-aligned and readable.",
+        "One indigo accent (#4f39f6) for the chart line and primary button; everything else is neutral zinc."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"graph-line-series-1\"]",
         "settleMs": 2000,
@@ -57,6 +70,36 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12, 19],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 14, 16],
+        "radius": [4, 6],
+        "accentCount": 1,
+        "accents": [
+          "#4f39f6"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#18181b",
+          "mutedText": "#71717b",
+          "accent": "#4f39f6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "top-stats",
@@ -145,6 +188,14 @@
       "slug": "period-menu",
       "title": "Date range menu",
       "url": "https://plausible.io/plausible.io",
+      "patterns": [
+        "analytics"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "hidden",
+      "referenceReview": "Same page as dashboard with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "[data-testid=\"query-period-picker\"]",
         "settleMs": 1500,
@@ -174,6 +225,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12, 19],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 16],
+        "radius": [4, 6],
+        "accentCount": 1,
+        "accents": [
+          "#4f39f6"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#18181b",
+          "mutedText": "#27272a",
+          "border": "#e4e4e7",
+          "accent": "#4f39f6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "period-menu",
@@ -220,6 +302,14 @@
       "slug": "custom-range",
       "title": "Custom date range",
       "url": "https://plausible.io/plausible.io",
+      "patterns": [
+        "analytics"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "hidden",
+      "referenceReview": "Same page as dashboard with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "[data-testid=\"query-period-picker\"]",
         "settleMs": 1500,
@@ -257,6 +347,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12, 19],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 14, 16],
+        "radius": [6, 4],
+        "accentCount": 1,
+        "accents": [
+          "#4f39f6"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#18181b",
+          "mutedText": "#27272a",
+          "border": "#d4d4d8",
+          "accent": "#4f39f6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "range-calendar",
@@ -280,6 +401,220 @@
             { "id": "react-aria-components/date-picker", "score": 0.705 },
             { "id": "heroui/date-picker", "score": 0.692 },
             { "id": "ant-design/date-picker", "score": 0.561 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "landing",
+      "title": "Landing page",
+      "url": "https://plausible.io/",
+      "patterns": [
+        "landing"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "The headline's second half switches to the brand indigo, the only colour on the page above the fold.",
+        "Two CTAs side by side at one height: filled primary, white secondary with indigo text.",
+        "The live dashboard sits just under the fold in a browser frame, so the product is the hero image.",
+        "The nav repeats the primary CTA top right in the same indigo button."
+      ],
+      "capture": {
+        "waitFor": "nav.relative.py-8",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:22.933Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [20, 48, 16, 18],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [8, 12, 16, 20, 24, 32, 40],
+        "grid": 8,
+        "radius": [6, 12],
+        "accentCount": 1,
+        "accents": [
+          "#5850ec"
+        ],
+        "palette": {
+          "background": "#f9fafb",
+          "surface": "#ffffff",
+          "text": "#161e2e",
+          "mutedText": "#6b7280",
+          "accent": "#5850ec"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "navbar",
+          "label": "Top navigation",
+          "type": "navbar",
+          "selector": "nav.relative.flex",
+          "pad": 8,
+          "box": { "x": 0.1167, "y": 0.0267, "w": 0.7667, "h": 0.0622 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Two of the three closest previews are docks, not top navigation bars.",
+          "matches": [
+            { "id": "esuiss/navbar-demo", "score": 0.662 },
+            { "id": "glint-ui/drop-nav", "score": 0.6 },
+            { "id": "motion-primitives/dock", "score": 0.564 },
+            { "id": "aicanvas/glass-dock", "score": 0.539 },
+            { "id": "watermelon/dock", "score": 0.536 },
+            { "id": "shadcn-space/apple-dock-01", "score": 0.517 }
+          ]
+        },
+        {
+          "slug": "hero",
+          "label": "Hero",
+          "type": "hero",
+          "pad": 4,
+          "box": { "x": 0.19, "y": 0.23, "w": 0.62, "h": 0.32 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "velora/hero-split-phone", "score": 0.609 },
+            { "id": "kokonutui/shape-hero", "score": 0.528 },
+            { "id": "componentry/gradient-hero-01", "score": 0.501 },
+            { "id": "000h-cojeev/hero-button", "score": 0.482 },
+            { "id": "glint-ui/lamp-hero", "score": 0.476 },
+            { "id": "avara-ui/bento-cascade-hero", "score": 0.46 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "url": "https://plausible.io/login",
+      "patterns": [
+        "auth",
+        "form"
+      ],
+      "mode": "platform",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "One narrow column centred under the logo: heading, two fields and one full-width button.",
+        "The indigo Sign in button is the only filled element; Forgot password? sits on the Password label row.",
+        "Other routes (create account, SSO) are small muted lines under the button, not rival buttons."
+      ],
+      "capture": {
+        "waitFor": "#email",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:52:47.569Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [14, 20],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [4, 6, 8, 14, 16, 24, 40],
+        "radius": [6],
+        "accentCount": 1,
+        "accents": [
+          "#4f39f6"
+        ],
+        "controlHeight": 40,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#27272a",
+          "mutedText": "#71717b",
+          "border": "#d4d4d8",
+          "accent": "#4f39f6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "sign-in-form",
+          "label": "Sign-in form",
+          "type": "form",
+          "selector": "form:has(#email)",
+          "pad": 12,
+          "box": { "x": 0.3472, "y": 0.2527, "w": 0.3056, "h": 0.3822 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "smoothui/auth-form", "score": 0.836 },
+            { "id": "mui/form", "score": 0.666 },
+            { "id": "mantine/form", "score": 0.659 },
+            { "id": "shadcn/form", "score": 0.657 },
+            { "id": "react-aria-components/form", "score": 0.645 },
+            { "id": "radix-themes/form", "score": 0.643 }
+          ]
+        },
+        {
+          "slug": "sign-in-button",
+          "label": "Sign in button",
+          "type": "button",
+          "selector": "form:has(#email) button.btn-base",
+          "pad": 8,
+          "box": { "x": 0.35, "y": 0.4883, "w": 0.3, "h": 0.0622 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "uiarc/button", "score": 0.493 },
+            { "id": "hextaui/button-demo", "score": 0.467 },
+            { "id": "magicui/shiny-button-demo", "score": 0.467 },
+            { "id": "8starlabs-ui/button-demo", "score": 0.445 },
+            { "id": "astryx/example-button-icon", "score": 0.431 },
+            { "id": "motiq/animated-button", "score": 0.428 }
           ]
         }
       ]

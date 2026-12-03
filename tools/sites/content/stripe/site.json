@@ -1,0 +1,168 @@
+{
+  "slug": "stripe",
+  "name": "Stripe",
+  "url": "https://checkout.stripe.dev",
+  "category": "developer-tools",
+  "summary": "Stripe's public Checkout demo: a settings panel of labelled toggles drives a live, demo-data checkout preview beside it.",
+  "ossAlternativeTo": null,
+  "captureMethod": "public",
+  "position": 120,
+  "logo": {
+    "source": "https://checkout.stripe.dev/apple-touch-icon.png"
+  },
+  "hero": "checkout-demo/panel-tabs",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Stripe Checkout",
+      "tag": "confirmed",
+      "url": "https://docs.stripe.com/payments/checkout",
+      "note": "The demo previews Stripe's hosted Checkout page with test data."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "checkout-demo",
+      "title": "Checkout demo",
+      "url": "https://checkout.stripe.dev/",
+      "patterns": [
+        "settings",
+        "form"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Every setting is one row, label left and toggle right, so 16 rows read as one column of states.",
+        "Rows are grouped under bold 14px section labels with extra space above each group, and no dividers.",
+        "The settings panel drives a live preview beside it, so each toggle's effect shows without a save step.",
+        "Two accents with separate jobs: violet #675dff for tabs and the main action, blue for toggles that are on."
+      ],
+      "capture": {
+        "waitFor": "button.IntegrationModal-viewDemoBtn",
+        "settleMs": 4000,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "button.IntegrationModal-viewDemoBtn"
+          },
+          {
+            "do": "waitFor",
+            "selector": ".Sidebar"
+          },
+          {
+            "do": "wait",
+            "ms": 3000
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:57.026Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [14, 16],
+        "fonts": [
+          "system-ui"
+        ],
+        "spacing": [1, 4, 6, 8, 12, 16, 24],
+        "radius": [6, 8, 4],
+        "accentCount": 2,
+        "accents": [
+          "#675dff",
+          "#0072e9"
+        ],
+        "controlHeight": 20,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fcfeff",
+          "text": "#000000",
+          "mutedText": "#353a44",
+          "border": "#d8dee4",
+          "accent": "#675dff"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "settings-panel",
+          "label": "Settings panel",
+          "type": "form",
+          "selector": ".Sidebar",
+          "pad": 4,
+          "box": { "x": 0.0139, "y": 0.1033, "w": 0.2597, "h": 0.8756 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Form previews are input forms (invite a teammate), not a list of labelled toggles.",
+          "matches": [
+            { "id": "radix-themes/form", "score": 0.644 },
+            { "id": "react-aria-components/form", "score": 0.622 },
+            { "id": "ant-design/form", "score": 0.612 },
+            { "id": "watermelon/swap-form", "score": 0.606 },
+            { "id": "mui/form", "score": 0.601 },
+            { "id": "mantine/form", "score": 0.592 }
+          ]
+        },
+        {
+          "slug": "panel-tabs",
+          "label": "Features and Style tabs",
+          "type": "tabs",
+          "selector": ".Sidebar-tabs",
+          "pad": 4,
+          "box": { "x": 0.0146, "y": 0.1044, "w": 0.2583, "h": 0.0722 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "mui/tabs", "score": 0.749 },
+            { "id": "diceui/segmented-input-demo", "score": 0.718 },
+            { "id": "calmui/tabs-01", "score": 0.693 },
+            { "id": "shadcnui-blocks/tabs-01", "score": 0.693 },
+            { "id": "uselayouts/discrete-tabs", "score": 0.69 },
+            { "id": "heroui/tabs", "score": 0.682 }
+          ]
+        },
+        {
+          "slug": "toggle-row",
+          "label": "Labelled toggle",
+          "type": "switch",
+          "selector": "div.Toggle.Toggle--slider",
+          "pad": 6,
+          "box": { "x": 0.0299, "y": 0.2289, "w": 0.2278, "h": 0.04 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top match is a text-only placeholder thumbnail; the rest are bare switches without a label row.",
+          "matches": [
+            { "id": "aicanvas/blind-pull-toggle", "score": 0.633 },
+            { "id": "liquid-glass/switch", "score": 0.582 },
+            { "id": "radix-themes/switch", "score": 0.559 },
+            { "id": "astryx/example-switch-disabled", "score": 0.549 },
+            { "id": "diceui/pending-switch-demo", "score": 0.517 },
+            { "id": "mantine/switch", "score": 0.505 }
+          ]
+        }
+      ]
+    }
+  ]
+}

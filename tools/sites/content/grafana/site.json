@@ -31,6 +31,18 @@
       "slug": "dashboard",
       "title": "Dashboard",
       "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=light",
+      "patterns": [
+        "dashboard"
+      ],
+      "mode": "platform",
+      "density": "dense",
+      "reference": "approved",
+      "why": [
+        "Stat panels make the number the panel: one huge coloured figure with a sparkline filling the panel floor.",
+        "Colour carries status (green normal, red needs attention), so the accent count is functional, not brand.",
+        "28px controls and 4–8px gaps fit a full toolbar, breadcrumbs and a 4-panel row above the fold.",
+        "The time picker pairs typed absolute ranges with a searchable list of relative ones in one popover."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"data-testid TimePicker Open Button\"]",
         "settleMs": 2500,
@@ -62,6 +74,39 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 13, 12],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 7, 8],
+        "radius": [8, 2, 12],
+        "accentCount": 3,
+        "accents": [
+          "#3d67aa",
+          "#32ac2d",
+          "#a64708"
+        ],
+        "controlHeight": 28,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fafafa",
+          "text": "#2c2b2a",
+          "mutedText": "#5c5b5a",
+          "border": "#ebebea",
+          "accent": "#3d67aa"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "time-range-picker",
@@ -123,6 +168,18 @@
       "slug": "command-palette",
       "title": "Command palette",
       "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=light",
+      "patterns": [
+        "search",
+        "navigation"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Results are grouped under small muted headings (Actions, Pages); actions come before navigation.",
+        "The highlighted row gets a 2px orange edge plus a tinted background, the palette's only colour.",
+        "The page behind dims but stays visible, so the palette reads as a temporary layer, not a new page."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"data-testid Command palette trigger\"]",
         "settleMs": 1500,
@@ -154,6 +211,41 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 7, 8, 16],
+        "grid": 4,
+        "radius": [8, 2, 12],
+        "accentCount": 3,
+        "accents": [
+          "#32ac2d",
+          "#a64708",
+          "#263e62"
+        ],
+        "controlHeight": 28,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fafafa",
+          "text": "#000000",
+          "mutedText": "#2c2b2a",
+          "border": "#ebebea",
+          "accent": "#32ac2d"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "command-palette",
@@ -174,6 +266,18 @@
       "slug": "browse-dashboards",
       "title": "Browse dashboards",
       "url": "https://play.grafana.org/dashboards?theme=light",
+      "patterns": [
+        "table",
+        "navigation"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Search sits full width above the filters it narrows, and filters sit directly above the list they filter.",
+        "Folder rows are 30px with a chevron, an icon and a name: no row borders, just one hairline per row.",
+        "View toggle (folders vs list) is a small icon pair at the right of the filter row, not a separate bar."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"data-testid Browse dashboards search input\"]",
         "settleMs": 1500,
@@ -198,6 +302,40 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 7, 8],
+        "grid": 4,
+        "radius": [8],
+        "accentCount": 2,
+        "accents": [
+          "#a64708",
+          "#263e62"
+        ],
+        "controlHeight": 28,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fafafa",
+          "text": "#2c2b2a",
+          "mutedText": "#5c5b5a",
+          "border": "#dddcdb",
+          "accent": "#a64708"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "search",

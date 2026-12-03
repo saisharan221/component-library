@@ -31,6 +31,18 @@
       "slug": "article",
       "title": "Article",
       "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "patterns": [
+        "docs"
+      ],
+      "mode": "website",
+      "density": "dense",
+      "reference": "approved",
+      "why": [
+        "Serif headings over a 16px sans body: the serif marks structure, the sans carries reading.",
+        "Contents on the left and Appearance on the right frame the text column; both can be hidden.",
+        "Links are a single blue (#3366cc) with no underline, red only for missing pages.",
+        "Radius is 2px everywhere: controls look like part of the document, not app widgets."
+      ],
       "capture": {
         "waitFor": "#mw-panel-toc",
         "settleMs": 1500,
@@ -53,6 +65,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [16, 14],
+        "fonts": [
+          "sans-serif"
+        ],
+        "spacing": [4, 6, 8, 12, 24],
+        "radius": [2],
+        "accentCount": 1,
+        "accents": [
+          "#3366cc"
+        ],
+        "controlHeight": 22,
+        "palette": {
+          "background": "#f8f9fa",
+          "surface": "#ffffff",
+          "text": "#101418",
+          "mutedText": "#54595d",
+          "border": "#72777d",
+          "accent": "#3366cc"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "search",
@@ -129,6 +172,17 @@
       "slug": "search",
       "title": "Search suggestions",
       "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "patterns": [
+        "search"
+      ],
+      "mode": "website",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Suggestions show a thumbnail, a bold title and a one-line description, so the right article is obvious.",
+        "Redirects are spelled out (Redirected from …) instead of silently showing another title.",
+        "The last row always offers a full-text search for the typed words."
+      ],
       "capture": {
         "waitFor": "#searchInput",
         "settleMs": 1500,
@@ -169,6 +223,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [16, 14],
+        "fonts": [
+          "sans-serif"
+        ],
+        "spacing": [4, 6, 8, 12, 24],
+        "radius": [2],
+        "accentCount": 1,
+        "accents": [
+          "#3366cc"
+        ],
+        "controlHeight": 22,
+        "palette": {
+          "background": "#f8f9fa",
+          "surface": "#ffffff",
+          "text": "#101418",
+          "mutedText": "#54595d",
+          "border": "#c8ccd1",
+          "accent": "#3366cc"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "suggestions",
@@ -200,6 +285,14 @@
       "slug": "tools-menu",
       "title": "Tools menu",
       "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "patterns": [
+        "navigation"
+      ],
+      "mode": "website",
+      "density": "dense",
+      "reference": "hidden",
+      "referenceReview": "Same page as article with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "#vector-page-tools-dropdown-checkbox",
         "settleMs": 1500,
@@ -231,6 +324,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [16, 14],
+        "fonts": [
+          "sans-serif"
+        ],
+        "spacing": [4, 6, 8, 12, 24],
+        "radius": [2],
+        "accentCount": 1,
+        "accents": [
+          "#3366cc"
+        ],
+        "controlHeight": 22,
+        "palette": {
+          "background": "#f8f9fa",
+          "surface": "#ffffff",
+          "text": "#101418",
+          "mutedText": "#54595d",
+          "border": "#72777d",
+          "accent": "#3366cc"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "tools",

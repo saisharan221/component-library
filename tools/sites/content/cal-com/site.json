@@ -25,6 +25,19 @@
       "slug": "booking",
       "title": "Public booking page",
       "url": "https://cal.com/peer",
+      "patterns": [
+        "calendar",
+        "form"
+      ],
+      "mode": "website",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Three columns follow the decision order: what the meeting is, which day, which time.",
+        "Available days are filled grey tiles and unavailable days plain text, so availability scans at once.",
+        "The selected day is the only near-black tile; times appear only after a day is chosen.",
+        "A 12h/24h toggle sits beside the times it changes, not in a settings menu."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"day\"]",
         "settleMs": 2500,
@@ -52,6 +65,37 @@
         "light",
         "phone"
       ],
+      "specs": {
+        "typeSizes": [14, 12, 20, 16],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 8, 10, 59],
+        "radius": [8, 10],
+        "accentCount": 1,
+        "accents": [
+          "#2b7fff"
+        ],
+        "controlHeight": 59,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#070a0d",
+          "mutedText": "#3c3e44",
+          "border": "#d1d5db",
+          "accent": "#2b7fff"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "month",
@@ -149,6 +193,198 @@
             { "id": "magicui/bento-demo", "score": 0.613 },
             { "id": "magicui/dither-card-demo", "score": 0.575 },
             { "id": "magicui/tweet-card-demo", "score": 0.461 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "sign-in",
+      "title": "Sign in",
+      "url": "https://app.cal.com/auth/login",
+      "patterns": [
+        "auth",
+        "form"
+      ],
+      "mode": "platform",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "Social sign-in comes first as full-width buttons, then an 'or' rule, then email and password.",
+        "Primary buttons are near-black instead of a brand colour; Google keeps only its own logo colours.",
+        "Create account and SAML move into a footer strip of the card, away from the main path."
+      ],
+      "capture": {
+        "waitFor": "[data-testid=\"login-form\"]",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:52:58.461Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [14, 20],
+        "fonts": [
+          "fontSans"
+        ],
+        "spacing": [8, 11, 12, 13, 16, 24, 40],
+        "radius": [10, 16, 8],
+        "accentCount": 0,
+        "controlHeight": 32,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#070a0d",
+          "mutedText": "#262626",
+          "border": "#262626"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "sign-in-form",
+          "label": "Sign-in form",
+          "type": "form",
+          "selector": "[data-testid=\"login-form\"]",
+          "pad": 8,
+          "box": { "x": 0.3674, "y": 0.4667, "w": 0.2653, "h": 0.2489 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "The top match is an alert block, not a sign-in form.",
+          "matches": [
+            { "id": "shadcn-space/alert-18", "score": 0.878 },
+            { "id": "diceui/pending-form-demo", "score": 0.861 },
+            { "id": "shadcn/form", "score": 0.753 },
+            { "id": "ballmac/form-demo", "score": 0.725 },
+            { "id": "siteplane/form-demo", "score": 0.702 },
+            { "id": "ns-ui/contact-form-teletype", "score": 0.688 }
+          ]
+        },
+        {
+          "slug": "google-button",
+          "label": "Sign in with Google",
+          "type": "button",
+          "selector": "[data-testid=\"google\"]",
+          "pad": 6,
+          "box": { "x": 0.3688, "y": 0.3, "w": 0.2625, "h": 0.0533 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Matches are generic or novelty buttons, not a social sign-in button.",
+          "matches": [
+            { "id": "ballmac/button-demo", "score": 0.668 },
+            { "id": "kokonutui/tear-button", "score": 0.646 },
+            { "id": "hextaui/button-demo", "score": 0.569 },
+            { "id": "esuiss/button-demo", "score": 0.535 },
+            { "id": "shadcnuikit/button1", "score": 0.535 },
+            { "id": "microkit/next-dot-fill-button", "score": 0.53 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "title": "Pricing",
+      "url": "https://cal.com/pricing",
+      "patterns": [
+        "pricing",
+        "landing"
+      ],
+      "mode": "website",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Four plans in one row; the Organizations plan inverts to a dark card, the only one that does.",
+        "Each paid plan lists 'X plan features, plus:', so a card shows only what it adds.",
+        "A yearly toggle sits in each paid card's header, next to the price it changes.",
+        "Every CTA is the same black pill; on the dark card it flips to white."
+      ],
+      "capture": {
+        "waitFor": "nav[aria-label=\"Main\"]",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [
+          "div.absolute.top-full"
+        ],
+        "redact": [
+          "a[aria-label=\"Talk to sales\"] img"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 1300
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:53:09.450Z",
+      "width": 1440,
+      "height": 1300,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [15, 14, 16, 12],
+        "fonts": [
+          "calSans"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 14, 16],
+        "radius": [10, 12, 14],
+        "accentCount": 0,
+        "controlHeight": 23,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#242424",
+          "text": "#242424",
+          "mutedText": "#676b75",
+          "border": "#dee1e6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "plans",
+          "label": "Plan cards",
+          "type": "pricing",
+          "pad": 4,
+          "box": { "x": 0.045, "y": 0.3, "w": 0.91, "h": 0.47 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "The top match is a near-empty pricing link thumbnail, not plan cards.",
+          "matches": [
+            { "id": "microkit/pricing-slide-link", "score": 0.626 },
+            { "id": "componentry/pricing-01", "score": 0.585 },
+            { "id": "moduix-react/pricing-plans", "score": 0.541 },
+            { "id": "uselayouts/pricing-card", "score": 0.365 },
+            { "id": "componentry/pricing-02", "score": 0.453 }
           ]
         }
       ]
