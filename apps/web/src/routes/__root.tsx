@@ -17,6 +17,13 @@ import { site } from "../lib/site.ts";
 import { registerWebMcpTools } from "../lib/webmcp.ts";
 import appCss from "../styles/app.css?url";
 
+const GTM_BOOT_SCRIPT = [
+  "window.dataLayer = window.dataLayer || [];",
+  'window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });',
+  "function gtag(){window.dataLayer.push(arguments);}",
+  "gtag('js', new Date());",
+].join("\n");
+
 const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
   clerkPublishableKey: getClerkPublishableKey(),
 }));
@@ -54,11 +61,13 @@ export const Route = createRootRoute({
       ],
       links: [
         { rel: "stylesheet", href: appCss },
-        { rel: "icon", href: "/favicon.ico?v=2", sizes: "any" },
-        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg?v=2" },
-        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png?v=2" },
-        { rel: "shortcut icon", href: "/favicon.ico?v=2" },
-        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=2" },
+        { rel: "icon", href: "/favicon.ico", sizes: "any" },
+        { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+        { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48x48.png" },
+        { rel: "icon", type: "image/png", sizes: "96x96", href: "/favicon-96x96.png" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "shortcut icon", href: "/favicon.ico" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
         { rel: "preconnect", href: site.PREVIEW_ORIGIN },
         {
           rel: "api-catalog",
@@ -70,6 +79,15 @@ export const Route = createRootRoute({
       scripts: [
         // Apply the stored light/dark choice before first paint (dark is the default).
         { children: THEME_BOOT_SCRIPT },
+        ...(site.GTM_ID
+          ? [
+              { children: GTM_BOOT_SCRIPT },
+              {
+                async: true,
+                src: `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(site.GTM_ID)}`,
+              },
+            ]
+          : []),
       ],
     };
   },
@@ -102,6 +120,17 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
         <HeadContent />
       </head>
       <body className="overflow-x-clip">
+        {site.GTM_ID ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(site.GTM_ID)}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-surface-2 focus:px-4 focus:py-2"

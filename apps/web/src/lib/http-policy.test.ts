@@ -99,6 +99,26 @@ describe("security headers", () => {
     expect(withWf).toContain("script-src 'self' 'unsafe-inline';");
   });
 
+  it("allows Google Tag Manager and GA4 hosts only when GTM is enabled", () => {
+    const without = contentSecurityPolicy(prod);
+    expect(without).not.toContain("googletagmanager.com");
+    expect(without).not.toContain("google-analytics.com");
+
+    const withGtm = contentSecurityPolicy({ ...prod, gtmEnabled: true });
+    const directive = (name: string) =>
+      withGtm.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
+    expect(directive("script-src")).toContain(
+      "https://www.googletagmanager.com https://www.google-analytics.com",
+    );
+    expect(directive("connect-src")).toContain(
+      "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
+    );
+    expect(directive("img-src")).toContain(
+      "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
+    );
+    expect(directive("frame-src")).toContain("https://www.googletagmanager.com");
+  });
+
   it("skips HSTS and CSP off the production host", () => {
     const headers = securityHeaders({
       ...prod,

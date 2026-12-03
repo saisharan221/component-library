@@ -126,6 +126,7 @@ function applySecurity(response: Response, request: Request) {
     clerkPublishableKey: process.env.VITE_CLERK_PUBLISHABLE_KEY,
     cmsOrigin: process.env.CMS_ORIGIN,
     webflowEnabled: Boolean(process.env.WEBFLOW_API_TOKEN && process.env.WEBFLOW_COLLECTION_ID),
+    gtmEnabled: Boolean(site.GTM_ID || process.env.VITE_GTM_ID),
   });
   for (const [name, value] of Object.entries(headers)) {
     response.headers.set(name, value);

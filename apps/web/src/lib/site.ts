@@ -11,4 +11,5 @@ export const site = getPublicConfig({
   SITE_URL: import.meta.env.SITE_URL,
   PREVIEW_ORIGIN: import.meta.env.PREVIEW_ORIGIN,
   MCP_URL: import.meta.env.VITE_MCP_URL,
+  GTM_ID: import.meta.env.VITE_GTM_ID,
 });
