@@ -632,13 +632,6 @@ export function Features({
   );
 }
 
-/**
- * The real component, live: a sandboxed frame on the preview origin, scaled to fit. Light and dark
- * load the preview in that mode; phone keeps the page and narrows the frame to 390px, so the
- * component reflows to its phone layout while the frame's width animates. The screenshot sits
- * underneath until the frame has loaded, so nothing ever shows blank. The frame only loads once
- * the stage is near the viewport.
- */
 /** The preview URL with its mode set (the preview origin's own query contract). */
 function previewSrc(path: string, params: Record<string, string>): string {
   try {
@@ -650,6 +643,13 @@ function previewSrc(path: string, params: Record<string, string>): string {
   }
 }
 
+/**
+ * The real component, live. Three frames load once, when the stage is near the viewport: light and
+ * dark at desktop width (1024px), and light at phone width (390px), so switching never reloads a
+ * page. Light and dark crossfade in place; phone is its own device frame that rises in while the
+ * desktop one eases back. Only opacity and transform animate, on the house ease-out, so the switch
+ * stays smooth. Each frame shows its screenshot until it has loaded.
+ */
 function LiveViewer({
   viewer,
   mode,
@@ -660,7 +660,7 @@ function LiveViewer({
   const boxRef = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [near, setNear] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const el = boxRef.current;
@@ -684,54 +684,73 @@ function LiveViewer({
     };
   }, []);
 
-  const phone = mode === "phone";
-  const theme = mode === "dark" ? "dark" : "light";
-  const logical = phone ? 390 : 1024;
-  const frameW = phone ? Math.min(box.w, 224) : box.w;
-  const scale = frameW ? frameW / logical : 0;
-  // Fit the frame to the component's own height (plus breathing room), never taller than the box.
-  const own = (phone ? viewer.height.phone : viewer.height.desktop) || 0;
-  const frameH = scale && own ? Math.min(box.h, Math.round((own + 40) * scale)) : box.h;
-  const src = near && isPreviewUrl(viewer.path) ? previewSrc(viewer.path, { mode: theme }) : "";
-  useEffect(() => {
-    setReady(false);
-  }, [src]);
-  const thumb =
-    phone && isPreviewUrl(viewer.phone)
-      ? viewer.phone
-      : theme === "dark" && isPreviewUrl(viewer.dark)
-        ? viewer.dark
-        : viewer.light;
+  const live = near && isPreviewUrl(viewer.path);
+  const phoneW = Math.min(box.w, 224);
+  const deskScale = box.w ? box.w / 1024 : 0;
+  const phoneScale = phoneW ? phoneW / 390 : 0;
+  // Each frame fits its component's own height (plus breathing room), never taller than the box.
+  const fit = (own: number, scale: number) =>
+    scale && own ? Math.min(box.h, Math.round((own + 40) * scale)) : box.h;
+  const deskH = fit(viewer.height.desktop, deskScale);
+  const phoneH = fit(viewer.height.phone, phoneScale);
+  const shown = (key: string) => (ready[key] ? "opacity-0" : "");
+
+  const frame = (key: "light" | "dark" | "phone", logical: number, scale: number, h: number) =>
+    live && scale > 0 ? (
+      <iframe
+        src={previewSrc(viewer.path, { mode: key === "dark" ? "dark" : "light" })}
+        title={`${viewer.title} from ${viewer.library}, ${key === "phone" ? "phone" : key} preview`}
+        sandbox={PREVIEW_SANDBOX}
+        loading="lazy"
+        tabIndex={-1}
+        onLoad={() => window.setTimeout(() => setReady((r) => ({ ...r, [key]: true })), 120)}
+        className={cn("live-iframe", ready[key] ? "opacity-100" : "opacity-0")}
+        style={{ width: logical, height: h / scale, transform: `scale(${scale})` }}
+      />
+    ) : null;
 
   return (
     <div ref={boxRef} className="live-viewer" data-mode={mode}>
+      <div className="live-desk" style={{ height: deskH || undefined }}>
+        <div className="live-layer" data-shot="light" style={{ background: viewer.toneLight }}>
+          <img
+            src={viewer.light}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn("live-thumb", shown("light"))}
+          />
+          {frame("light", 1024, deskScale, deskH)}
+        </div>
+        <div className="live-layer" data-shot="dark" style={{ background: viewer.toneDark }}>
+          <img
+            src={isPreviewUrl(viewer.dark) ? viewer.dark : viewer.light}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={cn("live-thumb", shown("dark"))}
+          />
+          {frame("dark", 1024, deskScale, deskH)}
+        </div>
+      </div>
       <div
-        className="live-frame"
+        className="live-phone"
         style={{
-          width: frameW || undefined,
-          height: frameH || undefined,
-          background: theme === "dark" ? viewer.toneDark : viewer.toneLight,
+          width: phoneW || undefined,
+          height: phoneH || undefined,
+          background: viewer.toneLight,
         }}
       >
-        <img
-          src={thumb}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className={cn("live-thumb", ready && "opacity-0")}
-        />
-        {src && scale > 0 && (
-          <iframe
-            key={src}
-            src={src}
-            title={`${viewer.title} from ${viewer.library}, live preview`}
-            sandbox={PREVIEW_SANDBOX}
+        {isPreviewUrl(viewer.phone) && (
+          <img
+            src={viewer.phone}
+            alt=""
             loading="lazy"
-            onLoad={() => window.setTimeout(() => setReady(true), 120)}
-            className={cn("live-iframe", ready ? "opacity-100" : "opacity-0")}
-            style={{ width: logical, height: frameH / scale, transform: `scale(${scale})` }}
+            decoding="async"
+            className={cn("live-thumb", shown("phone"))}
           />
         )}
+        {frame("phone", 390, phoneScale, phoneH)}
       </div>
     </div>
   );
