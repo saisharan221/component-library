@@ -106,7 +106,7 @@ jobs:
         run: bunx playwright install --with-deps chromium
 
       - name: Restore sandbox template dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: tools/previews/template/node_modules
           key: previews-template-${{ runner.os }}-${{ hashFiles('tools/previews/template/package.json') }}
