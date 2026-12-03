@@ -53,10 +53,11 @@ export const WEBFLOW_IMAGE_HOSTS = [
   "https://uploads-ssl.webflow.com",
 ] as const;
 
-/** Script, beacon, and noscript iframe hosts for Google Tag Manager and GA4. */
+/** Script, beacon, and noscript iframe hosts for Google Tag Manager, GA4, and analytics pixels. */
 export const GTM_SCRIPT_HOSTS = [
   "https://www.googletagmanager.com",
   "https://www.google-analytics.com",
+  "https://api.videntic.com",
 ] as const;
 
 export const GTM_BEACON_HOSTS = [
@@ -64,6 +65,7 @@ export const GTM_BEACON_HOSTS = [
   "https://www.google-analytics.com",
   "https://*.google-analytics.com",
   "https://*.analytics.google.com",
+  "https://api.videntic.com",
 ] as const;
 
 export const GTM_FRAME_HOSTS = ["https://www.googletagmanager.com"] as const;
@@ -236,6 +238,7 @@ export function cacheControlForPath(pathname: string): string | null {
     path === "/compare" ||
     path === "/components" ||
     path === "/libraries" ||
+    path === "/sites" ||
     path === "/sitemap.xml" ||
     path === "/llms.txt" ||
     path === "/blog" ||
@@ -244,6 +247,7 @@ export function cacheControlForPath(pathname: string): string | null {
     path.startsWith("/compare/") ||
     path.startsWith("/components/") ||
     path.startsWith("/libraries/") ||
+    path.startsWith("/sites/") ||
     path.startsWith("/c/")
   ) {
     return PUBLIC_CACHE_CONTROL;
@@ -261,7 +265,16 @@ export const DISCOVERY_LINK_HEADER = [
   '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json"',
 ].join(", ");
 
-const PAGE_PREFIXES = ["/compare", "/components", "/libraries", "/c", "/about", "/submit", "/blog"];
+const PAGE_PREFIXES = [
+  "/compare",
+  "/components",
+  "/libraries",
+  "/sites",
+  "/c",
+  "/about",
+  "/submit",
+  "/blog",
+];
 
 /** Non-HTML documents under a page prefix (feeds), which never negotiate Markdown. */
 const NON_PAGE_PATHS = new Set(["/blog/rss.xml"]);

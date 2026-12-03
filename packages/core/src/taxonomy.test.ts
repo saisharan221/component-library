@@ -77,6 +77,22 @@ describe("classifyType", () => {
     expect(classifyType({ name: "badger" })).toBe("other");
   });
 
+  it("keeps hero video lightboxes out of dialog and standalone SVG icons out of component types", () => {
+    expect(classifyType({ name: "hero-video-dialog-demo", title: "Hero Video Dialog" })).toBe(
+      "hero",
+    );
+    expect(classifyType({ name: "hero-video-dialog" })).toBe("hero");
+    expect(
+      classifyType({
+        name: "icons-hugeicons-chart-bar-decreasing",
+        title: "Chart Bar Decreasing Icon",
+      }),
+    ).toBe("other");
+    expect(classifyType({ name: "calendar-icon" })).toBe("other");
+    // Real icon buttons still classify as button.
+    expect(classifyType({ name: "icon-button", title: "Icon Button" })).toBe("button");
+  });
+
   it("prefers the name over the title, then falls back to the title", () => {
     expect(classifyType({ name: "toast", title: "Data table" })).toBe("toast");
     expect(classifyType({ name: "fancy-thing", title: "Shiny button" })).toBe("button");

@@ -214,8 +214,32 @@ export interface ClassifiableItem {
   title?: string | null;
 }
 
+/** True for standalone SVG icon entries (e.g. `icons-hugeicons-chart-bar-decreasing`, `chart-icon`). */
+export function isStandaloneIconItem(item: ClassifiableItem): boolean {
+  const name = words(item.name);
+  if (name.startsWith(" icons ")) return true;
+  if (name.endsWith(" icon ") || name.endsWith(" icons ")) return true;
+  const title = item.title ? words(item.title) : "";
+  if (title.endsWith(" icon ") && !name.includes(" button ") && !name.includes(" input ")) {
+    return true;
+  }
+  return false;
+}
+
+/** True for marketing hero video lightboxes (e.g. `hero-video-dialog-demo`) that aren't UI dialogs. */
+export function isVideoLightboxItem(item: ClassifiableItem): boolean {
+  const combined = words(`${item.name} ${item.title ?? ""}`);
+  return (
+    combined.includes(" hero video ") ||
+    combined.includes(" video dialog ") ||
+    combined.includes(" video modal ")
+  );
+}
+
 /** The component type of a registry item, from its name first, then name + title. */
 export function classifyType(item: ClassifiableItem): ClassifiedType {
+  if (isStandaloneIconItem(item)) return "other";
+  if (isVideoLightboxItem(item)) return "hero";
   const name = words(item.name);
   const nameAndTitle = words(`${item.name} ${item.title ?? ""}`);
   for (const haystack of [name, nameAndTitle]) {

@@ -9,6 +9,8 @@ import {
   classifyType,
   displayTitle,
   humanizeSlug,
+  isStandaloneIconItem,
+  isVideoLightboxItem,
   LEAD_TYPES,
   licenceLabel,
   MIN_STAGE,
@@ -451,7 +453,17 @@ export function listCompareSets(): Promise<CompareSetSummary[]> {
 export function getComparePageData(type: string): Promise<ComparePageData | null> {
   return query("getComparePageData", null, async (db) => {
     const [set] = await db.select().from(compareSets).where(eq(compareSets.type, type)).limit(1);
-    const entries = set ? await entriesByIds(db, set.entryIds) : await entriesOfType(db, type, 48);
+    const rawEntries = set
+      ? await entriesByIds(db, set.entryIds)
+      : await entriesOfType(db, type, 48);
+    // Filter out known false-positive items (standalone SVG icons, YouTube hero video lightboxes)
+    // immediately at read time, even before the next full registry rebuild re-ingests them.
+    const entries = rawEntries.filter((e) => {
+      const item = { name: e.item, title: e.title };
+      if (isStandaloneIconItem(item)) return false;
+      if (type === "dialog" && isVideoLightboxItem(item)) return false;
+      return true;
+    });
     if (!set && !entries.length) return null;
     const siblings = (await db.select().from(compareSets))
       .filter((s) => s.type !== type)
@@ -459,7 +471,7 @@ export function getComparePageData(type: string): Promise<ComparePageData | null
     return {
       type,
       label: set?.label || typeLabel(type),
-      libraryCount: set?.libraryCount || new Set(entries.map((e) => e.lib)).size,
+      libraryCount: new Set(entries.map((e) => e.lib)).size || set?.libraryCount || 0,
       entries,
       siblings: rankSets(siblings),
     };
@@ -609,6 +621,12 @@ export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<Search
   const pattern = likePattern(term);
   // Words people use for a type ("command palette", "snackbar", "date range") find its comparison.
   const synonym = classifyType({ name: term });
+  const synonymTypes =
+    synonym === "other"
+      ? []
+      : synonym === "date-range-picker"
+        ? ["date-range-picker", "date-picker"]
+        : [synonym];
   return query("searchCatalog", [], async (db) => {
     const [setRows, libRows, previewRows] = await Promise.all([
       db
@@ -618,7 +636,7 @@ export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<Search
           or(
             ilike(compareSets.label, pattern),
             ilike(compareSets.type, pattern),
-            synonym === "other" ? undefined : eq(compareSets.type, synonym),
+            synonymTypes.length ? inArray(compareSets.type, synonymTypes) : undefined,
           ),
         )
         .orderBy(desc(compareSets.libraryCount))

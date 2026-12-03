@@ -1,0 +1,4 @@
+{
+  "skip": ["hero-video-dialog", "hero-video-dialog-demo"],
+  "note": "Magic UI's hero-video-dialog embeds a promotional YouTube video inside a lightbox, which doesn't belong in the general UI dialog comparison."
+}

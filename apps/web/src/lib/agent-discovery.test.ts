@@ -50,6 +50,7 @@ describe("agent-discovery endpoints", () => {
       serverInfo: { name: string; version: string };
       transport: { type: string; endpoint: string };
       capabilities: { tools: unknown; resources: unknown; prompts: unknown };
+      tools: Array<{ name: string }>;
     };
     expect(card.serverInfo.name).toBe("kesai");
     expect(card.serverInfo.version).toBeTruthy();
@@ -57,6 +58,21 @@ describe("agent-discovery endpoints", () => {
     expect(card.capabilities.tools).toBeTruthy();
     expect(card.capabilities.resources).toBeTruthy();
     expect(card.capabilities.prompts).toBeTruthy();
+    expect(card.tools.map((t) => t.name)).toContain("get_site");
+    expect(card.tools.map((t) => t.name)).toContain("find_components_like");
+  });
+
+  it("negotiates Markdown for /sites and /sites/<slug>", async () => {
+    const res = await handleAgentDiscovery(
+      new Request("https://kesai.dev/sites/grafana", { headers: { Accept: "text/markdown" } }),
+      "/sites/grafana",
+      { site: SITE },
+    );
+    expect(res?.status).toBe(200);
+    expect(res?.headers.get("content-type")).toContain("text/markdown");
+    const md = (await res?.text()) ?? "";
+    expect(md).toContain("grafana");
+    expect(md).toContain("get_site");
   });
 
   it("serves Agent Skills Discovery index v0.2.0 with exact matching SHA-256 digest", async () => {
@@ -392,7 +408,7 @@ describe("/mcp on the site origin", () => {
     const methods = res?.headers.get("access-control-allow-methods") ?? "";
     for (const m of ["GET", "HEAD", "POST", "DELETE", "OPTIONS"]) expect(methods).toContain(m);
     expect(res?.headers.get("access-control-allow-headers")).toBe(
-      "Accept, Authorization, Content-Type, Mcp-Session-Id",
+      "Accept, Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version",
     );
   });
 

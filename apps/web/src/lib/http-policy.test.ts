@@ -108,10 +108,10 @@ describe("security headers", () => {
     const directive = (name: string) =>
       withGtm.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
     expect(directive("script-src")).toContain(
-      "https://www.googletagmanager.com https://www.google-analytics.com",
+      "https://www.googletagmanager.com https://www.google-analytics.com https://api.videntic.com",
     );
     expect(directive("connect-src")).toContain(
-      "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
+      "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://api.videntic.com",
     );
     expect(directive("img-src")).toContain(
       "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
@@ -140,6 +140,9 @@ describe("cache control", () => {
       "/components/button",
       "/libraries",
       "/libraries/shadcn",
+      "/sites",
+      "/sites/",
+      "/sites/grafana",
       "/c/shadcn/button",
       "/sitemap.xml",
       "/llms.txt",
@@ -183,6 +186,8 @@ describe("agent discovery headers and markdown negotiation", () => {
     expect(isAgentPagePath("/")).toBe(true);
     expect(isAgentPagePath("/compare/dialog")).toBe(true);
     expect(isAgentPagePath("/libraries/mui")).toBe(true);
+    expect(isAgentPagePath("/sites")).toBe(true);
+    expect(isAgentPagePath("/sites/grafana")).toBe(true);
     expect(isAgentPagePath("/about/methodology")).toBe(true);
     expect(isAgentPagePath("/blog")).toBe(true);
     expect(isAgentPagePath("/blog/")).toBe(true);

@@ -362,7 +362,7 @@ function LibraryCard({ lib }: { lib: LibrarySummary }) {
         {lib.previewCount > 0 && (
           <span className="inline-flex items-center gap-1 text-fg-muted tabular-nums">
             <Icon name="eye" size={12} />
-            {lib.previewCount} previews
+            {lib.previewCount} {lib.previewCount === 1 ? "preview" : "previews"}
           </span>
         )}
       </span>

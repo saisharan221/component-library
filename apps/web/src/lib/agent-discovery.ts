@@ -58,7 +58,8 @@ const CORS_GET_HEADERS = {
 const CORS_MCP_HEADERS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "GET, HEAD, POST, DELETE, OPTIONS",
-  "access-control-allow-headers": "Accept, Authorization, Content-Type, Mcp-Session-Id",
+  "access-control-allow-headers":
+    "Accept, Authorization, Content-Type, Mcp-Session-Id, Mcp-Protocol-Version",
   "access-control-max-age": "86400",
 } as const;
 
@@ -111,12 +112,13 @@ export function buildKesaiSkillMarkdown(site: AgentDiscoverySite): string {
     "## Available MCP Tools",
     "",
     "- `compare_components`: Compare measured implementations of a component type (for example `dialog`, `date-picker`, `button`, `tabs`, `table`) with incremental and total gzipped KB, primitive, licence, and install command.",
-    "- `search_components`: Full-text search across measured previews and indexed libraries with optional `maxSizeKb` and `license` filters.",
+    "- `search_components`: Full-text search across measured previews and indexed libraries with optional `maxSizeKb` and `licenceClass` filters.",
     "- `get_component_source`: Fetch full TSX/CSS source files for a measured component with required author/licence attribution (`format`: `bundled`, `files`, or `both`).",
-    "- `list_libraries`: Browse indexed UI component libraries (filter by `featuredOnly`, `hasMeasuredPreviews`, or `framework`).",
+    "- `list_libraries`: Browse indexed UI component libraries (filter by `featuredOnly`, `hasPreviews`, or `framework`).",
     "- `get_library`: Inspect a single library's metadata, stars, licence, and measured previews.",
     "- `get_shortlist`: Load a user-shared Kesai shortlist by share code.",
-    "- `get_site` / `find_components_like`: Real product UI broken into parts, with the closest installable components.",
+    "- `get_site`: List real product UI teardowns on `/sites` (omit `slug`) or inspect one site's screens, outlined parts, evidence links, and closest installable components.",
+    "- `find_components_like`: Find open-source components matching a real product UI pattern (e.g. Grafana's time range picker or Linear's command menu).",
     "- `get_design_playbook`: The anti-slop UI workflow (brief → real references → committed specs → real components → states → check). Call it before building or changing UI.",
     "- `check_design`: Score a rendered page (audit script JSON from your browser) for AI-slop tells, task priority, accessibility basics and drift from your specs.",
     "",
@@ -387,11 +389,13 @@ export function buildMcpServerCard(site: AgentDiscoverySite) {
       },
       {
         name: "get_site",
-        description: "Real product UI broken into parts with what it is built with.",
+        description:
+          "List real product UI teardowns on /sites (omit slug) or inspect one product's parts, evidence, and matched components.",
       },
       {
         name: "find_components_like",
-        description: "Installable components closest to a part of a real product's UI.",
+        description:
+          "Find open-source UI components matching a real product UI reference or component type across teardowns.",
       },
       {
         name: "get_design_playbook",
@@ -638,6 +642,26 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     ].join("\n");
   }
 
+  if (path === "/sites" || path.startsWith("/sites/")) {
+    const slug = path.startsWith("/sites/") ? decodeURIComponent(path.slice("/sites/".length)) : "";
+    return [
+      ...frontmatter,
+      slug
+        ? `# ${slug} UI Teardown — ${site.siteName} Sites`
+        : `# Sites — Real Product UI Teardowns on ${site.siteName}`,
+      "",
+      slug
+        ? `Part-by-part UI teardown of ${slug}, with evidence-backed stack notes and the closest open-source components you can install.`
+        : "Browse real product UI teardowns, part by part, each paired with the closest installable open-source component.",
+      "",
+      `- Page: ${canonical}`,
+      slug
+        ? `- Fetch full teardown via MCP: call \`get_site\` with \`{ "slug": "${slug}" }\` on \`${site.mcpUrl}\``
+        : `- List teardowns via MCP: call \`get_site\` (with no slug) or \`find_components_like\` on \`${site.mcpUrl}\``,
+      "",
+    ].join("\n");
+  }
+
   return [
     ...frontmatter,
     `# ${site.siteName}`,
@@ -651,6 +675,7 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     `- [Compare components](${base}/compare): compare live implementations of the same component type (e.g. [dialog](${base}/compare/dialog), [date picker](${base}/compare/date-picker), [button](${base}/compare/button)) side by side.`,
     `- [Components](${base}/components): browse component types with measured previews.`,
     `- [Libraries](${base}/libraries): browse 600+ indexed UI component libraries by framework, licence, and GitHub stars.`,
+    `- [Sites](${base}/sites): real product UI teardowns paired with the closest installable open-source components.`,
     `- [Methodology](${base}/about/methodology): how previews are installed, bundled, rendered, and measured.`,
     `- [Submit a library](${base}/submit): submit an open-source UI library, claim a page, or request opt-out.`,
     `- [Blog](${base}/blog): engineering and UI guides on open-source component libraries, bundle benchmarks, and accessibility (RSS: ${base}/blog/rss.xml).`,

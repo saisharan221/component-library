@@ -68,7 +68,7 @@ export function ConsentBanner({ platform = false }: { platform?: boolean }) {
       <section
         aria-label="Cookie preferences"
         className={cn(
-          "fixed bottom-4 left-4 right-4 z-[65] sm:right-auto sm:bottom-5 sm:w-[23.5rem]",
+          "fixed bottom-4 left-4 right-4 z-[55] sm:right-auto sm:bottom-5 sm:w-[23.5rem]",
           platform ? "lg:left-[calc(var(--sidebar-w)+1.25rem)]" : "sm:left-5",
         )}
       >
