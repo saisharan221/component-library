@@ -6,9 +6,8 @@ import {
   createStart,
 } from "@tanstack/react-start";
 import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
+import { cacheControlForPath, canonicalRedirectUrl } from "./lib/audit-http-policy.ts";
 import {
-  cacheControlForPath,
-  canonicalRedirectUrl,
   clerkOriginsFromPublishableKey,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
