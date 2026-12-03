@@ -14,6 +14,14 @@ cd apps/previews && bunx wrangler rollback     # only after kesai-previews is de
 
 `wrangler deployments list` shows the version ids. Pass one to `wrangler rollback <version>` to pin it. Rollback does not revert the database or R2.
 
+## Database migrations
+
+Schema lives in `packages/db/src/schema.ts` (Postgres schema `app`) and SQL migrations live in `packages/db/drizzle/`. Merging a PR with new files in `packages/db/drizzle/` automatically runs `.github/workflows/migrate-db.yml` (`bun run db:migrate`) against Supabase via `DIRECT_DATABASE_URL`.
+
+- **From a schema edit:** edit `packages/db/src/schema.ts`, then run `bun run db:generate -- --name=<short_description>`. Review the generated `.sql` file in `packages/db/drizzle/` and commit it along with `packages/db/drizzle/meta/`.
+- **Hand-written raw SQL:** run `bun run db:new -- --name=<short_description>` to create an empty tracked `.sql` file in `packages/db/drizzle/`, write your SQL inside, and commit it. (Never drop an untracked `.sql` file into `packages/db/drizzle/` — `bun run test` and `bun run db:check` fail if `_journal.json` is out of sync.)
+- **New tables:** Workers connect as least-privilege roles (`kesai_web_rw` / `kesai_mcp_ro`, see `packages/db/sql/001_least_privilege.sql`), so include explicit `GRANT` statements in the migration SQL whenever you add a table that `kesai-web` or `kesai-mcp` needs to read or write.
+
 ## Pause preview builds
 
 In the GitHub repo settings, set the Actions variable `PREVIEWS_ENABLED` to `false`. The Build previews workflow skips ingest, build, and publish until it is `true` again. Pages keep serving the last R2 objects and the last catalog rows.

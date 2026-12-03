@@ -9,8 +9,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
+    "db:new": "drizzle-kit generate --custom",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "bun run src/migrate.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },
@@ -21,6 +24,7 @@
   },
   "devDependencies": {
     "@cc/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "drizzle-kit": "catalog:",
     "typescript": "catalog:"
