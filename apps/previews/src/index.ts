@@ -5,6 +5,9 @@
  */
 
 export const FRAME_ANCESTORS = "frame-ancestors https://kesai.dev https://www.kesai.dev";
+/** HTML policy: only Kesai may frame previews, and a demo's form can never navigate anywhere
+ *  (submit handlers still run; the web app's sandbox allows forms for that). */
+export const PREVIEW_HTML_CSP = `${FRAME_ANCESTORS}; form-action 'none'`;
 
 const ALLOWED_CORS_ORIGINS = new Set([
   "https://kesai.dev",
@@ -85,7 +88,7 @@ export async function handlePreviewRequest(
   headers.set("x-content-type-options", "nosniff");
   applyCors(request, headers);
   if (isHtml(key, headers)) {
-    headers.set("content-security-policy", FRAME_ANCESTORS);
+    headers.set("content-security-policy", PREVIEW_HTML_CSP);
   }
 
   return new Response(request.method === "HEAD" ? null : object.body, {

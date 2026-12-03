@@ -13,6 +13,7 @@ import {
 } from "@cc/core";
 import { button, cn, Icon, iconButton, toggle } from "@cc/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PREVIEW_SANDBOX } from "../lib/preview-sandbox.ts";
 import { site } from "../lib/site.ts";
 import { copyText, toast } from "../lib/store.ts";
 import {
@@ -21,6 +22,7 @@ import {
   loadSourceFiles,
   type PreviewMode,
   previewSrc,
+  useStalled,
 } from "./CompareGrid.tsx";
 
 type Tab = "preview" | "code";
@@ -95,6 +97,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
 
   // A new frame (view, mode or reload) waits for its own ready message.
   useEffect(() => setReady(false), [view, mode, nonce]);
+  const stalled = useStalled(live && !ready, `${view}-${mode}-${nonce}`);
   useEffect(() => setHeight(e.height[view]), [e.height, view]);
 
   const loadFiles = useCallback(async () => {
@@ -246,7 +249,7 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
               ref={frameRef}
               src={src}
               title={`${e.library} ${e.title}, live preview`}
-              sandbox="allow-scripts allow-same-origin"
+              sandbox={PREVIEW_SANDBOX}
               className={cn(
                 "absolute origin-top-left border-0 transition-opacity duration-300",
                 ready ? "opacity-100" : "opacity-0",
@@ -265,6 +268,9 @@ export function ComponentView({ entry: e }: { entry: CompareEntry }) {
               live={live}
               ready={ready}
               onActivate={() => setLive(true)}
+              stalled={stalled}
+              onRetry={() => setNonce((n) => n + 1)}
+              href={src}
               className="bottom-4 left-4"
             />
           )}

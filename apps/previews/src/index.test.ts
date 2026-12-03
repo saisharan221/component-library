@@ -3,6 +3,7 @@ import {
   FRAME_ANCESTORS,
   handlePreviewRequest,
   objectKey,
+  PREVIEW_HTML_CSP,
   type PreviewBucket,
   type PreviewObject,
 } from "./index.ts";
@@ -31,14 +32,16 @@ describe("preview edge", () => {
     expect(objectKey("/")).toBeNull();
   });
 
-  test("HTML gets nosniff and frame-ancestors, and keeps the object's cache header", async () => {
+  test("HTML gets nosniff, frame-ancestors and form-action 'none', and keeps the object's cache header", async () => {
     const response = await handlePreviewRequest(
       new Request("https://previews.kesai.dev/shadcn/p/button.html"),
       bucket(stored("text/html; charset=utf-8")),
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-    expect(response.headers.get("content-security-policy")).toBe(FRAME_ANCESTORS);
+    expect(response.headers.get("content-security-policy")).toBe(PREVIEW_HTML_CSP);
+    expect(PREVIEW_HTML_CSP).toContain(FRAME_ANCESTORS);
+    expect(PREVIEW_HTML_CSP).toContain("form-action 'none'");
     expect(response.headers.get("cache-control")).toBe("public, max-age=300");
     expect(response.headers.get("x-frame-options")).toBeNull();
   });
