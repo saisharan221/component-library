@@ -112,7 +112,6 @@ function PartChips({
     ref.current?.querySelector<HTMLElement>(`[data-part="${next.key}"]`)?.focus();
   };
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the buttons inside.
     <div
       ref={ref}
       role="toolbar"

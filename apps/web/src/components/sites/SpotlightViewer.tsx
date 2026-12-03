@@ -92,7 +92,6 @@ export function SpotlightViewer({
     return () => ro.disconnect();
   }, []);
   // A new part brings the zoom back.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the selection changes.
   useEffect(() => setWhole(false), [selected?.key]);
 
   const frame = tall ? FRAME.tall : FRAME.wide;
