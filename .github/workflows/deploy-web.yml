@@ -6,6 +6,9 @@ on:
     paths:
       - "apps/web/**"
       - "packages/**"
+      # Sites content ships through here too: Publish sites runs after a successful deploy.
+      - "tools/sites/content/**"
+      - "tools/sites/src/**"
       - "package.json"
       - "bun.lock"
       - "turbo.json"

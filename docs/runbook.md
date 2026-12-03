@@ -39,19 +39,19 @@ Teardowns of real product UI live in `tools/sites/content/` (reviewed JSON + web
 The **Publish sites** workflow uploads screenshots to R2 under `sites/` and upserts
 `app.sites`, `app.site_screens` and `app.site_parts`.
 
-**One-time setup.** The tables and their grants come from migrations `0001_sites` and
-`0002_sites_grants`, which run automatically on merge (Migrate DB, and again before Deploy web).
-Once that has run, turn the workflow on:
+**Nothing to run by hand.** Publish sites runs after every successful **Deploy web** on `main`
+(which applies the migrations first, so the tables are always there before publishing), on Mondays
+after Build previews (re-matching against new previews), and on demand. It publishes the exact
+commit Deploy web deployed, and it's idempotent, so extra runs are harmless. Content-only commits
+(`tools/sites/**`) also trigger Deploy web, so they flow through the same path. Until the first
+publish, `/sites` shows its empty state and nothing else changes.
 
-```bash
-gh variable set SITES_ENABLED --body true --repo saisharan221/component-library
-gh workflow run "Publish sites" --repo saisharan221/component-library
-```
+**Republish now.** Actions → Publish sites → Run workflow (or
+`gh workflow run "Publish sites" --repo saisharan221/component-library`).
 
-The sites migrations only add tables, indexes and SELECT grants for `kesai_web_rw` and
-`kesai_mcp_ro`. Until they run, `/sites` shows its empty state and nothing else changes.
-
-**Pause.** Set the Actions variable `SITES_ENABLED` to `false`. Pages keep serving the last rows.
+**Pause / stop.** Set the Actions variable `SITES_ENABLED` to `false`
+(`gh variable set SITES_ENABLED --body false --repo saisharan221/component-library`). Unset or any
+other value means enabled. Pages keep serving the last published rows.
 
 **Takedown.** A product asks to be removed (or a screenshot shows something it shouldn't):
 

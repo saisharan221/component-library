@@ -52,7 +52,7 @@ jobs:
           bun run db:migrate
           bun run db:migrate
           applied=$(psql "$DIRECT_DATABASE_URL" -tAc 'select count(*) from drizzle.__drizzle_migrations')
-          files=$(ls packages/db/drizzle/*.sql | wc -l | tr -d ' ')
+          files=$(find packages/db/drizzle -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')
           echo "applied $applied of $files migrations"
           test "$applied" = "$files"
           psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'select 1 from app.previews, app.site_parts limit 1'

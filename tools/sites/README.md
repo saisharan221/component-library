@@ -63,7 +63,8 @@ parts; re-run it before changing weights.
 
 ## Publishing
 
-`.github/workflows/publish-sites.yml` (gated by the `SITES_ENABLED` variable): a read-only job
+`.github/workflows/publish-sites.yml` runs after each successful Deploy web on `main` (so after
+the migrations), weekly, and on demand; set the `SITES_ENABLED` variable to `false` to stop it. A read-only job
 exports live previews, a credential-free job validates, re-matches and builds
 `dist/` (content-hashed images + `rows.json`), and a trusted job uploads to R2 (`sites/` prefix,
 immutable) and upserts in one transaction. Locally:

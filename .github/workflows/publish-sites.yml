@@ -2,18 +2,24 @@ name: Publish sites
 
 # Publishes /sites content (tools/sites/content) to R2 and Postgres. Screenshots are captured and
 # reviewed locally and committed; nothing here visits a third-party site.
+#
+# Runs on its own, with nothing to do by hand:
+# - after every successful Deploy web on main. Deploy web runs the database migrations first, so
+#   publishing never races a migration, and it publishes exactly the commit that was deployed.
+#   Deploy web also triggers on tools/sites changes, so content-only commits flow through it.
+#   Publishing is idempotent (content-hashed R2 keys are skipped when present, rows are upserted),
+#   so running it after a deploy that changed nothing is cheap and harmless.
+# - Mondays after Build previews, to re-match parts against new previews.
+# - by hand: Actions -> Publish sites -> Run workflow (forces a republish).
+# Kill switch: set the Actions variable SITES_ENABLED to `false` (unset means enabled).
 on:
+  workflow_run:
+    workflows: ["Deploy web"]
+    branches: [main]
+    types: [completed]
   schedule:
     # Mondays 07:00 UTC, after Build previews (04:00): re-match parts against new previews.
     - cron: "0 7 * * 1"
-  push:
-    branches: [main]
-    paths:
-      - "tools/sites/content/**"
-      - "tools/sites/src/**"
-      - "packages/core/src/sites.ts"
-      - "packages/db/src/sites-schema.ts"
-      - ".github/workflows/publish-sites.yml"
   workflow_dispatch:
     inputs:
       rematch:
@@ -32,11 +38,16 @@ jobs:
   # Job 1: Trusted, read-only. Exports the live previews to match against, so the next job
   # needs no credentials.
   candidates:
-    if: ${{ vars.SITES_ENABLED == 'true' }}
+    if: >-
+      ${{ vars.SITES_ENABLED != 'false' && (github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -61,12 +72,16 @@ jobs:
   # preview origin) and builds the hashed image bundle + rows.json.
   build:
     needs: candidates
+    if: ${{ needs.candidates.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -106,10 +121,14 @@ jobs:
   # then one database transaction; matches to previews that are gone are dropped there.
   publish:
     needs: build
+    if: ${{ needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: oven-sh/setup-bun@v2
         with:
