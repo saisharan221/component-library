@@ -5,6 +5,7 @@ import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { Breadcrumbs, crumbLink } from "../../components/CompareGrid.tsx";
 import { CropStage } from "../../components/sites/Crop.tsx";
 import { Claim, Inspector } from "../../components/sites/Inspector.tsx";
+import { ScreenNotes } from "../../components/sites/ScreenNotes.tsx";
 import { SiteLogo } from "../../components/sites/SiteLogo.tsx";
 import { SpotlightViewer } from "../../components/sites/SpotlightViewer.tsx";
 import { breadcrumbJsonLd, canonicalUrl, jsonLdScript, seo } from "../../lib/seo.ts";
@@ -308,6 +309,7 @@ function SitePageView() {
               part={selected}
             />
           </div>
+          <ScreenNotes screens={page.screens} current={screen.slug} className="mt-20" />
         </>
       )}
 
