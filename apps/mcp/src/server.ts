@@ -20,6 +20,7 @@ import {
   typeSlug,
 } from "./data.ts";
 import type { SiteConfig } from "./env.ts";
+import { emptySites, registerSiteTools, SITE_TOOL_NAMES, type SitesProvider } from "./sites.ts";
 
 export const SERVER_VERSION = "0.1.0";
 
@@ -30,6 +31,7 @@ export const TOOL_NAMES = [
   "list_libraries",
   "get_library",
   "get_shortlist",
+  ...SITE_TOOL_NAMES,
 ] as const;
 
 export const RESOURCE_URIS = [
@@ -42,13 +44,15 @@ export const PROMPT_NAMES = ["pick_component"] as const;
 
 export interface ServerDeps {
   catalog: CatalogProvider;
+  /** Site teardowns (`get_site`, `find_components_like`); empty when not given. */
+  sites?: SitesProvider;
   site: SiteConfig;
   /** Override `fetch` for source bundles (tests). */
   fetch?: SourceFetchOptions["fetch"];
 }
 
 const INSTRUCTIONS = `Kesai (kesai.dev) indexes open-source UI component libraries and measures every live preview (gzip size, primitives like Radix/React Aria, engines, packages, files added, licence).
-Typical flow: compare_components for a component type → pick by constraints → get_component_source for the chosen id. Use search_components for free-text lookups, list_libraries/get_library to explore libraries, get_shortlist for a public shortlist slug. Always cite the kesaiUrl and keep the credit header when reusing source.`;
+Typical flow: compare_components for a component type → pick by constraints → get_component_source for the chosen id. Use search_components for free-text lookups, list_libraries/get_library to explore libraries, get_shortlist for a public shortlist slug. To build something like a real product's UI, use get_site / find_components_like. Always cite the kesaiUrl and keep the credit header when reusing source.`;
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true } as const;
 
@@ -609,6 +613,9 @@ export function createMcpServer(deps: ServerDeps): McpServer {
       return ok(md, { slug: list.slug, title: list.title, url, components }, catalog);
     }),
   );
+
+  // 7–8. get_site, find_components_like ----------------------------------------------------
+  registerSiteTools(server, { sites: deps.sites ?? emptySites, catalog, site });
 
   // Resources ---------------------------------------------------------------------------------
   const json = (uri: string, data: unknown) => ({

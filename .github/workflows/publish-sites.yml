@@ -1,0 +1,134 @@
+name: Publish sites
+
+# Publishes /sites content (tools/sites/content) to R2 and Postgres. Screenshots are captured and
+# reviewed locally and committed; nothing here visits a third-party site.
+on:
+  schedule:
+    # Mondays 07:00 UTC, after Build previews (04:00): re-match parts against new previews.
+    - cron: "0 7 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "tools/sites/content/**"
+      - "tools/sites/src/**"
+      - "packages/core/src/sites.ts"
+      - "packages/db/src/sites-schema.ts"
+      - ".github/workflows/publish-sites.yml"
+  workflow_dispatch:
+    inputs:
+      rematch:
+        description: "Re-rank matches against the live previews before publishing"
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-sites
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Job 1: Trusted, read-only. Exports the live previews to match against, so the next job
+  # needs no credentials.
+  candidates:
+    if: ${{ vars.SITES_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Export live previews
+        working-directory: tools/sites
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+        run: bun run candidates -- --out "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites-candidates
+          path: .cache/sites/candidates.json
+          retention-days: 1
+
+  # Job 2: No secrets. Validates content, re-ranks matches (thumbnails come from the public
+  # preview origin) and builds the hashed image bundle + rows.json.
+  build:
+    needs: candidates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites-candidates
+          path: .cache/sites
+
+      - name: Validate reviewed content
+        working-directory: tools/sites
+        run: bun run check
+
+      - name: Re-rank matches against live previews
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.rematch }}
+        working-directory: tools/sites
+        run: bun run match -- --candidates "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
+
+      - name: Build bundle
+        working-directory: tools/sites
+        run: bun run build-sites
+
+      - name: Plan (dry run)
+        working-directory: tools/sites
+        run: bun run publish-sites --dry-run
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sites-dist
+          path: tools/sites/dist
+          retention-days: 3
+
+  # Job 3: Trusted publish from a fresh checkout with step-scoped credentials. Images first,
+  # then one database transaction; matches to previews that are gone are dropped there.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sites-dist
+          path: tools/sites/dist
+
+      - name: Upload screenshots to R2 and upsert rows
+        working-directory: tools/sites
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ vars.R2_BUCKET_NAME }}
+        run: bun run publish-sites

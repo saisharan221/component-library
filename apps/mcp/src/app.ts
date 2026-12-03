@@ -29,10 +29,13 @@ import {
   SERVER_VERSION,
   TOOL_NAMES,
 } from "./server.ts";
+import { createDbSites, type SitesProvider } from "./sites.ts";
 
 export interface AppOptions {
   /** Catalog factory (defaults to Postgres via Hyperdrive / DATABASE_URL). */
   catalog?: (env: Env) => CatalogProvider;
+  /** Site teardown factory (defaults to Postgres, like the catalog). */
+  sites?: (env: Env) => SitesProvider;
   /** `fetch` used for source bundles on the preview origin (tests). */
   fetch?: typeof fetch;
   /** `fetch` used for Clerk JWKS / OAuth verification calls (tests). */
@@ -111,6 +114,7 @@ function isProductionHttps(requestUrl: string): boolean {
 
 export function createApp(options: AppOptions = {}) {
   const makeCatalog = options.catalog ?? createDbCatalog;
+  const makeSites = options.sites ?? createDbSites;
   const app = new Hono<{ Bindings: Env }>();
 
   // Security headers on every response, including errors. HSTS only on the public HTTPS host
@@ -373,6 +377,7 @@ export function createApp(options: AppOptions = {}) {
 
       const server = createMcpServer({
         catalog: makeCatalog(c.env),
+        sites: makeSites(c.env),
         site: siteConfig(c.env),
         fetch: options.fetch,
       });

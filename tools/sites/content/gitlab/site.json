@@ -1,0 +1,158 @@
+{
+  "slug": "gitlab",
+  "name": "GitLab",
+  "url": "https://gitlab.com",
+  "category": "developer-tools",
+  "summary": "The DevSecOps platform, here on its own public project: work items, code and search in one dense, labelled interface.",
+  "ossAlternativeTo": "GitHub",
+  "captureMethod": "public",
+  "position": 15,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Pajamas design system",
+      "tag": "confirmed",
+      "url": "https://design.gitlab.com/",
+      "note": "GitLab's own public design system."
+    },
+    {
+      "name": "@gitlab/ui",
+      "tag": "confirmed",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/package.json",
+      "note": "The GitLab app depends on @gitlab/ui, the Vue implementation of Pajamas."
+    },
+    {
+      "name": "Vue 3 (compat build)",
+      "tag": "confirmed",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/package.json",
+      "note": "vue 3 with @vue/compat while the app migrates from Vue 2."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "work-items",
+      "title": "Work items list",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/issues",
+      "capture": {
+        "waitFor": "[data-testid=\"issuable-container\"]",
+        "settleMs": 2500,
+        "steps": [],
+        "hide": [],
+        "redact": [
+          "[data-testid=\"issuable-author\"]",
+          ".issuable-list img",
+          ".issuable-list .gl-avatar"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:23:37.355Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "sidebar",
+          "label": "Project sidebar",
+          "type": "sidebar",
+          "selector": "[data-testid=\"super-sidebar\"]",
+          "pad": 0,
+          "box": { "x": 0, "y": 0.0533, "w": 0.1667, "h": 0.9378 },
+          "builtWith": null,
+          "notes": "Light grey sidebar: project header, pinned items, collapsible groups with chevrons, a tinted active row.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "filter-bar",
+          "label": "Filtered search",
+          "type": "combobox",
+          "selector": "[data-testid=\"filtered-search-input\"]",
+          "pad": 2,
+          "box": { "x": 0.1743, "y": 0.1556, "w": 0.69, "h": 0.04 },
+          "builtWith": {
+            "name": "@gitlab/ui GlFilteredSearch",
+            "tag": "likely",
+            "url": "https://gitlab.com/gitlab-org/gitlab-ui/-/blob/main/src/components/base/filtered_search/filtered_search.vue",
+            "note": "The served markup has gl-filtered-search-* classes."
+          },
+          "notes": "Token search bar: history button, removable filter tokens, clear and search buttons joined on the right.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/combobox", "score": 0.602 },
+            { "id": "shadcn/combobox", "score": 0.536 },
+            { "id": "mantine/combobox", "score": 0.525 },
+            { "id": "chakra-ui/combobox", "score": 0.522 },
+            { "id": "heroui/combobox", "score": 0.519 },
+            { "id": "mui/combobox", "score": 0.514 }
+          ]
+        },
+        {
+          "slug": "view-toggle",
+          "label": "List or board",
+          "type": "tabs",
+          "selector": "div.btn-group:has(button:has-text(\"Board\"))",
+          "pad": 2,
+          "box": { "x": 0.867, "y": 0.1556, "w": 0.0816, "h": 0.04 },
+          "builtWith": null,
+          "notes": "Two joined buttons, List and Board, the active one pressed.",
+          "status": "approved",
+          "matches": [
+            { "id": "chakra-ui/tabs", "score": 0.752 },
+            { "id": "radix-themes/tabs", "score": 0.701 },
+            { "id": "headless-ui/tabs", "score": 0.667 },
+            { "id": "ant-design/tabs", "score": 0.664 },
+            { "id": "mui/tabs", "score": 0.628 },
+            { "id": "heroui/tabs", "score": 0.615 }
+          ]
+        },
+        {
+          "slug": "scoped-label",
+          "label": "Scoped label",
+          "type": "badge",
+          "selector": ".issuable-list .gl-label-scoped",
+          "pad": 3,
+          "box": { "x": 0.7215, "y": 0.2711, "w": 0.121, "h": 0.0289 },
+          "builtWith": {
+            "name": "@gitlab/ui GlLabel",
+            "tag": "likely",
+            "url": "https://gitlab.com/gitlab-org/gitlab-ui/-/blob/main/src/components/base/label/label.vue",
+            "note": "gl-label-scoped classes in the served markup."
+          },
+          "notes": "Two-part pill: coloured key on the left, outlined value on the right.",
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/badge", "score": 0.29 }
+          ]
+        },
+        {
+          "slug": "work-item-list",
+          "label": "Work item list",
+          "type": "data-table",
+          "selector": "[data-testid=\"work-item-list-wrapper\"]",
+          "pad": 0,
+          "box": { "x": 0.1757, "y": 0.2378, "w": 0.7993, "h": 0.7622 },
+          "builtWith": null,
+          "notes": "Dense list rows: title, reference and metadata line, wrapped scoped labels, status pill on the right.",
+          "status": "hidden",
+          "review": "A list of rich rows, not a table; the table previews would mislead.",
+          "matches": [
+            { "id": "shadcn/table", "score": 0.584 },
+            { "id": "radix-themes/data-table", "score": 0.556 },
+            { "id": "mantine/data-table", "score": 0.536 },
+            { "id": "ant-design/data-table", "score": 0.534 },
+            { "id": "heroui/data-table", "score": 0.522 },
+            { "id": "react-aria-components/data-table", "score": 0.518 }
+          ]
+        }
+      ]
+    }
+  ]
+}

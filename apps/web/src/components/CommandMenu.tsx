@@ -10,7 +10,7 @@ import type { SearchHit, SearchKind } from "../lib/catalog.server.ts";
 import { recents } from "../lib/store.ts";
 
 type GroupKey = "recent" | "popular" | SearchKind | "nav" | "all";
-type Badge = "Compare" | "Library" | "Indexed" | "Component" | "MCP" | "Page";
+type Badge = "Compare" | "Library" | "Indexed" | "Component" | "Site" | "MCP" | "Page";
 
 interface Hit {
   id: string;
@@ -32,17 +32,19 @@ const GROUP_LABEL: Record<GroupKey, (searching: boolean) => string> = {
   compare: () => "Comparisons",
   library: () => "Libraries",
   component: () => "Components",
+  site: () => "Sites",
   nav: (searching) => (searching ? "Pages" : "Quick navigation"),
   all: () => "",
 };
 const EMPTY_ORDER: GroupKey[] = ["recent", "popular", "nav"];
 // Comparisons and live components lead; libraries (live first, then indexed only) follow.
-const SEARCH_ORDER: GroupKey[] = ["compare", "component", "library", "nav", "all"];
+const SEARCH_ORDER: GroupKey[] = ["compare", "component", "site", "library", "nav", "all"];
 
 const KIND_META: Record<SearchKind, { icon: IconName; badge: Badge }> = {
   compare: { icon: "layers", badge: "Compare" },
   library: { icon: "book", badge: "Library" },
   component: { icon: "grid", badge: "Component" },
+  site: { icon: "desktop", badge: "Site" },
 };
 
 const BADGE_CLASS: Record<Badge, string> = {
@@ -50,6 +52,7 @@ const BADGE_CLASS: Record<Badge, string> = {
   Library: "bg-surface-2 text-fg-muted",
   Indexed: "border border-line text-fg-subtle",
   Component: "bg-surface-2 text-fg-muted",
+  Site: "bg-surface-2 text-fg-muted",
   MCP: "bg-accent text-accent-fg",
   Page: "bg-surface-2 text-fg-subtle",
 };
@@ -103,6 +106,16 @@ const QUICK_NAV: Hit[] = [
     icon: "book",
     badge: "Library",
     keywords: "directory design systems",
+  },
+  {
+    id: "nav:sites",
+    group: "nav",
+    title: "Sites",
+    sub: "Real product UI, taken apart",
+    url: "/sites",
+    icon: "desktop",
+    badge: "Site",
+    keywords: "teardown real products grafana gitlab plausible built with",
   },
   {
     id: "nav:mcp",

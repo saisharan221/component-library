@@ -1,0 +1,31 @@
+{
+  "name": "@cc/sites-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "bun run src/capture.ts",
+    "check": "bun run src/check.ts",
+    "candidates": "bun run src/candidates.ts",
+    "match": "bun run src/match.ts",
+    "build-sites": "bun run src/build.ts",
+    "publish-sites": "bun run src/publish.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test src"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@cc/config": "workspace:*",
+    "@cc/core": "workspace:*",
+    "@cc/db": "workspace:*",
+    "playwright": "^1.56.0",
+    "sharp": "^0.35.5",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cc/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

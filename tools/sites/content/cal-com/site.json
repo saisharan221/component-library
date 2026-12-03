@@ -1,0 +1,153 @@
+{
+  "slug": "cal-com",
+  "name": "Cal.com",
+  "url": "https://cal.com",
+  "category": "scheduling",
+  "summary": "Scheduling infrastructure with public booking pages: a month calendar, open time slots and the event details side by side.",
+  "ossAlternativeTo": "Calendly",
+  "captureMethod": "public",
+  "position": 80,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "@calcom/ui (Radix UI and Tailwind)",
+      "tag": "likely",
+      "url": "https://github.com/calcom/cal.diy/blob/main/packages/ui/package.json",
+      "note": "Confirmed for the open Cal.diy code. Cal.com moved production to closed source in April 2026 and says it has diverged, so this is likely, not confirmed."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "booking",
+      "title": "Public booking page",
+      "url": "https://cal.com/peer",
+      "capture": {
+        "waitFor": "[data-testid=\"day\"]",
+        "settleMs": 2500,
+        "steps": [],
+        "hide": [],
+        "redact": [
+          "[data-testid=\"avatar\"]",
+          "[data-testid=\"event-meta\"] p.font-medium",
+          "[data-testid=\"event-meta-description\"]",
+          "[class*=\"grid-area:meta\"] img"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": true
+      },
+      "capturedAt": "2026-12-03T13:22:15.016Z",
+      "width": 1440,
+      "height": 900,
+      "phoneWidth": 390,
+      "phoneHeight": 844,
+      "variants": [
+        "light",
+        "phone"
+      ],
+      "parts": [
+        {
+          "slug": "month",
+          "label": "Month calendar",
+          "type": "calendar",
+          "selector": "[class*=\"grid-area:main\"]",
+          "phoneSelector": "div.mt-auto:has([data-testid=\"day\"])",
+          "pad": 0,
+          "box": { "x": 0.3333, "y": 0.229, "w": 0.3333, "h": 0.542 },
+          "boxPhone": { "x": 0, "y": 0.5213, "w": 1, "h": 0.4787 },
+          "builtWith": {
+            "name": "Cal.diy DatePicker",
+            "tag": "likely",
+            "url": "https://github.com/calcom/cal.diy/blob/main/packages/features/calendars/components/DatePicker.tsx",
+            "note": "Open Cal.diy booking calendar; production code is closed, so likely."
+          },
+          "notes": "Month grid of large rounded day tiles: grey for available days, black for the selected one, plain numbers for unavailable days.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/calendar", "score": 0.807 },
+            { "id": "mui/calendar", "score": 0.791 },
+            { "id": "ant-design/calendar", "score": 0.76 },
+            { "id": "mantine/calendar", "score": 0.759 },
+            { "id": "heroui/calendar", "score": 0.746 },
+            { "id": "shadcn/calendar", "score": 0.712 }
+          ]
+        },
+        {
+          "slug": "time-slots",
+          "label": "Time slots",
+          "type": "button",
+          "selector": "div.no-scrollbar.overflow-auto:has([data-testid=\"time\"]), div.text-default.flex.flex-col:has(> div > [data-testid=\"time\"])",
+          "pad": 4,
+          "box": { "x": 0.6785, "y": 0.2846, "w": 0.1715, "h": 0.4909 },
+          "builtWith": null,
+          "notes": "Stack of outlined time buttons, full width.",
+          "status": "hidden",
+          "review": "Only two button previews exist and one is a decorative shimmer effect, so the matches would mislead.",
+          "matches": [
+            { "id": "shadcn/button", "score": 0.399 },
+            { "id": "magicui/shiny-button-demo", "score": 0.365 }
+          ]
+        },
+        {
+          "slug": "time-format",
+          "label": "12h and 24h toggle",
+          "type": "tabs",
+          "selector": "[role=\"radiogroup\"][aria-label=\"Time format\"]",
+          "pad": 2,
+          "box": { "x": 0.7903, "y": 0.2401, "w": 0.0583, "h": 0.0378 },
+          "builtWith": null,
+          "notes": "Tiny 12h and 24h segmented toggle.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.671 },
+            { "id": "heroui/tabs", "score": 0.62 },
+            { "id": "chakra-ui/tabs", "score": 0.599 },
+            { "id": "mantine/tabs", "score": 0.587 },
+            { "id": "radix-themes/tabs", "score": 0.583 },
+            { "id": "mui/tabs", "score": 0.489 }
+          ]
+        },
+        {
+          "slug": "timezone",
+          "label": "Time zone select",
+          "type": "select",
+          "selector": "[data-testid=\"timezone-select\"]",
+          "pad": 2,
+          "box": { "x": 0.1715, "y": 0.6327, "w": 0.0377, "h": 0.0444 },
+          "builtWith": null,
+          "notes": "Text-only time zone trigger with a globe icon and chevron.",
+          "status": "hidden",
+          "review": "A text link-style trigger; the select previews are boxed fields.",
+          "matches": [
+            { "id": "shadcn/native-select", "score": 0.685 },
+            { "id": "mui/select", "score": 0.607 },
+            { "id": "ant-design/select", "score": 0.528 },
+            { "id": "chakra-ui/select", "score": 0.457 },
+            { "id": "mantine/select", "score": 0.407 },
+            { "id": "headless-ui/select", "score": 0.398 }
+          ]
+        },
+        {
+          "slug": "event-details",
+          "label": "Event details",
+          "type": "card",
+          "selector": "[data-testid=\"event-meta\"]",
+          "pad": 4,
+          "box": { "x": 0.1368, "y": 0.2883, "w": 0.2, "h": 0.4111 },
+          "builtWith": null,
+          "notes": "Event summary column: host, title, description and icon rows for duration, location and time zone.",
+          "status": "hidden",
+          "review": "The card previews are decorative Magic UI cards; none is a stat or detail card.",
+          "matches": [
+            { "id": "magicui/bento-demo", "score": 0.613 },
+            { "id": "magicui/dither-card-demo", "score": 0.575 },
+            { "id": "magicui/tweet-card-demo", "score": 0.461 }
+          ]
+        }
+      ]
+    }
+  ]
+}

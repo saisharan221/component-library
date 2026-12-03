@@ -1,0 +1,233 @@
+{
+  "slug": "gov-uk",
+  "name": "GOV.UK",
+  "url": "https://www.gov.uk",
+  "category": "government",
+  "summary": "The UK government's single site for public services. Plain, fast and accessible by default, built from a public design system.",
+  "ossAlternativeTo": null,
+  "captureMethod": "public",
+  "position": 70,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "GOV.UK Frontend",
+      "tag": "confirmed",
+      "url": "https://github.com/alphagov/govuk_publishing_components/blob/main/package.json",
+      "note": "The shared component gem depends on govuk-frontend."
+    },
+    {
+      "name": "govuk_publishing_components",
+      "tag": "confirmed",
+      "url": "https://github.com/alphagov/govuk_publishing_components",
+      "note": "Rails gem whose gem-c- components make up most of www.gov.uk."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "step-by-step",
+      "title": "Step by step guide",
+      "url": "https://www.gov.uk/learn-to-drive-a-car",
+      "capture": {
+        "waitFor": ".gem-c-step-nav",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": ".gem-c-step-nav__step .gem-c-step-nav__button--title"
+          },
+          {
+            "do": "wait",
+            "ms": 500
+          }
+        ],
+        "hide": [
+          "#global-cookie-message"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 1300
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:20:03.798Z",
+      "width": 1440,
+      "height": 1300,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "header",
+          "label": "Header",
+          "type": "navbar",
+          "selector": "header .gem-c-layout-super-navigation-header",
+          "pad": 0,
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.0469 },
+          "builtWith": {
+            "name": "govuk_publishing_components super navigation header",
+            "tag": "confirmed",
+            "url": "https://github.com/alphagov/govuk_publishing_components/blob/main/app/views/govuk_publishing_components/components/_layout_super_navigation_header.html.erb",
+            "note": "gem-c-layout-super-navigation-header classes in the served page."
+          },
+          "notes": "Solid blue bar with the crown logo, a Menu toggle and a search toggle.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "step-nav",
+          "label": "Step by step navigation",
+          "type": "accordion",
+          "selector": ".gem-c-step-nav",
+          "pad": 4,
+          "box": { "x": 0.1639, "y": 0.2015, "w": 0.4431, "h": 0.7799 },
+          "builtWith": {
+            "name": "govuk_publishing_components step by step navigation",
+            "tag": "confirmed",
+            "url": "https://github.com/alphagov/govuk_publishing_components/blob/main/app/views/govuk_publishing_components/components/_step_by_step_nav.html.erb",
+            "note": "gem-c-step-nav classes in the served page."
+          },
+          "notes": "Numbered steps joined by a vertical line, bold step titles, Show and Hide toggles, a Show all steps control.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/accordion", "score": 0.595 },
+            { "id": "mantine/accordion", "score": 0.574 },
+            { "id": "shadcn/accordion", "score": 0.572 },
+            { "id": "mui/accordion", "score": 0.556 },
+            { "id": "headless-ui/accordion", "score": 0.541 },
+            { "id": "heroui/accordion", "score": 0.531 }
+          ]
+        },
+        {
+          "slug": "show-all",
+          "label": "Show all steps",
+          "type": "button",
+          "selector": "button.gem-c-step-nav__button--controls",
+          "pad": 4,
+          "box": { "x": 0.1639, "y": 0.2112, "w": 0.1054, "h": 0.0328 },
+          "builtWith": {
+            "name": "govuk_publishing_components step by step navigation",
+            "tag": "confirmed",
+            "url": "https://github.com/alphagov/govuk_publishing_components/blob/main/app/views/govuk_publishing_components/components/_step_by_step_nav.html.erb",
+            "note": null
+          },
+          "notes": "Text control with a circled chevron icon.",
+          "status": "hidden",
+          "review": "Only two button previews exist and one is a decorative shimmer effect, so the matches would mislead.",
+          "matches": [
+            { "id": "magicui/shiny-button-demo", "score": 0.617 },
+            { "id": "shadcn/button", "score": 0.254 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "menu",
+      "title": "Navigation menu",
+      "url": "https://www.gov.uk/learn-to-drive-a-car",
+      "capture": {
+        "waitFor": "#super-navigation-menu-toggle",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "#super-navigation-menu-toggle"
+          },
+          {
+            "do": "waitFor",
+            "selector": "#super-navigation-menu"
+          }
+        ],
+        "hide": [
+          "#global-cookie-message"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:20:09.209Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "mega-menu",
+          "label": "Navigation menu",
+          "type": "navbar",
+          "selector": "header .gem-c-layout-super-navigation-header",
+          "pad": 0,
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.6922 },
+          "builtWith": {
+            "name": "govuk_publishing_components super navigation header",
+            "tag": "confirmed",
+            "url": "https://github.com/alphagov/govuk_publishing_components/blob/main/app/views/govuk_publishing_components/components/_layout_super_navigation_header.html.erb",
+            "note": null
+          },
+          "notes": "Full-width panel under the header with columns of underlined links.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "guide",
+      "title": "Guide page footer",
+      "url": "https://www.gov.uk/renew-adult-passport",
+      "capture": {
+        "waitFor": "nav[aria-label=\"Pages in this guide\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "scroll",
+            "y": 900
+          }
+        ],
+        "hide": [
+          "#global-cookie-message"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 1300
+        },
+        "dark": false,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:20:15.237Z",
+      "width": 1440,
+      "height": 1300,
+      "variants": [
+        "light"
+      ],
+      "parts": [
+        {
+          "slug": "footer",
+          "label": "Footer",
+          "type": "footer",
+          "selector": "footer.govuk-footer",
+          "pad": 0,
+          "box": { "x": 0, "y": 0.7464, "w": 1, "h": 0.2536 },
+          "builtWith": {
+            "name": "GOV.UK Frontend Footer",
+            "tag": "confirmed",
+            "url": "https://design-system.service.gov.uk/components/footer/",
+            "note": "govuk-footer classes in the served page."
+          },
+          "notes": "Grey footer with a top rule, columns of underlined links and the crown mark.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    }
+  ]
+}

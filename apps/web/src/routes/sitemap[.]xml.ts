@@ -3,6 +3,7 @@ import { getSitemapEntries, type SitemapEntry } from "../lib/catalog.server.ts";
 import { PUBLIC_CACHE_CONTROL } from "../lib/http-policy.ts";
 import { canonicalUrl } from "../lib/seo.ts";
 import { site } from "../lib/site.ts";
+import { getSitesSitemapEntries } from "../lib/sites.server.ts";
 import { getBlogSitemapEntries } from "../lib/wordpress.server.ts";
 
 const STATIC_PATHS = [
@@ -10,6 +11,7 @@ const STATIC_PATHS = [
   "/compare",
   "/components",
   "/libraries",
+  "/sites",
   "/about",
   "/about/methodology",
   "/submit",
@@ -40,10 +42,15 @@ export const Route = createFileRoute("/sitemap.xml")({
         // Dynamic /compare/<type>, /libraries/<slug> and /c/<lib>/<item> URLs (paths already
         // encoded with encodePathSegment / encodeSplatPath); empty when no DB is configured.
         // Blog entries (/blog and /blog/<slug>) are empty until CMS_ORIGIN is configured.
-        const [dynamic, blog] = await Promise.all([getSitemapEntries(), getBlogSitemapEntries()]);
+        const [dynamic, blog, siteEntries] = await Promise.all([
+          getSitemapEntries(),
+          getBlogSitemapEntries(),
+          getSitesSitemapEntries(),
+        ]);
         const entries: SitemapEntry[] = [
           ...STATIC_PATHS.map((path) => ({ path, lastmod: null })),
           ...blog,
+          ...siteEntries,
           ...dynamic,
         ];
         const body = [

@@ -29,7 +29,7 @@ claude mcp add --transport http kesai https://mcp.kesai.dev/mcp
 }
 ```
 
-Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, and `get_shortlist` (public shortlists).
+Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, `get_shortlist` (public shortlists), and for real product UI `get_site` and `find_components_like` (e.g. "components like Grafana's time range picker").
 Resources: `kesai://types`, `kesai://compare/{type}`, `kesai://component/{lib}/{item}`.
 Prompt: `pick_component`.
 
@@ -61,6 +61,7 @@ packages/
 tools/
   registry/           @cc/registry-tool  Registry ingest, GitHub metadata/licences, logos, compare sets
   previews/           @cc/previews-tool  Isolated preview bundler, thumbnails, R2 upload, DB sync
+  sites/              @cc/sites-tool     /sites teardowns: capture, review content, matching, R2 + DB publish
 ```
 
 ## Quick Start
@@ -94,18 +95,19 @@ bun run registry:ingest -- --only=shadcn,magicui,mui
 
 ### Common Commands
 
-| Command                   | What it does                                                                         |
-| ------------------------- | ------------------------------------------------------------------------------------ |
-| `bun run dev`             | Run dev servers across workspaces via Turborepo                                      |
-| `bun run lint`            | Biome lint + format check (`bun run lint:fix` to auto-fix)                           |
-| `bun run typecheck`       | TypeScript typecheck across all 9 workspace packages                                 |
-| `bun run test`            | Run unit tests across workspaces (`MCP_TEST_DATABASE_URL=...` enables live DB tests) |
-| `bun run build`           | Production builds (`@cc/web` Vite/Workers bundle + `@cc/mcp` wrangler dry-run)       |
-| `bun run db:push`         | Push `packages/db/src/schema.ts` to Postgres (`app` schema)                          |
-| `bun run db:generate`     | Generate Drizzle SQL migrations                                                      |
-| `bun run db:migrate`      | Apply Drizzle SQL migrations                                                         |
-| `bun run registry:ingest` | Ingest libraries & items into `@cc/db` (`--dry-run`, `--only=slug1,slug2`)           |
-| `bun run previews:build`  | Build isolated component previews and thumbnails (`--only`, `--adapters`)            |
+| Command                             | What it does                                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `bun run dev`                       | Run dev servers across workspaces via Turborepo                                      |
+| `bun run lint`                      | Biome lint + format check (`bun run lint:fix` to auto-fix)                           |
+| `bun run typecheck`                 | TypeScript typecheck across all 9 workspace packages                                 |
+| `bun run test`                      | Run unit tests across workspaces (`MCP_TEST_DATABASE_URL=...` enables live DB tests) |
+| `bun run build`                     | Production builds (`@cc/web` Vite/Workers bundle + `@cc/mcp` wrangler dry-run)       |
+| `bun run db:push`                   | Push `packages/db/src/schema.ts` to Postgres (`app` schema)                          |
+| `bun run db:generate`               | Generate Drizzle SQL migrations                                                      |
+| `bun run db:migrate`                | Apply Drizzle SQL migrations                                                         |
+| `bun run registry:ingest`           | Ingest libraries & items into `@cc/db` (`--dry-run`, `--only=slug1,slug2`)           |
+| `bun run previews:build`            | Build isolated component previews and thumbnails (`--only`, `--adapters`)            |
+| `bun --filter @cc/sites-tool check` | Validate the reviewed `/sites` content (see `tools/sites/README.md`)                 |
 
 ### Self-Hosting Notes
 

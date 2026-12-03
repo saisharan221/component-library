@@ -298,7 +298,7 @@ describe("HTTP surface", () => {
     const env: Env = { ...TEST_ENV, MCP_RATE_LIMITER: { limit: async () => ({ success: true }) } };
     const { rpc } = setup(env);
     const body = await rpc("tools/list");
-    expect(body.result.tools).toHaveLength(6);
+    expect(body.result.tools).toHaveLength(TOOL_NAMES.length);
   });
 
   test("oversized bodies are rejected with 413", async () => {
@@ -374,7 +374,7 @@ describe("MCP protocol over Streamable HTTP", () => {
     expect(res.status).toBe(202);
   });
 
-  test("tools/list exposes 6 read-only tools with capped limits", async () => {
+  test("tools/list exposes every read-only tool with capped limits", async () => {
     const { rpc } = setup();
     const { result } = await rpc("tools/list");
     // biome-ignore lint/suspicious/noExplicitAny: JSON schema shapes.

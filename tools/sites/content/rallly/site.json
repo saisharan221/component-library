@@ -1,0 +1,231 @@
+{
+  "slug": "rallly",
+  "name": "Rallly",
+  "url": "https://rallly.co",
+  "category": "scheduling",
+  "summary": "Group scheduling polls: propose dates, let people vote, pick the time that works. The new-poll form is open to guests.",
+  "ossAlternativeTo": "Doodle",
+  "captureMethod": "public",
+  "position": 90,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Base UI",
+      "tag": "confirmed",
+      "url": "https://github.com/lukevella/rallly/blob/main/packages/ui/package.json",
+      "note": "@rallly/ui is built on @base-ui/react, with react-aria-components for date and time fields, cmdk and react-day-picker."
+    },
+    {
+      "name": "Next.js and React",
+      "tag": "confirmed",
+      "url": "https://github.com/lukevella/rallly/blob/main/apps/web/package.json",
+      "note": null
+    }
+  ],
+  "screens": [
+    {
+      "slug": "new-poll",
+      "title": "New poll form",
+      "url": "https://app.rallly.co/new",
+      "capture": {
+        "waitFor": "#title",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:27:09.941Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "title",
+          "label": "Title field",
+          "type": "input",
+          "selector": "#title",
+          "pad": 2,
+          "box": { "x": 0.2076, "y": 0.2189, "w": 0.5847, "h": 0.0444 },
+          "builtWith": null,
+          "notes": "Rounded 36px text field with a soft border on a white card.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "view-tabs",
+          "label": "Month and week view",
+          "type": "tabs",
+          "selector": "[role=\"tablist\"]",
+          "pad": 2,
+          "box": { "x": 0.6143, "y": 0.3722, "w": 0.178, "h": 0.0444 },
+          "builtWith": {
+            "name": "@rallly/ui Tabs",
+            "tag": "confirmed",
+            "url": "https://github.com/lukevella/rallly/blob/main/packages/ui/src/tabs.tsx",
+            "note": null
+          },
+          "notes": "Segmented control with icons: Month view and Week view on a grey track.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.567 },
+            { "id": "mantine/tabs", "score": 0.55 },
+            { "id": "heroui/tabs", "score": 0.52 },
+            { "id": "radix-themes/tabs", "score": 0.492 },
+            { "id": "chakra-ui/tabs", "score": 0.474 },
+            { "id": "headless-ui/tabs", "score": 0.447 }
+          ]
+        },
+        {
+          "slug": "duration",
+          "label": "Duration pills",
+          "type": "tabs",
+          "selector": "[data-slot=\"radio-pills\"]",
+          "pad": 2,
+          "box": { "x": 0.5695, "y": 0.4556, "w": 0.2229, "h": 0.04 },
+          "builtWith": null,
+          "notes": "Row of pill radio buttons; the selected one outlined in indigo.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.655 },
+            { "id": "mantine/tabs", "score": 0.654 },
+            { "id": "radix-themes/tabs", "score": 0.615 },
+            { "id": "heroui/tabs", "score": 0.602 },
+            { "id": "mui/tabs", "score": 0.558 },
+            { "id": "headless-ui/tabs", "score": 0.548 }
+          ]
+        },
+        {
+          "slug": "month",
+          "label": "Date calendar",
+          "type": "calendar",
+          "pad": 4,
+          "box": { "x": 0.2056, "y": 0.5267, "w": 0.2465, "h": 0.4 },
+          "builtWith": {
+            "name": "@rallly/ui Calendar",
+            "tag": "likely",
+            "url": "https://github.com/lukevella/rallly/blob/main/packages/ui/src/calendar.tsx",
+            "note": "Rallly's calendar components live in @rallly/ui; this grid was not traced in source."
+          },
+          "notes": "Bordered month grid with square cells, muted days outside the month, today in red, arrow buttons beside the month title.",
+          "status": "approved",
+          "matches": [
+            { "id": "mantine/calendar", "score": 0.826 },
+            { "id": "react-aria-components/calendar", "score": 0.796 },
+            { "id": "ant-design/calendar", "score": 0.769 },
+            { "id": "mui/calendar", "score": 0.768 },
+            { "id": "heroui/calendar", "score": 0.727 },
+            { "id": "shadcn/calendar", "score": 0.696 }
+          ]
+        },
+        {
+          "slug": "lock-time-zone",
+          "label": "Lock time zone",
+          "type": "switch",
+          "selector": "div.flex.h-9:has(#lockTimeZone)",
+          "pad": 2,
+          "box": { "x": 0.2049, "y": 0.9444, "w": 0.1338, "h": 0.0444 },
+          "builtWith": null,
+          "notes": "Small grey switch with a label and an info icon.",
+          "status": "approved",
+          "matches": [
+            { "id": "heroui/switch", "score": 0.759 },
+            { "id": "chakra-ui/switch", "score": 0.731 },
+            { "id": "react-aria-components/switch", "score": 0.625 },
+            { "id": "radix-themes/switch", "score": 0.496 },
+            { "id": "shadcn/switch", "score": 0.495 },
+            { "id": "mantine/switch", "score": 0.465 }
+          ]
+        },
+        {
+          "slug": "time-zone",
+          "label": "Time zone",
+          "type": "combobox",
+          "selector": "[data-slot=\"input-group\"]:has([role=\"combobox\"])",
+          "pad": 2,
+          "box": { "x": 0.6146, "y": 0.9444, "w": 0.1806, "h": 0.0444 },
+          "builtWith": null,
+          "notes": "Searchable time zone field with a globe icon and chevron.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/combobox", "score": 0.818 },
+            { "id": "shadcn/combobox", "score": 0.634 },
+            { "id": "mantine/combobox", "score": 0.613 },
+            { "id": "chakra-ui/combobox", "score": 0.611 },
+            { "id": "mui/combobox", "score": 0.518 },
+            { "id": "heroui/combobox", "score": 0.506 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "week-view",
+      "title": "Week view",
+      "url": "https://app.rallly.co/new",
+      "capture": {
+        "waitFor": "#title",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[role=\"tab\"]:has-text(\"Week view\")"
+          },
+          {
+            "do": "wait",
+            "ms": 1000
+          },
+          {
+            "do": "scroll",
+            "y": 300
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:27:22.608Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "week",
+          "label": "Week calendar",
+          "type": "calendar",
+          "selector": "[data-slot=\"card\"]:has([role=\"tablist\"])",
+          "pad": 0,
+          "box": { "x": 0.1972, "y": 0.36, "w": 0.6056, "h": 0.64 },
+          "builtWith": null,
+          "notes": "Week grid with hour rows and day columns inside the card, Today and arrows in the toolbar.",
+          "status": "hidden",
+          "review": "A week scheduler; the calendar previews are month calendars.",
+          "matches": [
+            { "id": "mui/calendar", "score": 0.685 },
+            { "id": "ant-design/calendar", "score": 0.672 },
+            { "id": "mantine/calendar", "score": 0.641 },
+            { "id": "react-aria-components/calendar", "score": 0.638 },
+            { "id": "heroui/calendar", "score": 0.591 },
+            { "id": "shadcn/calendar", "score": 0.537 }
+          ]
+        }
+      ]
+    }
+  ]
+}

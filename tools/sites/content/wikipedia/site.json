@@ -1,0 +1,247 @@
+{
+  "slug": "wikipedia",
+  "name": "Wikipedia",
+  "url": "https://en.wikipedia.org",
+  "category": "content",
+  "summary": "The free encyclopedia, read in its Vector 2022 skin: a reading column with contents, page tools and appearance settings beside it.",
+  "ossAlternativeTo": null,
+  "captureMethod": "public",
+  "position": 60,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Codex",
+      "tag": "confirmed",
+      "url": "https://doc.wikimedia.org/codex/latest/",
+      "note": "Wikimedia's design system; served pages carry cdx- classes."
+    },
+    {
+      "name": "Vector 2022 skin",
+      "tag": "confirmed",
+      "url": "https://github.com/wikimedia/mediawiki-skins-Vector/blob/master/skin.json",
+      "note": "MediaWiki skin that loads Codex components."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "article",
+      "title": "Article",
+      "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "capture": {
+        "waitFor": "#mw-panel-toc",
+        "settleMs": 1500,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://en.wikipedia.org/wiki/Graphical_user_interface?vectornightmode=1"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:16:31.292Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "search",
+          "label": "Search field",
+          "type": "input",
+          "selector": "#p-search",
+          "pad": 2,
+          "box": { "x": 0.1653, "y": 0.0167, "w": 0.6651, "h": 0.04 },
+          "builtWith": {
+            "name": "Codex TypeaheadSearch",
+            "tag": "confirmed",
+            "url": "https://github.com/wikimedia/design-codex/blob/main/packages/codex/src/components/typeahead-search/TypeaheadSearch.vue",
+            "note": "The served markup has cdx-typeahead-search and cdx-search-input classes."
+          },
+          "notes": "Square-cornered search field joined to a Search button, grey border.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "contents",
+          "label": "Contents",
+          "type": "sidebar",
+          "selector": "#mw-panel-toc",
+          "pad": 4,
+          "box": { "x": 0.0194, "y": 0.1465, "w": 0.15, "h": 0.6806 },
+          "builtWith": null,
+          "notes": "Plain text table of contents with nested, collapsible sections and a hide button.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "page-tabs",
+          "label": "Article and Talk tabs",
+          "type": "tabs",
+          "selector": "nav[aria-label=\"Namespaces\"]",
+          "pad": 2,
+          "box": { "x": 0.1764, "y": 0.1418, "w": 0.0693, "h": 0.04 },
+          "builtWith": null,
+          "notes": "Text tabs with a thin underline on the active one, links in the default blue.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/tabs", "score": 0.755 },
+            { "id": "headless-ui/tabs", "score": 0.719 },
+            { "id": "chakra-ui/tabs", "score": 0.676 },
+            { "id": "radix-themes/tabs", "score": 0.642 },
+            { "id": "mui/tabs", "score": 0.601 },
+            { "id": "shadcn/tabs", "score": 0.576 }
+          ]
+        },
+        {
+          "slug": "view-tabs",
+          "label": "Read, Edit, View history",
+          "type": "tabs",
+          "selector": "nav[aria-label=\"Views\"]",
+          "pad": 2,
+          "box": { "x": 0.6508, "y": 0.1418, "w": 0.1506, "h": 0.04 },
+          "builtWith": null,
+          "notes": "Right-aligned text tabs (Read, Edit, View history) with an underline on the active one.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/tabs", "score": 0.702 },
+            { "id": "radix-themes/tabs", "score": 0.667 },
+            { "id": "chakra-ui/tabs", "score": 0.658 },
+            { "id": "mantine/tabs", "score": 0.636 },
+            { "id": "heroui/tabs", "score": 0.631 },
+            { "id": "mui/tabs", "score": 0.595 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "search",
+      "title": "Search suggestions",
+      "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "capture": {
+        "waitFor": "#searchInput",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "#searchInput"
+          },
+          {
+            "do": "fill",
+            "selector": "#searchInput",
+            "text": "user interface"
+          },
+          {
+            "do": "waitFor",
+            "selector": ".cdx-typeahead-search__menu"
+          },
+          {
+            "do": "wait",
+            "ms": 1500
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://en.wikipedia.org/wiki/Graphical_user_interface?vectornightmode=1"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:16:44.944Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "suggestions",
+          "label": "Search suggestions",
+          "type": "combobox",
+          "selector": ".cdx-typeahead-search__menu",
+          "pad": 4,
+          "box": { "x": 0.1639, "y": 0.05, "w": 0.3044, "h": 0.6977 },
+          "builtWith": {
+            "name": "Codex TypeaheadSearch",
+            "tag": "confirmed",
+            "url": "https://github.com/wikimedia/design-codex/blob/main/packages/codex/src/components/typeahead-search/TypeaheadSearch.vue",
+            "note": "The served markup has cdx-typeahead-search classes."
+          },
+          "notes": "Suggestion menu under the field: square thumbnails, bold title, one-line description, a search footer row.",
+          "status": "approved",
+          "matches": [
+            { "id": "heroui/combobox", "score": 0.668 },
+            { "id": "mui/combobox", "score": 0.658 },
+            { "id": "headless-ui/combobox", "score": 0.622 },
+            { "id": "react-aria-components/combobox", "score": 0.611 },
+            { "id": "chakra-ui/combobox", "score": 0.59 },
+            { "id": "shadcn/combobox", "score": 0.589 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "tools-menu",
+      "title": "Tools menu",
+      "url": "https://en.wikipedia.org/wiki/Graphical_user_interface",
+      "capture": {
+        "waitFor": "#vector-page-tools-dropdown-checkbox",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "#vector-page-tools-dropdown-checkbox"
+          },
+          {
+            "do": "wait",
+            "ms": 600
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://en.wikipedia.org/wiki/Graphical_user_interface?vectornightmode=1"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:16:55.913Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "tools",
+          "label": "Tools menu",
+          "type": "dropdown-menu",
+          "selector": "#vector-page-tools-dropdown .vector-dropdown-content",
+          "pad": 4,
+          "box": { "x": 0.6933, "y": 0.1752, "w": 0.1317, "h": 0.6365 },
+          "builtWith": null,
+          "notes": "Plain dropdown panel of grouped links with small group headings and a move-to-sidebar button.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    }
+  ]
+}

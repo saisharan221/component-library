@@ -1,0 +1,25 @@
+{
+  "grafana/browse-dashboards/sort": ["ant-design/select", "mui/select", "shadcn/native-select"],
+  "grafana/browse-dashboards/tag-filter": [
+    "ant-design/combobox",
+    "shadcn/combobox",
+    "mantine/combobox"
+  ],
+  "hoppscotch/method-menu/method-options": [
+    "headless-ui/select",
+    "shadcn/select",
+    "mantine/select"
+  ],
+  "plausible/dashboard/sources-report": [
+    "radix-themes/data-table",
+    "react-aria-components/data-table",
+    "shadcn/table"
+  ],
+  "wikipedia/article/view-tabs": ["chakra-ui/tabs", "radix-themes/tabs", "mantine/tabs"],
+  "rallly/new-poll/month": [
+    "shadcn/calendar",
+    "react-aria-components/calendar",
+    "mantine/calendar"
+  ],
+  "gov-uk/step-by-step/step-nav": ["shadcn/accordion", "mantine/accordion", "chakra-ui/accordion"]
+}

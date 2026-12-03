@@ -12,12 +12,28 @@ import { Logo } from "./Logo.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-type NavKey = "compare" | "components" | "libraries" | "mcp" | "blog" | "shortlist" | "submit";
+type NavKey =
+  | "compare"
+  | "components"
+  | "libraries"
+  | "sites"
+  | "mcp"
+  | "blog"
+  | "shortlist"
+  | "submit";
 
 interface NavItem {
   key: NavKey;
   label: string;
-  to: "/compare" | "/components" | "/libraries" | "/" | "/blog" | "/shortlist" | "/submit";
+  to:
+    | "/compare"
+    | "/components"
+    | "/libraries"
+    | "/sites"
+    | "/"
+    | "/blog"
+    | "/shortlist"
+    | "/submit";
   hash?: string;
   icon: IconName;
   /** One line of context, shown in the mobile drawer. */
@@ -46,6 +62,13 @@ export const MAIN_NAV: readonly NavItem[] = [
     to: "/libraries",
     icon: "book",
     hint: "The full library directory",
+  },
+  {
+    key: "sites",
+    label: "Sites",
+    to: "/sites",
+    icon: "desktop",
+    hint: "Real product UI, taken apart",
   },
   {
     key: "mcp",

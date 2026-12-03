@@ -1,0 +1,328 @@
+{
+  "slug": "grafana",
+  "name": "Grafana",
+  "url": "https://play.grafana.org",
+  "category": "observability",
+  "summary": "Open-source dashboards for metrics, logs and traces. Dense, keyboard-friendly UI built on its own open-source component library.",
+  "ossAlternativeTo": "Datadog",
+  "captureMethod": "public",
+  "position": 10,
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "@grafana/ui",
+      "tag": "confirmed",
+      "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/package.json",
+      "note": "Grafana's own open-source React component library, in the grafana/grafana monorepo."
+    },
+    {
+      "name": "React and Emotion",
+      "tag": "confirmed",
+      "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/package.json",
+      "note": "@grafana/ui depends on @emotion/css and @emotion/react for styling."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "dashboard",
+      "title": "Dashboard",
+      "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=light",
+      "capture": {
+        "waitFor": "[data-testid=\"data-testid TimePicker Open Button\"]",
+        "settleMs": 2500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[data-testid=\"data-testid TimePicker Open Button\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "section[aria-label=\"Time range picker\"]"
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=dark"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:04:13.978Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "time-range-picker",
+          "label": "Time range picker",
+          "type": "date-picker",
+          "selector": "section[aria-label=\"Time range picker\"]",
+          "pad": 4,
+          "box": { "x": 0.412, "y": 0.1037, "w": 0.3847, "h": 0.4889 },
+          "builtWith": {
+            "name": "@grafana/ui TimeRangePicker",
+            "tag": "confirmed",
+            "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/src/components/DateTimePickers/TimeRangePicker.tsx",
+            "note": "The picker opened from the dashboard toolbar."
+          },
+          "notes": "Two-column popover: absolute From and To fields with calendar buttons on the left, a searchable list of relative ranges on the right, time zone row in the footer. Compact 32px controls, 2px radius, orange accent on the selected range.",
+          "status": "approved",
+          "matches": [
+            { "id": "react-aria-components/date-picker", "score": 0.651 },
+            { "id": "mui/date-picker", "score": 0.627 },
+            { "id": "heroui/date-picker", "score": 0.623 },
+            { "id": "chakra-ui/date-picker", "score": 0.622 },
+            { "id": "mantine/date-picker", "score": 0.622 },
+            { "id": "ant-design/date-picker", "score": 0.503 }
+          ]
+        },
+        {
+          "slug": "side-menu",
+          "label": "Side menu",
+          "type": "sidebar",
+          "selector": "[data-testid=\"data-testid navigation mega-menu\"]",
+          "pad": 0,
+          "box": { "x": 0, "y": 0, "w": 0.2222, "h": 1 },
+          "builtWith": null,
+          "notes": "Full-height left menu with icon + label rows, collapsible sections with chevrons, a soft tinted active row.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "stat-panel",
+          "label": "Stat panel",
+          "type": "card",
+          "selector": "[data-testid=\"stat-panel-16\"]",
+          "pad": 4,
+          "box": { "x": 0.234, "y": 0.5378, "w": 0.1771, "h": 0.2533 },
+          "builtWith": null,
+          "notes": "Panel with a small title, one huge coloured number and a sparkline filling the bottom.",
+          "status": "hidden",
+          "review": "The card previews are decorative Magic UI cards; none is a stat or detail card.",
+          "matches": [
+            { "id": "magicui/bento-demo", "score": 0.705 },
+            { "id": "magicui/dither-card-demo", "score": 0.664 },
+            { "id": "magicui/tweet-card-demo", "score": 0.601 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "command-palette",
+      "title": "Command palette",
+      "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=light",
+      "capture": {
+        "waitFor": "[data-testid=\"data-testid Command palette trigger\"]",
+        "settleMs": 1500,
+        "steps": [
+          {
+            "do": "click",
+            "selector": "[data-testid=\"data-testid Command palette trigger\"]"
+          },
+          {
+            "do": "waitFor",
+            "selector": "div[aria-label=\"Command palette\"][role=\"dialog\"]"
+          }
+        ],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://play.grafana.org/d/000000110/business-metrics?orgId=1&theme=dark"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:04:27.079Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "command-palette",
+          "label": "Command palette",
+          "type": "command-menu",
+          "selector": "div[aria-label=\"Command palette\"][role=\"dialog\"]",
+          "pad": 4,
+          "box": { "x": 0.1535, "y": 0.0011, "w": 0.6931, "h": 0.7856 },
+          "builtWith": null,
+          "notes": "Wide top-anchored palette: search field, grouped results (Actions, Pages), accent bar on the active row.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "browse-dashboards",
+      "title": "Browse dashboards",
+      "url": "https://play.grafana.org/dashboards?theme=light",
+      "capture": {
+        "waitFor": "[data-testid=\"data-testid Browse dashboards search input\"]",
+        "settleMs": 1500,
+        "steps": [],
+        "hide": [
+          "[data-testid=\"data-testid Alert info\"]"
+        ],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": {
+          "url": "https://play.grafana.org/dashboards?theme=dark"
+        },
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T13:08:08.361Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "parts": [
+        {
+          "slug": "search",
+          "label": "Search field",
+          "type": "input",
+          "selector": "[data-testid=\"data-testid Browse dashboards search input\"]",
+          "pad": 2,
+          "box": { "x": 0.2465, "y": 0.2322, "w": 0.7292, "h": 0.0356 },
+          "builtWith": {
+            "name": "@grafana/ui FilterInput",
+            "tag": "likely",
+            "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/src/components/FilterInput/FilterInput.tsx",
+            "note": "Grafana's search inputs come from @grafana/ui; this exact field was not traced in source."
+          },
+          "notes": "Full-width 32px search field with a leading magnifier, thin border, no label.",
+          "status": "draft",
+          "review": "No live previews of this type on Kesai yet; approve once matches exist.",
+          "matches": []
+        },
+        {
+          "slug": "tag-filter",
+          "label": "Filter by tag",
+          "type": "combobox",
+          "selector": "div[class*=\"input-wrapper\"]:has([data-testid=\"data-testid MultiSelect container\"])",
+          "pad": 2,
+          "box": { "x": 0.2465, "y": 0.2722, "w": 0.1278, "h": 0.0356 },
+          "builtWith": {
+            "name": "@grafana/ui MultiSelect",
+            "tag": "confirmed",
+            "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/src/components/Select/Select.tsx",
+            "note": "The served markup carries grafana-select-* classes from @grafana/ui Select."
+          },
+          "notes": "Compact multi-select trigger with a leading tag icon, placeholder text and a chevron.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/combobox", "score": 0.701 },
+            { "id": "mui/combobox", "score": 0.529 },
+            { "id": "shadcn/combobox", "score": 0.52 },
+            { "id": "headless-ui/combobox", "score": 0.517 },
+            { "id": "chakra-ui/combobox", "score": 0.467 },
+            { "id": "mantine/combobox", "score": 0.462 }
+          ]
+        },
+        {
+          "slug": "view-toggle",
+          "label": "Folder or list view",
+          "type": "tabs",
+          "selector": "[data-testid=\"data-testid RadioGroup container\"]",
+          "pad": 2,
+          "box": { "x": 0.7576, "y": 0.2722, "w": 0.0514, "h": 0.0356 },
+          "builtWith": null,
+          "notes": "Two icon-only segments in a bordered group, the active one tinted.",
+          "status": "hidden",
+          "review": "Icon-only radio group; the tab previews are text tabs, so the matches are a stretch.",
+          "matches": [
+            { "id": "ant-design/tabs", "score": 0.709 },
+            { "id": "mui/tabs", "score": 0.703 },
+            { "id": "headless-ui/tabs", "score": 0.688 },
+            { "id": "shadcn/tabs", "score": 0.628 },
+            { "id": "mantine/tabs", "score": 0.607 },
+            { "id": "chakra-ui/tabs", "score": 0.581 }
+          ]
+        },
+        {
+          "slug": "sort",
+          "label": "Sort",
+          "type": "select",
+          "selector": "div[class*=\"input-wrapper\"]:has([data-testid=\"data-testid Select container\"])",
+          "pad": 2,
+          "box": { "x": 0.8174, "y": 0.2722, "w": 0.1583, "h": 0.0356 },
+          "builtWith": {
+            "name": "@grafana/ui Select",
+            "tag": "confirmed",
+            "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/src/components/Select/Select.tsx",
+            "note": "The served markup carries grafana-select-* classes from @grafana/ui Select."
+          },
+          "notes": "Select with a leading sort icon, placeholder, chevron; 32px tall, thin border.",
+          "status": "approved",
+          "matches": [
+            { "id": "ant-design/select", "score": 0.809 },
+            { "id": "mui/select", "score": 0.744 },
+            { "id": "chakra-ui/select", "score": 0.618 },
+            { "id": "shadcn/select", "score": 0.618 },
+            { "id": "mantine/select", "score": 0.583 },
+            { "id": "heroui/select", "score": 0.568 }
+          ]
+        },
+        {
+          "slug": "folder-tree",
+          "label": "Folder table",
+          "type": "data-table",
+          "selector": "[data-testid=\"data-testid browse-dashboards-table\"] > div",
+          "pad": 4,
+          "box": { "x": 0.2451, "y": 0.35, "w": 0.7319, "h": 0.6133 },
+          "builtWith": null,
+          "notes": "Borderless tree table: expand chevrons, folder icons, hairline row dividers, header row with Name and Tags.",
+          "status": "approved",
+          "matches": [
+            { "id": "radix-themes/data-table", "score": 0.578 },
+            { "id": "shadcn/table", "score": 0.577 },
+            { "id": "mui/data-table", "score": 0.545 },
+            { "id": "chakra-ui/data-table", "score": 0.544 },
+            { "id": "ant-design/data-table", "score": 0.513 },
+            { "id": "heroui/data-table", "score": 0.51 }
+          ]
+        },
+        {
+          "slug": "include-panels",
+          "label": "Include panels",
+          "type": "checkbox",
+          "selector": "[data-testid=\"include-panels\"]",
+          "pad": 2,
+          "box": { "x": 0.5076, "y": 0.2778, "w": 0.0774, "h": 0.0244 },
+          "builtWith": {
+            "name": "@grafana/ui Checkbox",
+            "tag": "likely",
+            "url": "https://github.com/grafana/grafana/blob/main/packages/grafana-ui/src/components/Forms/Checkbox.tsx",
+            "note": "Checkbox from @grafana/ui; this instance was not traced in source."
+          },
+          "notes": "Small square checkbox with a bold inline label.",
+          "status": "approved",
+          "matches": [
+            { "id": "shadcn/checkbox", "score": 0.749 },
+            { "id": "headless-ui/checkbox", "score": 0.717 },
+            { "id": "react-aria-components/checkbox", "score": 0.584 },
+            { "id": "radix-themes/checkbox", "score": 0.505 }
+          ]
+        }
+      ]
+    }
+  ]
+}

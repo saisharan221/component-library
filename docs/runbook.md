@@ -26,11 +26,43 @@ Schema lives in `packages/db/src/schema.ts` (Postgres schema `app`) and SQL migr
 
 In the GitHub repo settings, set the Actions variable `PREVIEWS_ENABLED` to `false`. The Build previews workflow skips ingest, build, and publish until it is `true` again. Pages keep serving the last R2 objects and the last catalog rows.
 
+## Sites (/sites)
+
+Teardowns of real product UI live in `tools/sites/content/` (reviewed JSON + webp screenshots).
+The **Publish sites** workflow uploads screenshots to R2 under `sites/` and upserts
+`app.sites`, `app.site_screens` and `app.site_parts`.
+
+**One-time setup.** Apply the tables and grants, then turn the workflow on:
+
+```bash
+psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/sql/002_sites.sql   # or paste it into the Supabase SQL editor
+gh variable set SITES_ENABLED --body true --repo saisharan221/component-library
+gh workflow run "Publish sites" --repo saisharan221/component-library
+```
+
+`002_sites.sql` is idempotent and only adds tables, indexes and SELECT grants for `kesai_web_rw`
+and `kesai_mcp_ro`. Until it runs, `/sites` shows its empty state and nothing else changes.
+
+**Pause.** Set the Actions variable `SITES_ENABLED` to `false`. Pages keep serving the last rows.
+
+**Takedown.** A product asks to be removed (or a screenshot shows something it shouldn't):
+
+1. Hide it now, without a deploy: `update app.sites set archived = true where slug = '<slug>';`
+   Archived sites disappear from `/sites`, search, the sitemap, the "Seen in" strips and MCP.
+   Publishing never un-archives a site, so this holds until someone clears it by hand.
+2. Make it permanent in git: set `"archived": true` in `tools/sites/content/<slug>/site.json`, or
+   delete the folder (the next publish then deletes its rows).
+3. Delete the R2 prefix `sites/<slug>/`.
+
+To hide a single part instead, set its `"status"` to `"hidden"` with a `"review"` note and
+publish, or `update app.site_parts set status = 'hidden' where id = '<site>/<screen>/<part>';`.
+
 ## Rotate credentials
 
 Do these one at a time. Confirm `https://kesai.dev/api/health` and `https://mcp.kesai.dev/health` both return `"dbConfigured": true` before rotating the next secret.
 
-**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor. Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor **session pooler, port 5432** with explicit connection limits summing under Supabase's 15-slot session cap (`8 + 5 = 13 < 15`) and query caching enabled:
+**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor, then
+`packages/db/sql/002_sites.sql` (it re-grants the sites tables). Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor **session pooler, port 5432** with explicit connection limits summing under Supabase's 15-slot session cap (`8 + 5 = 13 < 15`) and query caching enabled:
 
 ```bash
 bunx wrangler hyperdrive create kesai-web-rw \
