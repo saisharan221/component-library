@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { SeenInPart } from "../../lib/sites.server.ts";
 import { CropStage } from "./Crop.tsx";
+import { SiteLogo } from "./SiteLogo.tsx";
 
 /** "Seen in real products": real parts of this type, each linking straight to the part. */
 export function SeenIn({ parts, typeLabel }: { parts: readonly SeenInPart[]; typeLabel: string }) {
@@ -38,7 +39,10 @@ export function SeenIn({ parts, typeLabel }: { parts: readonly SeenInPart[]; typ
                 className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-fg"
               />
               <span className="min-w-0 px-1">
-                <span className="block truncate text-ui font-medium text-fg">{p.siteName}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <SiteLogo name={p.siteName} logo={p.siteLogo} size={16} />
+                  <span className="truncate text-ui font-medium text-fg">{p.siteName}</span>
+                </span>
                 <span className="block truncate text-meta text-fg-subtle">{p.label}</span>
               </span>
             </Link>

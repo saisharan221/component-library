@@ -7,6 +7,9 @@
   "ossAlternativeTo": null,
   "captureMethod": "public",
   "position": 70,
+  "logo": {
+    "source": "https://www.gov.uk/assets/frontend/govuk-icon-180-be61c7a71ccf37f253ddaf9fc1d6853246b36cd8a1307c9261f0c7229bb6d145.png"
+  },
   "hero": "step-by-step/step-nav",
   "archived": false,
   "builtWith": [

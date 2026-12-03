@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS app.sites (
   built_with jsonb DEFAULT '[]'::jsonb NOT NULL,
   position integer DEFAULT 0 NOT NULL,
   hero text,
+  logo jsonb,
   archived boolean DEFAULT false NOT NULL,
   updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS app.site_parts (
 -- Added after the first draft of this file; harmless when the column already exists.
 ALTER TABLE app.site_parts ADD COLUMN IF NOT EXISTS crop jsonb;
 ALTER TABLE app.sites ADD COLUMN IF NOT EXISTS hero text;
+ALTER TABLE app.sites ADD COLUMN IF NOT EXISTS logo jsonb;
 
 CREATE INDEX IF NOT EXISTS sites_category_idx ON app.sites USING btree (category);
 CREATE INDEX IF NOT EXISTS site_screens_site_idx ON app.site_screens USING btree (site_slug, position);

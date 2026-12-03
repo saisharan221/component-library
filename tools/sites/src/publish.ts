@@ -65,7 +65,7 @@ export function imageFiles(dir = DIST_DIR): { key: string; file: string }[] {
   return fs
     .readdirSync(root, { recursive: true })
     .map(String)
-    .filter((rel) => rel.endsWith(".webp") && fs.statSync(path.join(root, rel)).isFile())
+    .filter((rel) => /\.(webp|png)$/.test(rel) && fs.statSync(path.join(root, rel)).isFile())
     .map((rel) => ({ key: `sites/${rel.split(path.sep).join("/")}`, file: path.join(root, rel) }))
     .sort((a, b) => a.key.localeCompare(b.key));
 }
@@ -103,7 +103,7 @@ async function upload(client: S3Client, bucket: string, files: { key: string; fi
             Bucket: bucket,
             Key: f.key,
             Body: fs.readFileSync(f.file),
-            ContentType: "image/webp",
+            ContentType: f.key.endsWith(".png") ? "image/png" : "image/webp",
             CacheControl: IMMUTABLE,
           }),
         );
@@ -146,6 +146,7 @@ async function writeRows(databaseUrl: string, plan: Plan) {
             builtWith: excluded("built_with"),
             position: excluded("position"),
             hero: excluded("hero"),
+            logo: excluded("logo"),
             // A takedown made in the database survives every later publish.
             archived: sql`${sites.archived} or excluded."archived"`,
             updatedAt: sql`now()`,
@@ -233,6 +234,7 @@ async function main() {
   const missing = rows.screens
     .flatMap((s) => [s.imageLight, s.imageDark, s.imagePhone, s.thumb])
     .concat(rows.parts.flatMap((p) => [p.crop?.light, p.crop?.dark]))
+    .concat(rows.sites.map((site) => site.logo?.key))
     .filter((k): k is string => Boolean(k) && !files.some((f) => f.key === k));
   if (missing.length)
     throw new Error(`Rows reference images missing from dist: ${missing.join(", ")}`);

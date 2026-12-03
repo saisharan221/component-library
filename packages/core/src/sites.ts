@@ -82,6 +82,15 @@ export interface PartCrop {
   tone: { light: string; dark: string | null };
 }
 
+/**
+ * A product's own icon (R2 key). `tone` is set for transparent icons: a "dark" mark needs a light
+ * tile on dark pages, a "light" mark a dark tile on light pages; opaque icons need neither.
+ */
+export interface SiteLogo {
+  key: string;
+  tone: "dark" | "light" | null;
+}
+
 export interface BuiltWithClaim {
   /** What it is built with, e.g. "@grafana/ui TimeRangePicker" or "Radix UI". */
   name: string;

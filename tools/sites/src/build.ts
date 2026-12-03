@@ -16,7 +16,7 @@ import path from "node:path";
 import { boxToPixels, type PartBox, type PartCrop, type ScreenVariant } from "@cc/core/sites";
 import type { NewSite, NewSitePart, NewSiteScreen } from "@cc/db";
 import sharp, { type Sharp } from "sharp";
-import { imageFile, loadSites, type Site } from "./content.ts";
+import { imageFile, loadSites, logoFile, type Site } from "./content.ts";
 import { CONTENT_DIR, DIST_DIR, onlyList } from "./paths.ts";
 
 export const THUMB_WIDTH = 960;
@@ -113,11 +113,47 @@ interface Files {
   put(key: string, data: Buffer): void;
 }
 
+/**
+ * Whether a transparent icon is a dark or a light mark (by its visible pixels), so the page can
+ * give it a tile only where it would vanish. Opaque icons return null.
+ */
+export async function logoTone(png: Buffer): Promise<"dark" | "light" | null> {
+  const { data, info } = await sharp(png)
+    .resize(48, 48, { fit: "fill" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let transparent = 0;
+  let lum = 0;
+  let seen = 0;
+  for (let i = 0; i < info.width * info.height; i++) {
+    const a = data[i * 4 + 3] ?? 0;
+    if (a < 200) transparent++;
+    if (a < 128) continue;
+    const r = data[i * 4] ?? 0;
+    const g = data[i * 4 + 1] ?? 0;
+    const b = data[i * 4 + 2] ?? 0;
+    lum += (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    seen++;
+  }
+  if (transparent < info.width * info.height * 0.05 || !seen) return null;
+  const mean = lum / seen;
+  return mean < 0.3 ? "dark" : mean > 0.8 ? "light" : null;
+}
+
 export async function buildSite(
   site: Site,
   files: Files,
   contentDir = CONTENT_DIR,
 ): Promise<Omit<Rows, "generatedAt">> {
+  let logo: { key: string; tone: "dark" | "light" | null } | null = null;
+  const logoPath = logoFile(site.slug, contentDir);
+  if (fs.existsSync(logoPath)) {
+    const data = fs.readFileSync(logoPath);
+    const key = `sites/${site.slug}/logo-${shortHash(data)}.png`;
+    files.put(key, data);
+    logo = { key, tone: await logoTone(data) };
+  }
   const screens: Rows["screens"] = [];
   const parts: Rows["parts"] = [];
   for (const [i, screen] of site.screens.entries()) {
@@ -228,6 +264,7 @@ export async function buildSite(
         builtWith: site.builtWith,
         position: site.position,
         hero: site.hero ? `${site.slug}/${site.hero}` : null,
+        logo: logo ? { key: logo.key, tone: logo.tone } : null,
         archived: site.archived,
       },
     ],

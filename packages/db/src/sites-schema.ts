@@ -10,6 +10,7 @@ import type {
   PartMatch,
   PartStatus,
   SiteCategory,
+  SiteLogo,
 } from "@cc/core/sites";
 import { sql } from "drizzle-orm";
 import {
@@ -49,6 +50,8 @@ export const sites = appSchema.table(
     position: integer("position").notNull().default(0),
     /** `app.site_parts.id` of the part that represents the site in the gallery. */
     hero: text("hero"),
+    /** The product's own icon, for identification next to its name. */
+    logo: jsonb("logo").$type<SiteLogo>(),
     /** Takedown switch: an archived site disappears from every page, search, sitemap and MCP. */
     archived: boolean("archived").notNull().default(false),
     updatedAt: updatedAt(),

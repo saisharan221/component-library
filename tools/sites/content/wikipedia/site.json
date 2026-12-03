@@ -7,6 +7,9 @@
   "ossAlternativeTo": null,
   "captureMethod": "public",
   "position": 60,
+  "logo": {
+    "source": "https://en.wikipedia.org/static/apple-touch/wikipedia.png"
+  },
   "hero": "search/suggestions",
   "archived": false,
   "builtWith": [

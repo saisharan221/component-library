@@ -114,6 +114,14 @@ export const siteSchema = z
     ossAlternativeTo: z.string().trim().min(1).max(60).nullable().default(null),
     captureMethod: z.enum(CAPTURE_METHODS).default("public"),
     position: z.number().int().min(0).default(100),
+    /**
+     * The product's own icon, fetched by `src/logo.ts` into `logo.png` next to this file.
+     * `from` overrides the page read for icon links; `source` records where it came from.
+     */
+    logo: z
+      .object({ from: z.string().url().optional(), source: z.string().url().optional() })
+      .strict()
+      .optional(),
     /** `<screen>/<part>`: the part that represents this site in the gallery. */
     hero: z
       .string()
@@ -144,6 +152,11 @@ export function imageFile(
   contentDir = CONTENT_DIR,
 ): string {
   return path.join(siteDir(site, contentDir), `${screen}.${variant}.webp`);
+}
+
+/** `content/<site>/logo.png`: the product's own icon, 128px, unchanged otherwise. */
+export function logoFile(site: string, contentDir = CONTENT_DIR): string {
+  return path.join(siteDir(site, contentDir), "logo.png");
 }
 
 export function parseSite(raw: unknown, label = "site.json"): Site {

@@ -46,6 +46,12 @@ manual `box` (relative 0–1) only where no stable selector exists. Set the site
 with a thin margin of its own surface, and records the edge colour, so pages show each part as
 its own crisp image on a matching stage.
 
+Each site has a small `logo.png` next to its `site.json`: the product's own official icon, used
+only to identify it next to its name (16–24px). `bun run src/logo.ts --only <slug>` fetches it
+from the product's site (apple-touch-icon, icon links, then `/favicon.ico`, robots.txt checked),
+resizes it to 128px without recolouring, and records the URL in `logo.source`. Set `logo.from`
+when the icon lives on a different page than `url`. Without a logo the pages show an initial.
+
 ## Matching
 
 Same component type only, then ranked by visual similarity between the part's crop and each

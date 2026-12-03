@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Postman",
   "captureMethod": "public",
   "position": 40,
+  "logo": {
+    "source": "https://hoppscotch.io/icon.png"
+  },
   "hero": "method-menu/method-options",
   "archived": false,
   "builtWith": [

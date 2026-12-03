@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Miro",
   "captureMethod": "public",
   "position": 50,
+  "logo": {
+    "source": "https://excalidraw.com/apple-touch-icon.png"
+  },
   "hero": "help/help-dialog",
   "archived": false,
   "builtWith": [

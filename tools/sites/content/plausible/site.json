@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Google Analytics",
   "captureMethod": "public",
   "position": 20,
+  "logo": {
+    "source": "https://plausible.io/assets/images/icon/apple-touch-icon.png"
+  },
   "hero": "custom-range/range-calendar",
   "archived": false,
   "builtWith": [

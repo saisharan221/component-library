@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Doodle",
   "captureMethod": "public",
   "position": 90,
+  "logo": {
+    "source": "https://rallly.co/apple-touch-icon.png"
+  },
   "hero": "new-poll/month",
   "archived": false,
   "builtWith": [

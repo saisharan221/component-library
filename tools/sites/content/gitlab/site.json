@@ -7,6 +7,9 @@
   "ossAlternativeTo": "GitHub",
   "captureMethod": "public",
   "position": 15,
+  "logo": {
+    "source": "https://about.gitlab.com/images/ico/favicon-192x192.png"
+  },
   "hero": "work-items/view-toggle",
   "archived": false,
   "builtWith": [

@@ -3,7 +3,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { buildSite, cropRect, edgeTone, imageKey, type Rows, shortHash } from "./build.ts";
+import {
+  buildSite,
+  cropRect,
+  edgeTone,
+  imageKey,
+  logoTone,
+  type Rows,
+  shortHash,
+} from "./build.ts";
 import { candidatesFromManifest, openThumb } from "./candidates.ts";
 import { lookDifference, looksLikeChallenge } from "./capture.ts";
 import {
@@ -17,6 +25,7 @@ import {
 } from "./content.ts";
 import { overlapAt3 } from "./evaluate.ts";
 import { featuresOf, similarity } from "./image.ts";
+import { iconLinks, LOGO_SIZE, normaliseIcon, pngFromIco } from "./logo.ts";
 import { diversify, rankCandidates } from "./match.ts";
 import { CONTENT_DIR } from "./paths.ts";
 import { planPublish } from "./publish.ts";
@@ -384,5 +393,87 @@ describe("build and publish", () => {
     expect(a).toHaveLength(10);
     expect(imageKey("s", "x", "light", a)).toBe(`sites/s/x-light-${a}.webp`);
     expect(typeof buildSite).toBe("function");
+  });
+});
+
+describe("logos", () => {
+  it("prefers the apple-touch-icon, then larger icons, resolving relative links", () => {
+    const html = `
+      <link rel="icon" href="/favicon.ico" sizes="32x32">
+      <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+      <link rel="stylesheet" href="/app.css">`;
+    expect(iconLinks(html, "https://example.com/page")).toEqual([
+      "https://example.com/apple-touch-icon.png",
+      "https://example.com/icon-192.png",
+      "https://example.com/favicon.ico",
+    ]);
+  });
+
+  it("pulls the largest PNG out of an .ico and ignores non-ico data", async () => {
+    const small = await sharp({
+      create: { width: 16, height: 16, channels: 4, background: "#f00" },
+    })
+      .png()
+      .toBuffer();
+    const big = await sharp({ create: { width: 64, height: 64, channels: 4, background: "#00f" } })
+      .png()
+      .toBuffer();
+    const header = Buffer.alloc(6 + 32);
+    header.writeUInt16LE(0, 0);
+    header.writeUInt16LE(1, 2);
+    header.writeUInt16LE(2, 4);
+    const entries: [number, Buffer][] = [
+      [16, small],
+      [64, big],
+    ];
+    let offset = header.length;
+    for (const [i, [w, png]] of entries.entries()) {
+      const at = 6 + i * 16;
+      header[at] = w;
+      header[at + 1] = w;
+      header.writeUInt32LE(png.length, at + 8);
+      header.writeUInt32LE(offset, at + 12);
+      offset += png.length;
+    }
+    const ico = Buffer.concat([header, small, big]);
+    expect(pngFromIco(ico)?.equals(big)).toBe(true);
+    expect(pngFromIco(big)).toBeNull();
+    const out = await normaliseIcon(ico);
+    expect(out?.size).toBe(64);
+    expect((await sharp(must(out).png).metadata()).width).toBe(LOGO_SIZE);
+  });
+
+  it("marks transparent dark or light marks so the page can tile them", async () => {
+    const mark = (colour: string) =>
+      sharp({
+        create: { width: 64, height: 64, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+      })
+        .composite([
+          {
+            input: { create: { width: 32, height: 32, channels: 4, background: colour } },
+            left: 16,
+            top: 16,
+          },
+        ])
+        .png()
+        .toBuffer();
+    expect(await logoTone(await mark("#111111"))).toBe("dark");
+    expect(await logoTone(await mark("#fafafa"))).toBe("light");
+    expect(await logoTone(await mark("#f05a28"))).toBeNull();
+    const opaque = await sharp({
+      create: { width: 64, height: 64, channels: 4, background: "#000" },
+    })
+      .png()
+      .toBuffer();
+    expect(await logoTone(opaque)).toBeNull();
+  });
+
+  it("every committed site has its logo, with a recorded https source", () => {
+    for (const slug of listSiteSlugs()) {
+      const s = loadSite(slug);
+      expect(fs.existsSync(path.join(CONTENT_DIR, slug, "logo.png"))).toBe(true);
+      expect(s.logo?.source?.startsWith("https://")).toBe(true);
+    }
   });
 });

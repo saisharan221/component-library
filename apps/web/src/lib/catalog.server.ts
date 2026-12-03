@@ -145,6 +145,8 @@ export interface SearchHit {
   previewCount?: number;
   /** Library hits only: true when the library has at least one live preview. */
   hasPreviews?: boolean;
+  /** Site hits only: the product's own icon. */
+  logo?: { url: string; tone: "dark" | "light" | null } | null;
 }
 
 export interface SitemapEntry {

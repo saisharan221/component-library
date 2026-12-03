@@ -9,6 +9,7 @@ import {
   type PartBox,
   type PartCrop,
   type PartMatch,
+  type SiteLogo,
   siteCategoryLabel,
 } from "@cc/core/sites";
 import {
@@ -41,6 +42,12 @@ export interface CropView {
   tone: { light: string; dark: string | null };
 }
 
+/** A product's icon (absolute URL) and whether it needs a tile on one theme. */
+export interface LogoView {
+  url: string;
+  tone: "dark" | "light" | null;
+}
+
 /** A live preview plus its 16:10 card images (framed for cards, unlike the stage thumbnails). */
 export type MatchEntry = CompareEntry & { card: { light: string; dark: string } };
 
@@ -48,6 +55,7 @@ export type MatchEntry = CompareEntry & { card: { light: string; dark: string } 
 export interface GalleryPart {
   site: string;
   siteName: string;
+  siteLogo: LogoView | null;
   /** `<screen>/<part>` */
   key: string;
   label: string;
@@ -66,6 +74,7 @@ export interface SiteSummary {
   summary: string;
   ossAlternativeTo: string | null;
   partCount: number;
+  logo: LogoView | null;
   /** The part that represents the site (curated `hero`, else its first approved part). */
   hero: GalleryPart | null;
 }
@@ -120,6 +129,7 @@ export interface SitePage {
     builtWith: BuiltWithClaim[];
     captureMethod: string;
     hero: string | null;
+    logo: LogoView | null;
   };
   screens: ScreenView[];
   parts: PartView[];
@@ -148,6 +158,11 @@ function claimOf(p: typeof siteParts.$inferSelect): BuiltWithClaim | null {
     url: p.builtWithUrl,
     note: p.builtWithNote,
   };
+}
+
+function logoOf(logo: SiteLogo | null | undefined): LogoView | null {
+  const url = logo ? previewAsset(logo.key) : "";
+  return logo && url ? { url, tone: logo.tone } : null;
 }
 
 function cropOf(crop: PartCrop | null | undefined): CropView | null {
@@ -201,7 +216,12 @@ function bestMatch(
 /** Approved parts (with crops) of live sites, optionally of one type, each with its best match. */
 async function galleryParts(db: Database, type?: string, limit = 200): Promise<GalleryPart[]> {
   const rows = await db
-    .select({ part: siteParts, screen: siteScreens.slug, siteName: sites.name })
+    .select({
+      part: siteParts,
+      screen: siteScreens.slug,
+      siteName: sites.name,
+      siteLogo: sites.logo,
+    })
     .from(siteParts)
     .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
     .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
@@ -217,13 +237,14 @@ async function galleryParts(db: Database, type?: string, limit = 200): Promise<G
   const byId = await entries(db, [
     ...new Set(rows.flatMap((r) => (r.part.matches ?? []).map((m) => m.id))),
   ]);
-  return rows.flatMap(({ part, screen, siteName }) => {
+  return rows.flatMap(({ part, screen, siteName, siteLogo }) => {
     const crop = cropOf(part.crop);
     if (!crop) return [];
     return [
       {
         site: part.siteSlug,
         siteName,
+        siteLogo: logoOf(siteLogo),
         key: `${screen}/${part.slug}`,
         label: part.label,
         type: part.componentType,
@@ -258,6 +279,7 @@ async function gallery(db: Database): Promise<SitesGallery> {
         summary: s.summary,
         ossAlternativeTo: s.ossAlternativeTo,
         partCount: own.length,
+        logo: logoOf(s.logo),
         hero,
       },
     ];
@@ -324,6 +346,7 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
         builtWith: site.builtWith ?? [],
         captureMethod: site.captureMethod,
         hero: site.hero,
+        logo: logoOf(site.logo),
       },
       screens: screenRows.map((s) => ({
         slug: s.slug,
@@ -357,6 +380,7 @@ export interface SiteSearchHit {
   title: string;
   sub: string;
   url: string;
+  logo: LogoView | null;
 }
 
 /** Sites and their parts matching a term (⌘K, /search, /api/search). */
@@ -386,7 +410,12 @@ export function searchSites(term: string, limit = 6): Promise<SiteSearchHit[]> {
         .orderBy(asc(sites.position))
         .limit(limit),
       db
-        .select({ part: siteParts, screen: siteScreens.slug, siteName: sites.name })
+        .select({
+          part: siteParts,
+          screen: siteScreens.slug,
+          siteName: sites.name,
+          siteLogo: sites.logo,
+        })
         .from(siteParts)
         .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
         .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
@@ -412,12 +441,14 @@ export function searchSites(term: string, limit = 6): Promise<SiteSearchHit[]> {
           ? `UI teardown, open-source alternative to ${s.ossAlternativeTo}`
           : `UI teardown, ${siteCategoryLabel(s.category).toLowerCase()}`,
         url: sitePath(s.slug),
+        logo: logoOf(s.logo),
       })),
-      ...partRows.map(({ part, screen, siteName }) => ({
+      ...partRows.map(({ part, screen, siteName, siteLogo }) => ({
         id: `site:${part.id}`,
         title: `${siteName}: ${part.label}`,
         sub: `${typeLabel(part.componentType)} in a real product`,
         url: sitePath(part.siteSlug, `${screen}/${part.slug}`),
+        logo: logoOf(siteLogo),
       })),
     ].slice(0, limit);
   });

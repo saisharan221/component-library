@@ -265,7 +265,7 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
 
       <div className="frame mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-meta text-fg-subtle">
         <p>{updated ? `Updated ${updated}` : `© ${new Date().getFullYear()} ${site.SITE_NAME}`}</p>
-        <p>Not affiliated with any listed library</p>
+        <p>Not affiliated with any listed library or product</p>
       </div>
     </footer>
   );

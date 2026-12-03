@@ -8,6 +8,7 @@ import { useRouter } from "@tanstack/react-router";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SearchHit, SearchKind } from "../lib/catalog.server.ts";
 import { recents } from "../lib/store.ts";
+import { SiteLogo } from "./sites/SiteLogo.tsx";
 
 type GroupKey = "recent" | "popular" | SearchKind | "nav" | "all";
 type Badge = "Compare" | "Library" | "Indexed" | "Component" | "Site" | "MCP" | "Page";
@@ -24,6 +25,8 @@ interface Hit {
   keywords?: string;
   /** Recent searches fill the input instead of navigating. */
   term?: string;
+  /** Site hits: the product's own icon instead of a glyph. */
+  logo?: SearchHit["logo"];
 }
 
 const GROUP_LABEL: Record<GroupKey, (searching: boolean) => string> = {
@@ -514,7 +517,11 @@ export function CommandMenu({ cmsEnabled = false }: { cmsEnabled?: boolean }) {
                         selected ? "bg-surface-2 text-fg" : "bg-surface",
                       )}
                     >
-                      <Icon name={h.icon} size={15} />
+                      {h.logo ? (
+                        <SiteLogo name={h.title} logo={h.logo} size={20} />
+                      ) : (
+                        <Icon name={h.icon} size={15} />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span

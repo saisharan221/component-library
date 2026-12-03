@@ -5,6 +5,7 @@ import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { Breadcrumbs, crumbLink } from "../../components/CompareGrid.tsx";
 import { CropStage } from "../../components/sites/Crop.tsx";
 import { Claim, Inspector } from "../../components/sites/Inspector.tsx";
+import { SiteLogo } from "../../components/sites/SiteLogo.tsx";
 import { SpotlightViewer } from "../../components/sites/SpotlightViewer.tsx";
 import { breadcrumbJsonLd, canonicalUrl, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
@@ -172,7 +173,10 @@ function MoreSites({ sites }: { sites: readonly SiteSummary[] }) {
                   className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--fg)]"
                 />
                 <span className="px-1">
-                  <span className="block truncate text-ui font-medium text-fg">{s.name}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <SiteLogo name={s.name} logo={s.logo} size={16} />
+                    <span className="truncate text-ui font-medium text-fg">{s.name}</span>
+                  </span>
                   <span className="block truncate text-meta text-fg-subtle">{s.hero.label}</span>
                 </span>
               </Link>
@@ -235,9 +239,12 @@ function SitePageView() {
       />
       <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0 max-w-3xl">
-          <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
-            {s.name}
-          </h1>
+          <div className="flex items-center gap-3">
+            <SiteLogo name={s.name} logo={s.logo} size={24} />
+            <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
+              {s.name}
+            </h1>
+          </div>
           <p className="mt-3 text-lg text-fg-muted lg:text-ui">{s.summary}</p>
           {s.builtWith.length > 0 && (
             <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2">

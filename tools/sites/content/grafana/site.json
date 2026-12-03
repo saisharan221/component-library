@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Datadog",
   "captureMethod": "public",
   "position": 10,
+  "logo": {
+    "source": "https://grafana-assets.grafana.net/grafana/13.4.0-44730370174/public/build/img/apple-touch-icon.png"
+  },
   "hero": "dashboard/time-range-picker",
   "archived": false,
   "builtWith": [

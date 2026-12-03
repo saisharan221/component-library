@@ -7,6 +7,9 @@
   "ossAlternativeTo": "Google Analytics",
   "captureMethod": "public",
   "position": 30,
+  "logo": {
+    "source": "https://umami.is/apple-touch-icon.png"
+  },
   "hero": "date-range/period-options",
   "archived": false,
   "builtWith": [

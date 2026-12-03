@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { componentParams } from "../components/landing/primitives.tsx";
+import { SiteLogo } from "../components/sites/SiteLogo.tsx";
 import { fetchSearchResults } from "../lib/catalog.functions.ts";
 import type { SearchHit } from "../lib/catalog.server.ts";
 import { seo } from "../lib/seo.ts";
@@ -455,7 +456,11 @@ function HitBody({
           muted ? "text-fg-subtle" : "text-fg-muted",
         )}
       >
-        <Icon name={icon} size={15} />
+        {hit.logo ? (
+          <SiteLogo name={hit.title} logo={hit.logo} size={20} />
+        ) : (
+          <Icon name={icon} size={15} />
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span

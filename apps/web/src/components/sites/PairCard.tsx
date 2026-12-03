@@ -6,6 +6,7 @@ import { Link } from "@tanstack/react-router";
 import type { GalleryPart } from "../../lib/sites.server.ts";
 import { LibMark } from "../CompareGrid.tsx";
 import { CropStage, MatchThumb } from "./Crop.tsx";
+import { SiteLogo } from "./SiteLogo.tsx";
 
 export function PairCard({
   part,
@@ -29,7 +30,10 @@ export function PairCard({
       className="group flex min-w-0 flex-col gap-3 rounded-stage outline-none"
     >
       <span className="flex items-baseline justify-between gap-3 px-1">
-        <span className="truncate text-ui font-medium text-fg">{title}</span>
+        <span className="flex min-w-0 items-center gap-2">
+          <SiteLogo name={title} logo={part.siteLogo} />
+          <span className="truncate text-ui font-medium text-fg">{title}</span>
+        </span>
         {aside && <span className="shrink-0 text-meta text-fg-subtle tabular-nums">{aside}</span>}
       </span>
       <span className="block rounded-stage bg-surface p-2 shadow-tile transition-[box-shadow,background-color] duration-200 group-hover:bg-surface-2 group-hover:shadow-lift group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-fg">
