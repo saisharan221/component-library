@@ -1550,10 +1550,14 @@ export function checkDesign(input: CheckInput): CheckResult {
       else if (RANK[out.status] === RANK[worst.status] && out.status !== "pass")
         worst.where.push(label);
     }
-    if (!worst) {
+    // A reference's own font is its identity, not a target: matching it would make every
+    // product converge on a few faces. Its structure (type scale, spacing, radius) is comparable.
+    if (!worst || (def.id === "spec-fonts" && specSource)) {
       skipped++;
       continue;
     }
+    // Committed specs are a contract (fail); a reference's measured specs are a comparison (warn).
+    if (def.id.startsWith("spec-") && specSource && worst.status === "fail") worst.status = "warn";
     const finding: Finding = {
       id: def.id,
       status: worst.status,

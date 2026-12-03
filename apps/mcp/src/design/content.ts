@@ -72,7 +72,7 @@ export const WORKFLOW: Step[] = [
     do: [
       "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (1–3 values), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
       "Each value gets a reason tied to the brief or a reference ('14px body: dense daily table, matches <reference>'). 'Library default' is not a reason; 'the default fits because…' is.",
-      "Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your `specs`, or with the first reference's measured specs when you send none.",
+      "Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
     ],
     output: "A spec block with a reason per value.",
   },

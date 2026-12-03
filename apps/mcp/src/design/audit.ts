@@ -167,7 +167,7 @@ const SOURCE = String.raw`(() => {
       const tw = words(sib.innerText);
       if (!tw.length || tw.length > 60) break;
       subs++;
-      if (hw.size >= 2 && tw.filter((w) => hw.has(w)).length / hw.size >= 0.6) echoes++;
+      if (hw.size >= 2 && tw.filter((w) => hw.has(w)).length / hw.size >= 0.6) { echoes++; ex(subEx, h); }
     }
     if (subs >= 2) { subStacks++; ex(subEx, h); }
     const spans = Array.from(h.children).filter((c) => rects.has(c) && directText(c));

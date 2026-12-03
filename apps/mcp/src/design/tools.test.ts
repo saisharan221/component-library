@@ -196,6 +196,13 @@ describe("design tools on MCP", () => {
       "Grafana Dashboard: type 12/14/16px (https://kesai.test/sites/grafana)",
     );
     expect(findings.find((f) => f.id === "spec-radius")?.lookAt).toContain("radius 2px");
+    // A reference is a comparison, not a contract: no fails from its specs, and never its font.
+    expect(
+      findings
+        .filter((f) => f.id.startsWith("spec-"))
+        .every((f) => (f as { status?: string }).status !== "fail"),
+    ).toBe(true);
+    expect(findings.find((f) => f.id === "spec-fonts")).toBeUndefined();
     expect(r.structuredContent.missing.join(" ")).toContain(
       "Not find_references results: linear/issues",
     );

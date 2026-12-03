@@ -37,7 +37,7 @@
     "eyebrowExamples": [],
     "indices": 0,
     "subStacks": 1,
-    "subExamples": ["h1 \"Settings\""],
+    "subExamples": ["h1 \"Settings\"", "h3 \"Full name Verified\""],
     "echoes": 1,
     "paragraphs": 0,
     "longLines": 0,
