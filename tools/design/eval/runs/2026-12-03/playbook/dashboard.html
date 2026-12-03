@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+ Specs (dense / balanced expression / both themes / sharp-ish)
+ Type: 12 labels+meta, 13 body+rows (dense daily table), 16 panel titles, 24 summary values. Four sizes.
+ Space: 4 / 8 / 12 / 16 / 24. Radius: 4 (controls, panels), 2 (badges).
+ Accent: one blue, used for primary action, focus, created-volume bars. Amber = at risk / over capacity. Red = SLA already breached only.
+*/
+:root{
+  --bg:#eef0f3; --surface:#fff; --sunk:#f4f5f7; --line:#e1e4e9; --ink:#14181f; --ink2:#565e6b; --ink3:#6b7380;
+  --accent:#2358c4; --accent-ink:#fff; --accent-soft:#dbe6fb;
+  --amber:#8a5200; --amber-bg:#fdf0d5; --amber-bar:#d98a00;
+  --red:#a52a1f; --red-bg:#fbe4e1;
+  --ok:#1d6b45; --ok-bg:#dff1e6;
+  --bar:#c9ced6; --bar2:#9aa3b0;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --surface:#181c22; --sunk:#12161b; --line:#2a303a; --ink:#e8ebf0; --ink2:#a6aeba; --ink3:#929ba8;
+    --accent:#7ea4f5; --accent-ink:#0b1220; --accent-soft:#223152;
+    --amber:#f0b95a; --amber-bg:#3a2b10; --amber-bar:#e0a132;
+    --red:#ff9a8f; --red-bg:#40201d;
+    --ok:#7fd3a4; --ok-bg:#16301f;
+    --bar:#3a424e; --bar2:#6d7785;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.4 var(--font);font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit}
+.app{max-width:1440px;margin:0 auto;padding:0 24px 24px}
+.top{display:flex;align-items:center;gap:16px;min-height:56px;flex-wrap:wrap;padding:12px 0}
+.top h1{font-size:16px;font-weight:600;margin:0;letter-spacing:-.005em}
+.top .when{color:var(--ink2);font-size:12px}
+.spacer{flex:1}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sel{display:flex;align-items:center;gap:8px;height:32px;padding:0 8px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.sel label{font-size:12px;color:var(--ink2)}
+.sel select{border:0;background:transparent;font-weight:500;height:30px;outline-offset:4px;cursor:pointer}
+.btn{height:32px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:var(--surface);font-weight:500;cursor:pointer}
+.btn:hover{background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[disabled]{opacity:.5;cursor:default;filter:none}
+.btn.sm{height:28px;padding:0 12px;font-size:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* summary strip: one container, grouped by meaning */
+.strip{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;background:var(--surface);border-radius:4px}
+.grp{padding:12px 16px;min-width:0}
+.grp + .grp{border-left:1px solid var(--line)}
+.grp h2{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--ink2)}
+.vals{display:flex;gap:24px;flex-wrap:wrap}
+.m{min-width:0}
+.m .k{font-size:12px;color:var(--ink2)}
+.m .v{font-size:24px;font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.m .v small{font-size:12px;font-weight:400;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.m .c{margin-top:4px;display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ink2);flex-wrap:wrap}
+.badge{display:inline-block;padding:0 4px;border-radius:2px;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap}
+.b-amber{background:var(--amber-bg);color:var(--amber)}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-red{background:var(--red-bg);color:var(--red)}
+.b-neutral{background:var(--sunk);color:var(--ink2)}
+
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px;align-items:start}
+.panel{background:var(--surface);border-radius:4px;min-width:0}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap;min-height:56px}
+.ph h2{margin:0;font-size:16px;font-weight:600;letter-spacing:-.005em}
+.ph .note{font-size:12px;color:var(--ink2)}
+.panel .body{padding:0 16px 16px}
+
+/* queue */
+.qh,.row{display:grid;grid-template-columns:24px 64px minmax(0,1fr) 72px 88px 168px;gap:12px;align-items:center;padding:0 16px}
+.qh{height:32px;font-size:12px;color:var(--ink2);background:var(--sunk);border-block:1px solid var(--line)}
+.row{min-height:44px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.sel-on{background:var(--accent-soft)}
+.row .id{color:var(--ink2);font-size:12px}
+.row .subj{min-width:0}
+.row .subj b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .subj span{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who{display:flex;align-items:center;gap:8px;min-width:0}
+.row .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .who .none{color:var(--ink2)}
+.pri{font-size:12px;font-weight:500;padding:0 4px;line-height:18px;border-radius:2px;display:inline-block;justify-self:start}
+.p-urgent{background:var(--ink);color:var(--surface)}
+.p-high{box-shadow:inset 0 0 0 1px var(--ink2);color:var(--ink)}
+.p-normal,.p-low{background:var(--sunk);color:var(--ink2)}
+input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.ck{display:flex;align-items:center;justify-content:center;width:24px;height:24px}
+.eta{font-weight:500;font-size:13px}
+.eta.risk{color:var(--amber)}
+.eta.over{color:var(--red)}
+.eta small{display:block;font-weight:400;font-size:12px;color:var(--ink2)}
+.qf{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px;gap:8px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:4px 8px;min-height:24px;color:var(--accent);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+/* workload */
+.ag{display:grid;grid-template-columns:minmax(0,120px) 1fr 24px;gap:12px;align-items:center;padding:0 16px;min-height:40px}
+.ag .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag .nm small{display:block;font-size:12px;color:var(--ink2);line-height:1.2}
+.track{position:relative;height:8px;background:var(--sunk);border-radius:2px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--bar2);border-radius:2px}
+.fill.over{background:var(--amber-bar)}
+.cap{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--ink)}
+.ag .n{text-align:right;font-weight:500}
+.ag .n.over{color:var(--amber)}
+.legend{padding:8px 16px 16px;font-size:12px;color:var(--ink2);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:1px;height:12px;background:var(--ink);vertical-align:-2px;margin-right:4px}
+
+/* charts */
+.lower{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;margin-top:16px;align-items:start}
+.twin{display:grid;grid-template-columns:1fr 1fr}
+.twin > div{padding:0 16px 16px;min-width:0}
+.twin > div + div{border-left:1px solid var(--line)}
+.ct{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:4px 0 8px;flex-wrap:wrap}
+.ct b{font-weight:600}
+.ct span{font-size:12px;color:var(--ink2)}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:400 12px var(--font);fill:var(--ink2)}
+svg .gl{stroke:var(--line);stroke-width:1}
+svg .created{fill:var(--accent)}
+svg .partial{fill:var(--accent);opacity:.45}
+svg .resolved{stroke:var(--ink);stroke-width:1.5;fill:none}
+svg .tgt{stroke:var(--amber-bar);stroke-width:1.5;stroke-dasharray:4 3}
+svg .resp{stroke:var(--accent);stroke-width:2;fill:none;stroke-linejoin:round}
+svg .hit{fill:transparent}
+svg .hit:hover,svg .hit:focus{fill:var(--accent-soft);opacity:.5;outline:none}
+svg .lab{fill:var(--ink);font-weight:500}
+.key{display:flex;gap:16px;font-size:12px;color:var(--ink2);margin-top:8px;flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:8px;margin-right:4px;border-radius:2px;vertical-align:0}
+
+.bk{display:grid;grid-template-columns:56px 1fr 32px;gap:12px;align-items:center;min-height:40px}
+.stack{display:flex;gap:2px;height:16px}
+.stack span{display:block;height:100%;min-width:2px;border-radius:2px}
+.s1{background:var(--bar)} .s2{background:var(--bar2)} .s3{background:var(--ink)}
+.bk .n{text-align:right;font-weight:500}
+.key.tight{margin:0 0 8px}
+
+/* states */
+.skel{background:linear-gradient(90deg,var(--sunk),var(--line),var(--sunk));background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:2px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.msg{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:24px 16px;color:var(--ink2)}
+.msg b{color:var(--ink);font-weight:600;font-size:13px}
+.inline-warn{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--amber-bg);color:var(--amber);border-radius:4px;font-size:12px;margin-bottom:8px}
+.foot{margin-top:16px;display:flex;gap:16px;align-items:center;color:var(--ink2);font-size:12px;flex-wrap:wrap}
+.foot .sel{height:28px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 12px;border-radius:4px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .15s}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:1100px){
+  .main,.lower{grid-template-columns:1fr}
+  .strip{grid-template-columns:1fr 1fr}
+  .grp:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:720px){
+  .app{padding:0 16px 16px}
+  .top{gap:8px}
+  .top .spacer{display:none}
+  .strip{grid-template-columns:1fr}
+  .grp + .grp,.grp:nth-child(3){border-left:0;border-top:1px solid var(--line)}
+  .qh{display:none}
+  .row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"ck subj eta" "ck meta meta";row-gap:4px;padding:12px 16px}
+  .row .id{display:none}
+  .row .ck{grid-area:ck;align-self:start;padding-top:2px}
+  .row .subj{grid-area:subj}
+  .row .eta{grid-area:eta;text-align:right}
+  .row .meta{grid-area:meta;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .row .pri-c,.row .who-c{display:contents}
+  .twin{grid-template-columns:1fr}
+  .twin > div + div{border-left:0;border-top:1px solid var(--line);padding-top:16px}
+  .vals{gap:16px 24px}
+  .btn,.sel,.sel select{min-height:44px}
+  .btn.sm{min-height:44px;padding:0 12px}
+  .ck{width:44px;height:44px;margin:-12px -10px}
+  .row{grid-template-columns:24px minmax(0,1fr) auto}
+}
+@media (min-width:721px){ .row .meta{display:contents} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Support queue</h1>
+    <span class="when" id="when"></span>
+    <span class="spacer"></span>
+    <div class="filters">
+      <div class="sel"><label for="team">Team</label>
+        <select id="team"><option>All support (9 agents)</option><option>Tier 1</option><option>Tier 2 and billing</option></select></div>
+      <div class="sel"><label for="range">Period</label>
+        <select id="range"><option>Last 14 days</option><option disabled>Last 30 days</option><option disabled>This quarter</option></select></div>
+      <button class="btn primary" id="assignAll" title="Give each unassigned ticket to the agent with the most room under their cap of 20">Assign unassigned</button>
+    </div>
+  </header>
+
+  <section class="strip" aria-label="Summary for the last 14 days" id="strip"></section>
+
+  <div class="main">
+    <section class="panel" aria-labelledby="qt">
+      <div class="ph">
+        <h2 id="qt">Closest to breaching first response or resolution</h2>
+        <span class="spacer"></span>
+        <div class="sel" style="height:28px"><label for="pf">Priority</label>
+          <select id="pf"><option value="">All</option><option>Urgent</option><option>High</option><option>Normal</option></select></div>
+      </div>
+      <div id="queue"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="wt">
+      <div class="ph"><h2 id="wt">Workload</h2></div>
+      <div id="load"></div>
+    </section>
+  </div>
+
+  <div class="lower">
+    <section class="panel" aria-label="Volume and first response">
+      <div class="twin" id="charts"></div>
+    </section>
+    <section class="panel" aria-labelledby="bt">
+      <div class="ph"><h2 id="bt">Backlog by priority</h2><span class="note" id="bnote"></span></div>
+      <div class="body" id="backlog"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    <div class="sel"><label for="state">Preview state</label>
+      <select id="state"><option value="live">Live data</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Error</option><option value="long">Long names</option><option value="partial">Partial data</option></select></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+const NOW = new Date(2026,11,3,10,12);
+const days = ['Nov 20','Nov 21','Nov 22','Nov 23','Nov 24','Nov 25','Nov 26','Nov 27','Nov 28','Nov 29','Nov 30','Dec 1','Dec 2','Dec 3'];
+const created = [46,21,17,58,52,49,44,41,19,14,61,55,50,47];
+const resolved= [44,23,18,51,49,47,46,40,22,16,53,52,48,31];
+const frt     = [34,22,19,41,37,33,36,35,21,18,52,44,39,38];
+const CAP = 20, TARGET = 30;
+
+const baseAgents = [
+ ['Priya Raman','Tier 2',24,'3d 4h'],['Tomasz Wieczorek','Tier 1',21,'2d 1h'],['Amara Okonkwo','Tier 2',19,'1d 22h'],
+ ['Diego Salazar','Tier 1',18,'1d 6h'],['Hana Kobayashi','Billing',17,'2d 9h'],['Marcus Feldt','Tier 1',15,'19h'],
+ ['Imogen Pryce','Tier 1',12,'11h'],['Sofia Marchetti','Billing',10,'8h'],['Jonas Ekström','Tier 1',6,'5h']
+].map(a=>({name:a[0],tier:a[1],open:a[2],oldest:a[3]}));
+
+const baseTickets = [
+ ['#48213','Refund shows twice on March invoice','Harbor & Pike Ltd','Urgent',-18,'Priya Raman'],
+ ['#48240','SSO login loop after domain change','Northwind Logistics','Urgent',12,null],
+ ['#48198','Webhook retries stopped, orders not syncing','Alder Commerce','Urgent',25,'Tomasz Wieczorek'],
+ ['#48251','Cannot export contacts above 50k rows','Brightleaf Studio','High',41,null],
+ ['#48177','Seat count mismatch after plan downgrade','Quillon Health','High',58,'Hana Kobayashi'],
+ ['#48260','API returns 502 on bulk import','Fernhill Retail','High',74,null],
+ ['#48244','Invoice PDF missing VAT number','Lindqvist & Sons','Normal',96,'Sofia Marchetti'],
+ ['#48255','Mobile app crashes opening shared inbox','Tidewater Credit Union','High',110,null],
+ ['#48231','How do I merge two workspaces?','Oakline Dental','Normal',142,'Imogen Pryce'],
+ ['#48263','Custom domain stuck on pending','Pemberton Design Co','Normal',171,null],
+ ['#48266','Need data processing agreement copy','Vantage Freight','Normal',205,null],
+ ['#48269','Dark mode setting not saved','Solstice Yoga','Low',260,'Marcus Feldt']
+].map(t=>({id:t[0],subject:t[1],cust:t[2],pri:t[3],min:t[4],who:t[5]}));
+
+const backlogBase = [
+ ['Urgent',[3,2,2]],['High',[12,11,8]],['Normal',[30,28,20]],['Low',[8,9,15]]
+];
+
+let S = { view:'live', agents:[], tickets:[], sel:new Set(), pf:'' };
+
+function clone(){
+  S.agents = baseAgents.map(a=>({...a}));
+  S.tickets = baseTickets.map(t=>({...t}));
+  if(S.view==='long'){
+    S.tickets[0].subject='Refund appears twice on the March invoice and again on the April credit note after the plan was moved from annual to monthly billing';
+    S.tickets[0].cust='Harbor & Pike International Holdings (EMEA) Ltd';
+    S.agents[1].name='Tomasz Wieczorek-Hargreaves'; S.agents[8].name='Jonas Ekström-Lindqvist';
+  }
+  if(S.view==='empty'){ S.tickets=[]; S.agents.forEach(a=>a.open=0); }
+}
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function eta(m){
+  const a=Math.abs(m), h=Math.floor(a/60), mm=a%60;
+  const t = h? h+'h '+String(mm).padStart(2,'0')+'m' : mm+'m';
+  if(m<0) return {cls:'over',t:t+' over',s:'SLA breached'};
+  return {cls:m<60?'risk':'',t:t,s:m<60?'SLA at risk':'until SLA'};
+}
+function unassignedCount(){return S.tickets.filter(t=>!t.who).length}
+
+function strip(){
+  const el=document.getElementById('strip');
+  if(S.view==='loading'){ el.innerHTML='<div class="grp"><div class="skel" style="height:12px;width:80px;margin-bottom:12px"></div><div class="skel" style="height:44px;width:60%"></div></div><div class="grp"><div class="skel" style="height:12px;width:80px;margin-bottom:12px"></div><div class="skel" style="height:44px;width:60%"></div></div><div class="grp"><div class="skel" style="height:12px;width:80px;margin-bottom:12px"></div><div class="skel" style="height:44px;width:70%"></div></div>'; return; }
+  const e = S.view==='empty';
+  const un = unassignedCount();
+  const open = e?0:S.agents.reduce((s,a)=>s+a.open,0)+un;
+  const breached = e?0:S.tickets.filter(t=>t.min<0).length;
+  const atRisk = e?0:S.tickets.filter(t=>t.min>=0&&t.min<60).length;
+  const frtNow = e?'-':'38';
+  el.innerHTML = `
+  <div class="grp"><h2>Volume, last 14 days</h2><div class="vals">
+    <div class="m"><div class="k">Created</div><div class="v">${e?0:534}<small>tickets</small></div><div class="c"><span class="badge b-neutral">${e?'no change':'+9%'}</span> vs previous 14 days</div></div>
+    <div class="m"><div class="k">Resolved</div><div class="v">${e?0:500}<small>tickets</small></div><div class="c"><span class="badge b-neutral">${e?'no change':'+4%'}</span> vs previous 14 days</div></div>
+  </div></div>
+  <div class="grp"><h2>First response</h2><div class="vals">
+    <div class="m"><div class="k">Median today</div><div class="v">${frtNow}<small>min</small></div><div class="c">${e?'':'<span class="badge b-amber">8 over target</span> target '+TARGET+' min'}</div></div>
+  </div></div>
+  <div class="grp"><h2>Needs action now</h2><div class="vals">
+    <div class="m"><div class="k">Open backlog</div><div class="v">${open}<small>tickets</small></div><div class="c">${e?'':'<span class="badge b-neutral">+14</span> vs 14 days ago'}</div></div>
+    <div class="m"><div class="k">Breached</div><div class="v">${breached}</div><div class="c">${breached?'<span class="badge b-red">resolution SLA</span>':'none'}</div></div>
+    <div class="m"><div class="k">Unassigned</div><div class="v">${un}</div><div class="c">${un?'<span class="badge b-amber">oldest 2h 50m</span>':'queue is covered'}</div></div>
+  </div></div>`;
+}
+
+function queue(){
+  const el=document.getElementById('queue');
+  const H = 12*44+32+45;
+  if(S.view==='loading'){
+    el.innerHTML = '<div style="padding:0 16px 16px">'+Array.from({length:8},()=>'<div class="skel" style="height:20px;margin:12px 0"></div>').join('')+'</div>'; return;
+  }
+  if(S.view==='error'){
+    el.innerHTML = `<div class="msg" style="min-height:260px"><b>Could not load the queue</b><span>The helpdesk API timed out at 10:11. Your assignments are not affected.</span><button class="btn" id="retry">Retry</button></div>`;
+    document.getElementById('retry').onclick=()=>{ document.getElementById('state').value='live'; setView('live'); };
+    return;
+  }
+  const list = S.tickets.filter(t=>!S.pf||t.pri===S.pf);
+  if(!list.length){
+    el.innerHTML = `<div class="msg" style="min-height:360px"><b>Nothing close to breaching</b><span>Every open ticket is inside its response and resolution targets.</span><button class="btn">View all open tickets</button></div>`; return;
+  }
+  const un = list.filter(t=>!t.who && S.sel.has(t.id));
+  el.innerHTML = `<div class="qh" role="row"><span></span><span>Ticket</span><span>Subject and customer</span><span>Priority</span><span>Time to SLA</span><span>Assignee</span></div>` +
+  list.map(t=>{
+    const e=eta(t.min);
+    return `<div class="row ${S.sel.has(t.id)?'sel-on':''}" role="row">
+      <label class="ck"><input type="checkbox" data-id="${t.id}" ${S.sel.has(t.id)?'checked':''} aria-label="Select ${t.id}"></label>
+      <span class="id">${t.id}</span>
+      <span class="subj"><b title="${esc(t.subject)}">${esc(t.subject)}</b><span>${esc(t.cust)}</span></span>
+      <span class="meta"><span class="pri pri-${t.pri.toLowerCase()}">${t.pri}</span></span>
+      <span class="eta ${e.cls}">${e.t}<small>${e.s}</small></span>
+      <span class="who">${t.who?`<span>${esc(t.who)}</span>`:`<span class="none">Unassigned</span><button class="btn sm" data-assign="${t.id}" title="Assign to ${esc(leastLoaded().name)}">Assign</button>`}</span>
+    </div>`;
+  }).join('') +
+  `<div class="qf"><span>Showing ${list.length} of 41 tickets inside 4 hours of a target</span>
+   <span>${S.sel.size?S.sel.size+' selected':''} ${S.sel.size?'<button class="linkbtn" id="clr">Clear</button>':''}</span></div>`;
+  el.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{c.checked?S.sel.add(c.dataset.id):S.sel.delete(c.dataset.id);queue();});
+  el.querySelectorAll('[data-assign]').forEach(b=>b.onclick=()=>assign([b.dataset.assign]));
+  const clr=document.getElementById('clr'); if(clr) clr.onclick=()=>{S.sel.clear();queue();};
+}
+function leastLoaded(){ return S.agents.slice().sort((a,b)=>a.open-b.open)[0]; }
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200);}
+function assign(ids){
+  let n=0;
+  ids.forEach(id=>{ const t=S.tickets.find(x=>x.id===id); if(t&&!t.who){ const a=leastLoaded(); t.who=a.name; a.open++; n++; } });
+  if(n){ toast(n+(n===1?' ticket':' tickets')+' assigned'); }
+  render();
+}
+
+function load(){
+  const el=document.getElementById('load');
+  if(S.view==='loading'){ el.innerHTML='<div style="padding:0 16px 16px">'+Array.from({length:9},()=>'<div class="skel" style="height:16px;margin:12px 0"></div>').join('')+'</div>'; return; }
+  if(S.view==='error'){ el.innerHTML='<div class="msg" style="min-height:260px"><b>Workload unavailable</b><span>Agent data comes from the same API as the queue.</span></div>'; return; }
+  const max = 28;
+  el.innerHTML = S.agents.map(a=>{
+    const over=a.open>CAP;
+    return `<div class="ag"><span class="nm" title="${esc(a.name)}">${esc(a.name)}<small>${a.tier}, oldest ${a.oldest}</small></span>
+     <span class="track" role="img" aria-label="${a.open} open, cap ${CAP}"><span class="fill ${over?'over':''}" style="width:${a.open/max*100}%"></span><span class="cap" style="left:${CAP/max*100}%"></span></span>
+     <span class="n ${over?'over':''}">${a.open}</span></div>`;
+  }).join('') + `<div class="legend"><span><i></i>Cap of ${CAP} open tickets</span><span><span class="badge b-amber">Amber</span> over cap</span></div>`;
+}
+
+/* charts */
+function volumeSVG(){
+  const W=420,H=220,L=32,B=24,T=8,R=4, pw=W-L-R, ph=H-T-B, max=80;
+  const y=v=>T+ph-(v/max)*ph, bw=pw/14;
+  let g='';
+  [0,20,40,60,80].forEach(v=>{ g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`; });
+  let bars='', pts=[];
+  created.forEach((v,i)=>{
+    const x=L+i*bw+bw*.18, w=bw*.64, last=i===13;
+    bars+=`<rect class="${last?'partial':'created'}" x="${x}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" rx="1"/>`;
+    pts.push((L+i*bw+bw/2)+','+y(resolved[i]));
+    bars+=`<rect class="hit" tabindex="0" x="${L+i*bw}" y="${T}" width="${bw}" height="${ph}"><title>${days[i]}: ${v} created, ${resolved[i]} resolved${last?' (day in progress)':''}</title></rect>`;
+  });
+  let xl=''; [0,3,7,10,13].forEach(i=>{ xl+=`<text x="${L+i*bw+bw/2}" y="${H-6}" text-anchor="middle">${days[i]}</text>`; });
+  const pk=created.indexOf(Math.max(...created));
+  const lab=`<text class="lab" x="${L+pk*bw+bw/2}" y="${y(61)-4}" text-anchor="middle">61</text><text class="lab" x="${W-R-2}" y="${y(47)-4}" text-anchor="end">47</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tickets created and resolved per day, last 14 days">${g}${bars}<polyline class="resolved" points="${pts.join(' ')}"/>${lab}${xl}</svg>`;
+}
+function frtSVG(){
+  const W=420,H=220,L=32,B=24,T=8,R=4,pw=W-L-R,ph=H-T-B,max=60;
+  const y=v=>T+ph-(v/max)*ph, step=pw/13, x=i=>L+i*step;
+  let g=''; [0,15,30,45,60].forEach(v=>{ g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`; });
+  const pts=frt.map((v,i)=>x(i)+','+y(v)).join(' ');
+  let hit=''; frt.forEach((v,i)=>{ hit+=`<rect class="hit" tabindex="0" x="${x(i)-step/2}" y="${T}" width="${step}" height="${ph}"><title>${days[i]}: median ${v} min${v>TARGET?', over the 30 min target':''}</title></rect>`; });
+  let xl=''; [0,3,7,10,13].forEach(i=>{ xl+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===0?'start':i===13?'end':'middle'}">${days[i]}</text>`; });
+  const lab=`<text class="lab" x="${x(10)}" y="${y(52)-6}" text-anchor="middle">52</text><text class="lab" x="${W-R}" y="${y(38)-8}" text-anchor="end">38</text>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Median first response in minutes per day against a 30 minute target"><line class="tgt" x1="${L}" x2="${W-R}" y1="${y(TARGET)}" y2="${y(TARGET)}"/>${g}<polyline class="resp" points="${pts}"/>${lab}${hit}${xl}<text x="${L+4}" y="${y(TARGET)-6}" style="fill:var(--amber)">Target 30 min</text></svg>`;
+}
+function charts(){
+  const el=document.getElementById('charts');
+  if(S.view==='loading'){ el.innerHTML='<div style="padding-top:16px"><div class="skel" style="height:220px"></div></div><div style="padding-top:16px"><div class="skel" style="height:220px"></div></div>'; return; }
+  if(S.view==='error'){ el.innerHTML='<div class="msg" style="grid-column:1/-1;min-height:300px"><b>Charts unavailable</b><span>Daily figures could not be loaded.</span></div>'; return; }
+  if(S.view==='empty'){ el.innerHTML='<div class="msg" style="grid-column:1/-1;min-height:300px"><b>No tickets in this period</b><span>Volume and response charts fill in once tickets arrive.</span><button class="btn">Change period</button></div>'; return; }
+  const part = S.view==='partial';
+  el.innerHTML = `<div><div class="ph" style="padding-inline:0;min-height:48px"><h2>Ticket volume</h2></div>
+    <div class="ct"><b>Created and resolved per day</b><span>tickets, Nov 20 to Dec 3</span></div>${volumeSVG()}
+    <div class="key"><span><i style="background:var(--accent)"></i>Created</span><span><i style="background:var(--ink);height:2px;vertical-align:2px"></i>Resolved</span><span><i style="background:var(--accent);opacity:.45"></i>Today so far</span></div></div>
+  <div><div class="ph" style="padding-inline:0;min-height:48px"><h2>First response time</h2></div>
+    <div class="ct"><b>Median per day</b><span>minutes, target 30</span></div>
+    ${part?'<div class="inline-warn">Email channel data delayed since 09:40. Figures cover chat and web form only.</div>':''}${frtSVG()}
+    <div class="key"><span><i style="background:var(--accent)"></i>Median first response</span><span><i style="background:var(--amber-bar);height:2px;vertical-align:2px"></i>Target</span></div></div>`;
+}
+function backlog(){
+  const el=document.getElementById('backlog'), note=document.getElementById('bnote');
+  if(S.view==='loading'){ el.innerHTML=Array.from({length:4},()=>'<div class="skel" style="height:16px;margin:12px 0"></div>').join(''); return; }
+  if(S.view==='error'){ el.innerHTML='<div class="msg" style="padding-inline:0;min-height:200px"><b>Backlog unavailable</b></div>'; return; }
+  if(S.view==='empty'){ note.textContent=''; el.innerHTML='<div class="msg" style="padding-inline:0;min-height:200px"><b>Backlog is empty</b><span>No open tickets.</span></div>'; return; }
+  note.textContent='';
+  const tot=148, maxRow=78;
+  el.innerHTML = `<div class="key tight"><span><i style="background:var(--bar)"></i>Under 1 day</span><span><i style="background:var(--bar2)"></i>1 to 3 days</span><span><i style="background:var(--ink)"></i>Over 3 days</span></div>` +
+  backlogBase.map(([p,b])=>{ const s=b[0]+b[1]+b[2];
+    return `<div class="bk" title="${p}: ${b[0]} under 1 day, ${b[1]} 1 to 3 days, ${b[2]} over 3 days"><span>${p}</span><span class="stack" style="width:${s/maxRow*100}%"><span class="s1" style="flex:${b[0]}"></span><span class="s2" style="flex:${b[1]}"></span><span class="s3" style="flex:${b[2]}"></span></span><span class="n">${s}</span></div>`;
+  }).join('') + `<div style="margin-top:12px;color:var(--ink2);font-size:12px">${tot} open in total, 44 older than 3 days</div>`;
+}
+function render(){ strip(); queue(); load(); charts(); backlog(); document.getElementById('assignAll').disabled = (S.view==='loading'||S.view==='error'||unassignedCount()===0);
+}
+function setView(v){ S.view=v; S.sel.clear(); S.pf=''; document.getElementById('pf').value=''; clone(); render(); location.hash='state='+v; }
+document.getElementById('when').textContent='Thu 3 Dec 2026, updated 10:12';
+document.getElementById('assignAll').onclick=()=>assign(S.tickets.filter(t=>!t.who).map(t=>t.id));
+document.getElementById('state').onchange=e=>setView(e.target.value);
+document.getElementById('pf').onchange=e=>{S.pf=e.target.value;queue();};
+const h=(location.hash.match(/state=(\w+)/)||[])[1];
+if(h&&['live','loading','empty','error','long','partial'].includes(h)){document.getElementById('state').value=h;S.view=h;}
+clone(); render();
+})();
+</script>
+</body>
+</html>

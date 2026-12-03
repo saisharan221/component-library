@@ -1,0 +1,172 @@
+{
+  "v": "kesai-audit/1",
+  "url": "slop-table.html",
+  "title": "Customers — slop table",
+  "vp": { "w": 1440, "h": 900 },
+  "page": { "h": 900 },
+  "theme": "light",
+  "elements": 79,
+  "truncated": false,
+  "textChars": 367,
+  "type": {
+    "sizes": [[11, 150], [13, 114], [12, 72], [10, 22], [20, 9]],
+    "weights": [[400, 336], [700, 31]],
+    "families": [["Inter", 367]],
+    "bodyPx": 11,
+    "h1Px": null,
+    "small": 468.7,
+    "smallExamples": ["10px \"Name\"", "10px \"Plan\"", "10px \"Status\""],
+    "upper": 59.9,
+    "mono": 0,
+    "serifHeadings": 0,
+    "italicDisplay": 0,
+    "tightBody": 0,
+    "tightLeading": 0,
+    "twoTone": 0,
+    "accentWord": 0,
+    "h1Share": 0,
+    "titleCase": 0
+  },
+  "text": {
+    "centered": 0,
+    "flush": 0,
+    "slogans": 0,
+    "arrowLinks": 0,
+    "heroPill": "Enterprise",
+    "eyebrows": 0,
+    "eyebrowExamples": [],
+    "indices": 0,
+    "subStacks": 1,
+    "subExamples": ["h2 \"Customers\""],
+    "echoes": 0,
+    "paragraphs": 0,
+    "longLines": 0,
+    "hype": [],
+    "fake": ["acme"],
+    "emDash": 0,
+    "words": 57
+  },
+  "color": {
+    "families": [
+      { "f": "green", "uses": 3, "area": 0.1, "text": 16.3 },
+      { "f": "orange", "uses": 3, "area": 0.6, "text": 13.6 },
+      { "f": "blue", "uses": 2, "area": 0, "text": 19.1 },
+      { "f": "violet", "uses": 1, "area": 0, "text": 27.2 },
+      { "f": "pink", "uses": 1, "area": 0, "text": 8.2 },
+      { "f": "red", "uses": 1, "area": 0, "text": 0 }
+    ]
+  },
+  "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
+  "effects": {
+    "borderShadow": 1,
+    "hardShadows": 0,
+    "loops": 0,
+    "shadows": 1,
+    "distinctShadows": 1,
+    "glows": 0,
+    "glass": 0,
+    "textGlow": 0,
+    "blobs": 0,
+    "patternBg": 0,
+    "infinite": 0,
+    "entrance": 0,
+    "revealHidden": 0,
+    "slowTransitions": 0
+  },
+  "shape": { "surfaces": 7, "pills": 5, "radius": [[14, 1], [10, 1]], "topRadiusShare": 500 },
+  "spacing": {
+    "values": [[12, 144], [2, 11], [10, 10], [24, 4], [4, 1], [16, 1]],
+    "distinct": 6,
+    "off4": 58.5
+  },
+  "frames": {
+    "n": 2,
+    "nested": 1,
+    "nestedData": 1,
+    "examples": [
+      "table \"NAME PLAN STATUS MRR SEATS Acme Corp\" in div.card \"Customers Manage your customers and \""
+    ],
+    "cardedShare": 461.9,
+    "fieldCards": 0
+  },
+  "marks": {
+    "sepDots": 10,
+    "statusDots": 5,
+    "bareDots": 5,
+    "dotExamples": ["td", "td", "td"],
+    "stripes": 0,
+    "stripeExamples": [],
+    "hairlines": 0,
+    "iconTiles": 0,
+    "tileExamples": [],
+    "bulletIcons": 0,
+    "steppers": 0,
+    "bareDeltas": 0,
+    "deltaExamples": [],
+    "emoji": 0,
+    "emojiExamples": [],
+    "sparkles": 0
+  },
+  "badges": {
+    "n": 5,
+    "hues": 5,
+    "inRows": 5,
+    "hype": 1,
+    "examples": ["span.b \"Enterprise\"", "span.b \"Startup\"", "span.b \"Growth\""]
+  },
+  "grids": [],
+  "deadBand": { "share": 0, "px": 0 },
+  "buttons": { "n": 5, "maxWords": 0, "long": [], "unnamed": 5, "genericCtas": 0 },
+  "tables": { "numeric": 10, "tabular": 0, "mixedCols": 2 },
+  "contrast": {
+    "checked": 33,
+    "fails": 12,
+    "greyOnTint": 0,
+    "worst": [
+      { "t": "A list of all customers in y", "r": 1.5, "px": 12 },
+      { "t": "acme.com · Enterprise · US", "r": 1.5, "px": 11 },
+      { "t": "globex.io · Startup · DE", "r": 1.5, "px": 11 },
+      { "t": "initech.com · Growth · UK", "r": 1.5, "px": 11 }
+    ]
+  },
+  "targets": {
+    "n": 5,
+    "under24": 5,
+    "under44": 0,
+    "examples": ["20×20 button.icon-btn", "20×20 button.icon-btn", "20×20 button.icon-btn"]
+  },
+  "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
+  "fold": {
+    "buttons": [],
+    "filled": 0,
+    "headings": ["Customers"],
+    "firstControlY": 188,
+    "summaryCardsH": 0,
+    "gradientShare": 0
+  },
+  "style": {
+    "warmNeutralBg": false,
+    "bigImages": 0,
+    "lucide": 0,
+    "svgIcons": 5,
+    "landingTemplate": 2,
+    "dashboardTemplate": 0
+  },
+  "layout": {
+    "overflowX": false,
+    "overflowText": 0,
+    "flushCards": 0,
+    "brokenImages": 0,
+    "crushed": 0,
+    "crushedExamples": []
+  },
+  "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
+  "polish": {
+    "justified": 0,
+    "cramped": 0,
+    "bounce": 0,
+    "wideTrack": 0,
+    "halos": 0,
+    "blobShapes": 0
+  }
+}

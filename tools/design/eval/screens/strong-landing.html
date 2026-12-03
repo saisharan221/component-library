@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewater — strong landing</title>
+<style>
+  :root { --bg:#f6f7f5; --fg:#121412; --muted:#4d524d; --line:#d9ddd8; --accent:#0d6b5c; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.55 "Söhne", ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  .top { display:flex; align-items:center; gap:24px; padding:20px 48px; }
+  .top a { color:var(--fg); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .top .brand { font-weight:700; margin-right:auto; }
+  .cta { display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:8px; background:var(--accent); color:#fff !important; font-weight:600; text-decoration:none; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  .hero { display:grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap:56px; align-items:center; padding:48px 48px 72px; }
+  h1 { font-size:48px; line-height:1.08; letter-spacing:-0.01em; margin:0 0 20px; font-weight:650; }
+  .lede { color:var(--muted); max-width:34ch; margin:0 0 28px; }
+  .shot { background:#fff; border:1px solid var(--line); border-radius:10px; padding:20px; }
+  .shot table { width:100%; border-collapse:collapse; font-size:14px; }
+  .shot td, .shot th { padding:8px 6px; border-bottom:1px solid #eceeeb; text-align:left; }
+  .shot .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .late { color:#8a5a00; font-weight:600; }
+  section.how { display:grid; grid-template-columns: minmax(0,4fr) minmax(0,8fr); gap:56px; padding:72px 48px; border-top:1px solid var(--line); }
+  h2 { font-size:30px; line-height:1.2; margin:0; font-weight:650; }
+  .steps p { margin:0 0 20px; max-width:60ch; }
+  .steps strong { display:block; }
+  .proof { padding:56px 48px 96px; border-top:1px solid var(--line); }
+  blockquote { margin:0; font-size:22px; line-height:1.45; max-width:44ch; }
+  cite { display:block; margin-top:12px; font-style:normal; color:var(--muted); font-size:16px; }
+  @media (max-width: 860px) { .hero, section.how { grid-template-columns:1fr; padding:24px 20px 48px; gap:28px; } .top { padding:12px 20px; } .top .navlinks { display:none; } h1 { font-size:36px; } .proof { padding:40px 20px 64px; } }
+</style>
+</head>
+<body>
+  <div class="top"><a class="brand" href="#">Tidewater</a><span class="navlinks"><a href="#how">How it works</a> &nbsp; <a href="#pricing">Pricing</a></span><a class="cta" href="#start">Connect a bank</a></div>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>Know which invoices will be paid late before they are.</h1>
+        <p class="lede">Tidewater reads your bank feed and invoice history and flags the customers whose payment habits are slipping, with the amount at risk this month.</p>
+        <a class="cta" href="#start">Connect a bank</a>
+      </div>
+      <div class="shot" role="img" aria-label="Example forecast table">
+        <table>
+          <thead><tr><th>Customer</th><th>Usual delay</th><th>This month</th><th class="num">At risk</th></tr></thead>
+          <tbody>
+            <tr><td>Hartmann Logistik</td><td>6 days</td><td class="late">21 days late</td><td class="num">€14,820</td></tr>
+            <tr><td>Northfield Dental</td><td>2 days</td><td class="late">expected 18 days late</td><td class="num">€1,240</td></tr>
+            <tr><td>Okafor &amp; Partners</td><td>0 days</td><td>on time</td><td class="num">€0</td></tr>
+            <tr><td>Studio Lindqvist</td><td>9 days</td><td>on time</td><td class="num">€0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <section class="how" id="how">
+      <h2>How the forecast works</h2>
+      <div class="steps">
+        <p><strong>It learns each customer's rhythm.</strong> Twelve months of invoices and bank receipts give a usual delay per customer, not an industry average.</p>
+        <p><strong>It notices drift early.</strong> When a customer pays two invoices slower than their rhythm, the open ones move to the at-risk list with the reason.</p>
+        <p><strong>You act from the list.</strong> Send a reminder, offer a payment plan or call. Tidewater drafts the email in your tone; you send it.</p>
+      </div>
+    </section>
+    <section class="proof">
+      <blockquote>We stopped finding out about late payers at month end. Now the list on Monday morning is the first thing finance opens.<cite>Example quote for this calibration page</cite></blockquote>
+    </section>
+  </main>
+</body>
+</html>

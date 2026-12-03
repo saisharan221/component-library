@@ -27,7 +27,7 @@ export const Route = createFileRoute("/llms.txt")({
           "",
           "## MCP",
           "",
-          `- [Remote MCP server](${site.MCP_URL}): Streamable HTTP endpoint (free Clerk OAuth 2.1 sign-in) with tools to search, compare and fetch measured components with source and credit, plus \`get_site\`, \`find_components_like\` and \`find_references\` for real product UI. Add it with \`claude mcp add --transport http kesai ${site.MCP_URL}\``,
+          `- [Remote MCP server](${site.MCP_URL}): Streamable HTTP endpoint (free Clerk OAuth 2.1 sign-in) with tools to search, compare and fetch measured components with source and credit, plus \`get_site\`, \`find_components_like\` and \`find_references\` for real product UI, and \`get_design_playbook\` + \`check_design\`: a references-first design workflow that checks the rendered page for AI-slop tells and drift from the references' measured specs. Add it with \`claude mcp add --transport http kesai ${site.MCP_URL}\``,
           `- [Authentication guide](${url("/auth.md")}): OAuth 2.1 discovery and MCP sign-in details`,
           "",
           "## Optional",

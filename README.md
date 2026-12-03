@@ -29,9 +29,19 @@ claude mcp add --transport http kesai https://mcp.kesai.dev/mcp
 }
 ```
 
-Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, `get_shortlist` (public shortlists), and for real product UI `get_site`, `find_components_like` (e.g. "components like Grafana's time range picker") and `find_references` (diverse real screens for a pattern such as `dashboard` or `settings`, with why-it-works notes, measured specs and matched components).
-Resources: `kesai://types`, `kesai://compare/{type}`, `kesai://component/{lib}/{item}`.
-Prompt: `pick_component`.
+Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, `get_shortlist` (public shortlists), for real product UI `get_site`, `find_components_like` (e.g. "components like Grafana's time range picker") and `find_references`, and the design workflow `get_design_playbook` + `check_design`.
+Resources: `kesai://types`, `kesai://compare/{type}`, `kesai://component/{lib}/{item}`, `kesai://references/{pattern}`, `kesai://design/playbook`, `kesai://design/audit.js`.
+Prompts: `pick_component`, `design_ui`.
+
+### Design from real references, without AI slop
+
+Ask your agent for a screen ("build the analytics dashboard, make it not look AI-generated") and the server's connect-time instructions send it through one workflow:
+
+1. **`get_design_playbook({ pattern, mode })`** returns the steps: brief (who, the one job, density, mode, what only this product does) → references → specs with a reason for every value → real installable components → composition before polish → every state → screenshots at desktop, tablet and phone → check → fix. Style dials (density, expression, theme, shape) are set from the brief so results don't converge on one house look. `section: "tells"` returns the 30-pattern catalogue (eyebrows, dot separators, accent stripes, nested frames, icon tiles, purple gradients, the template landing/dashboard, the newer "tasteful AI" cream-and-serif default…), each with why it reads as generated, what to do instead and when it is fine.
+2. **`find_references({ pattern, mode?, density?, theme? })`** returns real shipped screens for that pattern, picked to differ from each other (product, theme, density, type), each with an image, part crops, why-it-works notes, measured specs (type sizes, spacing, radius, accent count, palette) and matched installable components. The agent adopts specs from the references it chose. For patterns with no references yet it falls back to `get_site` / `find_components_like`.
+3. The agent runs the audit script (`https://mcp.kesai.dev/design/audit.js`, dependency-free) on its rendered page in its own browser and passes the JSON to **`check_design`**, naming the references it used (`site/screen`). It returns `fix | incomplete | pass` with measured findings (≈50 checks: slop tells, task priority, readable sizes, contrast, focus, tap targets, tabular numbers, and drift from the committed specs, which fails, or else from the first reference's measured type scale, spacing, radius and accents, which only warns: a reference is a comparison, and its font is never a target). Each failure says what to fix, what that reference measured for the same thing, and which component type to compare; it also lists what is still unverified (viewports, themes, states, changed screens). Without a browser it accepts a self-report at lower confidence.
+
+The playbook and checks live in `apps/mcp/src/design/`, references in `apps/mcp/src/references.ts` and `tools/sites/content`; edits ship to every connected agent when they merge (Deploy MCP). Calibration screens and the local check/benchmark CLI are in `tools/design/`.
 
 ---
 

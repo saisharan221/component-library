@@ -1,0 +1,80 @@
+{
+  "strong-table": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "strong-settings": {
+    "pattern": "settings",
+    "mode": "platform"
+  },
+  "strong-landing": {
+    "pattern": "landing",
+    "mode": "website"
+  },
+  "strong-ops-kpi": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "exceptions": ["card-row: four live counters are the job of this screen"]
+  },
+  "strong-dark-detail": {
+    "pattern": "detail",
+    "mode": "platform",
+    "theme": "dark"
+  },
+  "slop-dashboard": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustFail": [
+      "dashboard-template",
+      "purple-gradient",
+      "icon-tiles",
+      "nested-frames",
+      "accent-stripe",
+      "fake-specificity",
+      "button-label",
+      "glow",
+      "bare-delta"
+    ],
+    "mustWarn": ["dots"]
+  },
+  "slop-landing": {
+    "pattern": "landing",
+    "mode": "website",
+    "theme": "dark",
+    "mustFail": [
+      "landing-template",
+      "purple-gradient",
+      "gradient-text",
+      "icon-tiles",
+      "eyebrow",
+      "hype-copy",
+      "fake-specificity",
+      "card-row"
+    ]
+  },
+  "slop-settings": {
+    "pattern": "settings",
+    "mode": "platform",
+    "mustFail": ["accent-stripe", "button-label", "fake-specificity", "min-text-size", "badges"],
+    "mustWarn": ["subtitle-stack", "stepper", "field-cards"]
+  },
+  "slop-tasteful": {
+    "pattern": "landing",
+    "mode": "website",
+    "mustFail": ["eyebrow"],
+    "mustWarn": ["tasteful-default", "gradient-text", "hype-copy"]
+  },
+  "slop-table": {
+    "pattern": "table",
+    "mode": "platform",
+    "mustFail": [
+      "nested-frames",
+      "tabular-nums",
+      "dots",
+      "contrast",
+      "fake-specificity",
+      "names",
+      "targets"
+    ]
+  }
+}

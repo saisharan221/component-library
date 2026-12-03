@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment detail — strong dark</title>
+<style>
+  :root { --bg:#131416; --panel:#1b1d20; --line:#2b2e33; --fg:#ececee; --muted:#a3a7ae; --accent:#7cc4ff; color-scheme: dark; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 "Geist", ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:24px 32px; }
+  .crumb a { color:var(--muted); text-decoration:none; display:inline-flex; min-height:32px; align-items:center; }
+  header { display:flex; align-items:center; gap:12px; margin:8px 0 24px; flex-wrap:wrap; }
+  h1 { font-size:28px; line-height:36px; margin:0; font-weight:600; font-variant-numeric: tabular-nums; }
+  .state { color:#9fe3b4; font-weight:500; }
+  .spacer { flex:1; }
+  button { font:inherit; min-height:36px; padding:0 14px; border-radius:6px; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--fg); }
+  .primary { background:#e8eaed; color:#131416; border-color:#e8eaed; font-weight:600; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .cols { display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap:40px; }
+  h2 { font-size:15px; margin:0 0 12px; font-weight:600; }
+  dl { display:grid; grid-template-columns: 160px 1fr; gap:10px 16px; margin:0; }
+  dt { color:var(--muted); }
+  dd { margin:0; }
+  ol { list-style:none; margin:0; padding:0; }
+  ol li { position:relative; padding:0 0 16px 20px; }
+  ol li::before { content:""; position:absolute; left:4px; top:8px; bottom:-8px; width:1px; background:var(--line); }
+  ol li:last-child::before { display:none; }
+  time { display:block; color:var(--muted); font-size:13px; }
+  @media (max-width: 760px) { main { padding:16px; } .cols { grid-template-columns:1fr; } dl { grid-template-columns: 120px 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="crumb"><a href="#">← Payments</a></div>
+  <header><h1>€2,480.00</h1><span class="state">Succeeded</span><span class="spacer"></span><button>Refund</button><button class="primary">Send receipt</button></header>
+  <div class="cols">
+    <section>
+      <h2>Details</h2>
+      <dl>
+        <dt>Customer</dt><dd>Hartmann Logistik GmbH</dd>
+        <dt>Method</dt><dd>SEPA Direct Debit, ending 4410</dd>
+        <dt>Invoice</dt><dd>INV-2291</dd>
+        <dt>Fee</dt><dd>€8.70</dd>
+        <dt>Net</dt><dd>€2,471.30</dd>
+        <dt>Statement text</dt><dd>LEDGERLINE INV2291</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Activity</h2>
+      <ol>
+        <li>Payment succeeded<time>3 Dec 2026, 09:14</time></li>
+        <li>Debit submitted to bank<time>1 Dec 2026, 16:02</time></li>
+        <li>Mandate confirmed<time>1 Dec 2026, 16:01</time></li>
+        <li>Invoice sent<time>28 Nov 2026, 11:30</time></li>
+      </ol>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{
+  "v": "kesai-audit/1",
+  "url": "slop-settings.html",
+  "title": "Settings — slop",
+  "vp": { "w": 390, "h": 844 },
+  "page": { "h": 928 },
+  "theme": "light",
+  "elements": 29,
+  "truncated": false,
+  "textChars": 425,
+  "type": {
+    "sizes": [[11, 157], [14, 112], [13, 78], [16, 70], [28, 8]],
+    "weights": [[400, 370], [700, 55]],
+    "families": [["Inter", 375], ["Arial", 50]],
+    "bodyPx": 11,
+    "h1Px": 28,
+    "small": 369.4,
+    "smallExamples": ["11px \"Verified\"", "11px \"Your full name as it app\"", "11px \"Primary\""],
+    "upper": 0,
+    "mono": 0,
+    "serifHeadings": 0,
+    "italicDisplay": 0,
+    "tightBody": 0,
+    "tightLeading": 0,
+    "twoTone": 0,
+    "accentWord": 0,
+    "h1Share": 39.1,
+    "titleCase": 0
+  },
+  "text": {
+    "centered": 117.6,
+    "flush": 0,
+    "slogans": 0,
+    "arrowLinks": 0,
+    "heroPill": "Verified",
+    "eyebrows": 0,
+    "eyebrowExamples": [],
+    "indices": 0,
+    "subStacks": 1,
+    "subExamples": ["h1 \"Settings\"", "h3 \"Full name Verified\""],
+    "echoes": 1,
+    "paragraphs": 0,
+    "longLines": 0,
+    "hype": [],
+    "fake": ["your company", "company name"],
+    "emDash": 0,
+    "words": 69
+  },
+  "color": {
+    "families": [
+      { "f": "indigo", "uses": 4, "area": 53.3, "text": 0 },
+      { "f": "orange", "uses": 3, "area": 2, "text": 9.4 },
+      { "f": "green", "uses": 1, "area": 0, "text": 18.8 },
+      { "f": "blue", "uses": 1, "area": 0, "text": 16.5 },
+      { "f": "violet", "uses": 1, "area": 0, "text": 7.1 }
+    ]
+  },
+  "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
+  "effects": {
+    "borderShadow": 4,
+    "hardShadows": 0,
+    "loops": 0,
+    "shadows": 4,
+    "distinctShadows": 1,
+    "glows": 0,
+    "glass": 0,
+    "textGlow": 0,
+    "blobs": 0,
+    "patternBg": 0,
+    "infinite": 0,
+    "entrance": 0,
+    "revealHidden": 0,
+    "slowTransitions": 0
+  },
+  "shape": {
+    "surfaces": 17,
+    "pills": 7,
+    "radius": [[16, 4], [12, 4], [0, 1], [10, 1]],
+    "topRadiusShare": 400
+  },
+  "spacing": {
+    "values": [[10, 18], [20, 16], [16, 8], [2, 8], [8, 8], [12, 8], [4, 6], [24, 1]],
+    "distinct": 8,
+    "off4": 246.6
+  },
+  "frames": {
+    "n": 4,
+    "nested": 0,
+    "nestedData": 0,
+    "examples": [],
+    "cardedShare": 457.6,
+    "fieldCards": 4
+  },
+  "marks": {
+    "sepDots": 0,
+    "statusDots": 0,
+    "bareDots": 0,
+    "dotExamples": [],
+    "stripes": 1,
+    "stripeExamples": ["div.note \"⚠️ Changes to your email will requir\""],
+    "hairlines": 0,
+    "iconTiles": 0,
+    "tileExamples": [],
+    "bulletIcons": 0,
+    "steppers": 3,
+    "bareDeltas": 0,
+    "deltaExamples": [],
+    "emoji": 0,
+    "emojiExamples": [],
+    "sparkles": 0
+  },
+  "badges": {
+    "n": 4,
+    "hues": 4,
+    "inRows": 0,
+    "hype": 2,
+    "examples": ["span.tag \"Verified\"", "span.tag \"Primary\"", "span.tag \"New\""]
+  },
+  "grids": [],
+  "deadBand": { "share": 0, "px": 0 },
+  "buttons": {
+    "n": 1,
+    "maxWords": 10,
+    "long": ["Save all of my changes to the account settings now"],
+    "unnamed": 0,
+    "genericCtas": 0
+  },
+  "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
+  "contrast": {
+    "checked": 20,
+    "fails": 5,
+    "greyOnTint": 4,
+    "worst": [
+      { "t": "Update your profile, notific", "r": 2.4, "px": 14 },
+      { "t": "Your full name as it appears", "r": 2.5, "px": 11 },
+      { "t": "The email address associated", "r": 2.5, "px": 11 },
+      { "t": "Your company name.", "r": 2.5, "px": 11 }
+    ]
+  },
+  "targets": { "n": 5, "under24": 0, "under44": 4, "examples": [] },
+  "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
+  "fold": {
+    "buttons": [],
+    "filled": 0,
+    "headings": ["Settings", "Full name Verified", "Email Primary", "Company New"],
+    "firstControlY": 264,
+    "summaryCardsH": 0,
+    "gradientShare": 0
+  },
+  "style": {
+    "warmNeutralBg": false,
+    "bigImages": 0,
+    "lucide": 0,
+    "svgIcons": 0,
+    "landingTemplate": 1,
+    "dashboardTemplate": 0
+  },
+  "layout": {
+    "overflowX": false,
+    "overflowText": 0,
+    "flushCards": 0,
+    "brokenImages": 0,
+    "crushed": 0,
+    "crushedExamples": []
+  },
+  "headings": { "skipped": 1, "rhythm": 0, "stragglers": 0 },
+  "polish": {
+    "justified": 0,
+    "cramped": 0,
+    "bounce": 0,
+    "wideTrack": 0,
+    "halos": 0,
+    "blobShapes": 0
+  }
+}

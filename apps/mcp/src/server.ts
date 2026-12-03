@@ -1,5 +1,5 @@
-// The Kesai MCP server definition: 6 read-only tools, 3 resources and 1 prompt over the Kesai
-// component catalog. A fresh `McpServer` is built per HTTP request (see index.ts), so nothing here
+// The Kesai MCP server definition: read-only tools, resources and prompts over the Kesai component
+// catalog, site teardowns (sites.ts) and the design workflow (design/). A fresh `McpServer` is built per HTTP request (see index.ts), so nothing here
 // may hold request state at module scope.
 import { ADAPTERS, bundleSource, type CreditInfo, LICENCE_CLASSES, typeLabel } from "@cc/core";
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -19,13 +19,15 @@ import {
   searchTokens,
   typeSlug,
 } from "./data.ts";
-import type { SiteConfig } from "./env.ts";
 import {
-  REFERENCE_INSTRUCTIONS,
-  REFERENCE_RESOURCE_URIS,
-  REFERENCE_TOOL_NAMES,
-  registerReferences,
-} from "./references.ts";
+  DESIGN_INSTRUCTIONS,
+  DESIGN_PROMPT_NAMES,
+  DESIGN_RESOURCE_URIS,
+  DESIGN_TOOL_NAMES,
+  registerDesignTools,
+} from "./design/tools.ts";
+import type { SiteConfig } from "./env.ts";
+import { REFERENCE_RESOURCE_URIS, REFERENCE_TOOL_NAMES, registerReferences } from "./references.ts";
 import { emptySites, registerSiteTools, SITE_TOOL_NAMES, type SitesProvider } from "./sites.ts";
 
 export const SERVER_VERSION = "0.1.0";
@@ -39,6 +41,7 @@ export const TOOL_NAMES = [
   "get_shortlist",
   ...SITE_TOOL_NAMES,
   ...REFERENCE_TOOL_NAMES,
+  ...DESIGN_TOOL_NAMES,
 ] as const;
 
 export const RESOURCE_URIS = [
@@ -46,15 +49,18 @@ export const RESOURCE_URIS = [
   "kesai://compare/{type}",
   "kesai://component/{lib}/{item}",
   ...REFERENCE_RESOURCE_URIS,
+  ...DESIGN_RESOURCE_URIS,
 ] as const;
 
-export const PROMPT_NAMES = ["pick_component"] as const;
+export const PROMPT_NAMES = ["pick_component", ...DESIGN_PROMPT_NAMES] as const;
 
 export interface ServerDeps {
   catalog: CatalogProvider;
   /** Site teardowns (`get_site`, `find_components_like`); empty when not given. */
   sites?: SitesProvider;
   site: SiteConfig;
+  /** Public URL of the design audit script (defaults to mcp.kesai.dev). */
+  auditUrl?: string;
   /** Override `fetch` for source bundles (tests). */
   fetch?: SourceFetchOptions["fetch"];
 }
@@ -272,7 +278,9 @@ export function createMcpServer(deps: ServerDeps): McpServer {
   const server = new McpServer(
     { name: "kesai", title: "Kesai MCP", version: SERVER_VERSION, websiteUrl: site.siteUrl },
     {
-      instructions: `${INSTRUCTIONS}\n${REFERENCE_INSTRUCTIONS}`,
+      // One line for all UI work: the playbook routes agents to find_references, so
+      // REFERENCE_INSTRUCTIONS would repeat it.
+      instructions: `${INSTRUCTIONS}\n${DESIGN_INSTRUCTIONS}`,
       // Workers forbid `eval`/`new Function`, so never fall back to AJV code generation.
       jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
       maxToolInputElements: 64,
@@ -746,6 +754,13 @@ export function createMcpServer(deps: ServerDeps): McpServer {
       };
     },
   );
+
+  // Design workflow: get_design_playbook, check_design, design_ui (design/tools.ts) -----------
+  registerDesignTools(server, {
+    auditUrl: deps.auditUrl,
+    sites: deps.sites ?? emptySites,
+    siteUrl: site.siteUrl,
+  });
 
   return server;
 }

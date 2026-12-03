@@ -1,0 +1,32 @@
+{
+  "dashboard": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "prompt": "Build the analytics dashboard for a customer-support team lead at a 40-person SaaS company: ticket volume, first-response time, backlog by priority and each agent's workload. Make it not look AI-generated."
+  },
+  "settings": {
+    "pattern": "settings",
+    "mode": "platform",
+    "prompt": "Build the workspace settings page for a project-management app: general, members, notifications, integrations and a danger zone. Make it not look AI-generated."
+  },
+  "pricing": {
+    "pattern": "pricing",
+    "mode": "website",
+    "prompt": "Build the pricing page for an uptime-monitoring developer tool with Free, Team and Business plans. Make it not look AI-generated."
+  },
+  "table": {
+    "pattern": "table",
+    "mode": "platform",
+    "prompt": "Build the orders list for a small e-commerce back office: search, filters, status, totals and bulk actions. Make it not look AI-generated."
+  },
+  "onboarding": {
+    "pattern": "onboarding",
+    "mode": "platform",
+    "prompt": "Build the first-run onboarding for a team calendar app that gets a new admin to their first shared calendar. Make it not look AI-generated."
+  },
+  "landing": {
+    "pattern": "landing",
+    "mode": "website",
+    "prompt": "Build the landing page for an invoice-chasing tool for small agencies. Make it not look AI-generated."
+  }
+}

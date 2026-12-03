@@ -131,6 +131,19 @@
         "react": ">=19.0.0",
       },
     },
+    "tools/design": {
+      "name": "@cc/design-tool",
+      "version": "0.1.0",
+      "dependencies": {
+        "playwright": "^1.56.0",
+      },
+      "devDependencies": {
+        "@cc/tsconfig": "workspace:*",
+        "@types/bun": "catalog:",
+        "@types/node": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "tools/previews": {
       "name": "@cc/previews-tool",
       "version": "0.1.0",
@@ -313,6 +326,8 @@
     "@cc/core": ["@cc/core@workspace:packages/core"],
 
     "@cc/db": ["@cc/db@workspace:packages/db"],
+
+    "@cc/design-tool": ["@cc/design-tool@workspace:tools/design"],
 
     "@cc/mcp": ["@cc/mcp@workspace:apps/mcp"],
 

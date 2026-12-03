@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings — strong</title>
+<style>
+  :root { --bg:#ffffff; --fg:#191a1c; --muted:#5c5f66; --line:#e6e7ea; --accent:#2f54c8; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 "Source Sans 3", ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  .wrap { display:grid; grid-template-columns: 200px minmax(0, 720px); gap:48px; padding:40px 48px; }
+  aside a { display:block; padding:6px 0; color:var(--muted); text-decoration:none; min-height:32px; }
+  aside a[aria-current] { color:var(--fg); font-weight:600; }
+  h1 { font-size:24px; line-height:32px; margin:0 0 32px; font-weight:600; }
+  section { padding-bottom:32px; margin-bottom:32px; border-bottom:1px solid var(--line); }
+  section:last-of-type { border-bottom:0; }
+  h2 { font-size:17px; margin:0 0 16px; font-weight:600; }
+  .row { display:grid; grid-template-columns: 220px 1fr; gap:24px; align-items:start; padding:12px 0; }
+  label, .label { font-weight:500; padding-top:6px; }
+  .hint { color:var(--muted); font-size:14px; margin:6px 0 0; }
+  input[type=text], select { font:inherit; min-height:36px; padding:0 10px; border:1px solid #c9ccd2; border-radius:6px; width:320px; max-width:100%; background:#fff; color:var(--fg); }
+  .switch { display:inline-flex; align-items:center; gap:10px; min-height:36px; }
+  .switch input { width:40px; height:24px; accent-color: var(--accent); }
+  button { font:inherit; min-height:36px; padding:0 14px; border-radius:6px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; border:0; font-weight:600; }
+  .danger { background:#fff; color:#a12727; border:1px solid #e2b4b4; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .bar { position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:8px; padding:12px 0; background:var(--bg); }
+  @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; padding:20px 16px; gap:16px; } aside { display:none; } .row { grid-template-columns:1fr; gap:4px; } input[type=text], select { width:100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside aria-label="Settings sections">
+    <a href="#general" aria-current="true">General</a>
+    <a href="#notifications">Notifications</a>
+    <a href="#members">Members</a>
+    <a href="#billing">Billing</a>
+  </aside>
+  <main>
+    <h1>Workspace settings</h1>
+    <section id="general">
+      <h2>General</h2>
+      <div class="row"><label for="name">Workspace name</label><div><input id="name" type="text" value="Fernhill Studio"></div></div>
+      <div class="row"><label for="tz">Time zone</label><div><select id="tz"><option>Europe/Amsterdam (UTC+1)</option></select><p class="hint">Used for report schedules and due dates.</p></div></div>
+    </section>
+    <section id="notifications">
+      <h2>Notifications</h2>
+      <div class="row"><span class="label">Weekly summary</span><label class="switch"><input type="checkbox" checked> Email every Monday at 9:00</label></div>
+      <div class="row"><span class="label">Mentions</span><label class="switch"><input type="checkbox" checked> Email and in-app</label></div>
+      <div class="row"><span class="label">Failed payments</span><label class="switch"><input type="checkbox"> Email the billing owner</label></div>
+    </section>
+    <section id="danger">
+      <h2>Delete workspace</h2>
+      <div class="row"><span class="label">Permanently remove</span><div><button class="danger">Delete workspace</button><p class="hint">Removes 14 projects and 212 files. You can export them first.</p></div></div>
+    </section>
+    <div class="bar"><button class="primary">Save changes</button></div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickwatch — Pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0e6; --paper2:#ebe5d6; --ink:#1b1a17; --mute:#6b665a; --rule:#cfc8b6;
+  --sig:#d9411e; --ok:#2f7d4f; --card:#faf7ef;
+  --serif:'Newsreader',Georgia,serif; --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#16150f;--paper2:#1e1c15;--ink:#ece6d3;--mute:#9a9482;--rule:#383528;--sig:#ff6a45;--ok:#6cc58b;--card:#1b1a13}
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--rule)}
+.logo{font:500 15px var(--mono);letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:9px}
+.logo i{width:9px;height:9px;border-radius:50%;background:var(--sig);display:block;animation:p 2.4s infinite}
+@keyframes p{50%{opacity:.25}}
+nav .links{display:flex;gap:22px;font-size:14px;color:var(--mute)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+@media(max-width:560px){nav .links a:not(:last-child){display:none}}
+header.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:end}
+h1{font:400 clamp(40px,6.4vw,76px)/.98 var(--serif);letter-spacing:-.025em}
+h1 em{color:var(--sig)}
+.hero p{color:var(--mute);max-width:44ch;font-size:17px}
+.hero small{display:block;font:12px var(--mono);color:var(--mute);margin-top:14px}
+@media(max-width:800px){header.hero{grid-template-columns:1fr;padding-top:40px}}
+
+.bar{display:flex;gap:3px;height:22px;margin:0 0 36px}
+.bar b{flex:1;background:var(--ok);border-radius:1px;opacity:.85}
+.bar b.d{background:var(--sig)}.bar b.w{background:#c9a227}
+.barcap{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mute);margin:-28px 0 36px}
+
+.toggle{display:inline-flex;border:1px solid var(--ink);font:500 13px var(--mono);margin-bottom:22px}
+.toggle button{all:unset;cursor:pointer;padding:9px 16px}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.toggle button:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.toggle span{color:var(--sig);margin-left:6px}
+.toggle button[aria-pressed=true] span{color:var(--paper)}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);background:var(--card)}
+.plan{padding:28px 26px 30px;display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+.plan:last-child{border:0}
+.plan.pick{background:var(--ink);color:var(--paper)}
+.plan.pick .mute,.plan.pick li{color:inherit}
+.plan h2{font:500 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
+.tag{font:500 11px var(--mono);background:var(--sig);color:#fff;padding:2px 7px;letter-spacing:0;text-transform:none}
+.price{font:400 60px/1 var(--serif);letter-spacing:-.03em;margin:22px 0 4px;display:flex;align-items:baseline;gap:6px}
+.price sup{font-size:26px;top:-.7em;position:relative;vertical-align:baseline}
+.price small{font:13px var(--mono);letter-spacing:0;opacity:.65}
+.mute{color:var(--mute);font-size:14px}
+.plan p.mute{min-height:44px;margin-bottom:20px}
+.btn{display:block;text-align:center;text-decoration:none;font:500 14px var(--mono);padding:12px;border:1px solid currentColor;margin-bottom:24px;transition:.15s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.plan.pick .btn{background:var(--sig);border-color:var(--sig);color:#fff}
+.plan.pick .btn:hover{filter:brightness(1.1)}
+.plan ul{list-style:none;padding:0;font-size:14.5px;border-top:1px solid var(--rule)}
+.plan.pick ul{border-color:#ffffff30}
+.plan li{padding:9px 0 9px 22px;position:relative;border-bottom:1px dotted var(--rule)}
+.plan.pick li{border-color:#ffffff22}
+.plan li::before{content:"→";position:absolute;left:0;font-family:var(--mono);color:var(--sig)}
+.plan li b{font-weight:600}
+@media(max-width:860px){.plans{grid-template-columns:1fr}.plan{border-right:0;border-bottom:1px solid var(--rule)}.plan p.mute{min-height:0}}
+
+section{padding:76px 0 0}
+h3{font:400 clamp(28px,4vw,42px)/1.1 var(--serif);letter-spacing:-.02em;margin-bottom:8px}
+.lede{color:var(--mute);margin-bottom:28px;max-width:56ch}
+
+.est{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--rule);background:var(--card)}
+.est>div{padding:26px}
+.est label{font:12px var(--mono);color:var(--mute);display:block;margin-bottom:6px}
+.est .big{font:400 44px/1 var(--serif);margin-bottom:18px}
+input[type=range]{width:100%;accent-color:var(--sig);margin:6px 0 4px}
+.est .rec{border-left:1px solid var(--rule);background:var(--paper2)}
+.est .rec .name{font:400 34px var(--serif)}
+.est .rec .why{font-size:14px;color:var(--mute);margin-top:8px}
+.mono{font-family:var(--mono)}
+@media(max-width:700px){.est{grid-template-columns:1fr}.est .rec{border-left:0;border-top:1px solid var(--rule)}}
+
+.tablewrap{overflow-x:auto;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;padding-top:16px}
+tbody th{font-weight:400;color:var(--mute);width:34%}
+tr.grp th{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--sig);padding-top:28px;border-bottom-color:var(--ink)}
+td.y{color:var(--ok);font-family:var(--mono)}td.n{color:var(--rule);font-family:var(--mono)}
+
+.quote{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start;border-top:1px solid var(--ink);padding-top:28px}
+.quote .q{font:italic 400 clamp(22px,3vw,32px)/1.25 var(--serif);max-width:30ch}
+.quote cite{display:block;font:12px var(--mono);font-style:normal;color:var(--mute);margin-top:14px}
+.stats{font:13px var(--mono);display:grid;gap:10px;min-width:210px}
+.stats div{border-bottom:1px dotted var(--rule);padding-bottom:8px;display:flex;justify-content:space-between;gap:20px}
+.stats b{font-weight:500}
+@media(max-width:700px){.quote{grid-template-columns:1fr}}
+
+details{border-bottom:1px solid var(--rule);padding:16px 0}
+details:first-of-type{border-top:1px solid var(--ink)}
+summary{cursor:pointer;font:400 21px var(--serif);list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 20px var(--mono);color:var(--sig)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:62ch;font-size:15px}
+footer{margin-top:80px;border-top:1px solid var(--rule);padding:26px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font:12px var(--mono);color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="logo" href="#"><i></i>tickwatch</a>
+  <div class="links"><a href="#">Docs</a><a href="#">Changelog</a><a href="#">Status</a><a href="#"><b style="color:var(--ink);font-weight:500">Sign in</b></a></div>
+</nav>
+
+<header class="hero">
+  <h1>Pay for the checks you run. <em>Not</em> the seats you don't.</h1>
+  <div>
+    <p>Every plan includes unlimited teammates, the full API and the CLI. Prices go up only when your monitor count does.</p>
+    <small>Last 90 days of our own API &mdash; 99.98% &middot; 2 incidents</small>
+  </div>
+</header>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<div class="barcap" aria-hidden="true"><span>90 days ago</span><span>today</span></div>
+
+<div class="toggle" role="group" aria-label="Billing period">
+  <button id="m" aria-pressed="false">Monthly</button>
+  <button id="a" aria-pressed="true">Annual<span>&minus;20%</span></button>
+</div>
+
+<div class="plans">
+  <article class="plan">
+    <h2>Free</h2>
+    <div class="price"><sup>$</sup><span>0</span><small>forever</small></div>
+    <p class="mute">For side projects and the app your cousin built.</p>
+    <a class="btn" href="#">Start monitoring</a>
+    <ul>
+      <li><b>10</b> monitors</li>
+      <li>Checks every <b>5 min</b></li>
+      <li>2 regions (Frankfurt, Virginia)</li>
+      <li>Email &amp; webhook alerts</li>
+      <li>7-day history</li>
+    </ul>
+  </article>
+  <article class="plan pick">
+    <h2>Team <span class="tag">most teams</span></h2>
+    <div class="price"><sup>$</sup><span data-m="29" data-a="23">23</span><small>/mo</small></div>
+    <p class="mute">For a team that gets paged and wants to sleep anyway.</p>
+    <a class="btn" href="#">Start 14-day trial</a>
+    <ul>
+      <li><b>100</b> monitors</li>
+      <li>Checks every <b>30 sec</b></li>
+      <li>12 regions</li>
+      <li>Slack, PagerDuty, Opsgenie</li>
+      <li>Public status page, custom domain</li>
+      <li>Multi-step API checks</li>
+      <li>13-month history</li>
+    </ul>
+  </article>
+  <article class="plan">
+    <h2>Business</h2>
+    <div class="price"><sup>$</sup><span data-m="149" data-a="119">119</span><small>/mo</small></div>
+    <p class="mute">For when an outage has a postmortem and a lawyer.</p>
+    <a class="btn" href="#">Talk to us</a>
+    <ul>
+      <li><b>1,000</b> monitors</li>
+      <li>Checks every <b>10 sec</b></li>
+      <li>Private locations (self-hosted probes)</li>
+      <li>SAML SSO &amp; SCIM</li>
+      <li>Audit log, 24-month history</li>
+      <li>99.99% SLA, 1-hour support response</li>
+    </ul>
+  </article>
+</div>
+
+<section>
+  <h3>Which one do you actually need?</h3>
+  <p class="lede">Drag to your monitor count. We'll point you at the cheapest plan that holds it.</p>
+  <div class="est">
+    <div>
+      <label for="r">MONITORS</label>
+      <div class="big mono" id="rv" style="font-family:var(--serif)">40</div>
+      <input id="r" type="range" min="1" max="1000" value="40" step="1">
+      <div class="mono" style="font-size:11px;color:var(--mute);display:flex;justify-content:space-between"><span>1</span><span>1,000</span></div>
+    </div>
+    <div class="rec">
+      <label>RECOMMENDED</label>
+      <div class="name" id="rn">Team</div>
+      <div class="mono" id="rp" style="margin-top:4px"></div>
+      <div class="why" id="rw"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h3>The full list</h3>
+  <p class="lede">No "contact sales" cells hiding a number. If it's blank, we don't do it.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>Free</th><th>Team</th><th>Business</th></tr></thead>
+    <tbody>
+      <tr class="grp"><th colspan="4">Checking</th></tr>
+      <tr><th>Monitors</th><td>10</td><td>100</td><td>1,000</td></tr>
+      <tr><th>Minimum interval</th><td>5 min</td><td>30 sec</td><td>10 sec</td></tr>
+      <tr><th>Probe regions</th><td>2</td><td>12</td><td>12 + private</td></tr>
+      <tr><th>Protocols</th><td>HTTP, TCP</td><td>+ DNS, TLS, ICMP</td><td>+ gRPC, SMTP</td></tr>
+      <tr><th>Multi-step API checks</th><td class="n">&mdash;</td><td class="y">yes</td><td class="y">yes</td></tr>
+      <tr class="grp"><th colspan="4">Alerting</th></tr>
+      <tr><th>Email, webhooks</th><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+      <tr><th>Slack, PagerDuty, Opsgenie</th><td class="n">&mdash;</td><td class="y">yes</td><td class="y">yes</td></tr>
+      <tr><th>On-call schedules</th><td class="n">&mdash;</td><td>1 schedule</td><td>Unlimited</td></tr>
+      <tr><th>SMS &amp; voice calls</th><td class="n">&mdash;</td><td>100 / mo</td><td>1,000 / mo</td></tr>
+      <tr class="grp"><th colspan="4">Reporting</th></tr>
+      <tr><th>History retention</th><td>7 days</td><td>13 months</td><td>24 months</td></tr>
+      <tr><th>Status pages</th><td>1, tickwatch.app</td><td>5, custom domain</td><td>Unlimited</td></tr>
+      <tr><th>Log drains</th><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">yes</td></tr>
+      <tr class="grp"><th colspan="4">Security &amp; support</th></tr>
+      <tr><th>SSO / SCIM</th><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">SAML + SCIM</td></tr>
+      <tr><th>Audit log</th><td class="n">&mdash;</td><td class="n">&mdash;</td><td class="y">yes</td></tr>
+      <tr><th>Support</th><td>Community</td><td>Email, 1 business day</td><td>1 hour, shared Slack</td></tr>
+      <tr><th>SLA</th><td class="n">&mdash;</td><td class="n">&mdash;</td><td>99.99%</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="quote">
+    <div>
+      <p class="q">&ldquo;We moved from a $900 plan to Team. Same 60 checks, and the 30-second interval caught a cert expiry the old tool sampled right past.&rdquo;</p>
+      <cite>Priya Raman &mdash; platform lead, Ledgerline</cite>
+    </div>
+    <div class="stats">
+      <div><span>Median alert latency</span><b>11 s</b></div>
+      <div><span>Checks run yesterday</span><b>412,806,114</b></div>
+      <div><span>False-positive rate</span><b>0.03%</b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h3>Questions we get a lot</h3>
+  <p class="lede"></p>
+  <details><summary>What counts as a monitor?</summary><p>One URL, port or API flow, checked from all your selected regions. Checking from 12 regions is still one monitor.</p></details>
+  <details><summary>What if I go over my monitor limit?</summary><p>Existing monitors keep running. You just can't add new ones until you archive some or upgrade. We never pause checks or bill overages.</p></details>
+  <details><summary>Can I change plans mid-cycle?</summary><p>Yes. Upgrades apply immediately and are prorated; downgrades take effect at the next renewal.</p></details>
+  <details><summary>Do you offer discounts for open source or students?</summary><p>Open-source projects with a public repo get Team for free. Email us a link to the repo.</p></details>
+  <details><summary>Where is my data stored?</summary><p>Results are stored in the EU (Frankfurt) or US (Virginia), your choice at signup. Business plans can pin to a single region.</p></details>
+</section>
+
+<footer><span>&copy; 2026 Tickwatch GmbH &middot; Berlin</span><span>Prices in USD, excl. VAT</span></footer>
+</div>
+
+<script>
+// 90-day strip
+(function(){
+  var bar=document.getElementById('bar'),bad={23:'d',24:'w',61:'w',62:'d',63:'d',77:'w'},h='';
+  for(var i=0;i<90;i++)h+='<b class="'+(bad[i]||'')+'"></b>';
+  bar.innerHTML=h;
+})();
+// billing toggle
+var per='a';
+function setPer(p){
+  per=p;
+  document.getElementById('a').setAttribute('aria-pressed',p==='a');
+  document.getElementById('m').setAttribute('aria-pressed',p==='m');
+  document.querySelectorAll('[data-m]').forEach(function(e){e.textContent=e.dataset[p]});
+  est();
+}
+document.getElementById('a').onclick=function(){setPer('a')};
+document.getElementById('m').onclick=function(){setPer('m')};
+// estimator
+function est(){
+  var n=+document.getElementById('r').value,P={a:[23,119],m:[29,149]}[per],name,price,why;
+  if(n<=10){name='Free';price='$0';why='Fits inside 10 monitors. Upgrade when you need faster than 5-minute checks.'}
+  else if(n<=100){name='Team';price='$'+P[0]+' / mo';why=(100-n)+' monitors of headroom, 30-second checks, Slack and PagerDuty.'}
+  else{name='Business';price='$'+P[1]+' / mo';why=(1000-n).toLocaleString()+' monitors of headroom, plus SSO, audit log and an SLA.'}
+  document.getElementById('rv').textContent=n.toLocaleString();
+  document.getElementById('rn').textContent=name;
+  document.getElementById('rp').textContent=price;
+  document.getElementById('rw').textContent=why;
+}
+document.getElementById('r').oninput=est;
+est();
+</script>
+</body>
+</html>

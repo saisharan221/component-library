@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing - Heartbeat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fbfaf7; --ink:#1b1b18; --muted:#615f58; --line:#dedbd2;
+  --accent:#1f4fd8; --accent-ink:#ffffff; --dark:#16161a; --dark-ink:#f3f2ee; --dark-muted:#a7a6a0;
+  --ok:#17803d;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:40px; --s7:80px;
+  --r:6px;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121214; --surface:#18181b; --ink:#ecebe6; --muted:#a09f98; --line:#2d2d31;
+    --accent:#7d9bff; --accent-ink:#0d1020; --dark:#26262b; --dark-ink:#f3f2ee; --dark-muted:#a7a6a0; --ok:#4cc27a;
+  }
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--s5)}
+header.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:inline-flex;align-items:center;min-height:32px;font:600 16px var(--sans);text-decoration:none;letter-spacing:-.01em}
+.nav nav{display:flex;gap:var(--s5);font-size:14px;color:var(--muted)}
+.nav nav a{text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+.nav nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 var(--s4);border-radius:var(--r);font:500 14px var(--sans);text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;width:100%}
+.btn:focus-visible,.sw:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.light{background:var(--dark-ink);border-color:var(--dark-ink);color:var(--dark)}
+.btn.nav-btn{width:auto;height:34px}
+h1{font:600 clamp(34px,5vw,56px)/1.05 var(--sans);letter-spacing:-.03em;max-width:15ch}
+.hero{padding:var(--s7) 0 var(--s6);display:grid;grid-template-columns:1.2fr 1fr;gap:var(--s6);align-items:end}
+.hero p{color:var(--muted);font-size:16px;max-width:46ch;margin-top:var(--s4)}
+/* cadence strip: a real thing this product does */
+.cad{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cad .row{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:var(--s3);padding:var(--s2) 0}
+.cad .ticks{position:relative;height:18px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px var(--step));opacity:.9}
+.cad .row:nth-child(1) .ticks{--step:60px;opacity:.3}
+.cad .row:nth-child(2) .ticks{--step:12px}
+.cad .row:nth-child(3) .ticks{--step:6px}
+.cad .cap{margin-top:var(--s3);font-family:var(--sans);font-size:14px}
+.billing{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s5);font-size:14px;min-height:32px}
+.billing span{color:var(--muted)}
+.billing span.on{color:var(--ink);font-weight:500}
+.sw{width:40px;height:24px;border-radius:12px;border:1px solid var(--ink);background:transparent;position:relative;cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(16px);background:var(--accent-ink)}
+.billing .save{margin-left:var(--s2);font:500 12px var(--mono);color:var(--ok)}
+/* plans: one container, uneven columns; Team is the inverted one */
+.plans{display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:stretch}
+.plan{padding:var(--s5);display:flex;flex-direction:column;gap:var(--s4);border:1px solid var(--line);background:var(--surface)}
+.plan.free{border-radius:var(--r) 0 0 var(--r);border-right:0}
+.plan.biz{border-radius:0 var(--r) var(--r) 0;border-left:0}
+.plan.team{background:var(--dark);color:var(--dark-ink);border-color:var(--dark);border-radius:var(--r);margin:-16px 0;padding:var(--s6) var(--s5)}
+.plan h2{font:600 16px var(--sans)}
+.for{font-size:16px;color:var(--muted);min-height:50px}
+.team .for{color:var(--dark-muted)}
+.price{display:flex;align-items:baseline;gap:var(--s2)}
+.price b{font:600 56px/1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price small{font-size:14px;color:var(--muted)}
+.team .price small{color:var(--dark-muted)}
+.billed{font:400 12px var(--mono);color:var(--muted);min-height:20px}
+.team .billed{color:var(--dark-muted)}
+.plan ul{list-style:none;padding:0;display:grid;gap:var(--s3);font-size:16px;margin-top:var(--s2)}
+.plan li.lead{font-weight:500}
+.plan li.no{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.team li{color:var(--dark-ink)}
+.plan .spacer{flex:1}
+/* comparison */
+section{padding:var(--s7) 0 0}
+h3{font:600 28px/1.15 var(--sans);letter-spacing:-.02em;margin-bottom:var(--s5)}
+.tbl{width:100%;border-collapse:collapse;font-size:16px}
+.tbl th,.tbl td{text-align:left;padding:var(--s3) var(--s4) var(--s3) 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl thead th{font:500 12px var(--mono);color:var(--muted);position:sticky;top:0;background:var(--bg)}
+.tbl tbody th{font-weight:400;width:34%}
+.tbl td{font-variant-numeric:tabular-nums}
+.tbl tr.grp th{font:600 12px var(--mono);color:var(--muted);padding-top:var(--s5);border-bottom-color:var(--ink)}
+.tbl .na{color:var(--muted)}
+.scroll{overflow-x:auto}
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s6)}
+.faq p.lead{color:var(--muted);max-width:32ch}
+details{border-bottom:1px solid var(--line);padding:var(--s4) 0}
+summary{font-weight:500;cursor:pointer;min-height:32px;align-items:center;list-style:none;display:flex;justify-content:space-between;gap:var(--s4)}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--muted);margin-top:var(--s3);max-width:60ch;font-size:16px}
+footer{padding:var(--s7) 0 var(--s6);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s3)}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:var(--s6)}
+  .plans{grid-template-columns:1fr;gap:var(--s4)}
+  .plan,.plan.free,.plan.biz{border:1px solid var(--line);border-radius:var(--r)}
+  .plan.team{margin:0;order:-1;border-color:var(--dark)}
+  .for{min-height:0}
+  .faq{grid-template-columns:1fr;gap:var(--s5)}
+  .nav nav{display:none}
+  .wrap{padding:0 20px}
+  section{padding-top:var(--s6)}
+  .tbl{min-width:560px}
+  .logo,.btn.nav-btn,summary,.billing{min-height:44px}
+  .btn.nav-btn{height:44px}
+  .sw{position:relative}
+  .sw::before{content:"";position:absolute;inset:-10px -4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav">
+    <a class="logo" href="#">Heartbeat</a>
+    <nav><a href="#">Docs</a><a href="#">Status pages</a><a href="#">Changelog</a><a href="#">Sign in</a></nav>
+    <a class="btn nav-btn primary" href="#" style="width:auto">Start free</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Pay for how often we check, not for seats.</h1>
+      <p>Every plan includes unlimited teammates and unlimited status pages. What changes is how many monitors you run and how fast we notice a failure.</p>
+    </div>
+    <div class="cad" aria-label="Check frequency by plan: Free every 5 minutes, Team every 1 minute, Business every 15 seconds">
+      <div class="row"><span>Free 5m</span><div class="ticks"></div></div>
+      <div class="row"><span>Team 1m</span><div class="ticks"></div></div>
+      <div class="row"><span>Biz 15s</span><div class="ticks"></div></div>
+      <p class="cap">Each tick is one HTTP check from a monitor, shown for a five-minute window.</p>
+    </div>
+  </div>
+
+  <div class="billing">
+    <span id="lm" class="on">Monthly</span>
+    <button class="sw" role="switch" aria-checked="false" aria-label="Bill yearly" id="sw"></button>
+    <span id="ly">Yearly</span>
+    <span class="save">2 months free</span>
+  </div>
+
+  <div class="plans" style="padding:16px 0">
+    <div class="plan free">
+      <h2>Free</h2>
+      <p class="for">Side projects and a single production site.</p>
+      <div class="price"><b>$0</b><small>/ month</small></div>
+      <div class="billed">No card required</div>
+      <a class="btn" href="#">Create account</a>
+      <ul>
+        <li class="lead">5 monitors</li>
+        <li>Checks every 5 minutes</li>
+        <li>1 status page</li>
+        <li>Email alerts</li>
+        <li>7 days of history</li>
+        <li class="no">SSL expiry alerts</li>
+      </ul>
+    </div>
+    <div class="plan team">
+      <h2>Team</h2>
+      <p class="for">Most teams start here: production APIs with an on-call rotation.</p>
+      <div class="price"><b data-m="30" data-y="25">$30</b><small>/ month</small></div>
+      <div class="billed" data-m="Billed monthly" data-y="$300 billed yearly">Billed monthly</div>
+      <a class="btn light" href="#">Start 14-day trial</a>
+      <ul>
+        <li class="lead">50 monitors</li>
+        <li>Checks every 1 minute from 6 regions</li>
+        <li>Slack, PagerDuty and webhook alerts</li>
+        <li>Multi-step API checks</li>
+        <li>SSL and domain expiry alerts</li>
+        <li>5 status pages on your domain</li>
+        <li>90 days of history</li>
+      </ul>
+    </div>
+    <div class="plan biz">
+      <h2>Business</h2>
+      <p class="for">Many services and customers who ask for proof.</p>
+      <div class="price"><b data-m="120" data-y="100">$120</b><small>/ month</small></div>
+      <div class="billed" data-m="Billed monthly" data-y="$1,200 billed yearly">Billed monthly</div>
+      <a class="btn primary" href="#">Start 14-day trial</a>
+      <ul>
+        <li class="lead">Everything in Team, plus:</li>
+        <li>500 monitors</li>
+        <li>Checks every 15 seconds</li>
+        <li>SSO and audit log</li>
+        <li>Uptime reports as PDF</li>
+        <li>400 days of history</li>
+      </ul>
+    </div>
+  </div>
+
+  <section>
+    <h3>Compare plans</h3>
+    <div class="scroll">
+    <table class="tbl">
+      <thead><tr><th></th><th>Free</th><th>Team</th><th>Business</th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="4">Monitoring</th></tr>
+        <tr><th>Monitors</th><td>5</td><td>50</td><td>500</td></tr>
+        <tr><th>Shortest check interval</th><td>5 min</td><td>1 min</td><td>15 sec</td></tr>
+        <tr><th>Check regions</th><td>1</td><td>6</td><td>14</td></tr>
+        <tr><th>Multi-step API checks</th><td class="na">None</td><td>10 steps</td><td>25 steps</td></tr>
+        <tr><th>Timeout per check</th><td>10 s</td><td>30 s</td><td>60 s</td></tr>
+        <tr class="grp"><th colspan="4">Alerting</th></tr>
+        <tr><th>Channels</th><td>Email</td><td>Email, Slack, PagerDuty, webhook</td><td>All, plus SMS and phone call</td></tr>
+        <tr><th>Confirmation checks before alert</th><td>1</td><td>1 to 3</td><td>1 to 5</td></tr>
+        <tr><th>Maintenance windows</th><td class="na">None</td><td>Included</td><td>Included</td></tr>
+        <tr class="grp"><th colspan="4">Status pages and history</th></tr>
+        <tr><th>Status pages</th><td>1</td><td>5</td><td>25</td></tr>
+        <tr><th>Custom domain</th><td class="na">None</td><td>Included</td><td>Included</td></tr>
+        <tr><th>Retention</th><td>7 days</td><td>90 days</td><td>400 days</td></tr>
+        <tr class="grp"><th colspan="4">Account</th></tr>
+        <tr><th>Seats</th><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+        <tr><th>SSO (SAML) and audit log</th><td class="na">None</td><td class="na">None</td><td>Included</td></tr>
+        <tr><th>Support</th><td>Community</td><td>Email, next business day</td><td>Email, 4 hour response</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="faq">
+      <div><h3>Before you pick</h3><p class="lead">Questions people ask us before they put a card in.</p></div>
+      <div>
+        <details><summary>What counts as a monitor?</summary><p>One URL, port or API flow checked on a schedule. A multi-step check counts as one monitor no matter how many requests it makes.</p></details>
+        <details><summary>Can I go over my monitor limit?</summary><p>No. We stop you adding the 51st monitor and show the upgrade price. We never bill overage or pause existing monitors.</p></details>
+        <details><summary>What happens to history when I downgrade?</summary><p>Data older than the new retention window is deleted after 30 days, and we email you before it goes. Export it as CSV any time.</p></details>
+        <details><summary>Is the 14-day trial limited?</summary><p>It has the full limits of the plan you pick. When it ends without a card, the account drops to Free and extra monitors are paused, not deleted.</p></details>
+        <details><summary>Do you offer invoices and purchase orders?</summary><p>Yearly Business plans can be paid by invoice. Write to billing and include your company name and VAT number.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <footer><span>Heartbeat. Sample pricing for a design exercise.</span><span>Prices in USD, excluding tax.</span></footer>
+</div>
+<script>
+(function(){
+  var sw=document.getElementById('sw'),lm=document.getElementById('lm'),ly=document.getElementById('ly');
+  function render(y){
+    sw.setAttribute('aria-checked',y);
+    lm.className=y?'':'on'; ly.className=y?'on':'';
+    document.querySelectorAll('[data-m]').forEach(function(el){
+      var v=y?el.dataset.y:el.dataset.m;
+      el.textContent=el.tagName==='B'?'$'+v:v;
+    });
+  }
+  sw.addEventListener('click',function(){render(sw.getAttribute('aria-checked')!=='true')});
+  if(location.hash==='#yearly')render(true);
+})();
+</script>
+</body>
+</html>
