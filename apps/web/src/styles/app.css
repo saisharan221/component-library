@@ -5,11 +5,13 @@
 
 @source "../../../../packages/ui/src";
 
-/* /compare and /components put a type sidebar beside the page on desktop (CatalogShell). Pages
-   keep using `.frame`; inside the content column it fills the column with no extra inset. */
+/* Platform pages (AppSidebar): on desktop the sidebar replaces the header, so sticky bars pin to
+   the top edge, and pages use the full width beside the sidebar. `.frame` still sets the inset. */
 @media (min-width: 64rem) {
-  .catalog-main {
-    --frame-x: 0px;
-    --frame-w: 100%;
+  .app-shell {
+    --header-h: 0px;
+    --sidebar-w: 15rem;
+    --frame-w: min(100% - var(--frame-x) * 2, 92rem);
+    padding-left: var(--sidebar-w);
   }
 }

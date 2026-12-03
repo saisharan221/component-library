@@ -159,7 +159,7 @@ function LibrariesIndex() {
   return (
     <div className="frame pt-14 pb-10">
       <p className="meta-label">Directory</p>
-      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl">
+      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
         Libraries
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-fg-muted">

@@ -64,7 +64,7 @@ export const MAIN_NAV: readonly NavItem[] = [
   },
 ];
 
-const SUBMIT: NavItem = {
+export const SUBMIT: NavItem = {
   key: "submit",
   label: "Submit",
   to: "/submit",
@@ -81,17 +81,17 @@ export function usePathname(): string {
   return useRouterState({ select: (s) => s.location.pathname });
 }
 
-function useLocationHash(): string {
+export function useLocationHash(): string {
   return useRouterState({ select: (s) => s.location.hash });
 }
 
-function isActiveItem(item: NavItem, pathname: string, hash: string): boolean {
+export function isActiveItem(item: NavItem, pathname: string, hash: string): boolean {
   if (item.hash) return pathname === item.to && hash === item.hash;
   return isActivePath(pathname, item.to);
 }
 
 /** Link props for a nav item: the shortlist carries its ids so the page is shareable. */
-function NavLink({
+export function NavLink({
   item,
   active,
   ids,
@@ -120,7 +120,7 @@ function NavLink({
   );
 }
 
-function CountPill({ n, className }: { n: number; className?: string }) {
+export function CountPill({ n, className }: { n: number; className?: string }) {
   if (n <= 0) return null;
   return (
     <span
@@ -137,7 +137,7 @@ function CountPill({ n, className }: { n: number; className?: string }) {
 }
 
 /** Search field look-alike that opens ⌘K. */
-function SearchPill({ className }: { className?: string }) {
+export function SearchPill({ className }: { className?: string }) {
   return (
     <button
       type="button"
@@ -355,13 +355,18 @@ export function MobileMenu({
   );
 }
 
-export function Header({ clerkEnabled }: { clerkEnabled: boolean }) {
+export function Header({ clerkEnabled, className }: { clerkEnabled: boolean; className?: string }) {
   const pathname = usePathname();
   const hash = useLocationHash();
   const ids = shortlist.use();
   const submitActive = isActivePath(pathname, SUBMIT.to);
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-line/60 bg-bg/80 backdrop-blur-xl backdrop-saturate-150",
+        className,
+      )}
+    >
       <div className="frame flex h-14 items-center gap-3 lg:h-[var(--header-h)] lg:gap-6">
         <Logo className="shrink-0" />
 

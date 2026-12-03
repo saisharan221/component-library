@@ -38,8 +38,8 @@ export const Route = createFileRoute("/compare/")({
   component: CompareIndex,
 });
 
-// Three across beside the sidebar keeps each collage big enough to read.
-const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3";
+// Beside the sidebar: three across, four on very wide screens, so each collage stays readable.
+const GRID = "grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
 function CompareIndex() {
   const { sets } = Route.useLoaderData();
@@ -49,9 +49,9 @@ function CompareIndex() {
   const libraryTotal = sets.reduce((max, s) => Math.max(max, s.libraryCount), 0);
 
   return (
-    <div className="frame pt-14 pb-10">
+    <div className="frame pt-14 pb-10 lg:pt-10">
       <p className="meta-label">Compare</p>
-      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl">
+      <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
         Compare components
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-fg-muted">

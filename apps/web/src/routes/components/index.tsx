@@ -93,7 +93,9 @@ function ComponentsHub() {
     <>
       <div className="frame pt-12">
         <p className="meta-label">Browse</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">Components</h1>
+        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:text-4xl">
+          Components
+        </h1>
         {types.length > 0 && (
           <p className="mt-3 flex flex-wrap gap-x-5 text-ui text-fg-muted">
             <span>

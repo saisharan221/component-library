@@ -243,7 +243,7 @@ function CompareType() {
 
   return (
     <>
-      <section className="frame pt-10 pb-10 sm:pt-14">
+      <section className="frame pt-10 pb-10 sm:pt-14 lg:pt-8">
         <Breadcrumbs
           trail={[
             <Link key="compare" to="/compare" className={crumbLink}>
@@ -253,7 +253,7 @@ function CompareType() {
           current={label}
         />
         <div className="mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-          <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl">
+          <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-7xl lg:text-5xl">
             {label}
           </h1>
           {libCount > 0 && (
