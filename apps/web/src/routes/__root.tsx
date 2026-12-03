@@ -29,7 +29,7 @@ export const Route = createRootRoute({
       fetchChromeSummary(),
       fetchCatalogNav(),
     ]);
-    return { ...auth, chrome, navTypes: nav.types };
+    return { ...auth, chrome, navTypes: nav.types, libraryFacets: nav.libraryFacets };
   },
   head: () => {
     const siteUrl = site.SITE_URL.replace(/\/+$/, "");
@@ -91,7 +91,7 @@ function RootComponent() {
 }
 
 function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEnabled: boolean }) {
-  const { chrome, navTypes } = Route.useLoaderData();
+  const { chrome, navTypes, libraryFacets } = Route.useLoaderData();
   const platform = isPlatformPath(usePathname());
   useEffect(() => registerWebMcpTools(), []);
   return (
@@ -113,7 +113,7 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
           // page uses the full width. Phones keep the header and its drawer.
           <div className="app-shell flex min-h-dvh flex-col">
             <Header clerkEnabled={clerkEnabled} className="lg:hidden" />
-            <AppSidebar types={navTypes} clerkEnabled={clerkEnabled} />
+            <AppSidebar types={navTypes} facets={libraryFacets} clerkEnabled={clerkEnabled} />
             <main id="main" className="flex-1">
               {children}
             </main>

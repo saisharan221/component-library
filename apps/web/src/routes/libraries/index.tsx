@@ -5,18 +5,19 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { LibMark, ShowMore, useProgressive } from "../../components/CompareGrid.tsx";
 import { fetchLibraries } from "../../lib/catalog.functions.ts";
 import type { LibrarySummary } from "../../lib/catalog.server.ts";
+import {
+  LIBRARY_LICENCES,
+  LIBRARY_SOURCES,
+  type LibraryLicence,
+  type LibrarySource,
+} from "../../lib/library-filters.ts";
 import { seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
 
-const SOURCES = ["registry", "npm", "html", "source", "index-only"] as const;
-type Source = (typeof SOURCES)[number];
-const LICENCES = [
-  { value: "osi", label: "Open source" },
-  { value: "allowlisted", label: "Allowlisted" },
-  { value: "not-stated", label: "Not stated" },
-  { value: "other", label: "Other" },
-] as const;
-type LicenceFilter = (typeof LICENCES)[number]["value"];
+const SOURCES = LIBRARY_SOURCES;
+type Source = LibrarySource;
+const LICENCES = LIBRARY_LICENCES;
+type LicenceFilter = LibraryLicence;
 const SORTS = [
   { value: "featured", label: "Featured & previews" },
   { value: "stars", label: "Most stars" },
@@ -157,12 +158,12 @@ function LibrariesIndex() {
   const filtering = Boolean(needle || search.source || search.licence || search.previews);
 
   return (
-    <div className="frame pt-14 pb-10">
-      <p className="meta-label">Directory</p>
+    <div className="frame pt-14 pb-10 lg:pt-10">
+      <p className="meta-label lg:hidden">Directory</p>
       <h1 className="mt-3 text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
         Libraries
       </h1>
-      <p className="mt-4 max-w-2xl text-lg text-fg-muted">
+      <p className="mt-4 max-w-2xl text-lg text-fg-muted lg:mt-2 lg:text-ui">
         {libraries.length
           ? `${libraries.length} open-source UI libraries, ${withPreviews} with live previews.`
           : "Open-source UI component libraries, with licence, source and live previews."}
@@ -208,7 +209,7 @@ function LibrariesIndex() {
               <button
                 type="button"
                 aria-pressed={Boolean(search.previews)}
-                className={chip(Boolean(search.previews))}
+                className={chip(Boolean(search.previews), "lg:hidden")}
                 onClick={() => setSearch({ previews: search.previews ? undefined : true })}
               >
                 <Icon name="eye" size={14} />
@@ -238,7 +239,7 @@ function LibrariesIndex() {
               </fieldset>
             </div>
             <fieldset
-              className="-mx-[var(--frame-x)] flex gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+              className="-mx-[var(--frame-x)] flex gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 lg:hidden"
               aria-label="Filter by source and licence"
             >
               <button
@@ -342,14 +343,10 @@ function LibraryCard({ lib }: { lib: LibrarySummary }) {
           <span className="block truncate text-ui font-medium text-fg">{lib.name}</span>
           <span className="block truncate text-meta text-fg-subtle">
             {lib.adapterLabel}
-            {lib.framework ? ` · ${lib.framework}` : ""}
+            {lib.framework ? <span className="ml-2.5">{lib.framework}</span> : null}
           </span>
         </span>
-        {lib.featured && (
-          <span className="rounded-mini bg-accent-soft px-2 py-0.5 text-2xs font-medium text-accent-ink">
-            Featured
-          </span>
-        )}
+        {lib.featured && <span className="text-2xs font-medium text-fg-subtle">Featured</span>}
       </span>
       {lib.description && (
         <span className="line-clamp-2 text-sm text-fg-muted">{lib.description}</span>

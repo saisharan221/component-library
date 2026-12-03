@@ -47,6 +47,7 @@ import type {
   SwipeSide,
 } from "../components/landing/types.ts";
 import { isDbConfigured, withDb } from "./db.server.ts";
+import { EMPTY_FACETS, type LibraryFacets } from "./library-filters.ts";
 import { MAX_SHORTLIST } from "./limits.ts";
 import { encodePathSegment, encodeSplatPath } from "./seo.ts";
 import { site } from "./site.ts";
@@ -1429,6 +1430,34 @@ export async function getCatalogNav(): Promise<CatalogNavType[]> {
     return [...byType.values()];
   });
   if (value.length) navCache = { value, expiresAt: now + NAV_TTL_MS };
+  return value;
+}
+
+let facetsCache: { value: LibraryFacets; expiresAt: number } | null = null;
+
+/** Directory filter counts (source, licence, live previews) for the sidebar, cached like the nav. */
+export async function getLibraryFacets(): Promise<LibraryFacets> {
+  if (!isDbConfigured()) return EMPTY_FACETS;
+  const now = Date.now();
+  if (facetsCache && now < facetsCache.expiresAt) return facetsCache.value;
+  const value = await query("getLibraryFacets", EMPTY_FACETS, async (db) => {
+    const [bySource, byLicence, [previewed]] = await Promise.all([
+      db.select({ key: libraries.adapter, n: count() }).from(libraries).groupBy(libraries.adapter),
+      db
+        .select({ key: libraries.licenceClass, n: count() })
+        .from(libraries)
+        .groupBy(libraries.licenceClass),
+      db.select({ n: sql<number>`count(distinct ${previews.librarySlug})` }).from(previews),
+    ]);
+    const sources = Object.fromEntries(bySource.map((r) => [r.key, Number(r.n)]));
+    return {
+      total: Object.values(sources).reduce((a, b) => a + b, 0),
+      withPreviews: Number(previewed?.n ?? 0),
+      sources,
+      licences: Object.fromEntries(byLicence.map((r) => [r.key, Number(r.n)])),
+    };
+  });
+  if (value.total) facetsCache = { value, expiresAt: now + NAV_TTL_MS };
   return value;
 }
 

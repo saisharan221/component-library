@@ -91,9 +91,9 @@ function ComponentsHub() {
 
   return (
     <>
-      <div className="frame pt-12">
-        <p className="meta-label">Browse</p>
-        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:text-4xl">
+      <div className="frame pt-12 lg:pt-10">
+        <p className="meta-label lg:hidden">Browse</p>
+        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] sm:text-5xl lg:mt-0 lg:text-4xl">
           Components
         </h1>
         {types.length > 0 && (
@@ -169,7 +169,7 @@ function ComponentsHub() {
               >
                 <h2
                   id={`g-${group.id}`}
-                  className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em]"
+                  className="mb-10 flex items-baseline gap-3 text-3xl font-semibold tracking-[-0.04em] lg:mb-6 lg:text-xl lg:tracking-[-0.02em]"
                 >
                   {group.label}
                   <span className="font-mono text-meta font-normal tracking-normal text-fg-subtle tabular-nums">

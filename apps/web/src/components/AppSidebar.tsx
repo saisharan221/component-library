@@ -6,9 +6,10 @@ import { cn, Icon, type IconName } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import type { CatalogNavType } from "../lib/catalog.server.ts";
+import type { LibraryFacets } from "../lib/library-filters.ts";
 import { shortlist } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
-import { sideRow, sideRowState, TypeList } from "./CatalogSidebar.tsx";
+import { LibraryFilters, sideRow, sideRowState, TypeList } from "./CatalogSidebar.tsx";
 import {
   CountPill,
   isActiveItem,
@@ -31,9 +32,11 @@ const FOOT: { label: string; to: "/about/methodology"; icon: IconName }[] = [
 
 export function AppSidebar({
   types,
+  facets,
   clerkEnabled,
 }: {
   types: readonly CatalogNavType[];
+  facets: LibraryFacets;
   clerkEnabled: boolean;
 }) {
   const pathname = usePathname();
@@ -67,7 +70,7 @@ export function AppSidebar({
         <Logo />
       </div>
       <div className="px-3 pb-3">
-        <SearchPill className="flex w-full [&>span.truncate]:text-meta" />
+        <SearchPill className="flex w-full" label="Search" />
       </div>
 
       {/* Sections stay put; only the current section's types scroll below them. */}
@@ -95,11 +98,16 @@ export function AppSidebar({
 
       <div
         ref={scrollRef}
-        className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line/60 px-3 pt-3 pb-6 [scrollbar-width:thin]"
+        className="mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6 [scrollbar-width:thin]"
       >
         {mode && (
           <nav aria-label={mode === "compare" ? "Compared types" : "Component types"}>
             <TypeList mode={mode} types={types} pathname={pathname} />
+          </nav>
+        )}
+        {pathname === "/libraries" && (
+          <nav aria-label="Library filters">
+            <LibraryFilters facets={facets} />
           </nav>
         )}
       </div>

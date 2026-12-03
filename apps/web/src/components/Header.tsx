@@ -137,7 +137,14 @@ export function CountPill({ n, className }: { n: number; className?: string }) {
 }
 
 /** Search field look-alike that opens ⌘K. */
-export function SearchPill({ className }: { className?: string }) {
+export function SearchPill({
+  className,
+  label = "Search components & libraries",
+}: {
+  className?: string;
+  /** Placeholder text; the sidebar uses a short one so it never truncates. */
+  label?: string;
+}) {
   return (
     <button
       type="button"
@@ -150,7 +157,7 @@ export function SearchPill({ className }: { className?: string }) {
       )}
     >
       <Icon name="search" size={15} className="shrink-0" />
-      <span className="truncate">Search components &amp; libraries</span>
+      <span className="truncate">{label}</span>
       <span className="ml-auto flex shrink-0 gap-0.5" aria-hidden="true">
         <kbd className={kbd}>⌘</kbd>
         <kbd className={kbd}>K</kbd>
