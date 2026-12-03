@@ -100,3 +100,53 @@ describe.skipIf(!DATABASE_URL)("live Postgres sites", () => {
     expect(await sites.getSite("definitely-not-a-site")).toBeNull();
   });
 });
+
+describe.skipIf(!DATABASE_URL)("live Postgres references", () => {
+  const env = {
+    DATABASE_URL,
+    SITE_URL: "https://kesai.dev",
+    PREVIEW_ORIGIN: "https://previews.kesai.dev",
+  };
+
+  test("find_references returns approved, diverse screens with absolute images", async () => {
+    const { createDbSites } = await import("./sites.ts");
+    const all = await createDbSites(env).listReferences();
+    if (!all.length) return; // References not published into this database.
+    const pattern = must(all[0]?.screen.patterns[0], "a pattern");
+    const app = createApp();
+    const res = await app.request(
+      "/mcp",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json, text/event-stream",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: "find_references", arguments: { pattern } },
+        }),
+      },
+      env,
+    );
+    const body = await res.json();
+    const refs = body.result.structuredContent.references as {
+      site: string;
+      imageUrl: string;
+      whyItWorks: string[];
+    }[];
+    expect(refs.length).toBeGreaterThan(0);
+    const sites = refs.map((r) => r.site);
+    const distinct = new Set(
+      all.filter((r) => r.screen.patterns.includes(pattern)).map((r) => r.site.slug),
+    );
+    // No product repeats while another product with this pattern is left out.
+    expect(new Set(sites).size).toBe(Math.min(sites.length, distinct.size));
+    for (const r of refs) {
+      expect(r.imageUrl).toMatch(/^https:\/\//);
+      expect(r.whyItWorks.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+});

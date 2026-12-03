@@ -29,7 +29,7 @@ claude mcp add --transport http kesai https://mcp.kesai.dev/mcp
 }
 ```
 
-Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, `get_shortlist` (public shortlists), and for real product UI `get_site` and `find_components_like` (e.g. "components like Grafana's time range picker").
+Available tools: `search_components`, `compare_components`, `get_component_source` (with attribution header), `list_libraries`, `get_library`, `get_shortlist` (public shortlists), and for real product UI `get_site`, `find_components_like` (e.g. "components like Grafana's time range picker") and `find_references` (diverse real screens for a pattern such as `dashboard` or `settings`, with why-it-works notes, measured specs and matched components).
 Resources: `kesai://types`, `kesai://compare/{type}`, `kesai://component/{lib}/{item}`.
 Prompt: `pick_component`.
 
