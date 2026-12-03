@@ -1,0 +1,40 @@
+name: Migrate DB
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/db/drizzle/**"
+      - "packages/db/src/migrate.ts"
+      - ".github/workflows/migrate-db.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: migrate-db
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    if: ${{ vars.DEPLOY_WEB_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Check migration journal
+        run: bun run db:check
+
+      - name: Apply Drizzle migrations to Supabase
+        env:
+          DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bun run db:migrate

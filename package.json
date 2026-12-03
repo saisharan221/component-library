@@ -61,6 +61,8 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "db:generate": "bun --filter @cc/db db:generate",
+    "db:new": "bun --filter @cc/db db:new",
+    "db:check": "bun --filter @cc/db db:check",
     "db:migrate": "bun --filter @cc/db db:migrate",
     "db:push": "bun --filter @cc/db db:push",
     "db:studio": "bun --filter @cc/db db:studio",
