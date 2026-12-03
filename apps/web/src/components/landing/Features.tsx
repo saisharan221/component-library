@@ -62,7 +62,6 @@ export function Features({
   const ref = useReveal<HTMLElement>();
   const stageRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef(new Map<TabId, HTMLButtonElement>());
-  const ringRefs = useRef(new Map<TabId, SVGCircleElement>());
   const panelRefs = useRef(new Map<TabId, HTMLDivElement>());
   const [current, setCurrent] = useState<TabId>("views");
   const [leaving, setLeaving] = useState<TabId | null>(null);
@@ -71,7 +70,6 @@ export function Features({
   const currentRef = useRef<TabId>("views");
   const autoRef = useRef(true);
   const visibleRef = useRef(false);
-  const ringAnim = useRef<{ stop: () => void } | null>(null);
   const timer = useRef(0);
   const timeouts = useRef<number[]>([]);
   const picked = shortlist.use();
@@ -120,20 +118,11 @@ export function Features({
     }
   }, []);
 
-  // The ring around the active number fills over STEP seconds, then the tour moves on.
-  const runRing = useCallback(() => {
-    ringAnim.current?.stop();
-    ringAnim.current = null;
+  // While the tour is in view and untouched, it moves on every STEP seconds. Picking a feature
+  // stops it for good, so it never takes the panel away from someone reading it.
+  const runAuto = useCallback(() => {
     clearTimeout(timer.current);
-    for (const r of ringRefs.current.values()) r.style.strokeDashoffset = "100";
     if (!autoRef.current || !visibleRef.current) return;
-    const ring = ringRefs.current.get(currentRef.current);
-    if (!ring) return;
-    ringAnim.current = animate(
-      ring,
-      { strokeDashoffset: [100, 0] },
-      { duration: STEP, ease: "linear" },
-    );
     timer.current = window.setTimeout(() => {
       const i = TABS.findIndex((t) => t.id === currentRef.current);
       const next = TABS[(i + 1) % TABS.length];
@@ -173,7 +162,7 @@ export function Features({
       }
     }
     play(id);
-    runRing();
+    runAuto();
   };
   goRef.current = go;
 
@@ -181,7 +170,7 @@ export function Features({
   const stopAuto = () => {
     if (!autoRef.current) return;
     autoRef.current = false;
-    runRing();
+    runAuto();
   };
 
   useEffect(() => {
@@ -194,9 +183,8 @@ export function Features({
       ([e]) => {
         const was = visibleRef.current;
         visibleRef.current = Boolean(e?.isIntersecting);
-        if (visibleRef.current && !was) runRing();
+        if (visibleRef.current && !was) runAuto();
         if (!visibleRef.current) {
-          ringAnim.current?.stop();
           clearTimeout(timer.current);
         }
       },
@@ -207,12 +195,11 @@ export function Features({
     return () => {
       io.disconnect();
       stop();
-      ringAnim.current?.stop();
       clearTimeout(timer.current);
       for (const t of timeouts.current) clearTimeout(t);
       timeouts.current = [];
     };
-  }, [play, runRing, ref]);
+  }, [play, runAuto, ref]);
 
   const { viewer, credit, facts, shortlist: shortlistItems } = data;
 
@@ -334,22 +321,6 @@ export function Features({
                 if (next) go(next.id, true);
               }}
             >
-              <span className="tour-num" aria-hidden="true">
-                <svg viewBox="0 0 36 36" aria-hidden="true">
-                  <circle cx="18" cy="18" r="16" />
-                  <circle
-                    cx="18"
-                    cy="18"
-                    r="16"
-                    className="tour-ring"
-                    pathLength={100}
-                    ref={(el) => {
-                      if (el) ringRefs.current.set(t.id, el);
-                    }}
-                  />
-                </svg>
-                <span>{i + 1}</span>
-              </span>
               <span className="min-w-0 text-left">
                 <span className="block text-lg font-medium tracking-[-0.02em] text-fg">
                   {t.title}

@@ -221,8 +221,9 @@ export function TypeExplorer({
             <div className="min-w-0" aria-live="polite">
               <p className="truncate text-xl font-semibold tracking-[-0.025em]">{current.label}</p>
               <p className="mt-1 text-meta text-fg-subtle">
-                {current.count.toLocaleString("en")} compared live
-                {current.libraries > 0 ? ` · ${current.libraries} libraries` : ""}
+                {/* One entry per library, so the two counts are the same number: say it once. */}
+                {(current.libraries || current.count).toLocaleString("en")}{" "}
+                {(current.libraries || current.count) === 1 ? "library" : "libraries"}, live
               </p>
             </div>
             <Link

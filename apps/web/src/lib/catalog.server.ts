@@ -795,7 +795,6 @@ export interface LandingData {
   stats: LandingStats;
   heroTiles: HeroTile[];
   stage: { type: string; label: string; totalCount: number; entries: CompareEntry[] } | null;
-  stripLibraries: StripLibrary[];
   wallLibraries: StripLibrary[];
   swipePairs: SwipePair[];
   explorerGroups: ExplorerGroup[];
@@ -1067,7 +1066,6 @@ const EMPTY_LANDING: LandingData = {
   stats: { libraries: 0, items: 0, previews: 0, previewLibraryCount: 0, compareSets: 0 },
   heroTiles: [],
   stage: null,
-  stripLibraries: [],
   wallLibraries: [],
   swipePairs: [],
   explorerGroups: [],
@@ -1346,7 +1344,6 @@ export function getLandingData(): Promise<LandingData> {
       },
       heroTiles,
       stage,
-      stripLibraries: ranked.slice(0, 40),
       wallLibraries: ranked.slice(0, 24),
       swipePairs,
       explorerGroups,

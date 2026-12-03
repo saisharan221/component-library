@@ -3,12 +3,13 @@
 // dissolve in gradual blur. Hovering stops the drift and names the library under the pointer, and
 // every preview tile is a link to its component page. With no previews yet, quiet architectural
 // blocks hold the wall's shape. The copy layer passes the pointer through, so visible tiles respond.
-// Under the CTAs, a client-agnostic MCP quick-connect bar (HeroConnect).
+// Under the CTAs, one quiet line for agent users that leads to the setup in #mcp.
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import type { McpClientId } from "../../lib/mcp-clients.ts";
 import { useReveal } from "../../lib/reveal.ts";
-import { HeroConnect } from "./HeroConnect.tsx";
+import { ClientMark } from "./ClientMark.tsx";
 import { ComponentLink, isPreviewUrl, SplitText } from "./primitives.tsx";
 import type { HeroTile } from "./types.ts";
 
@@ -32,7 +33,7 @@ export function heroSubtitle({
   if (previewCount > 0 && previewLibraryCount > 0) {
     const libs = previewLibraryCount === 1 ? "library" : "libraries";
     const indexed = libraryCount > 0 ? `, plus ${fmt(libraryCount)} indexed` : "";
-    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Browse free — connect your agent in 1 click.`;
+    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Browse free, or ask your AI agent.`;
   }
   if (libraryCount > 0) {
     return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;
@@ -70,6 +71,9 @@ function buildColumns(tiles: HeroTile[]): WallTile[][] {
   });
   return columns;
 }
+
+/** The agents the hero names; every client and its setup is in #mcp. */
+const AGENT_MARKS: McpClientId[] = ["cursor", "claude-code", "codex", "vscode"];
 
 export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }: HeroProps) {
   const ref = useReveal<HTMLElement>();
@@ -158,28 +162,6 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
 
       <div className="frame pointer-events-none relative z-10">
         <div className="hero-copy pointer-events-auto flex w-fit max-w-full flex-col items-start">
-          <Link
-            to="/compare"
-            className="group mb-8 inline-flex h-9 items-center gap-2 rounded-full bg-surface pr-3 pl-4 text-meta font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            data-reveal="fade"
-            data-reveal-delay="0.1"
-          >
-            <span>
-              {previewCount > 0 ? (
-                <>
-                  <span className="text-fg tabular-nums">{previewCount.toLocaleString("en")}</span>{" "}
-                  live previews
-                </>
-              ) : (
-                "Live previews, side by side"
-              )}
-            </span>
-            <Icon
-              name="arrowRight"
-              size={13}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </Link>
           <SplitText
             as="h1"
             id="hero-title"
@@ -206,9 +188,25 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
               Browse libraries
             </Link>
           </div>
-          <div className="mt-7 w-full min-w-0">
-            <HeroConnect />
-          </div>
+          {/* One quiet line for agent users; the full setup for every client lives in #mcp. */}
+          <a
+            href="#mcp"
+            className="group mt-8 inline-flex items-center gap-3 text-meta text-fg-muted transition-colors hover:text-fg"
+            data-reveal=""
+            data-reveal-delay="0.72"
+          >
+            <span className="flex items-center gap-2 text-fg-subtle" aria-hidden="true">
+              {AGENT_MARKS.map((id) => (
+                <ClientMark key={id} id={id} size={14} />
+              ))}
+            </span>
+            Use it from your AI agent
+            <Icon
+              name="arrowRight"
+              size={13}
+              className="transition-transform duration-200 group-hover:translate-x-0.5"
+            />
+          </a>
         </div>
       </div>
     </section>
