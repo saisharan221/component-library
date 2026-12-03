@@ -5,6 +5,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { type ReactNode, useEffect } from "react";
 import { AppSidebar } from "../components/AppSidebar.tsx";
 import { CommandMenu } from "../components/CommandMenu.tsx";
+import { ConsentBanner } from "../components/ConsentBanner.tsx";
 import { Footer } from "../components/Footer.tsx";
 import { Header, RouteProgress, usePathname } from "../components/Header.tsx";
 import { isPlatformPath } from "../components/Rail.tsx";
@@ -12,17 +13,13 @@ import { ShortlistTray } from "../components/ShortlistTray.tsx";
 import { THEME_BOOT_SCRIPT } from "../components/ThemeToggle.tsx";
 import { Toaster } from "../components/Toaster.tsx";
 import { fetchCatalogNav, fetchChromeSummary } from "../lib/catalog.functions.ts";
+import { buildGtmConsentBootScript } from "../lib/consent.ts";
 import { getClerkPublishableKey } from "../lib/env.server.ts";
 import { site } from "../lib/site.ts";
 import { registerWebMcpTools } from "../lib/webmcp.ts";
 import appCss from "../styles/app.css?url";
 
-const GTM_BOOT_SCRIPT = [
-  "window.dataLayer = window.dataLayer || [];",
-  'window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });',
-  "function gtag(){window.dataLayer.push(arguments);}",
-  "gtag('js', new Date());",
-].join("\n");
+const GTM_BOOT_SCRIPT = buildGtmConsentBootScript();
 
 const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
   clerkPublishableKey: getClerkPublishableKey(),
@@ -167,6 +164,7 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
           </div>
         )}
         <CommandMenu cmsEnabled={cmsEnabled} />
+        <ConsentBanner platform={platform} />
         <ShortlistTray />
         <Toaster />
         <Scripts />
