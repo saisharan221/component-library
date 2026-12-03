@@ -1303,6 +1303,8 @@ export function getLandingData(): Promise<LandingData> {
           phone: e.thumbs.phone,
           toneLight: e.tone?.light ?? "#ffffff",
           toneDark: e.tone?.dark ?? "#000000",
+          path: e.path,
+          height: e.height,
         };
       }
     }
