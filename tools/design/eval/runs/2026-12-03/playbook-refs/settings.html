@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafaf9; --surface:#ffffff; --sunken:#f3f2f0; --text:#1c1917; --muted:#57524a; --line:#e7e5e1;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --ok:#15803d; --danger:#b91c1c; --danger-bg:#fef2f2;
+  --r:4px; --focus:0 0 0 2px var(--bg),0 0 0 4px var(--accent);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413; --surface:#1c1b1a; --sunken:#242321; --text:#ecebe8; --muted:#a09b93; --line:#2f2d2a;
+  --accent:#7aa2ff; --accent-ink:#0b1020; --ok:#4ade80; --danger:#f87171; --danger-bg:#2a1717;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r)}
+
+.top{display:flex;align-items:center;gap:16px;padding:16px 32px;border-bottom:1px solid var(--line);background:var(--surface)}
+.crumb{display:flex;align-items:center;gap:8px;font-weight:500}
+.crumb span{color:var(--muted);font-weight:400}
+.logo{width:20px;height:20px;border-radius:4px;background:var(--text)}
+.top .spacer{flex:1}
+.viewas{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+
+.shell{display:grid;grid-template-columns:192px minmax(0,1fr);gap:32px;max-width:1120px;margin:0 auto;padding:32px}
+nav.sections{position:sticky;top:24px;align-self:start;display:flex;flex-direction:column;gap:2px}
+nav.sections a{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 8px;border-radius:var(--r);color:var(--muted);text-decoration:none;font-weight:500}
+nav.sections a:hover{background:var(--sunken);color:var(--text)}
+nav.sections a[aria-current="true"]{background:var(--sunken);color:var(--text)}
+nav.sections a.d{margin-top:16px}
+nav.sections .n{font-size:12px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+
+h1{font-size:20px;line-height:28px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.sub{margin:0 0 32px;color:var(--muted)}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:32px 0;border-top:1px solid var(--line)}
+section h2{font-size:14px;line-height:20px;font-weight:600;margin:0}
+section .hint{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:18px}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:40px}
+.row+.row{margin-top:8px}
+.row .l{font-weight:500}
+.row .l small{display:block;font-weight:400;color:var(--muted);font-size:13px;line-height:18px}
+.field{display:grid;gap:4px;margin-bottom:16px;max-width:360px}
+.field label{font-weight:500;font-size:13px}
+input[type=text],input[type=email],select{height:32px;padding:0 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%}
+input:hover,select:hover{border-color:var(--muted)}
+.prefixrow{display:flex;gap:8px;align-items:center;max-width:360px}
+.prefixrow input{width:96px;font-family:'JetBrains Mono',monospace;text-transform:uppercase}
+.key{font-family:'JetBrains Mono',monospace;font-size:13px;padding:4px 8px;border-radius:4px;background:var(--sunken);white-space:nowrap}
+.btn{height:32px;padding:0 16px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.danger:hover{background:var(--danger-bg)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.quiet{border-color:transparent;background:none;color:var(--muted)}
+
+.sw{position:relative;width:40px;height:24px;border-radius:12px;border:0;background:#b8b3ab;cursor:pointer;padding:0;transition:background .12s}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .12s}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(16px)}
+.sw[disabled]{opacity:.5;cursor:not-allowed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sw{background:#57534e}}
+.saved{font-size:12px;color:var(--ok);opacity:0;transition:opacity .2s;margin-right:8px}
+.saved.on{opacity:1}
+.ctl{display:flex;align-items:center;justify-content:flex-end}
+
+table{width:100%;border-collapse:collapse;table-layout:fixed}th:nth-child(2){width:120px}th:nth-child(3){width:96px}
+th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 8px 8px 0}
+td{height:48px;padding:0 8px 0 0;overflow:hidden;border-top:1px solid var(--line);vertical-align:middle}
+td.who{display:flex;align-items:center;gap:12px;height:44px;min-width:0}
+.av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text);background:var(--sunken);border:1px solid var(--line)}
+.nm{min-width:0}
+.nm b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm span{display:block;font-size:12px;line-height:16px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td select{width:104px;height:32px;border-color:transparent;background:transparent;font-size:13px}
+td select:hover{border-color:var(--line)}
+td.last{color:var(--muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pending{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:0 8px;margin-left:8px}
+.tbar{display:flex;gap:8px;margin-bottom:16px}
+.tbar input{max-width:240px}
+.seatline{font-size:13px;color:var(--muted);margin-left:auto;align-self:center;font-variant-numeric:tabular-nums}
+
+.int{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:16px;align-items:center;min-height:48px}
+.int+.int{border-top:1px solid var(--line)}
+.int .ic{width:32px;height:32px;border-radius:4px;background:var(--sunken);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500}
+.int small{display:block;color:var(--muted);font-size:13px;line-height:18px}
+.int b{font-weight:500}
+
+.dz{display:grid;gap:0}
+.dz .row{padding:16px 0;margin:0;border-top:1px solid var(--line)}
+.dz .row:first-child{border-top:0;padding-top:0}
+h2.dng{color:var(--danger)}
+
+.savebar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:16px;align-items:center;padding:12px 16px;background:var(--text);color:var(--bg);z-index:5}
+.savebar.on{display:flex}
+.savebar .btn{background:transparent;color:var(--bg);border-color:#78716c}
+.savebar .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+.skel{height:32px;border-radius:var(--r);background:linear-gradient(90deg,var(--sunken) 25%,var(--line) 50%,var(--sunken) 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:12px;max-width:360px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+.banner{display:none;padding:16px;border-radius:var(--r);margin-bottom:24px;align-items:center;gap:16px;justify-content:space-between}
+.banner.on{display:flex}
+.banner.err{background:var(--danger-bg);color:var(--danger)}
+.banner.lock{background:var(--sunken);color:var(--text)}
+.empty{padding:16px 0;color:var(--muted)}
+body[data-state="loading"] section .content>*{display:none}
+body[data-state="loading"] section .content .skel{display:block}
+.content .skel{display:none}
+body[data-state="no-access"] .editable{pointer-events:none;opacity:.55}
+
+dialog{border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text);padding:24px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{margin:0 0 8px;font-size:16px;line-height:24px}
+dialog p{margin:0 0 16px;color:var(--muted)}
+dialog .act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.counts{font-variant-numeric:tabular-nums;color:var(--text);font-weight:500}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;gap:16px;padding:16px}
+  nav.sections{position:sticky;top:0;z-index:4;flex-direction:row;overflow-x:auto;background:var(--bg);padding:8px 0;margin:0 -16px;padding-inline:16px;border-bottom:1px solid var(--line)}
+  nav.sections a{flex:none}
+  nav.sections a.d{margin-top:0}
+  nav.sections .n{display:none}
+  section{grid-template-columns:1fr;gap:16px}
+  .top{padding:12px 16px}
+  .viewas span{display:none}
+}
+@media (max-width:560px){.btn,input[type=text],select,td select,nav.sections a{min-height:44px}.sw::before{content:"";position:absolute;inset:-10px -4px}
+  .row{grid-template-columns:1fr}
+  .ctl{justify-content:flex-start}
+  .row.sw-row{grid-template-columns:minmax(0,1fr) auto}
+  th.hide,td.hide{display:none}th:nth-child(4){width:80px}
+  .tbar{flex-wrap:wrap}.tbar input{max-width:none;flex:1 1 100%}
+  .seatline{margin-left:0}
+}
+</style>
+</head>
+<body data-state="ready">
+
+<header class="top">
+  <div class="crumb"><div class="logo" aria-hidden="true"></div>Halden &amp; Pryce<span>/ Settings</span></div>
+  <div class="spacer"></div>
+  <label class="viewas"><span>Preview state</span>
+    <select id="stateSel" aria-label="Preview state" style="width:128px">
+      <option value="ready">Ready</option><option value="loading">Loading</option><option value="error">Error</option><option value="saving">Saving</option><option value="no-access">No access</option>
+    </select>
+  </label>
+</header>
+
+<div class="shell">
+  <nav class="sections" aria-label="Settings sections">
+    <a href="#general" aria-current="true">General</a>
+    <a href="#members">Members <span class="n">14</span></a>
+    <a href="#notifications">Notifications</a>
+    <a href="#integrations">Integrations <span class="n">3</span></a>
+    <a href="#danger" class="d">Danger zone</a>
+  </nav>
+
+  <main>
+    <h1>Workspace settings</h1>
+    <p class="sub">Applies to all 9 projects in Halden &amp; Pryce.</p>
+
+    <div class="banner err" id="bErr" role="alert"><span>Couldn't load integrations. Showing the last saved values.</span><button class="btn" id="retry">Retry</button></div>
+    <div class="banner lock" id="bLock"><span>You're a Member here. Only Admins and Owners can change workspace settings.</span><button class="btn" type="button">Request access</button></div>
+
+    <section id="general">
+      <div><h2>General</h2></div>
+      <div class="content editable">
+        <div class="skel"></div><div class="skel"></div>
+        <div class="field"><label for="wsname">Workspace name</label><input type="text" id="wsname" value="Halden &amp; Pryce" data-orig="Halden &amp; Pryce"></div>
+        <div class="field"><label for="slug">URL</label>
+          <div class="prefixrow"><span class="key" style="background:none;padding:0;color:var(--muted)">haldenpryce.</span><input type="text" id="slug" value="app" style="width:100%;text-transform:none" disabled aria-label="Subdomain"><span class="key" style="background:none;padding:0;color:var(--muted)">.io</span></div>
+        </div>
+        <div class="field"><label for="prefix">Issue key prefix</label>
+          <div class="prefixrow"><input type="text" id="prefix" maxlength="5" value="HP" data-orig="HP"><span class="key" id="keyPrev">HP-1482</span></div>
+        </div>
+        <div class="field"><label for="tz">Cycle start</label>
+          <select id="tz" data-orig="Monday"><option>Monday</option><option>Sunday</option><option>Saturday</option></select>
+        </div>
+      </div>
+    </section>
+
+    <section id="members">
+      <div><h2>Members</h2><p class="hint">Roles set what people can change.</p></div>
+      <div class="content editable">
+        <div class="skel"></div><div class="skel"></div>
+        <div class="tbar">
+          <input type="text" id="msearch" placeholder="Filter by name or email" aria-label="Filter members">
+          <span class="seatline">14 of 25 seats</span>
+          <button class="btn primary" id="invite" type="button">Invite</button>
+        </div>
+        <table>
+          <thead><tr><th>Person</th><th>Role</th><th class="hide">Last active</th><th></th></tr></thead>
+          <tbody id="mbody"></tbody>
+        </table>
+        <div class="empty" id="mempty" hidden>No one matches that filter.</div>
+      </div>
+    </section>
+
+    <section id="notifications">
+      <div><h2>Notifications</h2><p class="hint">Workspace defaults. People can override their own.</p></div>
+      <div class="content editable">
+        <div class="skel"></div><div class="skel"></div>
+        <div id="nlist"></div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div><h2>Integrations</h2></div>
+      <div class="content editable">
+        <div class="skel"></div><div class="skel"></div>
+        <div class="int"><div class="ic">GH</div><div><b>GitHub</b><small>halden-pryce, 6 repositories linked</small></div><button class="btn" type="button" data-toggle>Disconnect</button></div>
+        <div class="int"><div class="ic">SL</div><div><b>Slack</b><small>#eng-cycle, #design-review</small></div><button class="btn" type="button" data-toggle>Disconnect</button></div>
+        <div class="int"><div class="ic">FG</div><div><b>Figma</b><small>Not connected</small></div><button class="btn primary" type="button" data-toggle>Connect</button></div>
+        <div class="int"><div class="ic">PD</div><div><b>PagerDuty</b><small>Connected by Imogen Reyes, 3 services</small></div><button class="btn" type="button" data-toggle>Disconnect</button></div>
+      </div>
+    </section>
+
+    <section id="danger">
+      <div><h2 class="dng">Danger zone</h2></div>
+      <div class="content editable dz">
+        <div class="skel"></div>
+        <div class="row"><div class="l">Transfer ownership<small>Moves billing and Owner rights to another Admin.</small></div><button class="btn" type="button">Transfer</button></div>
+        <div class="row"><div class="l">Export workspace<small>JSON of 9 projects, 2,846 issues and comments. Emailed within an hour.</small></div><button class="btn" type="button">Export JSON</button></div>
+        <div class="row"><div class="l">Delete workspace<small>Permanent. No restore after 30 days.</small></div><button class="btn danger" type="button" id="delBtn">Delete</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="savebar" id="savebar" role="status"><span id="sbmsg">Unsaved changes</span><button class="btn" id="discard" type="button">Discard</button><button class="btn primary" id="save" type="button">Save</button></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="dform">
+    <h3>Delete Halden &amp; Pryce</h3>
+    <p>This removes <span class="counts">9 projects</span>, <span class="counts">2,846 issues</span> and <span class="counts">14 members' access</span>. Type <span class="key">haldenpryce</span> to confirm.</p>
+    <input type="text" id="confirmIn" aria-label="Type the workspace URL name to confirm" autocomplete="off">
+    <div class="act"><button class="btn" value="cancel" type="submit">Cancel</button><button class="btn danger" id="confirmDel" type="button" disabled>Delete workspace</button></div>
+  </form>
+</dialog>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const people=[
+ ["Imogen Reyes","imogen@haldenpryce.io","Owner","Today","#9a3412"],
+ ["Tobias Wennerström-Okafor","tobias.wennerstrom-okafor@haldenpryce.io","Admin","Today","#1d4ed8"],
+ ["Priya Raman","priya@haldenpryce.io","Admin","2h ago","#0f766e"],
+ ["Dmitri Volkov","dmitri@haldenpryce.io","Member","Yesterday","#7c3aed"],
+ ["Aoife Brennan","aoife@haldenpryce.io","Member","Yesterday","#be185d"],
+ ["Kwame Mensah","kwame@haldenpryce.io","Member","3d ago","#4d7c0f"],
+ ["Lucía Ferrer","lucia@haldenpryce.io","Member","5d ago","#b45309"],
+ ["Hiroshi Tanabe","hiroshi@haldenpryce.io","Guest","12d ago","#475569"],
+ ["Sam Whitlock","sam.w@contractor.net","Guest","Invited",""]
+];
+const mb=$("#mbody");
+function renderMembers(q=""){
+  mb.innerHTML="";let n=0;
+  people.forEach((p,i)=>{
+    if(q&&!(p[0]+p[1]).toLowerCase().includes(q))return;n++;
+    const ini=p[0].split(" ").map(x=>x[0]).slice(0,2).join("");
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><div class="who" style="display:flex;align-items:center;gap:8px;min-width:0"><div class="av" >${ini}</div><div class="nm"><b>${p[0]}${p[3]==="Invited"?'<span class="pending">Pending</span>':''}</b><span>${p[1]}</span></div></div></td>
+    <td><select aria-label="Role for ${p[0]}" ${p[2]==="Owner"?"disabled":""}>${["Owner","Admin","Member","Guest"].map(r=>`<option ${r===p[2]?"selected":""} ${r==="Owner"&&p[2]!=="Owner"?"disabled":""}>${r}</option>`).join("")}</select></td>
+    <td class="last hide">${p[3]}</td>
+    <td style="text-align:right">${p[2]==="Owner"?"":`<button class="btn quiet" type="button" data-rm="${i}" aria-label="Remove ${p[0]}">Remove</button>`}</td>`;
+    mb.appendChild(tr);
+  });
+  $("#mempty").hidden=n>0;
+}
+renderMembers();
+$("#msearch").addEventListener("input",e=>renderMembers(e.target.value.toLowerCase()));
+mb.addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;people.splice(+b.dataset.rm,1);renderMembers($("#msearch").value.toLowerCase());});
+$("#invite").addEventListener("click",()=>{const e=prompt("Email to invite");if(e&&/.+@.+/.test(e)){people.push([e.split("@")[0],e,"Member","Invited",""]);renderMembers();}});
+
+const notes=[
+ ["Assigned to me",true],["Mentions and comments",true],["Cycle starts and ends",true],
+ ["Issue moved to Done",false],["Weekly digest, Mondays 09:00",true],["Overdue issues, daily",false]
+];
+const nl=$("#nlist");
+notes.forEach(([t,on],i)=>{
+  const r=document.createElement("div");r.className="row sw-row";
+  r.innerHTML=`<div class="l">${t}</div><div class="ctl"><span class="saved">Saved</span><button class="sw" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+  nl.appendChild(r);
+});
+nl.addEventListener("click",e=>{
+  const sw=e.target.closest(".sw");if(!sw)return;
+  sw.setAttribute("aria-checked",sw.getAttribute("aria-checked")!=="true");
+  const s=sw.previousElementSibling;s.classList.add("on");clearTimeout(s._t);s._t=setTimeout(()=>s.classList.remove("on"),1400);
+});
+
+$$("[data-toggle]").forEach(b=>b.addEventListener("click",()=>{
+  const row=b.closest(".int"),sm=$("small",row),on=b.textContent==="Disconnect";
+  b.textContent=on?"Connect":"Disconnect";b.classList.toggle("primary",on);
+  sm.textContent=on?"Not connected":"Connected just now";
+}));
+
+const fields=["#wsname","#prefix","#tz"].map(s=>$(s)),bar=$("#savebar");
+function dirty(){return fields.some(f=>f.value!==f.dataset.orig)}
+function upd(){$("#keyPrev").textContent=($("#prefix").value||"—").toUpperCase()+"-1482";bar.classList.toggle("on",dirty());$("#sbmsg").textContent="Unsaved changes";}
+fields.forEach(f=>f.addEventListener("input",upd));
+$("#discard").onclick=()=>{fields.forEach(f=>f.value=f.dataset.orig);upd()};
+$("#save").onclick=()=>{
+  $("#save").disabled=true;$("#sbmsg").textContent="Saving";
+  setTimeout(()=>{fields.forEach(f=>f.dataset.orig=f.value);$("#save").disabled=false;bar.classList.remove("on")},700);
+};
+
+const dlg=$("#dlg"),ci=$("#confirmIn");
+$("#delBtn").onclick=()=>{ci.value="";$("#confirmDel").disabled=true;dlg.showModal();ci.focus()};
+ci.oninput=()=>$("#confirmDel").disabled=ci.value!=="haldenpryce";
+$("#confirmDel").onclick=()=>{dlg.close();document.body.innerHTML='<p style="padding:32px;font:14px Inter,sans-serif">Workspace queued for deletion.</p>'};
+
+$("#stateSel").onchange=e=>{
+  const v=e.target.value;document.body.dataset.state=v;
+  $("#bErr").classList.toggle("on",v==="error");$("#bLock").classList.toggle("on",v==="no-access");
+  if(v==="saving"){bar.classList.add("on");$("#sbmsg").textContent="Saving";$("#save").disabled=true}else{$("#save").disabled=false;upd()}
+};
+$("#retry").onclick=()=>{$("#stateSel").value="ready";$("#stateSel").onchange({target:{value:"ready"}})};
+
+const links=$$("nav.sections a"),secs=links.map(a=>$(a.getAttribute("href")));
+function spy(){let c=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<160)c=i});links.forEach((a,i)=>a.setAttribute("aria-current",i===c))}
+addEventListener("scroll",spy,{passive:true});
+</script>
+</body>
+</html>

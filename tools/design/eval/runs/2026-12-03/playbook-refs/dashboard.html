@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#fff; --ink:#1d1c1a; --ink2:#4f4c46; --ink3:#6b675f;
+  --line:#e4e1da; --accent:#2457c5; --accent-soft:#e8eefb; --accent-mid:#8fa9e0;
+  --warn:#9a5b00; --warn-soft:#fbefd5; --bad:#b42318; --bad-soft:#fde8e6; --ok:#2e6b3a; --ok-soft:#e3f1e5;
+  --hover:#f1efea;
+  --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171715; --surface:#1f1f1c; --ink:#ecebe6; --ink2:#b3b0a8; --ink3:#9a968d;
+  --line:#33322e; --accent:#7ea3f2; --accent-soft:#232c42; --accent-mid:#41598f;
+  --warn:#f0b455; --warn-soft:#3a2d12; --bad:#ff8f84; --bad-soft:#42201d; --ok:#7cc48a; --ok-soft:#1d3322; --hover:#272622;}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px}
+.app{max-width:1440px;margin:0 auto;padding:0 24px 32px}
+header.top{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:600;font-size:14px;margin-right:auto}
+.brand span{color:var(--ink2);font-weight:400}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl label{color:var(--ink2);font-size:12px}
+select,.btn{height:28px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:0 12px;cursor:pointer}
+select:hover,.btn:hover{background:var(--hover)}
+select:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+@media (prefers-color-scheme:dark){.btn.primary{color:#0e1526}}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{height:24px;padding:0 12px;font-size:12px}
+/* summary strip: one container, grouped by meaning */
+.strip{display:grid;grid-template-columns:1.1fr 1.1fr 1.4fr;margin:16px 0;background:var(--surface);border-radius:8px;border:1px solid var(--line)}
+.grp{padding:12px 16px;border-left:1px solid var(--line)}
+.grp:first-child{border-left:0}
+.grp h2{font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:4px}
+.big{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.big small{font-size:13px;font-weight:400;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.cmp{display:flex;gap:8px;align-items:center;margin-top:4px;color:var(--ink2);font-size:12px;flex-wrap:wrap}
+.pill{display:inline-block;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;line-height:18px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.mute{background:var(--hover);color:var(--ink)}
+.subs{display:flex;gap:24px;flex-wrap:wrap}
+/* main */
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:8px;padding:12px 16px 8px;flex-wrap:wrap}
+.ph h2{font-size:14px;font-weight:600}
+.ph .meta{color:var(--ink2);font-size:12px;margin-left:auto}
+.q{list-style:none;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.2fr) 76px 128px 116px 84px;gap:12px;align-items:center;padding:0 16px;min-height:44px;border-top:1px solid var(--line)}
+.row.head{min-height:28px;color:var(--ink2);font-size:12px;border-top:1px solid var(--line)}
+.row:not(.head):hover{background:var(--hover)}
+.subj{min-width:0}
+.subj b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subj .mono{color:var(--ink3)}
+.cust{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.pri{font-size:12px;font-weight:500}
+.pri i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--ink3)}
+.pri.p1 i{background:var(--ink)} .pri.p2 i{background:var(--accent)} .pri.p3 i{background:var(--accent-mid)} .pri.p4 i{background:var(--line);outline:1px solid var(--ink3);outline-offset:-1px}
+.sla{font-size:12px}
+.sla .bar{height:4px;border-radius:2px;background:var(--hover);margin-top:4px;overflow:hidden}
+.sla .bar span{display:block;height:100%;background:var(--accent-mid)}
+.sla.warn .bar span{background:var(--warn)} .sla.bad .bar span{background:var(--bad)}
+.sla.bad{color:var(--bad);font-weight:500} .sla.warn{color:var(--warn);font-weight:500}
+.who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who.none{color:var(--bad)}
+.state{padding:24px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-height:300px;justify-content:center}
+.state p{color:var(--ink2);max-width:46ch}
+.state strong{font-size:14px}
+.sk{height:44px;border-top:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:12px}
+.sk span{height:10px;border-radius:3px;background:linear-gradient(90deg,var(--hover),var(--line),var(--hover));background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk span{animation:none}}
+.foot{padding:8px 16px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot a{display:inline-flex;align-items:center;min-height:24px;padding:0 4px;color:var(--accent);text-decoration:none;font-weight:500}
+.foot a:hover{text-decoration:underline}
+/* workload */
+.wl{list-style:none;padding:0 0 8px}
+.wl li{display:grid;grid-template-columns:116px minmax(0,1fr) 40px;gap:8px;align-items:center;padding:6px 16px;min-height:32px}
+.wl .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl .off{color:var(--ink3)}
+.track{position:relative;height:12px;background:var(--hover);border-radius:3px}
+.track .ours{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px 0 0 3px}
+.track .theirs{position:absolute;top:0;bottom:0;background:var(--accent-mid);opacity:.55}
+.track .cap{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.wl li.over .ours{background:var(--warn)}
+.wl .ct{text-align:right;font-weight:500}
+.legend{display:flex;gap:16px;padding:0 16px 8px;color:var(--ink2);font-size:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* lower */
+.lower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.chart{padding:0 16px 12px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--ink2);font:11px var(--sans)}
+.chart .lbl{fill:var(--ink);font-weight:500}
+.read{min-height:18px;font-size:12px;color:var(--ink2);padding:0 16px 4px}
+.bk{list-style:none;padding:0 16px 12px}
+.bk li{display:grid;grid-template-columns:64px minmax(0,1fr) 36px;gap:8px;align-items:center;min-height:32px}
+.bk .t{height:14px;background:var(--hover);border-radius:3px;display:flex;overflow:hidden}
+.bk .t span{display:block;height:100%}
+.bk .in{background:var(--accent-mid)} .bk .br{background:var(--bad)}
+.bk small{color:var(--ink2);font-size:12px;display:block;padding-left:72px;margin-top:-4px;margin-bottom:4px}
+.note{padding:0 16px 12px;color:var(--ink2);font-size:12px}
+@media (max-width:1100px){
+  .main,.lower{grid-template-columns:1fr}
+  .strip{grid-template-columns:1fr 1fr}
+  .grp:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:720px){
+  .app{padding:0 16px 24px}
+  .strip{grid-template-columns:1fr}
+  .grp{border-left:0;border-top:1px solid var(--line)} .grp:first-child{border-top:0}
+  .row{grid-template-columns:minmax(0,1fr) 92px;grid-template-areas:"s sla" "m a";row-gap:4px;padding:8px 16px}
+  .row.head{display:none}
+  .row .subj{grid-area:s} .row .sla{grid-area:sla} .row .cust,.row .pri{display:none}
+  .row .who{grid-area:m} .row .act{grid-area:a;justify-self:end}
+  .wl li{grid-template-columns:96px minmax(0,1fr) 32px}
+  .brand{width:100%} select,.btn,.btn.sm{height:44px} .foot a{min-height:44px} .ctl{flex:1 1 140px} .ctl select{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand">Support queue <span>/ Northwind Cloud, 9 agents</span></div>
+  <div class="ctl"><label for="team">Team</label>
+    <select id="team"><option>All support</option><option>Billing</option><option>Technical</option></select></div>
+  <div class="ctl"><label for="range">Period</label>
+    <select id="range"><option>Last 14 days</option><option>Last 7 days</option><option>This month</option></select></div>
+  <div class="ctl"><label for="demo">Demo state</label>
+    <select id="demo"><option value="live">Live data</option><option value="loading">Loading</option><option value="empty">Empty queue</option><option value="error">Error</option><option value="partial">Partial (stale)</option></select></div>
+</header>
+
+<section class="strip" aria-label="Summary for last 14 days">
+  <div class="grp"><h2>Volume, 14 days</h2>
+    <div class="big num">1,284<small>tickets</small></div>
+    <div class="cmp"><span class="pill warn num">+9%</span><span>vs 1,178 in prior 14 days</span></div></div>
+  <div class="grp"><h2>First response, median</h2>
+    <div class="big num">11m 40s<small>target 15m</small></div>
+    <div class="cmp"><span class="pill ok num">-2m 10s</span><span>vs prior 14 days</span></div></div>
+  <div class="grp"><h2>Open backlog</h2>
+    <div class="subs">
+      <div><div class="big num">212<small>open</small></div><div class="cmp"><span class="pill mute num">+18</span><span>vs 14 days ago</span></div></div>
+      <div><div class="big num" style="color:var(--bad)">23<small style="color:var(--ink2)">past SLA</small></div><div class="cmp"><span class="pill bad num">9 urgent or high</span></div></div>
+    </div></div>
+</section>
+
+<div class="main">
+  <section class="panel" aria-labelledby="qh">
+    <div class="ph"><h2 id="qh">Needs attention</h2><span class="meta num" id="qmeta">Sorted by time to SLA breach</span></div>
+    <div id="qbody"></div>
+  </section>
+  <section class="panel" aria-labelledby="wh">
+    <div class="ph"><h2 id="wh">Agent workload</h2><span class="meta">Open tickets, capacity 14</span></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Waiting on us</span><span><i style="background:var(--accent-mid)"></i>Waiting on customer</span><span><i style="background:var(--ink);width:2px"></i>Capacity</span></div>
+    <ul class="wl" id="wl"></ul>
+  </section>
+</div>
+
+<div class="lower">
+  <section class="panel"><div class="ph"><h2>Tickets created vs resolved</h2><span class="meta">per day, 20 Nov to 3 Dec</span></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Created</span><span><i style="background:var(--ink3)"></i>Resolved</span></div>
+    <div class="read num" id="r1">Hover a day for exact counts</div><div class="chart" id="c1"></div></section>
+  <section class="panel"><div class="ph"><h2>First response time</h2><span class="meta">median minutes per day</span></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Median</span><span><i style="background:var(--bad);height:2px;vertical-align:3px"></i>15 min target</span></div>
+    <div class="read num" id="r2">Hover a day for the median</div><div class="chart" id="c2"></div></section>
+  <section class="panel"><div class="ph"><h2>Backlog by priority</h2><span class="meta num">212 open</span></div>
+    <div class="legend"><span><i style="background:var(--accent-mid)"></i>Within SLA</span><span><i style="background:var(--bad)"></i>Past SLA</span></div>
+    <ul class="bk" id="bk"></ul></section>
+</div>
+</div>
+
+<script>
+const agents=[
+ {n:'Priya Raghunathan-Mehta',us:9,cu:4},{n:'Tomás Villanueva',us:10,cu:5},{n:'Hannah Okafor',us:7,cu:3},
+ {n:'Dmitri Kowalczyk',us:12,cu:6},{n:'Sofia Lindqvist',us:5,cu:2},{n:'Jae-won Park',us:6,cu:2},
+ {n:'Amara Nwosu',us:4,cu:1},{n:'Ben Whitfield',us:3,cu:1,off:true},{n:'Lucía Fernández',us:8,cu:3}
+];
+const tickets=[
+ {id:'NW-48213',s:'SSO login loop after Okta certificate rotation, all 140 seats locked out',c:'Harbourline Logistics',p:1,left:-38,tot:60,w:'Unassigned'},
+ {id:'NW-48190',s:'Invoice shows duplicate charge for annual plan',c:'Fernwood Dental Group',p:2,left:-22,tot:240,w:'Dmitri Kowalczyk'},
+ {id:'NW-48207',s:'Webhook deliveries failing with 502 since 09:10',c:'Quillpad',p:1,left:-9,tot:60,w:'Tomás Villanueva'},
+ {id:'NW-48221',s:'CSV export times out for workspaces over 50k rows',c:'Marlow & Pike Analytics',p:2,left:14,tot:240,w:'Unassigned'},
+ {id:'NW-48225',s:'Cannot add seats: "payment method required" despite valid card',c:'Cobalt Bakery Co-op',p:2,left:31,tot:240,w:'Dmitri Kowalczyk'},
+ {id:'NW-48199',s:'Data residency question before signing renewal',c:'Stellenbosch Health Trust',p:3,left:48,tot:480,w:'Priya Raghunathan-Mehta'},
+ {id:'NW-48230',s:'Zapier integration disconnects every few hours',c:'Oakridge Realty',p:3,left:77,tot:480,w:'Unassigned'},
+ {id:'NW-48202',s:'Request: SAML group mapping docs',c:'Bluebell Learning',p:4,left:190,tot:1440,w:'Hannah Okafor'}
+];
+const pn={1:'Urgent',2:'High',3:'Normal',4:'Low'};
+const fmt=m=>{const a=Math.abs(m);const h=Math.floor(a/60),mm=a%60;return (h?h+'h ':'')+mm+'m'};
+function rowHtml(t){
+  const cls=t.left<0?'bad':t.left<30?'warn':'';
+  const pct=Math.max(4,Math.min(100,Math.round(100*(t.left<0?1:1-t.left/t.tot))));
+  const unass=t.w==='Unassigned';
+  return `<li class="row"><div class="subj"><b title="${t.s}">${t.s}</b><span class="mono">${t.id}</span></div>
+  <div class="cust" title="${t.c}">${t.c}</div><div class="pri p${t.p}"><i></i>${pn[t.p]}</div>
+  <div class="sla ${cls} num"><div>${t.left<0?fmt(t.left)+' past SLA':fmt(t.left)+' left'}</div><div class="bar"><span style="width:${pct}%"></span></div></div>
+  <div class="who ${unass?'none':''}">${t.w}</div>
+  <div class="act"><button class="btn sm ${unass?'primary':''}" title="${unass?'Pick an agent for this ticket':'Move this ticket to another agent'}">${unass?'Assign':'Reassign'}</button></div></li>`;
+}
+const head=`<ul class="q"><li class="row head"><div>Ticket</div><div>Customer</div><div>Priority</div><div>Time to SLA</div><div>Assignee</div><div></div></li>`;
+function renderQueue(state){
+  const b=document.getElementById('qbody'),m=document.getElementById('qmeta');
+  m.textContent='Sorted by time to SLA breach';
+  if(state==='loading'){b.innerHTML=head+Array.from({length:8},(_,i)=>`<li class="sk"><span style="width:${40+(i*7)%30}%"></span><span style="width:14%;margin-left:auto"></span></li>`).join('')+'</ul>';m.textContent='Loading';}
+  else if(state==='empty'){b.innerHTML=`<div class="state"><strong>Nothing is near its SLA</strong><p>Every open ticket has more than 4 hours left. The next one to expire is NW-48241 in 4h 12m.</p><button class="btn">Show all 212 open tickets</button></div>`;m.textContent='0 at risk';}
+  else if(state==='error'){b.innerHTML=`<div class="state"><strong>Could not load the queue</strong><p>The helpdesk API answered 503 at 14:32. Your numbers above are from the last sync at 14:20.</p><button class="btn primary" id="retry">Retry</button></div>`;m.textContent='Last synced 14:20';document.getElementById('retry').onclick=()=>{document.getElementById('demo').value='live';apply('live')};}
+  else{
+    b.innerHTML=head+tickets.map(rowHtml).join('')+`</ul><div class="foot"><span class="num">8 of 31 at risk shown${state==='partial'?'. Showing cached data from 14:20, 2 tickets may have changed.':''}</span><a href="#">View all 31</a></div>`;
+  }
+}
+function renderWl(){
+  const cap=14,max=18;
+  document.getElementById('wl').innerHTML=agents.slice().sort((a,b)=>(b.us+b.cu)-(a.us+a.cu)).map(a=>{
+    const tot=a.us+a.cu,over=tot>cap;
+    return `<li class="${over?'over':''} ${a.off?'off':''}"><span class="nm" title="${a.n}${a.off?' (out until Thursday)':''}">${a.n}</span>
+    <div class="track" role="img" aria-label="${a.us} waiting on us, ${a.cu} waiting on customer, capacity ${cap}"><div class="ours" style="width:${a.us/max*100}%"></div><div class="theirs" style="left:${a.us/max*100}%;width:${a.cu/max*100}%"></div><div class="cap" style="left:${cap/max*100}%"></div></div>
+    <span class="ct num">${tot}</span></li>`}).join('');
+}
+const days=['20 Nov','21','22','23','24','25','26','27','28','29','30','1 Dec','2','3'];
+const created=[88,96,104,91,38,31,99,112,118,97,102,34,95,102];
+const resolved=[92,101,98,95,42,36,90,104,109,101,96,40,91,99];
+const frt=[13.2,12.8,12.1,14.6,9.4,8.8,12.5,13.9,15.8,12.2,11.4,9.1,11.9,11.7];
+function lineChart(id,rid,series,ymax,ticks,opts){
+  const W=520,H=190,L=34,R=8,T=8,B=22,iw=W-L-R,ih=H-T-B;
+  const x=i=>L+iw*i/(days.length-1),y=v=>T+ih*(1-v/ymax);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label}">`;
+  ticks.forEach(t=>{s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${t}</text>`});
+  days.forEach((d,i)=>{if(i%2===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d}</text>`});
+  if(opts.target)s+=`<line x1="${L}" x2="${W-R}" y1="${y(opts.target)}" y2="${y(opts.target)}" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="2" stroke-linejoin="round" points="${se.d.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`});
+  const last=series[0].d.length-1;
+  series.forEach(se=>{s+=`<circle cx="${x(last)}" cy="${y(se.d[last])}" r="3" fill="${se.c}"/>`});
+  s+=`<line id="${id}x" y1="${T}" y2="${T+ih}" stroke="var(--ink3)" opacity="0"/>`;
+  days.forEach((d,i)=>{s+=`<rect data-i="${i}" x="${x(i)-iw/days.length/2}" y="${T}" width="${iw/days.length}" height="${ih}" fill="transparent"/>`});
+  s+='</svg>';
+  const el=document.getElementById(id);el.innerHTML=s;
+  const cur=document.getElementById(id+'x'),r=document.getElementById(rid);
+  const show=i=>{cur.setAttribute('x1',x(i));cur.setAttribute('x2',x(i));cur.setAttribute('opacity',1);r.textContent=opts.read(i)};
+  el.querySelectorAll('rect').forEach(rc=>{rc.addEventListener('mouseenter',()=>show(+rc.dataset.i));rc.addEventListener('click',()=>show(+rc.dataset.i))});
+  r.textContent=opts.read(last)+' (latest)';
+}
+function renderBacklog(){
+  const d=[['Urgent',6,3],['High',31,6],['Normal',104,11],['Low',71,3]],mx=104;
+  document.getElementById('bk').innerHTML=d.map(([n,t,b])=>`<li><span>${n}</span><div class="t" style="width:${t/mx*100}%;min-width:8px"><span class="in" style="width:${(t-b)/t*100}%"></span><span class="br" style="width:${b/t*100}%"></span></div><span class="num" style="text-align:right;font-weight:500">${t}</span></li>
+  <small class="num">${b} past SLA</small>`).join('');
+}
+function apply(s){renderQueue(s)}
+renderWl();renderBacklog();
+lineChart('c1','r1',[{c:'var(--accent)',d:created},{c:'var(--ink3)',d:resolved}],120,[0,40,80,120],{label:'Tickets created and resolved per day',read:i=>`${days[i]}: ${created[i]} created, ${resolved[i]} resolved`});
+lineChart('c2','r2',[{c:'var(--accent)',d:frt}],20,[0,5,10,15,20],{target:15,label:'Median first response time in minutes per day',read:i=>`${days[i]}: median ${frt[i]} min`});
+apply('live');
+document.getElementById('demo').addEventListener('change',e=>apply(e.target.value));
+</script>
+</body>
+</html>
