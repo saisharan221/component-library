@@ -11,6 +11,7 @@
 import type { SitemapEntry } from "./catalog.server.ts";
 import { serverEnv } from "./env.server.ts";
 import { site } from "./site.ts";
+import { createWebflowClient } from "./webflow.server.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Shapes returned to routes (all JSON-serialisable).
@@ -1397,9 +1398,24 @@ export function createWordPressClient(options: WordPressClientOptions): WordPres
 }
 
 // ---------------------------------------------------------------------------------------------
-// Public API (reads `CMS_ORIGIN` from the Worker env).
+// Public API (prefers Webflow CMS Data API v2 when configured, else WordPress `CMS_ORIGIN`).
 
 let defaultClient: { key: string; client: WordPressClient | null } | null = null;
+
+function webflowConfigFromEnv(): { apiToken: string; collectionId: string } | null {
+  try {
+    const env = serverEnv();
+    if (env.WEBFLOW_API_TOKEN && env.WEBFLOW_COLLECTION_ID) {
+      return { apiToken: env.WEBFLOW_API_TOKEN, collectionId: env.WEBFLOW_COLLECTION_ID };
+    }
+    return null;
+  } catch {
+    const token = typeof process !== "undefined" ? process.env.WEBFLOW_API_TOKEN?.trim() : "";
+    const collectionId =
+      typeof process !== "undefined" ? process.env.WEBFLOW_COLLECTION_ID?.trim() : "";
+    return token && collectionId ? { apiToken: token, collectionId } : null;
+  }
+}
 
 function cmsOriginFromEnv(): string | null {
   try {
@@ -1412,10 +1428,21 @@ function cmsOriginFromEnv(): string | null {
 }
 
 function client(): WordPressClient | null {
+  const wf = webflowConfigFromEnv();
   const cmsOrigin = cmsOriginFromEnv();
-  const key = `${cmsOrigin ?? ""}|${site.SITE_URL}`;
+  const key = wf
+    ? `webflow:${wf.collectionId}:${wf.apiToken.length}|${site.SITE_URL}`
+    : `wp:${cmsOrigin ?? ""}|${site.SITE_URL}`;
   if (defaultClient?.key === key) return defaultClient.client;
-  const next = cmsOrigin ? createWordPressClient({ cmsOrigin, siteUrl: site.SITE_URL }) : null;
+  const next = wf
+    ? createWebflowClient({
+        apiToken: wf.apiToken,
+        collectionId: wf.collectionId,
+        siteUrl: site.SITE_URL,
+      })
+    : cmsOrigin
+      ? createWordPressClient({ cmsOrigin, siteUrl: site.SITE_URL })
+      : null;
   defaultClient = { key, client: next };
   return next;
 }
