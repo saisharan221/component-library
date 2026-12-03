@@ -30,6 +30,8 @@ export interface SecurityHeaderInput {
   cmsOrigin?: string | null;
   /** When Webflow CMS is configured, allow Webflow CDN image hosts in `img-src`. */
   webflowEnabled?: boolean;
+  /** When Google Tag Manager is configured, allow GTM and GA4 hosts. */
+  gtmEnabled?: boolean;
 }
 
 /**
@@ -50,6 +52,21 @@ export const WEBFLOW_IMAGE_HOSTS = [
   "https://assets-global.website-files.com",
   "https://uploads-ssl.webflow.com",
 ] as const;
+
+/** Script, beacon, and noscript iframe hosts for Google Tag Manager and GA4. */
+export const GTM_SCRIPT_HOSTS = [
+  "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+] as const;
+
+export const GTM_BEACON_HOSTS = [
+  "https://www.googletagmanager.com",
+  "https://www.google-analytics.com",
+  "https://*.google-analytics.com",
+  "https://*.analytics.google.com",
+] as const;
+
+export const GTM_FRAME_HOSTS = ["https://www.googletagmanager.com"] as const;
 
 /** 301 target for `https://www.kesai.dev/*`, or null when the host should stay. */
 export function canonicalRedirectUrl(requestUrl: string): string | null {
@@ -152,6 +169,18 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   if (input.webflowEnabled) {
     for (const host of WEBFLOW_IMAGE_HOSTS) {
       if (!imgSrc.includes(host)) imgSrc.push(host);
+    }
+  }
+  if (input.gtmEnabled) {
+    for (const host of GTM_SCRIPT_HOSTS) {
+      if (!scriptSrc.includes(host)) scriptSrc.push(host);
+    }
+    for (const host of GTM_BEACON_HOSTS) {
+      if (!connectSrc.includes(host)) connectSrc.push(host);
+      if (!imgSrc.includes(host)) imgSrc.push(host);
+    }
+    for (const host of GTM_FRAME_HOSTS) {
+      if (!frameSrc.includes(host)) frameSrc.push(host);
     }
   }
   return [
