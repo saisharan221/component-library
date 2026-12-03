@@ -7,9 +7,13 @@ import dayjs from "dayjs";
 
 export default function App() {
   return (
-    <Flex vertical gap={8}>
+    // As wide as the two-month dropdown, so it opens below the field without running off the edge.
+    <Flex vertical gap={8} style={{ width: 576, maxWidth: "100%" }}>
       <Typography.Text>Trip dates</Typography.Text>
-      <DatePicker.RangePicker defaultValue={[dayjs("2026-05-12"), dayjs("2026-05-19")]} />
+      <DatePicker.RangePicker
+        defaultValue={[dayjs("2026-05-12"), dayjs("2026-05-19")]}
+        style={{ alignSelf: "flex-start" }}
+      />
     </Flex>
   );
 }
