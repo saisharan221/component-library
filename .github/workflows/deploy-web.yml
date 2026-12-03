@@ -42,14 +42,25 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL || 'https://kesai.dev' }}
           PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN || 'https://previews.kesai.dev' }}
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
-          # WordPress.com blog origin (e.g. https://kesai.wordpress.com), read at runtime by the
-          # Worker. Optional: without it /blog shows a coming-soon page. See docs/runbook.md.
+          # Optional headless CMS (Webflow CMS Data API v2 or WordPress.com CMS_ORIGIN).
           CMS_ORIGIN: ${{ vars.CMS_ORIGIN }}
-        # `bun run deploy -- …` appends the flag to `wrangler deploy` (the last command of the
+          WEBFLOW_COLLECTION_ID: ${{ vars.WEBFLOW_COLLECTION_ID }}
+          WEBFLOW_API_TOKEN: ${{ secrets.WEBFLOW_API_TOKEN }}
+        # `bun run deploy -- …` appends flags to `wrangler deploy` (the last command of the
         # `vite build && wrangler deploy` script).
         run: |
+          if [ -n "$WEBFLOW_API_TOKEN" ]; then
+            printf '%s' "$WEBFLOW_API_TOKEN" | bunx wrangler secret put WEBFLOW_API_TOKEN
+          fi
+          VAR_ARGS=()
+          if [ -n "$WEBFLOW_COLLECTION_ID" ]; then
+            VAR_ARGS+=(--var "WEBFLOW_COLLECTION_ID:$WEBFLOW_COLLECTION_ID")
+          fi
           if [ -n "$CMS_ORIGIN" ]; then
-            bun run deploy -- --var "CMS_ORIGIN:$CMS_ORIGIN"
+            VAR_ARGS+=(--var "CMS_ORIGIN:$CMS_ORIGIN")
+          fi
+          if [ ${#VAR_ARGS[@]} -gt 0 ]; then
+            bun run deploy -- "${VAR_ARGS[@]}"
           else
             bun run deploy
           fi

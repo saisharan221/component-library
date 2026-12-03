@@ -8,13 +8,16 @@ export const Route = createFileRoute("/api/health")({
       GET: () => {
         const env = serverEnv();
         const authStatus = getClerkStatus(env);
+        const webflowConfigured = Boolean(env.WEBFLOW_API_TOKEN && env.WEBFLOW_COLLECTION_ID);
+        const cmsProvider = webflowConfigured ? "webflow" : env.CMS_ORIGIN ? "wordpress" : null;
         return Response.json(
           {
             ok: true,
             dbConfigured: isDbConfigured(),
             authConfigured: authStatus === "enabled",
             authStatus,
-            cmsConfigured: Boolean(env.CMS_ORIGIN),
+            cmsConfigured: Boolean(cmsProvider),
+            cmsProvider,
           },
           { headers: { "cache-control": "no-store" } },
         );
