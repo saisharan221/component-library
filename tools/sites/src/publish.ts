@@ -174,6 +174,13 @@ async function writeRows(databaseUrl: string, plan: Plan) {
               "phone_height",
               "captured_at",
               "source_url",
+              "patterns",
+              "mode",
+              "density",
+              "themes",
+              "why",
+              "specs",
+              "reference_status",
             ].map((c) => [c.replace(/_([a-z])/g, (_, l: string) => l.toUpperCase()), excluded(c)]),
           ),
         });
@@ -224,7 +231,8 @@ async function writeRows(databaseUrl: string, plan: Plan) {
 
 function summary(plan: Plan): string {
   const count = (s: string) => plan.rows.parts.filter((p) => p.status === s).length;
-  return `${plan.rows.sites.length} sites, ${plan.rows.screens.length} screens, ${plan.rows.parts.length} parts (${count("approved")} approved, ${count("draft")} draft, ${count("hidden")} hidden)`;
+  const refs = plan.rows.screens.filter((s) => s.referenceStatus === "approved").length;
+  return `${plan.rows.sites.length} sites, ${plan.rows.screens.length} screens (${refs} approved references), ${plan.rows.parts.length} parts (${count("approved")} approved, ${count("draft")} draft, ${count("hidden")} hidden)`;
 }
 
 async function main() {

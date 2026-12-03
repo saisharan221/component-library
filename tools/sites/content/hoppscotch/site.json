@@ -31,6 +31,19 @@
       "slug": "rest-client",
       "title": "REST request",
       "url": "https://hoppscotch.io/",
+      "patterns": [
+        "editor",
+        "empty-state"
+      ],
+      "mode": "platform",
+      "density": "dense",
+      "reference": "approved",
+      "why": [
+        "Method and URL form one bar with the primary Send button attached at its end.",
+        "Text runs at 12px with 10px meta: the whole client fits in a single viewport without scrolling.",
+        "The empty request area lists keyboard shortcuts as key caps instead of an illustration.",
+        "Spacing stays on a 4px grid (2/4/8/16) and one radius (4px) across every control."
+      ],
       "capture": {
         "waitFor": "#send",
         "settleMs": 2000,
@@ -51,6 +64,40 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [12, 10],
+        "fonts": [
+          "Inter Variable"
+        ],
+        "spacing": [2, 4, 8, 16],
+        "grid": 4,
+        "radius": [4],
+        "accentCount": 2,
+        "accents": [
+          "#6366f1",
+          "#10b981"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fdfdfd",
+          "text": "#111827",
+          "mutedText": "#6b7280",
+          "border": "#f3f4f6",
+          "accent": "#6366f1"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "method",
@@ -173,6 +220,14 @@
       "slug": "method-menu",
       "title": "Method menu",
       "url": "https://hoppscotch.io/",
+      "patterns": [
+        "editor"
+      ],
+      "mode": "platform",
+      "density": "dense",
+      "reference": "hidden",
+      "referenceReview": "Same page as rest-client with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "#method",
         "settleMs": 1500,
@@ -202,6 +257,42 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [12, 10],
+        "fonts": [
+          "Inter Variable"
+        ],
+        "spacing": [2, 4, 8, 16],
+        "grid": 4,
+        "radius": [4],
+        "accentCount": 6,
+        "accents": [
+          "#6366f1",
+          "#10b981",
+          "#ec4899",
+          "#a855f7"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fdfdfd",
+          "text": "#111827",
+          "mutedText": "#6b7280",
+          "border": "#f3f4f6",
+          "accent": "#6366f1"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "method-options",
@@ -228,6 +319,17 @@
       "slug": "command-menu",
       "title": "Search and commands",
       "url": "https://hoppscotch.io/",
+      "patterns": [
+        "search"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Each result shows its path as a breadcrumb (Theme > Light), so same-named items stay distinct.",
+        "A footer teaches the keys (arrows to navigate, enter to select, Esc to close) as small key caps.",
+        "The selected row is marked by a left edge in the accent plus a faint fill, nothing else moves."
+      ],
       "capture": {
         "waitFor": "button[aria-label=\"button\"]",
         "settleMs": 1500,
@@ -266,6 +368,40 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [12, 10],
+        "fonts": [
+          "Inter Variable"
+        ],
+        "spacing": [2, 4, 8, 16, 24],
+        "grid": 4,
+        "radius": [4],
+        "accentCount": 2,
+        "accents": [
+          "#6366f1",
+          "#10b981"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f9fafb",
+          "text": "#111827",
+          "mutedText": "#6b7280",
+          "border": "#f3f4f6",
+          "accent": "#6366f1"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "spotlight",
@@ -279,6 +415,135 @@
           "status": "draft",
           "review": "No live previews of this type on Kesai yet; approve once matches exist.",
           "matches": []
+        }
+      ]
+    },
+    {
+      "slug": "settings",
+      "title": "Settings",
+      "url": "https://hoppscotch.io/settings",
+      "patterns": [
+        "settings",
+        "form"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Two columns: the section title and its one-line description on the left, the controls on the right.",
+        "Each setting gets a bold label and a muted description line before its options, all at 12px.",
+        "Switches sit left of their labels in one aligned column, so on and off states scan top to bottom.",
+        "No save button: every control applies at once, so the page has no pending state."
+      ],
+      "capture": {
+        "waitFor": "button:has-text(\"Descriptive With Spaces\")",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:10.320Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [12],
+        "fonts": [
+          "Inter Variable"
+        ],
+        "spacing": [2, 4, 8, 16, 32],
+        "radius": [4],
+        "accentCount": 2,
+        "accents": [
+          "#10b981",
+          "#6366f1"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#f3f4f6",
+          "text": "#111827",
+          "mutedText": "#6b7280",
+          "border": "#f3f4f6",
+          "accent": "#10b981"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "language-select",
+          "label": "Language select",
+          "type": "select",
+          "selector": "button:has-text(\"English\")",
+          "pad": 4,
+          "box": { "x": 0.392, "y": 0.1211, "w": 0.0863, "h": 0.0467 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top matches are a particle-effect select and a quantity stepper, not a plain select.",
+          "matches": [
+            { "id": "canvas-ui/particle-select-react", "score": 0.669 },
+            { "id": "uiable/button-group-qty-select", "score": 0.591 },
+            { "id": "mui/select", "score": 0.573 },
+            { "id": "ant-design/select", "score": 0.571 },
+            { "id": "spectrumui/multiple-selector-no-default-select", "score": 0.567 },
+            { "id": "board-ui/select", "score": 0.557 }
+          ]
+        },
+        {
+          "slug": "experiment-switches",
+          "label": "Experiment switches",
+          "type": "switch",
+          "pad": 4,
+          "box": { "x": 0.39, "y": 0.475, "w": 0.13, "h": 0.135 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "spectrumui/animated-switch-demo", "score": 0.754 },
+            { "id": "hextaui/switch-demo", "score": 0.672 },
+            { "id": "cult-ui/halo-switch-demo", "score": 0.665 },
+            { "id": "uiable/button-toggle", "score": 0.66 },
+            { "id": "hairline/switch", "score": 0.658 },
+            { "id": "shadcnblocks/theme-toggle", "score": 0.646 }
+          ]
+        },
+        {
+          "slug": "naming-select",
+          "label": "Naming style select",
+          "type": "select",
+          "selector": "button:has-text(\"Descriptive With Spaces\")",
+          "pad": 4,
+          "box": { "x": 0.392, "y": 0.6433, "w": 0.55, "h": 0.0467 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "shadcnuikit/native-select1", "score": 0.675 },
+            { "id": "ballmac/select-demo", "score": 0.614 },
+            { "id": "mui/select", "score": 0.614 },
+            { "id": "shadcn-dashboard/select-01", "score": 0.587 },
+            { "id": "shadcn-space/select-01", "score": 0.587 },
+            { "id": "cult-ui/halo-select-demo", "score": 0.569 }
+          ]
         }
       ]
     }

@@ -9,6 +9,7 @@ import {
   type PartBox,
   type PartCrop,
   type PartMatch,
+  type ScreenSpecs,
   type SiteLogo,
   siteCategoryLabel,
 } from "@cc/core/sites";
@@ -77,6 +78,8 @@ export interface SiteSummary {
   logo: LogoView | null;
   /** The part that represents the site (curated `hero`, else its first approved part). */
   hero: GalleryPart | null;
+  /** Screen patterns of its approved reference screens (gallery filter). */
+  patterns: string[];
 }
 
 export interface SitesGallery {
@@ -98,6 +101,13 @@ export interface ScreenView {
   phoneHeight: number | null;
   capturedAt: string;
   sourceUrl: string;
+  patterns: string[];
+  mode: string | null;
+  density: string | null;
+  /** Reviewed "why it works" notes; empty unless the screen is an approved reference. */
+  why: string[];
+  /** Measured specs, shown with the notes (approved references only). */
+  specs: ScreenSpecs | null;
 }
 
 export interface PartView {
@@ -257,14 +267,21 @@ async function galleryParts(db: Database, type?: string, limit = 200): Promise<G
 }
 
 async function gallery(db: Database): Promise<SitesGallery> {
-  const [siteRows, parts] = await Promise.all([
+  const [siteRows, parts, refs] = await Promise.all([
     db
       .select()
       .from(sites)
       .where(eq(sites.archived, false))
       .orderBy(asc(sites.position), asc(sites.name)),
     galleryParts(db),
+    db
+      .select({ site: siteScreens.siteSlug, patterns: siteScreens.patterns })
+      .from(siteScreens)
+      .where(eq(siteScreens.referenceStatus, "approved")),
   ]);
+  const patternsOf = (slug: string) => [
+    ...new Set(refs.filter((r) => r.site === slug).flatMap((r) => r.patterns ?? [])),
+  ];
   const summaries = siteRows.flatMap((s): SiteSummary[] => {
     const own = parts.filter((p) => p.site === s.slug);
     if (!own.length) return [];
@@ -281,6 +298,7 @@ async function gallery(db: Database): Promise<SitesGallery> {
         partCount: own.length,
         logo: logoOf(s.logo),
         hero,
+        patterns: patternsOf(s.slug),
       },
     ];
   });
@@ -361,6 +379,11 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
         phoneHeight: s.phoneHeight,
         capturedAt: s.capturedAt.toISOString(),
         sourceUrl: s.sourceUrl,
+        patterns: s.patterns ?? [],
+        mode: s.mode ?? null,
+        density: s.density ?? null,
+        why: s.referenceStatus === "approved" ? (s.why ?? []) : [],
+        specs: s.referenceStatus === "approved" ? (s.specs ?? null) : null,
       })),
       parts,
       more: others.filter((o) => o.slug !== slug),

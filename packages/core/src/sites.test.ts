@@ -147,3 +147,31 @@ describe("buildPartPrompt", () => {
     expect(buildPartPrompt({ ...base, componentType: "tabs" })).toContain("Build a tabs component");
   });
 });
+
+describe("screen patterns", () => {
+  it("resolves canonical slugs, aliases and the brief's spellings", async () => {
+    const { resolvePattern } = await import("./sites.ts");
+    expect(resolvePattern("dashboard")).toBe("dashboard");
+    expect(resolvePattern("table/list")).toBe("table");
+    expect(resolvePattern("Command palette")).toBe("search");
+    expect(resolvePattern("editor/canvas")).toBe("editor");
+    expect(resolvePattern("calendar/scheduling")).toBe("calendar");
+    expect(resolvePattern("landing-hero")).toBe("landing");
+    expect(resolvePattern("empty state")).toBe("empty-state");
+    expect(resolvePattern("Settings")).toBe("settings");
+    expect(resolvePattern("tables")).toBe("table");
+    expect(resolvePattern("spaceship")).toBeNull();
+    expect(resolvePattern("")).toBeNull();
+  });
+
+  it("rejects generic praise in why-it-works notes", async () => {
+    const { whyNoteSchema } = await import("./sites.ts");
+    expect(whyNoteSchema.safeParse("A clean, modern layout that feels intuitive.").success).toBe(
+      false,
+    );
+    expect(
+      whyNoteSchema.safeParse("Filters sit directly above the table they filter.").success,
+    ).toBe(true);
+    expect(whyNoteSchema.safeParse("Too short.").success).toBe(false);
+  });
+});

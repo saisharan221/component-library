@@ -1,4 +1,5 @@
 import { typeLabel } from "@cc/core";
+import { patternLabel, SCREEN_PATTERNS } from "@cc/core/sites";
 import { button, chip, chipCount } from "@cc/ui";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
@@ -10,6 +11,8 @@ import { fetchSites } from "../../lib/sites.functions.ts";
 interface SitesSearch {
   /** A component type: browse real parts of that type instead of products. */
   type?: string;
+  /** A screen pattern: products with a reviewed screen of that kind. */
+  pattern?: string;
 }
 
 const DESCRIPTION =
@@ -19,7 +22,10 @@ export const Route = createFileRoute("/sites/")({
   validateSearch: (search: Record<string, unknown> & SearchSchemaInput): SitesSearch =>
     typeof search.type === "string" && /^[a-z0-9-]{1,40}$/.test(search.type)
       ? { type: search.type }
-      : {},
+      : typeof search.pattern === "string" &&
+          (SCREEN_PATTERNS as readonly string[]).includes(search.pattern)
+        ? { pattern: search.pattern }
+        : {},
   loader: () => fetchSites(),
   head: ({ loaderData }) => {
     const list = loaderData?.sites ?? [];
@@ -55,10 +61,13 @@ function TypeFilter({
   current,
   types,
   total,
+  filtered = false,
 }: {
   current?: string;
   types: { type: string; count: number }[];
   total: number;
+  /** Another filter (a screen pattern) is on, so "All products" is not the current view. */
+  filtered?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -78,11 +87,11 @@ function TypeFilter({
         search={{}}
         replace
         resetScroll={false}
-        aria-current={!current ? "page" : undefined}
-        className={chip(!current)}
+        aria-current={!current && !filtered ? "page" : undefined}
+        className={chip(!current && !filtered)}
       >
         All products
-        <span className={chipCount(!current)}>{total}</span>
+        <span className={chipCount(!current && !filtered)}>{total}</span>
       </Link>
       {types.map((t) => {
         const on = t.type === current;
@@ -105,9 +114,54 @@ function TypeFilter({
   );
 }
 
+/** Screen patterns with reviewed screens, as a second row: products by the kind of screen. */
+function PatternFilter({
+  current,
+  patterns,
+}: {
+  current?: string;
+  patterns: { pattern: string; count: number }[];
+}) {
+  if (!patterns.length) return null;
+  return (
+    <nav
+      aria-label="Screens"
+      className="-mx-[var(--frame-x)] mt-3 flex items-center gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
+    >
+      <span className="shrink-0 pr-1 text-meta text-fg-subtle">Screens</span>
+      {patterns.map((p) => {
+        const on = p.pattern === current;
+        return (
+          <Link
+            key={p.pattern}
+            to="/sites"
+            search={on ? {} : { pattern: p.pattern }}
+            replace
+            resetScroll={false}
+            aria-current={on ? "page" : undefined}
+            className={chip(on)}
+          >
+            {patternLabel(p.pattern)}
+            <span className={chipCount(on)}>{p.count}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function SitesIndex() {
   const { sites, parts, dbConfigured } = Route.useLoaderData();
-  const { type } = Route.useSearch();
+  const { type, pattern } = Route.useSearch();
+  const patterns = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of sites) for (const p of s.patterns) counts.set(p, (counts.get(p) ?? 0) + 1);
+    return SCREEN_PATTERNS.filter((p) => counts.has(p)).map((p) => ({
+      pattern: p,
+      count: counts.get(p) ?? 0,
+    }));
+  }, [sites]);
+  const shownSites = pattern ? sites.filter((s) => s.patterns.includes(pattern)) : sites;
 
   const types = useMemo(() => {
     const counts = new Map<string, number>();
@@ -141,7 +195,13 @@ function SitesIndex() {
         </div>
       ) : (
         <>
-          <TypeFilter current={type} types={types} total={sites.length} />
+          <TypeFilter
+            current={type}
+            types={types}
+            total={sites.length}
+            filtered={Boolean(pattern)}
+          />
+          <PatternFilter current={pattern} patterns={patterns} />
 
           {type ? (
             ofType.length ? (
@@ -164,7 +224,7 @@ function SitesIndex() {
             )
           ) : (
             <ul className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
-              {sites.map((s, i) =>
+              {shownSites.map((s, i) =>
                 s.hero ? (
                   <li key={s.slug} className="min-w-0">
                     <PairCard

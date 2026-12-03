@@ -1,6 +1,7 @@
 // Sites: teardowns of real product UI (`/sites`). Content is written by tools/sites from reviewed
 // JSON in git; the web app and the MCP server only read it. Production gets these tables from
-// the Drizzle migrations in packages/db/drizzle (0001_sites, plus 0002_sites_grants for the roles).
+// the Drizzle migrations in packages/db/drizzle (0001_sites, plus 0002_sites_grants for the roles,
+// and 0003_screen_references for patterns, notes and specs).
 import type {
   BuiltWithClaim,
   BuiltWithTag,
@@ -9,6 +10,11 @@ import type {
   PartCrop,
   PartMatch,
   PartStatus,
+  ScreenDensity,
+  ScreenMode,
+  ScreenPattern,
+  ScreenSpecs,
+  ScreenTheme,
   SiteCategory,
   SiteLogo,
 } from "@cc/core/sites";
@@ -83,6 +89,18 @@ export const siteScreens = appSchema.table(
     capturedAt: timestamp("captured_at", { withTimezone: true }).notNull(),
     /** The public page the screenshot was taken from. */
     sourceUrl: text("source_url").notNull(),
+    /** Screen patterns (a fixed taxonomy in @cc/core/sites), most fitting first. */
+    patterns: jsonb("patterns").$type<ScreenPattern[]>().notNull().default([]),
+    mode: text("mode").$type<ScreenMode>(),
+    density: text("density").$type<ScreenDensity>(),
+    /** Themes the screen is shown in, measured from the screenshots. */
+    themes: jsonb("themes").$type<ScreenTheme[]>().notNull().default([]),
+    /** Short, mechanism-level "why it works" notes, reviewed in git. */
+    why: jsonb("why").$type<string[]>().notNull().default([]),
+    /** Measured type sizes, spacing, radii, colours; each value says how it was obtained. */
+    specs: jsonb("specs").$type<ScreenSpecs>(),
+    /** Only approved screens are offered as references (`find_references`). */
+    referenceStatus: text("reference_status").$type<PartStatus>().notNull().default("draft"),
     updatedAt: updatedAt(),
   },
   (t) => [index("site_screens_site_idx").on(t.siteSlug, t.position)],

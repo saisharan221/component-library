@@ -30,7 +30,7 @@ bun run src/probe.ts https://play.grafana.org/dashboards        # find selectors
 bun run capture -- --only grafana                               # screenshots + measured boxes
 bun run src/outline.ts --only grafana [--variant dark]          # check boxes by eye (.cache/outline)
 bun run candidates -- --manifest https://previews.kesai.dev/manifest.json --out .cache/candidates.json
-bun run match -- --only grafana --sheets                        # rank previews, review sheets in .cache/sheets
+PREVIEW_ORIGIN=https://previews.kesai.dev bun run match -- --only grafana --sheets   # rank previews, review sheets
 bun run check --fix                                             # validate + canonical format
 ```
 
@@ -51,6 +51,37 @@ only to identify it next to its name (16–24px). `bun run src/logo.ts --only <s
 from the product's site (apple-touch-icon, icon links, then `/favicon.ico`, robots.txt checked),
 resizes it to 128px without recolouring, and records the URL in `logo.source`. Set `logo.from`
 when the icon lives on a different page than `url`. Without a logo the pages show an initial.
+
+## Screens as references (`find_references`)
+
+Every screen is also a whole-screen design reference for agents (MCP `find_references`, and the
+"Why these screens work" section on `/sites/<slug>`). Each screen carries:
+
+- `patterns`: one to three from the fixed taxonomy in `@cc/core/sites` (`SCREEN_PATTERNS`:
+  dashboard, analytics, table, detail, settings, search, editor, calendar, docs, form, auth,
+  pricing, landing, empty-state, chat, feed, gallery, navigation), most fitting first.
+- `mode` (`platform` for product UI, `website` for public pages) and `density`
+  (`dense`, `balanced`, `airy`).
+- `why`: two to four short, mechanism-level observations written by looking at the screenshot
+  ("filters sit directly above the table they filter", "numbers right-aligned in a mono face").
+  The schema rejects generic praise (clean, modern, intuitive…). Don't contradict the specs.
+- `specs`: measured at capture from computed styles of the visible interface (charts, images and
+  SVG excluded): type sizes by share of text, fonts, spacing values and grid, radii, accent hue
+  families, median control height and a palette (background, surface, text, muted text, border,
+  accent). Every value records how it was obtained in `specs.method` (`dom`, `screenshot` or
+  `manual`); override a value by hand only when the measurement would mislead (e.g. colour
+  swatches in a design-system page), and mark it `manual`.
+- `reference`: `approved` only for a good, representative screen with notes and specs; a popover
+  state of a screen that is already a reference stays `hidden` with a `referenceReview` note.
+
+Themes (`light`, `dark`) are measured from the screenshots at build time.
+
+```bash
+bun run capture -- --only grafana --specs-only   # re-measure specs, keep reviewed screenshots
+```
+
+`check` fails on an untagged screen, an approved reference without 2–4 notes or specs, or a spec
+value without a method.
 
 ## Matching
 

@@ -31,6 +31,19 @@
       "slug": "main-menu",
       "title": "Main menu",
       "url": "https://excalidraw.com/",
+      "patterns": [
+        "editor",
+        "navigation"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Menu items show their shortcut right-aligned in muted text, teaching keys while you click.",
+        "Hand-drawn hint arrows in the canvas font point at the toolbar and menu on first visit.",
+        "The tool bar labels each tool with a tiny shortcut letter in its corner.",
+        "One violet (#6965db) marks the active tool, brand links and the Share button."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"main-menu-trigger\"]",
         "settleMs": 1500,
@@ -59,6 +72,37 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [14, 18, 12, 16, 10],
+        "fonts": [
+          "Assistant",
+          "Excalifont"
+        ],
+        "spacing": [4, 8, 10, 12],
+        "radius": [8, 6, 4],
+        "accentCount": 1,
+        "accents": [
+          "#6965db"
+        ],
+        "controlHeight": 36,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#ececf4",
+          "text": "#1b1b1f",
+          "border": "#f1f0ff",
+          "accent": "#6965db"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "main-menu",
@@ -84,6 +128,14 @@
       "slug": "help",
       "title": "Help dialog",
       "url": "https://excalidraw.com/",
+      "patterns": [
+        "editor"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "hidden",
+      "referenceReview": "Same page as main-menu with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "button[aria-label=\"Help\"]",
         "settleMs": 1500,
@@ -116,6 +168,37 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [14, 10, 18, 12, 16],
+        "fonts": [
+          "Assistant",
+          "Excalifont"
+        ],
+        "spacing": [4, 6, 8, 10, 12],
+        "radius": [6, 8],
+        "accentCount": 1,
+        "accents": [
+          "#6965db"
+        ],
+        "controlHeight": 36,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#e3e2fe",
+          "text": "#1b1b1f",
+          "border": "#ebebeb",
+          "accent": "#6965db"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "help-dialog",
@@ -147,6 +230,18 @@
       "slug": "library",
       "title": "Library sidebar",
       "url": "https://excalidraw.com/",
+      "patterns": [
+        "empty-state",
+        "editor"
+      ],
+      "mode": "platform",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "The empty library says what fills it and offers one action (Browse libraries), centred in the panel.",
+        "The empty canvas itself is the welcome screen: logo, a storage warning and four start actions.",
+        "The side panel slides over the canvas edge instead of shrinking the drawing area."
+      ],
       "capture": {
         "waitFor": "button[aria-label=\"Library\"]",
         "settleMs": 1500,
@@ -175,6 +270,38 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [18, 14, 12, 16, 10],
+        "fonts": [
+          "Assistant",
+          "Excalifont"
+        ],
+        "spacing": [4, 8, 10, 12, 16],
+        "radius": [8],
+        "accentCount": 1,
+        "accents": [
+          "#6965db"
+        ],
+        "controlHeight": 36,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#ececf4",
+          "text": "#1b1b1f",
+          "mutedText": "#767680",
+          "border": "#f1f0ff",
+          "accent": "#6965db"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "library-sidebar",

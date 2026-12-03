@@ -20,6 +20,12 @@ import {
   typeSlug,
 } from "./data.ts";
 import type { SiteConfig } from "./env.ts";
+import {
+  REFERENCE_INSTRUCTIONS,
+  REFERENCE_RESOURCE_URIS,
+  REFERENCE_TOOL_NAMES,
+  registerReferences,
+} from "./references.ts";
 import { emptySites, registerSiteTools, SITE_TOOL_NAMES, type SitesProvider } from "./sites.ts";
 
 export const SERVER_VERSION = "0.1.0";
@@ -32,12 +38,14 @@ export const TOOL_NAMES = [
   "get_library",
   "get_shortlist",
   ...SITE_TOOL_NAMES,
+  ...REFERENCE_TOOL_NAMES,
 ] as const;
 
 export const RESOURCE_URIS = [
   "kesai://types",
   "kesai://compare/{type}",
   "kesai://component/{lib}/{item}",
+  ...REFERENCE_RESOURCE_URIS,
 ] as const;
 
 export const PROMPT_NAMES = ["pick_component"] as const;
@@ -264,7 +272,7 @@ export function createMcpServer(deps: ServerDeps): McpServer {
   const server = new McpServer(
     { name: "kesai", title: "Kesai MCP", version: SERVER_VERSION, websiteUrl: site.siteUrl },
     {
-      instructions: INSTRUCTIONS,
+      instructions: `${INSTRUCTIONS}\n${REFERENCE_INSTRUCTIONS}`,
       // Workers forbid `eval`/`new Function`, so never fall back to AJV code generation.
       jsonSchemaValidator: new CfWorkerJsonSchemaValidator(),
       maxToolInputElements: 64,
@@ -616,6 +624,7 @@ export function createMcpServer(deps: ServerDeps): McpServer {
 
   // 7–8. get_site, find_components_like ----------------------------------------------------
   registerSiteTools(server, { sites: deps.sites ?? emptySites, catalog, site });
+  registerReferences(server, { sites: deps.sites ?? emptySites, catalog, site });
 
   // Resources ---------------------------------------------------------------------------------
   const json = (uri: string, data: unknown) => ({

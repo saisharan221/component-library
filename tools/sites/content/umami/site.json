@@ -31,6 +31,19 @@
       "slug": "overview",
       "title": "Overview",
       "url": "https://cloud.umami.is/analytics/eu/share/LGazGOecbDtaIwDr/umami.is",
+      "patterns": [
+        "analytics",
+        "dashboard"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "KPI numbers at 36px against 14px everything else: one jump in scale, no in-between sizes.",
+        "Deltas are small tinted pills, green up and red down, so direction reads before the number.",
+        "Tables pair a bold count with a muted percentage split by a hairline, both right-aligned.",
+        "Sidebar groups (Traffic, Behavior, Growth) use bold 14px labels with no icons, items carry the icons."
+      ],
       "capture": {
         "waitFor": "canvas",
         "settleMs": 2500,
@@ -51,6 +64,41 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 36],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 8, 12, 16, 24],
+        "grid": 4,
+        "radius": [6, 4],
+        "accentCount": 3,
+        "accents": [
+          "#00c950",
+          "#fb2c36",
+          "#2b7fff"
+        ],
+        "controlHeight": 36,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#171717",
+          "mutedText": "#737373",
+          "border": "#d4d4d4",
+          "accent": "#00c950"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "side-nav",
@@ -178,6 +226,14 @@
       "slug": "date-range",
       "title": "Date range select open",
       "url": "https://cloud.umami.is/analytics/eu/share/LGazGOecbDtaIwDr/umami.is",
+      "patterns": [
+        "analytics"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "hidden",
+      "referenceReview": "Same page as overview with one popover open; that screen is the reference.",
+      "why": [],
       "capture": {
         "waitFor": "button[data-slot=\"select-trigger\"]",
         "settleMs": 1500,
@@ -207,6 +263,39 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 36],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 8, 12, 16, 24],
+        "grid": 4,
+        "radius": [4, 6],
+        "accentCount": 2,
+        "accents": [
+          "#00c950",
+          "#fb2c36"
+        ],
+        "controlHeight": 40,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#171717",
+          "border": "#d4d4d4",
+          "accent": "#00c950"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "period-options",
@@ -230,6 +319,114 @@
             { "id": "shadcn/select", "score": 0.632 },
             { "id": "react-aria-components/select", "score": 0.58 },
             { "id": "mantine/select", "score": 0.568 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "title": "Pricing",
+      "url": "https://umami.is/pricing",
+      "patterns": [
+        "pricing"
+      ],
+      "mode": "website",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Four plans in one row; the recommended plan gets only a blue border, no badge or scale change.",
+        "Prices are the largest text in each card with '/ month' muted beside them, so they compare across.",
+        "Paid plans start with 'Everything in X, plus:', so each card lists only what it adds.",
+        "Filled blue buttons on trial plans, outlined on free and contact: the button marks the commitment."
+      ],
+      "capture": {
+        "waitFor": "header.fixed.top-0",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:47:00.615Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [14, 16],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [6, 8, 10, 12, 16, 24],
+        "grid": 4,
+        "radius": [8.5, 6, 11],
+        "accentCount": 1,
+        "accents": [
+          "#2b7fff"
+        ],
+        "controlHeight": 36,
+        "palette": {
+          "background": "#fafafa",
+          "surface": "#ffffff",
+          "text": "#0a0a0a",
+          "mutedText": "#202020",
+          "border": "#e5e5e5",
+          "accent": "#2b7fff"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "grid": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "navbar",
+          "label": "Top navigation",
+          "type": "navbar",
+          "selector": "header.fixed.top-0",
+          "pad": 0,
+          "box": { "x": 0, "y": 0, "w": 1, "h": 0.0778 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Two of the three closest previews are docks, not top navigation bars.",
+          "matches": [
+            { "id": "esuiss/navbar-demo", "score": 0.729 },
+            { "id": "motion-primitives/dock", "score": 0.575 },
+            { "id": "aicanvas/glass-dock", "score": 0.547 },
+            { "id": "shadcn-space/apple-dock-01", "score": 0.509 },
+            { "id": "watermelon/dock", "score": 0.498 },
+            { "id": "cult-ui/dock-demo", "score": 0.478 }
+          ]
+        },
+        {
+          "slug": "plans",
+          "label": "Plan cards",
+          "type": "pricing",
+          "pad": 4,
+          "box": { "x": 0.095, "y": 0.375, "w": 0.81, "h": 0.62 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "componentry/pricing-01", "score": 0.67 },
+            { "id": "moduix-react/pricing-plans", "score": 0.669 },
+            { "id": "uselayouts/pricing-card", "score": 0.484 },
+            { "id": "microkit/pricing-slide-link", "score": 0.466 },
+            { "id": "componentry/pricing-02", "score": 0.568 }
           ]
         }
       ]

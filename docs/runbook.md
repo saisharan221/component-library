@@ -62,6 +62,10 @@ other value means enabled. Pages keep serving the last published rows.
    delete the folder (the next publish then deletes its rows).
 3. Delete the R2 prefix `sites/<slug>/`.
 
+To take one screen out of MCP `find_references` without removing it from `/sites`, set its
+`"reference"` to `"hidden"` with a `"referenceReview"` note and publish, or
+`update app.site_screens set reference_status = 'hidden' where id = '<site>/<screen>';`.
+
 To hide a single part instead, set its `"status"` to `"hidden"` with a `"review"` note and
 publish, or `update app.site_parts set status = 'hidden' where id = '<site>/<screen>/<part>';`.
 

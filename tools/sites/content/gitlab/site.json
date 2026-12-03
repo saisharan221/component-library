@@ -37,6 +37,19 @@
       "slug": "work-items",
       "title": "Work items list",
       "url": "https://gitlab.com/gitlab-org/gitlab/-/issues",
+      "patterns": [
+        "table",
+        "search"
+      ],
+      "mode": "platform",
+      "density": "dense",
+      "reference": "approved",
+      "why": [
+        "Each item is two lines: a bold title, then muted metadata (id, age, milestone) one step lighter at 12px.",
+        "Scoped labels split key and value into two halves of one pill, so dozens of tags still scan.",
+        "The filter bar shows active filters as removable tokens inside the search field itself.",
+        "A total count (49,260 items) sits right under the filters, before the first row."
+      ],
       "capture": {
         "waitFor": "[data-testid=\"issuable-container\"]",
         "settleMs": 2500,
@@ -60,6 +73,40 @@
       "variants": [
         "light"
       ],
+      "specs": {
+        "typeSizes": [12, 14],
+        "fonts": [
+          "GitLab Sans"
+        ],
+        "spacing": [2, 4, 6, 8, 12],
+        "radius": [8, 4],
+        "accentCount": 6,
+        "accents": [
+          "#d10069",
+          "#e44d2a",
+          "#6699cc",
+          "#330066"
+        ],
+        "controlHeight": 28,
+        "palette": {
+          "background": "#ececef",
+          "surface": "#ffffff",
+          "text": "#18171d",
+          "mutedText": "#626168",
+          "border": "#bfbfc3",
+          "accent": "#d10069"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "sidebar",

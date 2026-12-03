@@ -1,0 +1,240 @@
+{
+  "slug": "vercel-geist",
+  "name": "Vercel Geist",
+  "url": "https://vercel.com/geist/introduction",
+  "category": "developer-tools",
+  "summary": "Vercel's design system docs: high-contrast greys, a fixed sidebar of foundations and components, and live examples above their code.",
+  "ossAlternativeTo": null,
+  "captureMethod": "public",
+  "position": 110,
+  "logo": {
+    "source": "https://vercel.com/apple-touch-icon.png"
+  },
+  "hero": "introduction/sidebar",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "Geist (Vercel's design system)",
+      "tag": "confirmed",
+      "url": "https://vercel.com/geist/introduction",
+      "note": "The docs are the design system's own reference, rendered with its components."
+    },
+    {
+      "name": "Geist Sans and Geist Mono",
+      "tag": "confirmed",
+      "url": "https://github.com/vercel/geist-font",
+      "note": "Vercel's open-source typefaces, used throughout."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "introduction",
+      "title": "Introduction",
+      "url": "https://vercel.com/geist/introduction",
+      "patterns": [
+        "docs",
+        "gallery"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "Sidebar groups Foundations, Brands and Components under bolder labels; only the current page gets a grey fill.",
+        "Overview is a 2×2 grid of tiles split by 1px #ebebeb rules: a live sample on top, a title and one line below.",
+        "Chrome is near-monochrome (#171717 text, #4d4d4d secondary); colour appears only inside the colour samples.",
+        "A 40px tightly tracked title over a 20px lead, then body and navigation at 14–16px."
+      ],
+      "capture": {
+        "waitFor": "aside.sticky.bottom-0",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:14.462Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [16, 14, 20, 24, 13, 40],
+        "fonts": [
+          "GeistSans"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 16, 32],
+        "radius": [6, 4],
+        "accentCount": 0,
+        "controlHeight": 32,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fafafa",
+          "text": "#171717",
+          "mutedText": "#4d4d4d",
+          "border": "#ebebeb"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "manual",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "sidebar",
+          "label": "Docs sidebar",
+          "type": "sidebar",
+          "selector": "aside.sticky.bottom-0",
+          "pad": 0,
+          "box": { "x": 0.0764, "y": 0.0722, "w": 0.1806, "h": 0.9278 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "panelo/sidebars-3", "score": 0.537 },
+            { "id": "esuiss/sidebar-demo", "score": 0.536 },
+            { "id": "ballmac/sidebar-demo", "score": 0.528 },
+            { "id": "moduix-react/sidebar-dashboard", "score": 0.513 },
+            { "id": "siteplane/sidebar-demo", "score": 0.498 },
+            { "id": "hextaui/sidebar-demo", "score": 0.489 }
+          ]
+        },
+        {
+          "slug": "header",
+          "label": "Top bar",
+          "type": "navbar",
+          "selector": "header.fixed.top-0",
+          "pad": 0,
+          "box": { "x": 0.0764, "y": 0, "w": 0.8472, "h": 0.0722 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top matches are docks and a placeholder card, not a docs top bar.",
+          "matches": [
+            { "id": "aicanvas/glass-dock", "score": 0.592 },
+            { "id": "glint-ui/drop-nav", "score": 0.578 },
+            { "id": "bencho/dock", "score": 0.577 },
+            { "id": "brainless/grok-header", "score": 0.554 },
+            { "id": "esuiss/navbar-demo", "score": 0.55 },
+            { "id": "motion-primitives/dock", "score": 0.544 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "table",
+      "title": "Table component",
+      "url": "https://vercel.com/geist/table",
+      "patterns": [
+        "docs",
+        "table"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "hidden",
+      "referenceReview": "Demo table with placeholder values: too thin as a table reference, and the introduction already covers Geist docs.",
+      "why": [
+        "Each example sits in a bordered card with the demo on top and a Show code disclosure below it.",
+        "Rows have no borders; only the header gets a 1px rule, and the last column is right-aligned.",
+        "No accent colour at all: hierarchy comes from size and the #171717 / #4d4d4d grey pair."
+      ],
+      "capture": {
+        "waitFor": "table.text-sm.w-full",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:26.853Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [14, 20, 24, 16],
+        "fonts": [
+          "GeistSans"
+        ],
+        "spacing": [6, 8, 10, 12, 16],
+        "radius": [6, 4, 8],
+        "accentCount": 0,
+        "palette": {
+          "background": "#ffffff",
+          "surface": "#fafafa",
+          "text": "#171717",
+          "mutedText": "#4d4d4d",
+          "border": "#ebebeb"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "table",
+          "label": "Basic table",
+          "type": "data-table",
+          "selector": "table.text-sm.w-full",
+          "pad": 8,
+          "box": { "x": 0.3021, "y": 0.4178, "w": 0.575, "h": 0.205 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top matches are empty-state tables (no rows), which misread a filled table.",
+          "matches": [
+            { "id": "calmui/empty-06", "score": 0.792 },
+            { "id": "shadcnui-blocks/empty-06", "score": 0.792 },
+            { "id": "uploadcn/upload-table", "score": 0.774 },
+            { "id": "uiable/checkbox-table", "score": 0.684 },
+            { "id": "retroui/table", "score": 0.675 },
+            { "id": "react-aria/tailwind-table", "score": 0.673 }
+          ]
+        },
+        {
+          "slug": "sidebar",
+          "label": "Docs sidebar",
+          "type": "sidebar",
+          "selector": "aside.sticky.bottom-0",
+          "pad": 0,
+          "box": { "x": 0.0764, "y": 0.0722, "w": 0.1806, "h": 0.9278 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Same sidebar as introduction/sidebar; shown once.",
+          "matches": [
+            { "id": "esuiss/sidebar-demo", "score": 0.538 },
+            { "id": "panelo/sidebars-3", "score": 0.535 },
+            { "id": "ballmac/sidebar-demo", "score": 0.527 },
+            { "id": "moduix-react/sidebar-dashboard", "score": 0.511 },
+            { "id": "siteplane/sidebar-demo", "score": 0.499 },
+            { "id": "hextaui/sidebar-demo", "score": 0.498 }
+          ]
+        }
+      ]
+    }
+  ]
+}

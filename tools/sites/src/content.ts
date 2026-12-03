@@ -11,10 +11,15 @@ import {
   PART_STATUSES,
   partBoxSchema,
   partMatchSchema,
+  SCREEN_DENSITIES,
+  SCREEN_MODES,
+  SCREEN_PATTERNS,
   SCREEN_VARIANTS,
   type ScreenVariant,
   SITE_CATEGORIES,
+  screenSpecsSchema,
   slugSchema,
+  whyNoteSchema,
 } from "@cc/core/sites";
 import { z } from "zod";
 import { CONTENT_DIR } from "./paths.ts";
@@ -92,6 +97,20 @@ export const screenSchema = z
     title: z.string().trim().min(1).max(60),
     /** The public page this screen shows. */
     url: z.string().url(),
+    /** Screen patterns this screen is a reference for, most fitting first. */
+    patterns: z.array(z.enum(SCREEN_PATTERNS)).max(3).default([]),
+    /** A product screen (platform) or a public page (website). */
+    mode: z.enum(SCREEN_MODES).optional(),
+    density: z.enum(SCREEN_DENSITIES).optional(),
+    /**
+     * Whether the whole screen is offered as a design reference (`find_references`). Approved
+     * needs patterns, mode, density, 2–4 "why it works" notes and measured specs.
+     */
+    reference: z.enum(PART_STATUSES).default("draft"),
+    /** Why a screen is not (yet) a reference, for whoever reviews it next. */
+    referenceReview: z.string().trim().max(300).optional(),
+    /** Short, mechanism-level observations an agent can transfer: why this screen works. */
+    why: z.array(whyNoteSchema).max(4).default([]),
     capture: captureSchema.default(captureSchema.parse({})),
     capturedAt: z.string().datetime().optional(),
     width: z.number().int().positive().optional(),
@@ -99,6 +118,8 @@ export const screenSchema = z
     phoneWidth: z.number().int().positive().optional(),
     phoneHeight: z.number().int().positive().optional(),
     variants: z.array(z.enum(SCREEN_VARIANTS)).default([]),
+    /** Measured at capture (`--specs-only` refreshes them without new screenshots). */
+    specs: screenSpecsSchema.optional(),
     parts: z.array(partSchema).max(40).default([]),
   })
   .strict();
@@ -180,6 +201,9 @@ export function parseSite(raw: unknown, label = "site.json"): Site {
   }
   for (const screen of site.screens) {
     if (screens.has(screen.slug)) throw new Error(`${label}: duplicate screen ${screen.slug}`);
+    if (new Set(screen.patterns).size !== screen.patterns.length) {
+      throw new Error(`${label}: ${screen.slug} repeats a pattern`);
+    }
     screens.add(screen.slug);
     const parts = new Set<string>();
     for (const part of screen.parts) {
@@ -216,7 +240,11 @@ export function loadSites(contentDir = CONTENT_DIR, only?: readonly string[]): S
 
 /** Stable, diff-friendly JSON: two-space indent, boxes and matches kept on one line each. */
 export function formatSite(site: Site): string {
-  const json = JSON.stringify(site, null, 2);
+  // Short arrays of numbers (measured type sizes, spacing, radii) stay on one line.
+  const json = JSON.stringify(site, null, 2).replace(
+    /\[\n\s+(-?[\d.]+(?:,\n\s+-?[\d.]+)*)\n\s+\]/g,
+    (_, items: string) => `[${items.split(/,\s+/).join(", ")}]`,
+  );
   // Collapse small objects ({ x, y, w, h } and { id, score }) onto one line for readable diffs.
   return `${json.replace(
     /\{\n\s+"(x|id)": ([^\n]+)\n(?:\s+"[a-z]+": [^\n{}[\]]+\n)+\s+\}/g,
@@ -255,6 +283,25 @@ export function checkSite(site: Site, contentDir = CONTENT_DIR): ContentProblem[
     }
     if (screen.variants.length && (!screen.width || !screen.height || !screen.capturedAt)) {
       add(`${screen.slug}: captured but missing width/height/capturedAt`);
+    }
+    if (!screen.patterns.length) add(`${screen.slug}: no screen pattern`);
+    if (!screen.mode) add(`${screen.slug}: no mode (platform or website)`);
+    if (!screen.density) add(`${screen.slug}: no density (dense, balanced or airy)`);
+    if (screen.reference === "approved") {
+      if (screen.why.length < 2) add(`${screen.slug}: approved reference needs 2–4 why notes`);
+      if (!screen.specs || Object.keys(screen.specs.method).length === 0) {
+        add(`${screen.slug}: approved reference without measured specs`);
+      }
+    }
+    if (screen.reference === "hidden" && !screen.referenceReview) {
+      add(`${screen.slug}: hidden reference without a referenceReview note`);
+    }
+    if (screen.specs) {
+      for (const key of Object.keys(screen.specs) as (keyof typeof screen.specs)[]) {
+        if (key !== "method" && screen.specs[key] !== undefined && !screen.specs.method[key]) {
+          add(`${screen.slug}: specs.${key} has no method (how it was obtained)`);
+        }
+      }
     }
     for (const part of screen.parts) {
       const id = `${screen.slug}/${part.slug}`;

@@ -413,7 +413,11 @@ describe("MCP protocol over Streamable HTTP", () => {
     const templates = await rpc("resources/templates/list");
     expect(
       templates.result.resourceTemplates.map((t: { uriTemplate: string }) => t.uriTemplate).sort(),
-    ).toEqual(["kesai://compare/{type}", "kesai://component/{lib}/{item}"]);
+    ).toEqual([
+      "kesai://compare/{type}",
+      "kesai://component/{lib}/{item}",
+      "kesai://references/{pattern}",
+    ]);
   });
 
   test("prompts/list and prompts/get pick_component", async () => {

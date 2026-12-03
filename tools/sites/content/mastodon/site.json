@@ -1,0 +1,272 @@
+{
+  "slug": "mastodon",
+  "name": "Mastodon",
+  "url": "https://mastodon.social",
+  "category": "social",
+  "summary": "Open-source, decentralised social network. The public profile of the project's own account on its flagship server.",
+  "ossAlternativeTo": "X",
+  "captureMethod": "public",
+  "position": 120,
+  "logo": {
+    "source": "https://mastodon.social/packs/assets/apple-touch-icon-1024x1024-B3Tu3EqI.png"
+  },
+  "hero": "profile/profile-tabs",
+  "archived": false,
+  "builtWith": [
+    {
+      "name": "React and Redux",
+      "tag": "confirmed",
+      "url": "https://github.com/mastodon/mastodon/blob/main/package.json",
+      "note": "Mastodon's web client lives in the mastodon/mastodon repository."
+    }
+  ],
+  "screens": [
+    {
+      "slug": "profile",
+      "title": "Profile",
+      "url": "https://mastodon.social/@Mastodon",
+      "patterns": [
+        "detail",
+        "feed"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Stats sit as label-over-value pairs in one row (Followers 879K, Following 51…): bold number, muted label.",
+        "Verified profile links are a 2×2 grid of small bordered cards, each with a check mark in the accent colour.",
+        "One violet accent family covers the Follow button, links, the active tab underline and the checks.",
+        "Content lives in a fixed 600px column card, keeping bio and posts near 70 characters per line."
+      ],
+      "capture": {
+        "waitFor": "div._comp_tab_list__tabList",
+        "settleMs": 2500,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:45:47.387Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [15, 13, 12, 14, 13.5],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [2, 4, 8, 12, 16, 30],
+        "radius": [8, 12, 4],
+        "accentCount": 1,
+        "accents": [
+          "#47309c"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#f9f7fc",
+          "surface": "#ffffff",
+          "text": "#21212c",
+          "accent": "#47309c"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "follow-button",
+          "label": "Follow button",
+          "type": "button",
+          "selector": "button._comp_account_header__followButton",
+          "pad": 4,
+          "box": { "x": 0.6051, "y": 0.2756, "w": 0.0665, "h": 0.0444 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "esuiss/button-demo", "score": 0.631 },
+            { "id": "microkit/secure-purchase-button", "score": 0.625 },
+            { "id": "eldoraui/animated-shiny-button-demo", "score": 0.622 },
+            { "id": "ballmac/button-demo", "score": 0.609 },
+            { "id": "flx/cta-02", "score": 0.609 },
+            { "id": "shadcnuikit/button1", "score": 0.606 }
+          ]
+        },
+        {
+          "slug": "profile-tabs",
+          "label": "Profile tabs",
+          "type": "tabs",
+          "selector": "div._comp_tab_list__tabList",
+          "pad": 2,
+          "box": { "x": 0.291, "y": 0.7233, "w": 0.4181, "h": 0.0656 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "astryx/example-tab-menu-basic", "score": 0.76 },
+            { "id": "diceui/segmented-input-demo", "score": 0.66 },
+            { "id": "react-aria-components/tabs", "score": 0.638 },
+            { "id": "heroui/tabs", "score": 0.623 },
+            { "id": "mui/tabs", "score": 0.618 },
+            { "id": "esuiss/tabs-demo", "score": 0.614 }
+          ]
+        },
+        {
+          "slug": "side-column",
+          "label": "Server sidebar",
+          "type": "sidebar",
+          "selector": "nav[aria-label=\"Main\"]",
+          "pad": 0,
+          "box": { "x": 0.0917, "y": 0, "w": 0.2, "h": 1 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "A server info column with CTAs, not an app navigation sidebar; the sidebar previews would mislead.",
+          "matches": [
+            { "id": "panelo/sidebars-3", "score": 0.544 },
+            { "id": "esuiss/sidebar-demo", "score": 0.477 },
+            { "id": "hextaui/sidebar-demo", "score": 0.469 },
+            { "id": "siteplane/sidebar-demo", "score": 0.468 },
+            { "id": "moduix-react/sidebar-dashboard", "score": 0.459 },
+            { "id": "ballmac/sidebar-demo", "score": 0.454 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "timeline",
+      "title": "Timeline",
+      "url": "https://mastodon.social/@Mastodon",
+      "patterns": [
+        "feed"
+      ],
+      "mode": "platform",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Post header stacks a bold display name over a muted handle beside a 40px avatar, with a Pinned badge inline.",
+        "Post text runs at 15px while names and meta drop to 14/13/12px, so the content leads, not the chrome.",
+        "Link previews are bordered cards indented to the text column, not full-bleed across the post.",
+        "Reply, boost and like with counts sit in one low-contrast row; share, bookmark and more are pushed right."
+      ],
+      "capture": {
+        "waitFor": "article._comp_status__root",
+        "settleMs": 2500,
+        "steps": [
+          {
+            "do": "scroll",
+            "y": 650
+          },
+          {
+            "do": "wait",
+            "ms": 1000
+          }
+        ],
+        "hide": [],
+        "redact": [
+          "article._comp_status__root:not(:has(a[href=\"/@Mastodon\"])) ._comp_status__avatar",
+          "article ._comp_status__prepend"
+        ],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:46:00.412Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "specs": {
+        "typeSizes": [15, 14, 12, 13, 13.5],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [2, 4, 8, 12, 16],
+        "radius": [8, 12, 16],
+        "accentCount": 1,
+        "accents": [
+          "#47309c"
+        ],
+        "controlHeight": 32,
+        "palette": {
+          "background": "#f9f7fc",
+          "surface": "#ffffff",
+          "text": "#21212c",
+          "accent": "#47309c"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "post",
+          "label": "Post",
+          "type": "card",
+          "selector": "article._comp_status__root",
+          "pad": 0,
+          "box": { "x": 0.2924, "y": 0.1722, "w": 0.4153, "h": 0.7963 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Card previews are decorative showcase cards (halo, bento); none is a social post.",
+          "matches": [
+            { "id": "cult-ui/halo-card-demo", "score": 0.649 },
+            { "id": "flx/bento-grids-01", "score": 0.616 },
+            { "id": "vadivam/card-sim", "score": 0.608 },
+            { "id": "tailwind-admin/feed-cards", "score": 0.602 },
+            { "id": "magicui/tweet-card-demo", "score": 0.6 },
+            { "id": "uselayouts/card-folder", "score": 0.597 }
+          ]
+        },
+        {
+          "slug": "timeline-filter",
+          "label": "Timeline filter",
+          "type": "dropdown-menu",
+          "selector": "div._feat_account_timeline__filtersWrapper",
+          "pad": 2,
+          "box": { "x": 0.291, "y": 0.0622, "w": 0.4181, "h": 0.07 },
+          "builtWith": null,
+          "notes": null,
+          "status": "hidden",
+          "review": "Top dropdown-menu matches are right-click context menus, not a filter trigger.",
+          "matches": [
+            { "id": "shadcnuikit/context-menu1", "score": 0.578 },
+            { "id": "watermelon/dropdown-disclosure", "score": 0.543 },
+            { "id": "ns-ui/context-menu-unfold", "score": 0.492 },
+            { "id": "astryx/example-context-menu-basic", "score": 0.465 },
+            { "id": "calmui/dropdown-menu-01", "score": 0.43 },
+            { "id": "shadcnui-blocks/dropdown-menu-01", "score": 0.43 }
+          ]
+        }
+      ]
+    }
+  ]
+}

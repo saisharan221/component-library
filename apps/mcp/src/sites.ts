@@ -9,6 +9,11 @@ import {
   buildPartPrompt,
   liveMatches,
   type PartMatch,
+  type ScreenDensity,
+  type ScreenMode,
+  type ScreenPattern,
+  type ScreenSpecs,
+  type ScreenTheme,
   siteCategoryLabel,
 } from "@cc/core/sites";
 import { and, asc, type Database, eq, siteParts, siteScreens, sites, withDbClient } from "@cc/db";
@@ -60,6 +65,23 @@ export interface PartRecord {
   matches: PartMatch[];
   /** Path of the part's own crop on the preview origin (light), when published. */
   crop?: string | null;
+  /** The same crop from the dark screenshot, when the site has one. */
+  cropDark?: string | null;
+}
+
+/** A whole screen offered as a design reference: approved, with patterns, notes and specs. */
+export interface ReferenceRecord {
+  site: SiteRecord & { position: number };
+  screen: ScreenRecord & {
+    patterns: ScreenPattern[];
+    mode: ScreenMode | null;
+    density: ScreenDensity | null;
+    themes: ScreenTheme[];
+    why: string[];
+    specs: ScreenSpecs | null;
+  };
+  /** Approved parts on this screen, in order. */
+  parts: PartRecord[];
 }
 
 export interface SiteDetailRecord {
@@ -74,6 +96,8 @@ export interface SitesProvider {
   getSite(slug: string): Promise<SiteDetailRecord | null>;
   /** Approved parts of one type across every live site, with their site. */
   partsOfType(type: string, limit: number): Promise<{ site: SiteRecord; part: PartRecord }[]>;
+  /** Every approved reference screen of every live site (a small set: filtered in memory). */
+  listReferences(): Promise<ReferenceRecord[]>;
 }
 
 export const emptySites: SitesProvider = {
@@ -81,6 +105,7 @@ export const emptySites: SitesProvider = {
   listSites: async () => [],
   getSite: async () => null,
   partsOfType: async () => [],
+  listReferences: async () => [],
 };
 
 function claimOf(p: {
@@ -122,6 +147,7 @@ function toPart(row: typeof siteParts.$inferSelect, screenSlug: string): PartRec
     notes: row.notes,
     matches: row.matches ?? [],
     crop: row.crop?.light ?? null,
+    cropDark: row.crop?.dark ?? null,
   };
 }
 
@@ -138,6 +164,43 @@ export function createDbSites(env: Env | undefined): SitesProvider {
   };
   return {
     configured: true,
+    listReferences: () =>
+      run("listReferences", async (db) => {
+        const rows = await db
+          .select({ screen: siteScreens, site: sites })
+          .from(siteScreens)
+          .innerJoin(sites, eq(siteScreens.siteSlug, sites.slug))
+          .where(and(eq(siteScreens.referenceStatus, "approved"), eq(sites.archived, false)))
+          .orderBy(asc(sites.position), asc(siteScreens.position));
+        if (!rows.length) return [];
+        const parts = await db
+          .select({ part: siteParts, screenSlug: siteScreens.slug })
+          .from(siteParts)
+          .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
+          .where(and(eq(siteParts.status, "approved"), eq(siteScreens.referenceStatus, "approved")))
+          .orderBy(asc(siteParts.position));
+        return rows.map(({ screen, site }) => ({
+          site: { ...toSite(site), position: site.position },
+          screen: {
+            id: screen.id,
+            slug: screen.slug,
+            title: screen.title,
+            imageLight: screen.imageLight,
+            imageDark: screen.imageDark,
+            sourceUrl: screen.sourceUrl,
+            capturedAt: screen.capturedAt.toISOString(),
+            patterns: screen.patterns ?? [],
+            mode: screen.mode ?? null,
+            density: screen.density ?? null,
+            themes: screen.themes ?? [],
+            why: screen.why ?? [],
+            specs: screen.specs ?? null,
+          },
+          parts: parts
+            .filter((r) => r.part.screenId === screen.id)
+            .map((r) => toPart(r.part, r.screenSlug)),
+        }));
+      }),
     listSites: () =>
       run("listSites", async (db) =>
         (
@@ -205,8 +268,13 @@ export function createDbSites(env: Env | undefined): SitesProvider {
 }
 
 export interface MemorySitesData {
-  sites: (SiteRecord & { archived?: boolean })[];
-  screens: (ScreenRecord & { siteSlug: string })[];
+  sites: (SiteRecord & { archived?: boolean; position?: number })[];
+  screens: (ScreenRecord & {
+    siteSlug: string;
+    reference?: Omit<ReferenceRecord["screen"], keyof ScreenRecord> & {
+      status: "draft" | "approved" | "hidden";
+    };
+  })[];
   parts: (PartRecord & { status: "draft" | "approved" | "hidden" })[];
 }
 
@@ -217,18 +285,44 @@ export function createMemorySites(data: MemorySitesData): SitesProvider {
     p.status === "approved" && live.some((s) => s.slug === p.siteSlug);
   const strip = ({ status: _status, ...p }: MemorySitesData["parts"][number]): PartRecord => p;
   const site = (s: MemorySitesData["sites"][number]): SiteRecord => {
-    const { archived: _archived, ...rest } = s;
+    const { archived: _archived, position: _position, ...rest } = s;
     return rest;
   };
+  const screenOnly = ({
+    siteSlug: _siteSlug,
+    reference: _reference,
+    ...rest
+  }: MemorySitesData["screens"][number]): ScreenRecord => rest;
   return {
     configured: true,
+    listReferences: async () =>
+      live
+        .map((s, i) => ({ s, i }))
+        .sort((a, b) => (a.s.position ?? a.i) - (b.s.position ?? b.i))
+        .flatMap(({ s, i }) =>
+          data.screens.flatMap((screen) => {
+            if (screen.siteSlug !== s.slug || screen.reference?.status !== "approved") return [];
+            const { status: _status, ...reference } = screen.reference;
+            return [
+              {
+                site: { ...site(s), position: s.position ?? i },
+                screen: { ...screenOnly(screen), ...reference },
+                parts: data.parts
+                  .filter(
+                    (p) => p.siteSlug === s.slug && p.screenSlug === screen.slug && visible(p),
+                  )
+                  .map(strip),
+              },
+            ];
+          }),
+        ),
     listSites: async () => live.map(site),
     getSite: async (slug) => {
       const found = live.find((s) => s.slug === slug);
       if (!found) return null;
       return {
         site: site(found),
-        screens: data.screens.filter((s) => s.siteSlug === slug),
+        screens: data.screens.filter((s) => s.siteSlug === slug).map(screenOnly),
         parts: data.parts.filter((p) => p.siteSlug === slug && visible(p)).map(strip),
       };
     },

@@ -31,6 +31,19 @@
       "slug": "new-poll",
       "title": "New poll form",
       "url": "https://app.rallly.co/new",
+      "patterns": [
+        "form",
+        "calendar"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "The form is split into titled cards (Event, Calendar), each with a one-line muted description.",
+        "Optional fields stay out of the way as + buttons (Add location, Add description) until wanted.",
+        "The primary action floats as a bar at the bottom that also states the selection (No times selected).",
+        "An empty right pane explains the next step with one icon and one sentence."
+      ],
       "capture": {
         "waitFor": "#title",
         "settleMs": 2000,
@@ -51,6 +64,38 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 16],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [6, 8, 10, 12, 16],
+        "radius": [6, 10, 8],
+        "accentCount": 2,
+        "accents": [
+          "#4f46e5",
+          "#ff2056"
+        ],
+        "controlHeight": 43,
+        "palette": {
+          "background": "#f4f4f5",
+          "surface": "#ffffff",
+          "text": "#27272a",
+          "mutedText": "#52525c",
+          "border": "#e4e4e7",
+          "accent": "#4f46e5"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "title",
@@ -175,6 +220,17 @@
       "slug": "week-view",
       "title": "Week view",
       "url": "https://app.rallly.co/new",
+      "patterns": [
+        "calendar"
+      ],
+      "mode": "website",
+      "density": "balanced",
+      "reference": "approved",
+      "why": [
+        "Hour rows are labelled only at the hour, with a lighter half-hour line between them.",
+        "Month and week views switch with a two-option toggle that sits in the card header it controls.",
+        "The date range and Today button sit in one row above the grid, arrows at the far right."
+      ],
       "capture": {
         "waitFor": "#title",
         "settleMs": 1500,
@@ -208,6 +264,37 @@
         "light",
         "dark"
       ],
+      "specs": {
+        "typeSizes": [14, 12, 16],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [4, 6, 8, 10, 12, 16],
+        "radius": [10, 8, 16],
+        "accentCount": 1,
+        "accents": [
+          "#4f46e5"
+        ],
+        "controlHeight": 30,
+        "palette": {
+          "background": "#f4f4f5",
+          "surface": "#ffffff",
+          "text": "#27272a",
+          "mutedText": "#52525c",
+          "border": "#e4e4e7",
+          "accent": "#4f46e5"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "palette": "dom",
+          "controlHeight": "dom",
+          "accents": "dom"
+        }
+      },
       "parts": [
         {
           "slug": "week",
@@ -227,6 +314,112 @@
             { "id": "react-aria-components/calendar", "score": 0.638 },
             { "id": "heroui/calendar", "score": 0.591 },
             { "id": "shadcn/calendar", "score": 0.537 }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "pricing",
+      "title": "Pricing",
+      "url": "https://rallly.co/pricing",
+      "patterns": [
+        "pricing"
+      ],
+      "mode": "website",
+      "density": "airy",
+      "reference": "approved",
+      "why": [
+        "Only two plans, so the cards sit centred at about half the page width instead of stretching.",
+        "Currency select and a monthly/yearly switch sit above both cards, the saving shown as a green pill.",
+        "Features the free plan lacks stay listed in grey instead of hidden, so the gap is visible.",
+        "The recommended plan gets a violet border and a small Recommended badge by its name."
+      ],
+      "capture": {
+        "waitFor": "header.sticky",
+        "settleMs": 2000,
+        "steps": [],
+        "hide": [],
+        "redact": [],
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "dark": true,
+        "phone": false
+      },
+      "capturedAt": "2026-12-03T18:53:19.020Z",
+      "width": 1440,
+      "height": 900,
+      "variants": [
+        "light"
+      ],
+      "specs": {
+        "typeSizes": [14, 18, 36, 12],
+        "fonts": [
+          "Inter"
+        ],
+        "spacing": [6, 8, 12, 16, 24],
+        "radius": [10, 4, 16],
+        "accentCount": 2,
+        "accents": [
+          "#4f39f6",
+          "#35530e"
+        ],
+        "controlHeight": 20,
+        "palette": {
+          "background": "#f4f4f5",
+          "surface": "#ffffff",
+          "text": "#27272a",
+          "mutedText": "#71717b",
+          "border": "#e4e4e7",
+          "accent": "#4f39f6"
+        },
+        "method": {
+          "typeSizes": "dom",
+          "fonts": "dom",
+          "spacing": "dom",
+          "radius": "dom",
+          "accentCount": "dom",
+          "accents": "dom",
+          "palette": "dom",
+          "controlHeight": "dom"
+        }
+      },
+      "parts": [
+        {
+          "slug": "billing-switch",
+          "label": "Monthly or yearly switch",
+          "type": "switch",
+          "selector": "[role=\"switch\"]",
+          "pad": 6,
+          "box": { "x": 0.4851, "y": 0.2936, "w": 0.0333, "h": 0.0356 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "headless-ui/switch", "score": 0.731 },
+            { "id": "react-aria/tailwind-switch", "score": 0.706 },
+            { "id": "animateicons/hu-toggle-off", "score": 0.664 },
+            { "id": "retroui/switch", "score": 0.633 },
+            { "id": "cult-ui/halo-switch-demo", "score": 0.605 },
+            { "id": "animate-ui/icons-hugeicons-toggle-left", "score": 0.604 }
+          ]
+        },
+        {
+          "slug": "plans",
+          "label": "Plan cards",
+          "type": "pricing",
+          "pad": 4,
+          "box": { "x": 0.225, "y": 0.37, "w": 0.55, "h": 0.535 },
+          "builtWith": null,
+          "notes": null,
+          "status": "approved",
+          "matches": [
+            { "id": "componentry/pricing-02", "score": 0.734 },
+            { "id": "uselayouts/pricing-card", "score": 0.595 },
+            { "id": "moduix-react/pricing-plans", "score": 0.567 },
+            { "id": "microkit/pricing-slide-link", "score": 0.388 },
+            { "id": "componentry/pricing-01", "score": 0.656 }
           ]
         }
       ]
