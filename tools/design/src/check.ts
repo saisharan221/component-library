@@ -1,6 +1,8 @@
 // CLI: render a page, audit it and score it with check_design's own logic.
 //   bun run check <file|url> [--pattern dashboard] [--mode platform] [--specs specs.json]
 //                 [--themes light,dark] [--viewports desktop,phone] [--json] [--shots dir]
+//                 [--state empty --state error] [--ref "Stripe invoices"] [--decision "a → b → c"]
+//                 [--exception "card-row: reason"] [--primary "New invoice"]
 // Exit code 1 when any check fails, so it can gate a PR.
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -20,6 +22,9 @@ const { values, positionals } = parseArgs({
     themes: { type: "string", default: "light" },
     viewports: { type: "string", default: "desktop,tablet,phone" },
     exception: { type: "string", multiple: true },
+    state: { type: "string", multiple: true },
+    ref: { type: "string", multiple: true },
+    decision: { type: "string", multiple: true },
     primary: { type: "string" },
     json: { type: "boolean", default: false },
     shots: { type: "string" },
@@ -44,6 +49,10 @@ const input: CheckInput = {
   specs: values.specs ? JSON.parse(readFileSync(values.specs, "utf8")) : undefined,
   exceptions: values.exception,
   primaryAction: values.primary,
+  states: values.state,
+  references: values.ref,
+  decisions: values.decision,
+  dials: values.themes?.includes("dark") ? { theme: "both" } : undefined,
 };
 const result = checkDesign(input);
 console.log(values.json ? JSON.stringify(result, null, 2) : renderCheckResult(result));

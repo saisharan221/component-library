@@ -408,15 +408,15 @@ export const CHECKS: CheckDef[] = [
       const s = a.text?.subStacks;
       if (!isNum(s)) return null;
       const e = a.text?.echoes ?? 0;
-      if (e >= 1 || s >= 3)
+      if (e >= 2)
         return {
-          status: e >= 2 || s >= 3 ? "fail" : "warn",
-          measured: `${s} heading stacks, ${e} restating subtexts (${list(a.text?.subExamples as string[])})`,
+          status: "fail",
+          measured: `${e} subtexts restate their heading (${list(a.text?.subExamples as string[])})`,
         };
-      if (s >= 1)
+      if (e >= 1 || s >= 1)
         return {
           status: "warn",
-          measured: `${s} heading with 2+ subtexts (${list(a.text?.subExamples as string[])})`,
+          measured: `${s} headings with 2+ subtexts, ${e} restating (${list(a.text?.subExamples as string[])})`,
         };
       return pass("no subtitle stacks");
     },
