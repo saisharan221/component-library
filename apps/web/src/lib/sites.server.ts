@@ -7,6 +7,8 @@ import {
   type BuiltWithTag,
   liveMatches,
   type PartBox,
+  type PartCrop,
+  type PartMatch,
   siteCategoryLabel,
 } from "@cc/core/sites";
 import {
@@ -23,12 +25,37 @@ import {
   siteScreens,
   sites,
 } from "@cc/db";
-import { previewAsset, toEntry } from "./catalog.server.ts";
+import { openThumbPath, previewAsset, toEntry } from "./catalog.server.ts";
 import { withDb } from "./db.server.ts";
 import { sitePath } from "./sites.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Shapes (JSON-serialisable)
+
+/** A part cut out of its screenshot (absolute URLs on the preview origin). */
+export interface CropView {
+  light: string;
+  dark: string | null;
+  width: number;
+  height: number;
+  tone: { light: string; dark: string | null };
+}
+
+/** A live preview plus its 16:10 card images (framed for cards, unlike the stage thumbnails). */
+export type MatchEntry = CompareEntry & { card: { light: string; dark: string } };
+
+/** One real part paired with its closest live component: the unit of the gallery. */
+export interface GalleryPart {
+  site: string;
+  siteName: string;
+  /** `<screen>/<part>` */
+  key: string;
+  label: string;
+  type: string;
+  typeLabel: string;
+  crop: CropView;
+  match: MatchEntry | null;
+}
 
 export interface SiteSummary {
   slug: string;
@@ -38,16 +65,15 @@ export interface SiteSummary {
   categoryLabel: string;
   summary: string;
   ossAlternativeTo: string | null;
-  /** First screen, for the card. */
-  thumb: string;
-  thumbWidth: number;
-  thumbHeight: number;
-  screenCount: number;
   partCount: number;
-  /** Component types of its approved parts, most frequent first. */
-  types: string[];
-  /** Approved part boxes on the card's screen, drawn over the thumbnail. */
-  boxes: PartBox[];
+  /** The part that represents the site (curated `hero`, else its first approved part). */
+  hero: GalleryPart | null;
+}
+
+export interface SitesGallery {
+  sites: SiteSummary[];
+  /** Every approved part with a crop, for browsing by component type. */
+  parts: GalleryPart[];
 }
 
 export interface ScreenView {
@@ -75,37 +101,33 @@ export interface PartView {
   typeLabel: string;
   box: PartBox;
   boxPhone: PartBox | null;
+  crop: CropView | null;
   builtWith: BuiltWithClaim | null;
   notes: string | null;
   /** Up to three closest live previews of the same type, best first. */
-  matches: CompareEntry[];
+  matches: MatchEntry[];
 }
 
 export interface SitePage {
-  site: Omit<
-    SiteSummary,
-    "thumb" | "thumbWidth" | "thumbHeight" | "screenCount" | "partCount" | "boxes"
-  > & {
+  site: {
+    slug: string;
+    name: string;
+    url: string;
+    category: string;
+    categoryLabel: string;
+    summary: string;
+    ossAlternativeTo: string | null;
     builtWith: BuiltWithClaim[];
     captureMethod: string;
+    hero: string | null;
   };
   screens: ScreenView[];
   parts: PartView[];
-  /** Other sites for the "More teardowns" row. */
+  /** Other sites for the "More sites" row. */
   more: SiteSummary[];
 }
 
-export interface SeenInPart {
-  site: string;
-  siteName: string;
-  key: string;
-  label: string;
-  thumb: string;
-  /** Full-resolution light capture, for parts too small to crop from the thumb. */
-  image: string;
-  width: number;
-  height: number;
-  box: PartBox;
+export interface SeenInPart extends GalleryPart {
   url: string;
 }
 
@@ -128,45 +150,104 @@ function claimOf(p: typeof siteParts.$inferSelect): BuiltWithClaim | null {
   };
 }
 
-function rankTypes(types: readonly string[]): string[] {
-  const counts = new Map<string, number>();
-  for (const t of types) counts.set(t, (counts.get(t) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+function cropOf(crop: PartCrop | null | undefined): CropView | null {
+  if (!crop) return null;
+  const light = previewAsset(crop.light);
+  if (!light) return null;
+  return {
+    light,
+    dark: previewAsset(crop.dark) || null,
+    width: crop.width,
+    height: crop.height,
+    tone: crop.tone,
+  };
 }
 
-async function summaries(db: Database, only?: string[]): Promise<SiteSummary[]> {
-  const where = only?.length
-    ? and(eq(sites.archived, false), inArray(sites.slug, only))
-    : eq(sites.archived, false);
-  const [siteRows, screenRows, partRows] = await Promise.all([
-    db.select().from(sites).where(where).orderBy(asc(sites.position), asc(sites.name)),
-    db
-      .select({
-        id: siteScreens.id,
-        site: siteScreens.siteSlug,
-        thumb: siteScreens.thumb,
-        width: siteScreens.width,
-        height: siteScreens.height,
-        position: siteScreens.position,
-      })
-      .from(siteScreens)
-      .orderBy(asc(siteScreens.position)),
-    db
-      .select({
-        site: siteParts.siteSlug,
-        screen: siteParts.screenId,
-        type: siteParts.componentType,
-        box: siteParts.box,
-      })
-      .from(siteParts)
-      .where(eq(siteParts.status, "approved")),
+/** Previews by id as compare entries with card images (gone or archived ones dropped). */
+async function entries(db: Database, ids: readonly string[]): Promise<Map<string, MatchEntry>> {
+  if (!ids.length) return new Map();
+  const rows = await db
+    .select({ preview: previews, library: libraries })
+    .from(previews)
+    .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
+    .where(inArray(previews.id, [...ids]));
+  return new Map(
+    rows
+      .filter((r) => !r.library?.archived)
+      .map((r): [string, MatchEntry] => {
+        const e = toEntry(r.preview, r.library);
+        const p = r.preview;
+        const light = previewAsset(openThumbPath(p.cardLight, p.autoOpen, "light", true));
+        const dark = previewAsset(openThumbPath(p.cardDark, p.autoOpen, "dark", true));
+        return [
+          p.id,
+          {
+            ...e,
+            card: { light: light || e.thumbs.light, dark: dark || light || e.thumbs.dark },
+          },
+        ];
+      }),
+  );
+}
+
+function bestMatch(
+  matches: readonly PartMatch[] | null,
+  byId: ReadonlyMap<string, MatchEntry>,
+): MatchEntry | null {
+  const [top] = liveMatches(matches ?? [], (id) => byId.has(id), 1);
+  return top ? (byId.get(top.id) ?? null) : null;
+}
+
+/** Approved parts (with crops) of live sites, optionally of one type, each with its best match. */
+async function galleryParts(db: Database, type?: string, limit = 200): Promise<GalleryPart[]> {
+  const rows = await db
+    .select({ part: siteParts, screen: siteScreens.slug, siteName: sites.name })
+    .from(siteParts)
+    .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
+    .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
+    .where(
+      and(
+        eq(siteParts.status, "approved"),
+        eq(sites.archived, false),
+        type ? eq(siteParts.componentType, type) : undefined,
+      ),
+    )
+    .orderBy(asc(sites.position), asc(siteScreens.position), asc(siteParts.position))
+    .limit(limit);
+  const byId = await entries(db, [
+    ...new Set(rows.flatMap((r) => (r.part.matches ?? []).map((m) => m.id))),
   ]);
-  return siteRows.flatMap((s) => {
-    const screens = screenRows.filter((r) => r.site === s.slug);
-    const first = screens[0];
-    if (!first) return [];
-    const own = partRows.filter((p) => p.site === s.slug);
-    const types = own.map((p) => p.type);
+  return rows.flatMap(({ part, screen, siteName }) => {
+    const crop = cropOf(part.crop);
+    if (!crop) return [];
+    return [
+      {
+        site: part.siteSlug,
+        siteName,
+        key: `${screen}/${part.slug}`,
+        label: part.label,
+        type: part.componentType,
+        typeLabel: typeLabel(part.componentType),
+        crop,
+        match: bestMatch(part.matches, byId),
+      },
+    ];
+  });
+}
+
+async function gallery(db: Database): Promise<SitesGallery> {
+  const [siteRows, parts] = await Promise.all([
+    db
+      .select()
+      .from(sites)
+      .where(eq(sites.archived, false))
+      .orderBy(asc(sites.position), asc(sites.name)),
+    galleryParts(db),
+  ]);
+  const summaries = siteRows.flatMap((s): SiteSummary[] => {
+    const own = parts.filter((p) => p.site === s.slug);
+    if (!own.length) return [];
+    const hero = own.find((p) => `${s.slug}/${p.key}` === s.hero) ?? own[0] ?? null;
     return [
       {
         slug: s.slug,
@@ -176,35 +257,16 @@ async function summaries(db: Database, only?: string[]): Promise<SiteSummary[]> 
         categoryLabel: siteCategoryLabel(s.category),
         summary: s.summary,
         ossAlternativeTo: s.ossAlternativeTo,
-        thumb: previewAsset(first.thumb),
-        thumbWidth: first.width,
-        thumbHeight: first.height,
-        screenCount: screens.length,
-        partCount: types.length,
-        types: rankTypes(types),
-        boxes: own.filter((p) => p.screen === first.id).map((p) => p.box),
+        partCount: own.length,
+        hero,
       },
     ];
   });
+  return { sites: summaries, parts };
 }
 
-export function listSites(): Promise<SiteSummary[]> {
-  return safe("listSites", [], (db) => summaries(db));
-}
-
-/** Previews by id as compare entries, in the ids' order (gone ones dropped). */
-async function entries(db: Database, ids: readonly string[]): Promise<Map<string, CompareEntry>> {
-  if (!ids.length) return new Map();
-  const rows = await db
-    .select({ preview: previews, library: libraries })
-    .from(previews)
-    .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
-    .where(and(inArray(previews.id, [...ids])));
-  return new Map(
-    rows
-      .filter((r) => !r.library?.archived)
-      .map((r) => [r.preview.id, toEntry(r.preview, r.library)]),
-  );
+export function listSites(): Promise<SitesGallery> {
+  return safe("listSites", { sites: [], parts: [] }, (db) => gallery(db));
 }
 
 export function getSitePage(slug: string): Promise<SitePage | null> {
@@ -241,6 +303,7 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
       typeLabel: typeLabel(part.componentType),
       box: part.box,
       boxPhone: part.boxPhone ?? null,
+      crop: cropOf(part.crop),
       builtWith: claimOf(part),
       notes: part.notes,
       matches: liveMatches(part.matches ?? [], (id) => byId.has(id)).flatMap((m) => {
@@ -248,8 +311,7 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
         return e ? [e] : [];
       }),
     }));
-    const others = await summaries(db);
-    const types = parts.map((p) => p.type);
+    const others = (await gallery(db)).sites;
     return {
       site: {
         slug: site.slug,
@@ -261,7 +323,7 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
         ossAlternativeTo: site.ossAlternativeTo,
         builtWith: site.builtWith ?? [],
         captureMethod: site.captureMethod,
-        types: rankTypes(types),
+        hero: site.hero,
       },
       screens: screenRows.map((s) => ({
         slug: s.slug,
@@ -278,44 +340,16 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
         sourceUrl: s.sourceUrl,
       })),
       parts,
-      more: others.filter((o) => o.slug !== slug).slice(0, 6),
+      more: others.filter((o) => o.slug !== slug),
     };
   });
 }
 
 /** Approved parts of one component type, for the "Seen in" strip on /compare/$type. */
 export function getSeenIn(type: string, limit = 8): Promise<SeenInPart[]> {
-  return safe("getSeenIn", [], async (db) => {
-    const rows = await db
-      .select({ part: siteParts, screen: siteScreens, site: sites })
-      .from(siteParts)
-      .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
-      .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
-      .where(
-        and(
-          eq(siteParts.componentType, type),
-          eq(siteParts.status, "approved"),
-          eq(sites.archived, false),
-        ),
-      )
-      .orderBy(asc(sites.position), asc(siteScreens.position), asc(siteParts.position))
-      .limit(limit);
-    return rows.map(({ part, screen, site }) => {
-      const key = `${screen.slug}/${part.slug}`;
-      return {
-        site: site.slug,
-        siteName: site.name,
-        key,
-        label: part.label,
-        thumb: previewAsset(screen.thumb),
-        image: previewAsset(screen.imageLight),
-        width: screen.width,
-        height: screen.height,
-        box: part.box,
-        url: sitePath(site.slug, key),
-      };
-    });
-  });
+  return safe("getSeenIn", [], async (db) =>
+    (await galleryParts(db, type, limit)).map((p) => ({ ...p, url: sitePath(p.site, p.key) })),
+  );
 }
 
 export interface SiteSearchHit {

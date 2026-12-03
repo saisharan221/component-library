@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { buildSite, imageKey, type Rows, shortHash } from "./build.ts";
+import { buildSite, cropRect, edgeTone, imageKey, type Rows, shortHash } from "./build.ts";
 import { candidatesFromManifest, openThumb } from "./candidates.ts";
 import { lookDifference, looksLikeChallenge } from "./capture.ts";
 import {
@@ -310,6 +310,26 @@ describe("capture safety", () => {
   });
 });
 
+describe("crops", () => {
+  it("keeps a thin margin of the part's own surface, inside the image", () => {
+    expect(cropRect({ x: 0.5, y: 0.5, w: 0.1, h: 0.1 }, 1000, 1000)).toEqual({
+      left: 490,
+      top: 490,
+      width: 120,
+      height: 120,
+    });
+    const edge = cropRect({ x: 0, y: 0, w: 0.2, h: 0.2 }, 1000, 1000);
+    expect(edge.left).toBe(0);
+    expect(edge.top).toBe(0);
+    expect(edge.width).toBeLessThanOrEqual(1000);
+  });
+
+  it("reads the dominant edge colour so the stage can match it", async () => {
+    const tone = await edgeTone(sharp(await rows(250, 30, 300, 200).png().toBuffer()));
+    expect(tone).toBe("#fafafa");
+  });
+});
+
 describe("build and publish", () => {
   async function built(): Promise<Rows> {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sites-build-"));
@@ -323,7 +343,7 @@ describe("build and publish", () => {
     const parts = await buildSite(s, { put: (k, d) => files.set(k, d) }, dir);
     expect(
       [...files.keys()].every((k) =>
-        /^sites\/demo\/home-(light|thumb)-[0-9a-f]{10}\.webp$/.test(k),
+        /^sites\/demo\/home-(light|thumb|tabs-crop-light)-[0-9a-f]{10}\.webp$/.test(k),
       ),
     ).toBe(true);
     return { generatedAt: "2026-12-01T00:00:00.000Z", ...parts };

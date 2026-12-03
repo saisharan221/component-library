@@ -1,29 +1,25 @@
-import { SITE_CATEGORIES, type SiteCategory, siteCategoryLabel } from "@cc/core/sites";
+import { typeLabel } from "@cc/core";
 import { button, chip, chipCount } from "@cc/ui";
 import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router";
-import { useMemo } from "react";
-import { SiteCard } from "../../components/sites/SiteCard.tsx";
+import { useEffect, useMemo, useRef } from "react";
+import { PairCard } from "../../components/sites/PairCard.tsx";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
 import { fetchSites } from "../../lib/sites.functions.ts";
 
 interface SitesSearch {
-  category?: SiteCategory;
-  /** Only open-source alternatives to proprietary products. */
-  oss?: boolean;
+  /** A component type: browse real parts of that type instead of products. */
+  type?: string;
 }
 
 const DESCRIPTION =
-  "Real product UI taken apart: Grafana, GitLab, Plausible and more, each part outlined with the closest installable components and what the product builds it with.";
+  "Real product UI, part by part: Grafana's time range picker, Plausible's range calendar and more, each next to the closest open-source component you can install, with what the product builds it with.";
 
 export const Route = createFileRoute("/sites/")({
-  validateSearch: (search: Record<string, unknown> & SearchSchemaInput): SitesSearch => {
-    const category = (SITE_CATEGORIES as readonly string[]).includes(String(search.category))
-      ? (search.category as SiteCategory)
-      : undefined;
-    const oss = search.oss === true || search.oss === "true";
-    return { ...(category ? { category } : {}), ...(oss ? { oss: true } : {}) };
-  },
+  validateSearch: (search: Record<string, unknown> & SearchSchemaInput): SitesSearch =>
+    typeof search.type === "string" && /^[a-z0-9-]{1,40}$/.test(search.type)
+      ? { type: search.type }
+      : {},
   loader: () => fetchSites(),
   head: ({ loaderData }) => {
     const list = loaderData?.sites ?? [];
@@ -31,7 +27,7 @@ export const Route = createFileRoute("/sites/")({
       ...seo({
         siteUrl: site.SITE_URL,
         siteName: site.SITE_NAME,
-        title: "Sites: real product UI, taken apart",
+        title: "Sites: real product UI, part by part",
         description: DESCRIPTION,
         path: "/sites",
       }),
@@ -42,7 +38,7 @@ export const Route = createFileRoute("/sites/")({
               jsonLdScript(
                 itemListJsonLd(
                   site.SITE_URL,
-                  "Product UI teardowns",
+                  "Product UI, part by part",
                   list.map((s) => ({ name: s.name, path: `/sites/${s.slug}` })),
                 ),
               ),
@@ -54,29 +50,73 @@ export const Route = createFileRoute("/sites/")({
   component: SitesIndex,
 });
 
-function SitesIndex() {
-  const { sites, dbConfigured } = Route.useLoaderData();
-  const search = Route.useSearch();
-  const navigate = Route.useNavigate();
-  const setSearch = (patch: Partial<SitesSearch>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true, resetScroll: false });
-
-  const categories = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const s of sites) counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
-    return SITE_CATEGORIES.filter((c) => counts.get(c)).map((c) => ({
-      value: c,
-      label: siteCategoryLabel(c),
-      count: counts.get(c) ?? 0,
-    }));
-  }, [sites]);
-  const ossCount = sites.filter((s) => s.ossAlternativeTo).length;
-  const shown = sites.filter(
-    (s) =>
-      (!search.category || s.category === search.category) &&
-      (!search.oss || Boolean(s.ossAlternativeTo)),
+/** One row of filters; scrolls sideways when it doesn't fit, and keeps the active one in view. */
+function TypeFilter({
+  current,
+  types,
+  total,
+}: {
+  current?: string;
+  types: { type: string; count: number }[];
+  total: number;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const rail = ref.current;
+    const on = rail?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!rail || !on) return;
+    rail.scrollLeft = on.offsetLeft - rail.clientWidth / 2 + on.offsetWidth / 2;
+  }, [current]);
+  return (
+    <nav
+      ref={ref}
+      aria-label="Browse by"
+      className="-mx-[var(--frame-x)] mt-8 flex gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
+    >
+      <Link
+        to="/sites"
+        search={{}}
+        replace
+        resetScroll={false}
+        aria-current={!current ? "page" : undefined}
+        className={chip(!current)}
+      >
+        All products
+        <span className={chipCount(!current)}>{total}</span>
+      </Link>
+      {types.map((t) => {
+        const on = t.type === current;
+        return (
+          <Link
+            key={t.type}
+            to="/sites"
+            search={{ type: t.type }}
+            replace
+            resetScroll={false}
+            aria-current={on ? "page" : undefined}
+            className={chip(on)}
+          >
+            {typeLabel(t.type)}
+            <span className={chipCount(on)}>{t.count}</span>
+          </Link>
+        );
+      })}
+    </nav>
   );
-  const parts = sites.reduce((n, s) => n + s.partCount, 0);
+}
+
+function SitesIndex() {
+  const { sites, parts, dbConfigured } = Route.useLoaderData();
+  const { type } = Route.useSearch();
+
+  const types = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const p of parts) counts.set(p.type, (counts.get(p.type) ?? 0) + 1);
+    return [...counts]
+      .map(([t, count]) => ({ type: t, count }))
+      .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
+  }, [parts]);
+  const ofType = type ? parts.filter((p) => p.type === type) : [];
 
   return (
     <div className="frame pt-14 pb-16 lg:pt-10">
@@ -84,14 +124,12 @@ function SitesIndex() {
         Sites
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-fg-muted lg:mt-2 lg:text-ui">
-        {sites.length
-          ? `Great product UI, taken apart. ${parts} parts across ${sites.length} products, each with the open-source components to build it yourself.`
-          : "Great product UI, taken apart, with the open-source components to build it yourself."}
+        Real product UI, part by part, next to the open-source component that builds it.
       </p>
 
       {sites.length === 0 ? (
         <div className="hairline mt-12 flex flex-col items-start gap-4 rounded-stage p-8 sm:p-12">
-          <h2 className="text-2xl font-semibold tracking-[-0.03em]">No teardowns published yet</h2>
+          <h2 className="text-2xl font-semibold tracking-[-0.03em]">No sites published yet</h2>
           <p className="max-w-2xl text-fg-muted">
             {dbConfigured
               ? "Sites appear here once their screenshots and reviewed parts are published."
@@ -103,73 +141,48 @@ function SitesIndex() {
         </div>
       ) : (
         <>
-          <fieldset
-            aria-label="Filter sites"
-            className="-mx-[var(--frame-x)] mt-10 flex gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
-          >
-            <button
-              type="button"
-              aria-pressed={!search.category}
-              className={chip(!search.category)}
-              onClick={() => setSearch({ category: undefined })}
-            >
-              All
-              <span className={chipCount(!search.category)}>{sites.length}</span>
-            </button>
-            {categories.map((c) => {
-              const on = search.category === c.value;
-              return (
-                <button
-                  key={c.value}
-                  type="button"
-                  aria-pressed={on}
-                  className={chip(on)}
-                  onClick={() => setSearch({ category: on ? undefined : c.value })}
-                >
-                  {c.label}
-                  <span className={chipCount(on)}>{c.count}</span>
-                </button>
-              );
-            })}
-            {ossCount > 0 && (
-              <button
-                type="button"
-                aria-pressed={Boolean(search.oss)}
-                title="Open-source products that replace a proprietary one"
-                className={chip(Boolean(search.oss), "sm:ml-auto")}
-                onClick={() => setSearch({ oss: search.oss ? undefined : true })}
-              >
-                Open-source alternatives
-                <span className={chipCount(Boolean(search.oss))}>{ossCount}</span>
-              </button>
-            )}
-          </fieldset>
+          <TypeFilter current={type} types={types} total={sites.length} />
 
-          {shown.length === 0 ? (
-            <div className="mt-10 flex flex-col items-start gap-3">
-              <p className="text-fg-muted">No sites match these filters.</p>
-              <button
-                type="button"
-                className={button("secondary", "sm")}
-                onClick={() => setSearch({ category: undefined, oss: undefined })}
-              >
-                Clear filters
-              </button>
-            </div>
+          {type ? (
+            ofType.length ? (
+              <ul className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
+                {ofType.map((p, i) => (
+                  <li key={`${p.site}/${p.key}`} className="min-w-0">
+                    <PairCard part={p} title={p.siteName} eager={i < 2} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-10 flex flex-col items-start gap-3">
+                <p className="text-fg-muted">
+                  No reviewed {typeLabel(type).toLowerCase()} parts yet.
+                </p>
+                <Link to="/sites" search={{}} className={button("secondary", "sm")}>
+                  All products
+                </Link>
+              </div>
+            )
           ) : (
-            <ul className="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-              {shown.map((s, i) => (
-                <li key={s.slug} className="min-w-0">
-                  <SiteCard site={s} eager={i < 3} />
-                </li>
-              ))}
+            <ul className="mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2">
+              {sites.map((s, i) =>
+                s.hero ? (
+                  <li key={s.slug} className="min-w-0">
+                    <PairCard
+                      part={s.hero}
+                      title={s.name}
+                      aside={`${s.partCount} ${s.partCount === 1 ? "part" : "parts"}`}
+                      eager={i < 2}
+                    />
+                  </li>
+                ) : null,
+              )}
             </ul>
           )}
 
-          <p className="mt-16 max-w-2xl text-meta text-fg-subtle">
-            Screenshots are of public pages only, cropped and credited to each product, with
-            personal details blurred. Every Confirmed or Likely claim links to its source. Products
-            can ask for removal through{" "}
+          <p className="mt-20 max-w-2xl text-meta text-fg-subtle">
+            Screenshots are of public pages only, credited and linked to each product, with personal
+            details blurred. Every Confirmed or Likely claim links to its source. Products can ask
+            for removal through{" "}
             <Link to="/submit" className="underline decoration-line-strong underline-offset-4">
               Submit
             </Link>

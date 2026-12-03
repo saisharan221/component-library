@@ -14,7 +14,7 @@ const slug = z
 
 export const fetchSites = createServerFn({ method: "GET" }).handler(async () => ({
   dbConfigured: isDbConfigured(),
-  sites: await listSites(),
+  ...(await listSites()),
 }));
 
 export const fetchSitePage = createServerFn({ method: "GET" })

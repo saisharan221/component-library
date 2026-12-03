@@ -7,6 +7,7 @@
   "ossAlternativeTo": "Google Analytics",
   "captureMethod": "public",
   "position": 20,
+  "hero": "custom-range/range-calendar",
   "archived": false,
   "builtWith": [
     {

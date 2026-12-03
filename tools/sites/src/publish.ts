@@ -145,6 +145,7 @@ async function writeRows(databaseUrl: string, plan: Plan) {
             captureMethod: excluded("capture_method"),
             builtWith: excluded("built_with"),
             position: excluded("position"),
+            hero: excluded("hero"),
             // A takedown made in the database survives every later publish.
             archived: sql`${sites.archived} or excluded."archived"`,
             updatedAt: sql`now()`,
@@ -197,6 +198,7 @@ async function writeRows(databaseUrl: string, plan: Plan) {
                 "position",
                 "box",
                 "box_phone",
+                "crop",
                 "built_with",
                 "built_with_name",
                 "built_with_url",
@@ -230,6 +232,7 @@ async function main() {
   const files = imageFiles();
   const missing = rows.screens
     .flatMap((s) => [s.imageLight, s.imageDark, s.imagePhone, s.thumb])
+    .concat(rows.parts.flatMap((p) => [p.crop?.light, p.crop?.dark]))
     .filter((k): k is string => Boolean(k) && !files.some((f) => f.key === k));
   if (missing.length)
     throw new Error(`Rows reference images missing from dist: ${missing.join(", ")}`);

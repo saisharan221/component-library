@@ -7,6 +7,7 @@
   "ossAlternativeTo": null,
   "captureMethod": "public",
   "position": 60,
+  "hero": "search/suggestions",
   "archived": false,
   "builtWith": [
     {

@@ -7,6 +7,7 @@
   "ossAlternativeTo": "Google Analytics",
   "captureMethod": "public",
   "position": 30,
+  "hero": "date-range/period-options",
   "archived": false,
   "builtWith": [
     {

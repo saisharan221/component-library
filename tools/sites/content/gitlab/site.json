@@ -7,6 +7,7 @@
   "ossAlternativeTo": "GitHub",
   "captureMethod": "public",
   "position": 15,
+  "hero": "work-items/view-toggle",
   "archived": false,
   "builtWith": [
     {

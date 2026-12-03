@@ -6,6 +6,7 @@ import type {
   BuiltWithTag,
   CaptureMethod,
   PartBox,
+  PartCrop,
   PartMatch,
   PartStatus,
   SiteCategory,
@@ -46,6 +47,8 @@ export const sites = appSchema.table(
     /** Site-wide "built with" evidence; every confirmed/likely claim carries a source URL. */
     builtWith: jsonb("built_with").$type<BuiltWithClaim[]>().notNull().default([]),
     position: integer("position").notNull().default(0),
+    /** `app.site_parts.id` of the part that represents the site in the gallery. */
+    hero: text("hero"),
     /** Takedown switch: an archived site disappears from every page, search, sitemap and MCP. */
     archived: boolean("archived").notNull().default(false),
     updatedAt: updatedAt(),
@@ -101,6 +104,8 @@ export const siteParts = appSchema.table(
     /** Relative (0–1) box on the desktop screenshot; `boxPhone` on the phone one, if shown. */
     box: jsonb("box").$type<PartBox>().notNull(),
     boxPhone: jsonb("box_phone").$type<PartBox>(),
+    /** The part as its own image (R2 keys under `sites/`), written by the publish job. */
+    crop: jsonb("crop").$type<PartCrop>(),
     builtWith: text("built_with").$type<BuiltWithTag>(),
     builtWithName: text("built_with_name"),
     builtWithUrl: text("built_with_url"),

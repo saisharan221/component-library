@@ -13,9 +13,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { ScreenVariant } from "@cc/core/sites";
+import { boxToPixels, type PartBox, type PartCrop, type ScreenVariant } from "@cc/core/sites";
 import type { NewSite, NewSitePart, NewSiteScreen } from "@cc/db";
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { imageFile, loadSites, type Site } from "./content.ts";
 import { CONTENT_DIR, DIST_DIR, onlyList } from "./paths.ts";
 
@@ -36,6 +36,76 @@ export function shortHash(data: Buffer): string {
 /** `sites/<site>/<screen>-<variant>-<hash>.webp` */
 export function imageKey(site: string, screen: string, variant: string, hash: string): string {
   return `sites/${site}/${screen}-${variant}-${hash}.webp`;
+}
+
+/** Widest crop stored; cards and the inspector show crops at up to ~600 CSS px (2× density). */
+export const CROP_MAX_WIDTH = 1400;
+
+/** The part plus a thin margin of its own background. */
+export function cropRect(box: PartBox, width: number, height: number) {
+  const rect = boxToPixels(box, width, height);
+  // A hint of the surface it sits on, not its neighbours (fragments of nearby UI read as broken).
+  const margin = 10;
+  const left = Math.max(0, rect.left - margin);
+  const top = Math.max(0, rect.top - margin);
+  return {
+    left,
+    top,
+    width: Math.min(width - left, rect.width + margin * 2 + (rect.left - left - margin)),
+    height: Math.min(height - top, rect.height + margin * 2 + (rect.top - top - margin)),
+  };
+}
+
+/** The most common colour on the crop's outer edge (by coarse bucket), as #rrggbb. */
+export async function edgeTone(image: Sharp): Promise<string> {
+  const { data, info } = await image
+    .clone()
+    .resize(48, 48, { fit: "fill" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const counts = new Map<number, { n: number; r: number; g: number; b: number }>();
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < info.width; x++) {
+      if (x > 1 && y > 1 && x < info.width - 2 && y < info.height - 2) continue;
+      const i = (y * info.width + x) * 3;
+      const r = data[i] ?? 0;
+      const g = data[i + 1] ?? 0;
+      const b = data[i + 2] ?? 0;
+      const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+      const bucket = counts.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
+      bucket.n++;
+      bucket.r += r;
+      bucket.g += g;
+      bucket.b += b;
+      counts.set(key, bucket);
+    }
+  }
+  const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
+  if (!best) return "#808080";
+  const hex = (v: number) =>
+    Math.round(v / best.n)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
+}
+
+async function cropOne(file: Buffer, box: PartBox) {
+  const meta = await sharp(file).metadata();
+  const rect = cropRect(box, meta.width ?? 1, meta.height ?? 1);
+  const cut = sharp(file).extract(rect);
+  const data = await cut
+    .clone()
+    .resize({ width: CROP_MAX_WIDTH, withoutEnlargement: true })
+    .webp({ quality: 80, effort: 6 })
+    .toBuffer();
+  const out = await sharp(data).metadata();
+  return {
+    data,
+    width: out.width ?? rect.width,
+    height: out.height ?? rect.height,
+    tone: await edgeTone(cut),
+  };
 }
 
 interface Files {
@@ -92,8 +162,38 @@ export async function buildSite(
       capturedAt: screen.capturedAt,
       sourceUrl: screen.url,
     });
+    const light = fs.readFileSync(imageFile(site.slug, screen.slug, "light", contentDir));
+    const dark = keys.dark
+      ? fs.readFileSync(imageFile(site.slug, screen.slug, "dark", contentDir))
+      : null;
     for (const [j, part] of screen.parts.entries()) {
       if (!part.box) continue;
+      let crop: PartCrop | null = null;
+      if (part.status !== "hidden") {
+        const l = await cropOne(light, part.box);
+        const lightKey = imageKey(
+          site.slug,
+          screen.slug,
+          `${part.slug}-crop-light`,
+          shortHash(l.data),
+        );
+        files.put(lightKey, l.data);
+        let darkKey: string | null = null;
+        let darkTone: string | null = null;
+        if (dark) {
+          const d = await cropOne(dark, part.box);
+          darkKey = imageKey(site.slug, screen.slug, `${part.slug}-crop-dark`, shortHash(d.data));
+          files.put(darkKey, d.data);
+          darkTone = d.tone;
+        }
+        crop = {
+          light: lightKey,
+          dark: darkKey,
+          width: l.width,
+          height: l.height,
+          tone: { light: l.tone, dark: darkTone },
+        };
+      }
       parts.push({
         id: `${screenId}/${part.slug}`,
         screenId,
@@ -104,6 +204,7 @@ export async function buildSite(
         position: j,
         box: part.box,
         boxPhone: keys.phone ? (part.boxPhone ?? null) : null,
+        crop,
         builtWith: part.builtWith?.tag ?? null,
         builtWithName: part.builtWith?.name ?? null,
         builtWithUrl: part.builtWith?.url ?? null,
@@ -126,6 +227,7 @@ export async function buildSite(
         captureMethod: site.captureMethod,
         builtWith: site.builtWith,
         position: site.position,
+        hero: site.hero ? `${site.slug}/${site.hero}` : null,
         archived: site.archived,
       },
     ],

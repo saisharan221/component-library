@@ -58,6 +58,8 @@ export interface PartRecord {
   builtWith: BuiltWithClaim | null;
   notes: string | null;
   matches: PartMatch[];
+  /** Path of the part's own crop on the preview origin (light), when published. */
+  crop?: string | null;
 }
 
 export interface SiteDetailRecord {
@@ -119,6 +121,7 @@ function toPart(row: typeof siteParts.$inferSelect, screenSlug: string): PartRec
     builtWith: claimOf(row),
     notes: row.notes,
     matches: row.matches ?? [],
+    crop: row.crop?.light ?? null,
   };
 }
 
@@ -303,6 +306,7 @@ async function partView(
     site: owner.name,
     label: part.label,
     componentType: part.componentType,
+    image: part.crop ? previewAssetUrl(site.previewOrigin, part.crop) : null,
     builtWith: claimView(part.builtWith),
     style: part.notes,
     matches,

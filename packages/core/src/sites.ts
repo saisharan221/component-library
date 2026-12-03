@@ -69,6 +69,19 @@ export interface PartBox {
   h: number;
 }
 
+/**
+ * A part cut out of its screenshot with a little context, as its own image (light, and dark when
+ * the site has one). `tone` is the colour at the crop's edges, so the stage it sits on can match
+ * and the crop blends in instead of ending in a hard cut.
+ */
+export interface PartCrop {
+  light: string;
+  dark: string | null;
+  width: number;
+  height: number;
+  tone: { light: string; dark: string | null };
+}
+
 export interface BuiltWithClaim {
   /** What it is built with, e.g. "@grafana/ui TimeRangePicker" or "Radix UI". */
   name: string;

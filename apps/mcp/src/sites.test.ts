@@ -71,6 +71,7 @@ export function fixtureSites() {
         status: "approved",
         label: "Settings dialog",
         componentType: "dialog",
+        crop: "sites/grafana/dashboard-settings-crop-light-abc.webp",
         notes: "Dark modal with a footer bar.",
         builtWith: {
           name: "@grafana/ui Modal",
@@ -156,6 +157,9 @@ describe("get_site", () => {
       "https://previews.test/sites/grafana/dashboard-light-abc.webp",
     );
     expect(data.credit).toContain("https://play.grafana.org");
+    expect(settings.image).toBe(
+      "https://previews.test/sites/grafana/dashboard-settings-crop-light-abc.webp",
+    );
     expect(res.content[0]?.text).toContain("**Settings dialog**");
   });
 

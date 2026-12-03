@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS app.sites (
   capture_method text DEFAULT 'public' NOT NULL,
   built_with jsonb DEFAULT '[]'::jsonb NOT NULL,
   position integer DEFAULT 0 NOT NULL,
+  hero text,
   archived boolean DEFAULT false NOT NULL,
   updated_at timestamp with time zone DEFAULT now() NOT NULL
 );
@@ -53,6 +54,7 @@ CREATE TABLE IF NOT EXISTS app.site_parts (
   position integer DEFAULT 0 NOT NULL,
   box jsonb NOT NULL,
   box_phone jsonb,
+  crop jsonb,
   built_with text,
   built_with_name text,
   built_with_url text,
@@ -69,6 +71,10 @@ CREATE TABLE IF NOT EXISTS app.site_parts (
     built_with IS NULL OR built_with = 'own' OR built_with_url IS NOT NULL
   )
 );
+
+-- Added after the first draft of this file; harmless when the column already exists.
+ALTER TABLE app.site_parts ADD COLUMN IF NOT EXISTS crop jsonb;
+ALTER TABLE app.sites ADD COLUMN IF NOT EXISTS hero text;
 
 CREATE INDEX IF NOT EXISTS sites_category_idx ON app.sites USING btree (category);
 CREATE INDEX IF NOT EXISTS site_screens_site_idx ON app.site_screens USING btree (site_slug, position);

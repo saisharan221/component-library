@@ -1,34 +1,28 @@
 import { humanizeSlug } from "@cc/core";
 import { button, chip, cn, Icon } from "@cc/ui";
 import { createFileRoute, Link, notFound, type SearchSchemaInput } from "@tanstack/react-router";
-import { useCallback, useEffect } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { Breadcrumbs, crumbLink } from "../../components/CompareGrid.tsx";
-import { Claim, PartPanel } from "../../components/sites/PartPanel.tsx";
-import { SiteCard } from "../../components/sites/SiteCard.tsx";
+import { CropStage } from "../../components/sites/Crop.tsx";
+import { Claim, Inspector } from "../../components/sites/Inspector.tsx";
 import { SiteViewer } from "../../components/sites/SiteViewer.tsx";
 import { breadcrumbJsonLd, canonicalUrl, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
 import { fetchSitePage } from "../../lib/sites.functions.ts";
-import type { PartView } from "../../lib/sites.server.ts";
+import type { PartView, SiteSummary } from "../../lib/sites.server.ts";
 import { captureDate, shortUrl, sitePath } from "../../lib/sites.ts";
 
 interface SiteSearch {
-  /** Screen slug; ignored when `part` names a screen. */
-  screen?: string;
   /** `<screen>/<part>`: the selected part, shareable. */
   part?: string;
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const KEY = /^[a-z0-9-]{1,60}(?:\/[a-z0-9-]{1,60})?$/;
+const KEY = /^[a-z0-9-]{1,60}\/[a-z0-9-]{1,60}$/;
 
 export const Route = createFileRoute("/sites/$slug")({
-  validateSearch: (search: Record<string, unknown> & SearchSchemaInput): SiteSearch => {
-    const screen =
-      typeof search.screen === "string" && KEY.test(search.screen) ? search.screen : undefined;
-    const part = typeof search.part === "string" && KEY.test(search.part) ? search.part : undefined;
-    return { ...(screen ? { screen } : {}), ...(part ? { part } : {}) };
-  },
+  validateSearch: (search: Record<string, unknown> & SearchSchemaInput): SiteSearch =>
+    typeof search.part === "string" && KEY.test(search.part) ? { part: search.part } : {},
   loader: async ({ params }) => {
     if (!SLUG.test(params.slug)) throw notFound();
     const result = await fetchSitePage({ data: { slug: params.slug } });
@@ -39,23 +33,21 @@ export const Route = createFileRoute("/sites/$slug")({
     const page = loaderData?.page;
     const name = page?.site.name ?? humanizeSlug(params.slug);
     const path = sitePath(params.slug);
-    const first = page?.screens[0];
+    const lead =
+      page?.parts.find((p) => `${params.slug}/${p.key}` === page.site.hero) ?? page?.parts[0];
     const description = page
-      ? `${page.site.summary} ${page.parts.length} parts of ${name} outlined, each with the closest open-source components to build it.`
+      ? `${page.site.summary} ${page.parts.length} parts of ${name}, each next to the closest open-source component to build it.`
       : undefined;
+    const image = lead?.crop ?? null;
     return {
       ...seo({
         siteUrl: site.SITE_URL,
         siteName: site.SITE_NAME,
-        title: `${name} UI, taken apart`,
+        title: `${name} UI, part by part`,
         description,
         path,
-        ...(first
-          ? {
-              image: first.thumb,
-              imageWidth: 960,
-              imageHeight: Math.round((960 * first.height) / first.width),
-            }
+        ...(image
+          ? { image: image.light, imageWidth: image.width, imageHeight: image.height }
           : {}),
       }),
       scripts: [
@@ -70,7 +62,7 @@ export const Route = createFileRoute("/sites/$slug")({
               jsonLdScript({
                 "@context": "https://schema.org",
                 "@type": "CollectionPage",
-                name: `${name} UI, taken apart`,
+                name: `${name} UI, part by part`,
                 url: canonicalUrl(site.SITE_URL, path),
                 ...(description ? { description } : {}),
                 about: { "@type": "SoftwareApplication", name, url: page.site.url },
@@ -84,44 +76,133 @@ export const Route = createFileRoute("/sites/$slug")({
   component: SitePageView,
 });
 
-function PartList({
+/** Every part of the site as its own crop: pick one and the inspector answers at once. */
+function PartRail({
   parts,
+  selected,
   onSelect,
 }: {
   parts: readonly PartView[];
+  selected: string;
   onSelect: (key: string) => void;
 }) {
-  if (!parts.length) {
-    return (
-      <p className="text-meta text-fg-muted">
-        No reviewed parts on this screen yet. Try another screen.
-      </p>
-    );
-  }
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rail = ref.current;
+    const on = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!rail || !on) return;
+    const left = on.offsetLeft - rail.offsetLeft;
+    if (left < rail.scrollLeft || left + on.offsetWidth > rail.scrollLeft + rail.clientWidth) {
+      rail.scrollLeft = left - rail.clientWidth / 2 + on.offsetWidth / 2;
+    }
+  }, [selected]);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (!step) return;
+    event.preventDefault();
+    const at = parts.findIndex((p) => p.key === selected);
+    const next = parts[(at + step + parts.length) % parts.length];
+    if (!next) return;
+    onSelect(next.key);
+    ref.current?.querySelector<HTMLElement>(`[data-part="${next.key}"]`)?.focus();
+  };
   return (
-    <div className="flex flex-col gap-3">
-      <h2 className="text-meta font-medium text-fg-subtle">
-        {parts.length} {parts.length === 1 ? "part" : "parts"} on this screen
-      </h2>
-      <ul className="flex flex-col gap-1">
-        {parts.map((p) => (
-          <li key={p.key}>
-            <button
-              type="button"
-              onClick={() => onSelect(p.key)}
-              className="flex h-12 w-full items-center gap-3 rounded-item px-3 text-left transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent"
+    // biome-ignore lint/a11y/noStaticElementInteractions: arrow keys move between the buttons inside.
+    <div
+      ref={ref}
+      role="toolbar"
+      aria-label="Parts"
+      onKeyDown={onKeyDown}
+      className="-mx-[var(--frame-x)] flex gap-3 overflow-x-auto px-[var(--frame-x)] pt-1 pb-2 [scrollbar-width:none]"
+    >
+      {parts.map((p) => {
+        const on = p.key === selected;
+        return (
+          <button
+            key={p.key}
+            type="button"
+            data-part={p.key}
+            aria-pressed={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onSelect(p.key)}
+            title={`${p.label} (${p.typeLabel})`}
+            className="group flex w-32 shrink-0 flex-col gap-1.5 rounded-card text-left outline-none"
+          >
+            {p.crop ? (
+              <CropStage
+                crop={p.crop}
+                alt=""
+                pad="p-2"
+                className={cn(
+                  "aspect-[4/3] w-full transition-shadow duration-150",
+                  on
+                    ? "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]"
+                    : "shadow-tile group-hover:shadow-lift dark:shadow-[0_0_0_1px_var(--line)]",
+                  "group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]",
+                )}
+              />
+            ) : (
+              <span className="aspect-[4/3] w-full rounded-card bg-surface" />
+            )}
+            <span
+              className={cn(
+                "truncate px-1 text-meta transition-colors",
+                on ? "font-medium text-fg" : "text-fg-muted group-hover:text-fg",
+              )}
             >
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg">{p.label}</span>
-              <span className="shrink-0 text-meta text-fg-subtle">{p.typeLabel}</span>
-              <Icon name="chevronRight" size={14} className="shrink-0 text-fg-subtle" />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <p className="px-3 text-meta text-fg-subtle">
-        Or pick an outline on the screenshot. Arrow keys move between parts.
-      </p>
+              {p.label}
+            </span>
+          </button>
+        );
+      })}
     </div>
+  );
+}
+
+/** Other sites as a light row: each one's hero part and name. */
+function MoreSites({ sites }: { sites: readonly SiteSummary[] }) {
+  if (!sites.length) return null;
+  return (
+    <section aria-labelledby="more-sites" className="mt-24">
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 id="more-sites" className="text-xl font-semibold tracking-[-0.025em]">
+          More sites
+        </h2>
+        <Link to="/sites" search={{}} className="text-meta font-medium text-fg-muted hover:text-fg">
+          All sites
+        </Link>
+      </div>
+      <ul className="-mx-[var(--frame-x)] mt-5 flex gap-4 overflow-x-auto px-[var(--frame-x)] pb-2 [scrollbar-width:none]">
+        {sites.map((s) =>
+          s.hero ? (
+            <li key={s.slug} className="w-44 shrink-0 sm:w-48">
+              <Link
+                to="/sites/$slug"
+                params={{ slug: s.slug }}
+                search={{ part: s.hero.key }}
+                className="group flex flex-col gap-2 rounded-card outline-none"
+              >
+                <CropStage
+                  crop={s.hero.crop}
+                  alt={`${s.name}: ${s.hero.label}`}
+                  pad="p-3"
+                  className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]"
+                />
+                <span className="px-1">
+                  <span className="block truncate text-ui font-medium text-fg">{s.name}</span>
+                  <span className="block truncate text-meta text-fg-subtle">{s.hero.label}</span>
+                </span>
+              </Link>
+            </li>
+          ) : null,
+        )}
+      </ul>
+    </section>
   );
 }
 
@@ -130,53 +211,22 @@ function SitePageView() {
   const { page, dbConfigured } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-
-  const select = useCallback(
-    (key: string | null, screen?: string) =>
-      navigate({
-        search: (prev) => ({
-          ...prev,
-          part: key ?? undefined,
-          // Closing a part stays on its screen.
-          screen: key ? undefined : (screen ?? prev.part?.split("/")[0] ?? prev.screen),
-        }),
-        replace: true,
-        resetScroll: false,
-      }),
-    [navigate],
-  );
+  const inspectorRef = useRef<HTMLDivElement>(null);
 
   const parts = page?.parts ?? [];
-  const selected = parts.find((p) => p.key === search.part) ?? null;
-  // Open on the first screen that has reviewed parts, unless the link names one.
-  const firstWithParts = page?.screens.find((sc) => parts.some((p) => p.screen === sc.slug));
-  const screenSlug =
-    selected?.screen ?? search.screen ?? firstWithParts?.slug ?? page?.screens[0]?.slug;
-  const screen = page?.screens.find((s) => s.slug === screenSlug) ?? page?.screens[0];
-  const screenParts = parts.filter((p) => p.screen === screen?.slug);
+  const hero = parts.find((p) => `${slug}/${p.key}` === page?.site.hero);
+  // Something is always selected, so the answer is on screen before any click.
+  const selected = parts.find((p) => p.key === search.part) ?? hero ?? parts[0] ?? null;
+  const screen = page?.screens.find((s) => s.slug === selected?.screen) ?? page?.screens[0] ?? null;
 
-  // On phones the part opens in a bottom sheet: keep the part itself in view above it, just
-  // under the sticky header, whether it came from a tap or a shared link.
-  const selectedKey = selected?.key;
-  useEffect(() => {
-    if (!selectedKey || !window.matchMedia("(max-width: 1023px)").matches) return;
-    const el = [...document.querySelectorAll<HTMLElement>(`[data-part="${selectedKey}"]`)].find(
-      (b) => b.offsetParent !== null,
-    );
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 88;
-    window.scrollTo({ top: Math.max(0, top) });
-  }, [selectedKey]);
-
-  // Escape closes the part from anywhere on the page (the sheet on phones, the panel on desktop).
-  useEffect(() => {
-    if (!selected) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) select(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [selected, select]);
+  const select = useCallback(
+    (key: string, reveal = false) => {
+      navigate({ search: { part: key }, replace: true, resetScroll: false });
+      // Picked on the screenshot below: bring the answer into view (the user asked for it).
+      if (reveal) inspectorRef.current?.scrollIntoView({ block: "start" });
+    },
+    [navigate],
+  );
 
   if (!page || !screen) {
     return (
@@ -185,10 +235,10 @@ function SitePageView() {
         <div className="hairline mt-10 flex flex-col items-start gap-4 rounded-stage p-8">
           <p className="max-w-2xl text-fg-muted">
             {dbConfigured
-              ? "This teardown isn't published."
+              ? "This site isn't published."
               : "This deployment has no database configured, so there are no sites to show."}
           </p>
-          <Link to="/sites" className={button("secondary", "md")}>
+          <Link to="/sites" search={{}} className={button("secondary", "md")}>
             All sites
           </Link>
         </div>
@@ -197,23 +247,32 @@ function SitePageView() {
   }
 
   const { site: s } = page;
+  const screenParts = parts.filter((p) => p.screen === screen.slug);
   return (
     <div className="frame pt-10 pb-16 lg:pt-8">
       <Breadcrumbs
         className="mb-5"
         trail={[
-          <Link key="sites" to="/sites" className={crumbLink}>
+          <Link key="sites" to="/sites" search={{}} className={crumbLink}>
             Sites
           </Link>,
         ]}
         current={s.name}
       />
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
         <div className="min-w-0 max-w-3xl">
           <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
             {s.name}
           </h1>
           <p className="mt-3 text-lg text-fg-muted lg:text-ui">{s.summary}</p>
+          {s.builtWith.length > 0 && (
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+              <span className="text-meta text-fg-subtle">Built with</span>
+              {s.builtWith.map((c) => (
+                <Claim key={c.name} claim={c} size="meta" />
+              ))}
+            </p>
+          )}
         </div>
         <a
           href={s.url}
@@ -222,160 +281,93 @@ function SitePageView() {
           className={button("secondary", "sm")}
           title={`Open ${s.name} in a new tab`}
         >
-          Visit {shortUrl(s.url)}
+          {shortUrl(s.url)}
           <Icon name="arrowUpRight" size={13} />
         </a>
       </header>
 
-      <dl className="mt-6 grid gap-x-10 gap-y-4 text-meta sm:grid-cols-[auto_1fr]">
-        <div className="flex flex-col gap-1">
-          <dt className="text-fg-subtle">Category</dt>
-          <dd className="text-fg">
-            <Link
-              to="/sites"
-              search={{ category: s.category as never }}
-              className="hover:underline"
-            >
-              {s.categoryLabel}
-            </Link>
-            {s.ossAlternativeTo && (
-              <span className="block text-fg-muted">
-                Open-source alternative to {s.ossAlternativeTo}
-              </span>
-            )}
-          </dd>
-        </div>
-        {s.builtWith.length > 0 && (
-          <div className="flex min-w-0 flex-col gap-1">
-            <dt className="text-fg-subtle">Built with</dt>
-            <dd className="flex flex-wrap gap-x-6 gap-y-3">
-              {s.builtWith.map((c) => (
-                <div key={c.name} className="min-w-0 max-w-sm">
-                  <Claim claim={{ ...c, note: c.tag === "likely" ? c.note : null }} />
-                </div>
-              ))}
-            </dd>
-          </div>
-        )}
-      </dl>
-
-      {page.screens.length > 1 && (
-        <nav
-          aria-label={`${s.name} screens`}
-          className="-mx-[var(--frame-x)] mt-8 flex gap-2 overflow-x-auto px-[var(--frame-x)] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
-        >
-          {page.screens.map((sc) => {
-            const on = sc.slug === screen.slug;
-            const count = parts.filter((p) => p.screen === sc.slug).length;
-            return (
-              <Link
-                key={sc.slug}
-                to="/sites/$slug"
-                params={{ slug }}
-                search={{ screen: sc.slug }}
-                replace
-                resetScroll={false}
-                aria-current={on ? "page" : undefined}
-                className={chip(on)}
-              >
-                {sc.title}
-                {count > 0 && (
-                  <span
-                    className={cn(
-                      "font-mono text-2xs tabular-nums",
-                      on ? "opacity-60" : "text-fg-subtle",
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      )}
-
-      <div className="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="min-w-0">
-          <SiteViewer
-            siteName={s.name}
-            screen={screen}
-            parts={screenParts}
-            selected={selected?.key ?? null}
-            onSelect={(key) => select(key)}
-            variant="desktop"
-            className={cn(screen.imagePhone && "max-sm:hidden")}
-          />
-          {screen.imagePhone && (
-            <SiteViewer
-              siteName={s.name}
-              screen={screen}
-              parts={screenParts}
-              selected={selected?.key ?? null}
-              onSelect={(key) => select(key)}
-              variant="phone"
-              className="sm:hidden"
-            />
+      {parts.length === 0 || !selected ? (
+        <p className="mt-10 text-fg-muted">No reviewed parts yet.</p>
+      ) : (
+        <>
+          {parts.length > 1 && (
+            <div className="mt-8">
+              <PartRail parts={parts} selected={selected.key} onSelect={(key) => select(key)} />
+            </div>
           )}
-          <p className="mt-3 text-meta text-fg-subtle">
-            Screenshot of {s.name}, {screen.title.toLowerCase()}, taken{" "}
-            {captureDate(screen.capturedAt)} from{" "}
-            <a
-              href={screen.sourceUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
-            >
-              {shortUrl(screen.sourceUrl)}
-            </a>
-            .
-          </p>
-        </div>
 
-        <aside
-          id="site-part-panel"
-          aria-labelledby={selected ? "site-part-title" : undefined}
-          aria-label={selected ? undefined : "Parts"}
-          className={cn(
-            "min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]",
-            selected &&
-              "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:max-h-[64dvh] max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:rounded-t-stage max-lg:bg-bg-raised max-lg:px-5 max-lg:pt-5 max-lg:pb-[max(1.25rem,env(safe-area-inset-bottom))] max-lg:shadow-pop",
-          )}
-        >
-          {selected ? (
-            <PartPanel
+          <div ref={inspectorRef} className="mt-6 scroll-mt-20 lg:scroll-mt-6">
+            <Inspector
               key={selected.key}
               siteSlug={s.slug}
               siteName={s.name}
               siteUrl={s.url}
               part={selected}
-              onClose={() => select(null)}
             />
-          ) : (
-            <PartList parts={screenParts} onSelect={(key) => select(key)} />
-          )}
-        </aside>
-      </div>
-
-      {page.more.length > 0 && (
-        <section aria-labelledby="more-sites" className="mt-24">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 id="more-sites" className="text-xl font-semibold tracking-[-0.025em]">
-              More teardowns
-            </h2>
-            <Link to="/sites" className="text-meta font-medium text-fg-muted hover:text-fg">
-              All sites
-            </Link>
           </div>
-          <ul className="mt-6 grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
-            {page.more.slice(0, 3).map((o) => (
-              <li key={o.slug} className="min-w-0">
-                <SiteCard site={o} />
-              </li>
-            ))}
-          </ul>
-        </section>
+
+          <section aria-labelledby="where" className="mt-20">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+              <h2 id="where" className="text-xl font-semibold tracking-[-0.025em]">
+                Where it lives
+              </h2>
+              {page.screens.length > 1 && (
+                <nav aria-label={`${s.name} screens`} className="flex flex-wrap gap-2">
+                  {page.screens.map((sc) => {
+                    const first = parts.find((p) => p.screen === sc.slug);
+                    const on = sc.slug === screen.slug;
+                    return first ? (
+                      <button
+                        key={sc.slug}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => select(first.key)}
+                        className={chip(on)}
+                      >
+                        {sc.title}
+                      </button>
+                    ) : null;
+                  })}
+                </nav>
+              )}
+            </div>
+            <SiteViewer
+              siteName={s.name}
+              screen={screen}
+              parts={screenParts}
+              selected={selected.key}
+              onSelect={(key) => key && select(key, true)}
+              variant="desktop"
+              className={cn("mt-5", screen.imagePhone && "max-sm:hidden")}
+            />
+            {screen.imagePhone && (
+              <SiteViewer
+                siteName={s.name}
+                screen={screen}
+                parts={screenParts}
+                selected={selected.key}
+                onSelect={(key) => key && select(key, true)}
+                variant="phone"
+                className="mt-5 sm:hidden"
+              />
+            )}
+            <p className="mt-3 text-meta text-fg-subtle">
+              {s.name}, {screen.title.toLowerCase()}, captured {captureDate(screen.capturedAt)} from{" "}
+              <a
+                href={screen.sourceUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
+              >
+                {shortUrl(screen.sourceUrl)}
+              </a>
+              .
+            </p>
+          </section>
+        </>
       )}
+
+      <MoreSites sites={page.more} />
     </div>
   );
 }

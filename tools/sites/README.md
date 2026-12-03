@@ -39,7 +39,12 @@ sensible, `hidden` (with a `review` note) when they would mislead, `draft` while
 that type exist yet. Only approved parts are public.
 
 Parts are measured from DOM selectors at capture time, so a re-capture keeps boxes right. Use a
-manual `box` (relative 0–1) only where no stable selector exists.
+manual `box` (relative 0–1) only where no stable selector exists. Set the site's `hero` to the
+`<screen>/<part>` that represents it best: the gallery leads with that part next to its match.
+
+`build-sites` cuts every non-hidden part out of its screenshot (light, and dark when captured)
+with a thin margin of its own surface, and records the edge colour, so pages show each part as
+its own crisp image on a matching stage.
 
 ## Matching
 

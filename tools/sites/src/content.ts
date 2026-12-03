@@ -114,6 +114,11 @@ export const siteSchema = z
     ossAlternativeTo: z.string().trim().min(1).max(60).nullable().default(null),
     captureMethod: z.enum(CAPTURE_METHODS).default("public"),
     position: z.number().int().min(0).default(100),
+    /** `<screen>/<part>`: the part that represents this site in the gallery. */
+    hero: z
+      .string()
+      .regex(/^[a-z0-9-]+\/[a-z0-9-]+$/)
+      .optional(),
     archived: z.boolean().default(false),
     builtWith: z.array(builtWithClaimSchema).max(12).default([]),
     screens: z.array(screenSchema).min(1).max(8),
@@ -152,6 +157,14 @@ export function parseSite(raw: unknown, label = "site.json"): Site {
   }
   const site = result.data;
   const screens = new Set<string>();
+  if (site.hero) {
+    const [heroScreen, heroPart] = site.hero.split("/");
+    const found = site.screens
+      .find((s) => s.slug === heroScreen)
+      ?.parts.find((p) => p.slug === heroPart);
+    if (!found) throw new Error(`${label}: hero ${site.hero} is not a part`);
+    if (found.status === "hidden") throw new Error(`${label}: hero ${site.hero} is hidden`);
+  }
   for (const screen of site.screens) {
     if (screens.has(screen.slug)) throw new Error(`${label}: duplicate screen ${screen.slug}`);
     screens.add(screen.slug);
