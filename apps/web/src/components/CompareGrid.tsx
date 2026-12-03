@@ -18,6 +18,7 @@ import {
 import { button, chip, chipCount, cn, Icon, toggle } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { Children, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PREVIEW_SANDBOX } from "../lib/preview-sandbox.ts";
 import { site } from "../lib/site.ts";
 import { copyText, shortlist, toast } from "../lib/store.ts";
 import { ShortlistToggle } from "./ShortlistButton.tsx";
@@ -592,17 +593,73 @@ const factPill =
  * Status cue on a live-capable stage: "Interact live" before the frame loads (a button, for touch
  * and keyboard), a pulsing "Loading live" while it boots, and "Live" once it answers.
  */
+/** How long a live preview may load before we offer Retry instead of "Loading live…" forever. */
+export const STALL_MS = 10_000;
+
+/** True once `waiting` has held for STALL_MS; resets whenever `waiting` or `attempt` changes. */
+export function useStalled(waiting: boolean, attempt: unknown): boolean {
+  const [stalled, setStalled] = useState(false);
+  useEffect(() => {
+    setStalled(false);
+    if (!waiting) return;
+    const timer = setTimeout(() => setStalled(true), STALL_MS);
+    return () => clearTimeout(timer);
+  }, [waiting, attempt]);
+  return stalled;
+}
+
 export function LiveCue({
   live,
   ready,
   onActivate,
+  stalled = false,
+  onRetry,
+  href,
   className,
 }: {
   live: boolean;
   ready: boolean;
   onActivate?: () => void;
+  /** Live but never reported ready: offer Retry and the standalone preview. */
+  stalled?: boolean;
+  onRetry?: () => void;
+  href?: string;
   className?: string;
 }) {
+  if (live && !ready && stalled) {
+    return (
+      <div
+        role="status"
+        className={cn(
+          "absolute bottom-3 left-3 z-10 inline-flex h-8 items-center gap-1 rounded-full bg-bg/90 pr-1 pl-3 text-2xs font-medium text-fg-muted shadow-tile backdrop-blur-md",
+          className,
+        )}
+      >
+        Didn't load
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="ml-1 inline-flex h-6 items-center gap-1 rounded-full bg-surface-2 px-2.5 text-fg transition-colors hover:bg-surface-3"
+          >
+            <Icon name="reload" size={11} />
+            Retry
+          </button>
+        )}
+        {href && (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-fg transition-colors hover:bg-surface-2"
+          >
+            Open
+            <Icon name="arrowUpRight" size={11} />
+          </a>
+        )}
+      </div>
+    );
+  }
   const state = !live ? "idle" : ready ? "ready" : "loading";
   return (
     // One element throughout, so keyboard focus survives the idle → loading → ready swap.
@@ -678,6 +735,9 @@ function Tile({
   const pendingOpen = useRef(false);
   const readyRef = useRef(false);
   readyRef.current = ready;
+  // Bumped by Retry: remounts the frame so it loads from scratch.
+  const [attempt, setAttempt] = useState(0);
+  const stalled = useStalled(live && !ready, attempt);
 
   const src = previewSrc(e.path, { mode, theme: themeParam });
   const canGoLive = Boolean(src && origin);
@@ -894,12 +954,11 @@ function Tile({
         )}
         {live && src && (
           <iframe
+            key={attempt}
             ref={frameRef}
             src={src}
             title={`${e.library} ${typeLabel.toLowerCase()}, live preview`}
-            // Previews live on their own origin: allow-same-origin keeps *that* origin (module
-            // scripts, storage, origin-checked messages) without access to this page.
-            sandbox="allow-scripts allow-same-origin"
+            sandbox={PREVIEW_SANDBOX}
             loading="eager"
             className={cn(
               "absolute origin-top-left border-0 transition-opacity duration-300",
@@ -922,7 +981,19 @@ function Tile({
             {logical}px{scale < 1 ? `  ${Math.round(scale * 100)}%` : ""}
           </span>
         )}
-        {canGoLive && <LiveCue live={live} ready={ready} onActivate={() => goLive(true)} />}
+        {canGoLive && (
+          <LiveCue
+            live={live}
+            ready={ready}
+            onActivate={() => goLive(true)}
+            stalled={stalled}
+            onRetry={() => {
+              setReady(false);
+              setAttempt((n) => n + 1);
+            }}
+            href={src ?? undefined}
+          />
+        )}
         {themeOn && e.adapter !== "registry" && (
           <span className="absolute top-3 left-3 rounded-full bg-bg/80 px-2.5 py-1 text-2xs text-fg-muted backdrop-blur-md">
             Theme not available

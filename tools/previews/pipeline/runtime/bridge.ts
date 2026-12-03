@@ -81,6 +81,13 @@ function reportHeight() {
 }
 
 export function startBridge() {
+  // Demos aren't wired to a server. A submit the demo didn't handle itself would reload the frame
+  // (or leave it), wiping the state someone was testing. Window listeners run after React's root
+  // listener, so the demo's own onSubmit (validation, success state) has already run.
+  window.addEventListener("submit", (event) => {
+    if (!event.defaultPrevented) event.preventDefault();
+  });
+
   new MutationObserver(reportHeight).observe(document.body, {
     subtree: true,
     childList: true,

@@ -6,6 +6,7 @@ import { button, chip, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PREVIEW_SANDBOX } from "../../lib/preview-sandbox.ts";
 import { EASE_IN_OUT, onceInView, reduceMotion, useReveal } from "../../lib/reveal.ts";
 import { ComponentLink, isPreviewUrl, previewOrigin, SplitText, safeImage } from "./primitives.tsx";
 import type { SwipePair, SwipeSide } from "./types.ts";
@@ -155,7 +156,7 @@ export function SwipeCompare({ pairs: rawPairs }: SwipeCompareProps) {
             }}
             title={`${s.library} ${pair.label.toLowerCase()}, live`}
             src={s.src}
-            sandbox="allow-scripts allow-same-origin"
+            sandbox={PREVIEW_SANDBOX}
             loading="lazy"
             referrerPolicy="no-referrer"
             style={{ "--own": `${own}px` } as React.CSSProperties}

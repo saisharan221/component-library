@@ -25,8 +25,13 @@ http
     if (fs.existsSync(file) && fs.statSync(file).isDirectory())
       file = path.join(file, "index.html");
     if (!fs.existsSync(file)) return void res.writeHead(404).end("not found");
+    const contentType = contentTypeFor(file);
     res.writeHead(200, {
-      "content-type": contentTypeFor(file),
+      "content-type": contentType,
+      // Same form policy as the production Worker: demos can't submit anywhere.
+      ...(contentType.startsWith("text/html")
+        ? { "content-security-policy": "form-action 'none'" }
+        : {}),
       "access-control-allow-origin": allowedOrigin(req.headers.origin),
       vary: "origin",
       "cache-control": cacheControlFor(path.relative(root, file)),
