@@ -104,7 +104,7 @@
   "buttons": { "n": 7, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 14, "tabular": 14, "mixedCols": 0 },
   "contrast": { "checked": 58, "fails": 0, "greyOnTint": 2, "worst": [] },
-  "targets": { "n": 8, "under24": 0, "under44": 8 },
+  "targets": { "n": 8, "under24": 0, "under44": 8, "examples": [] },
   "focus": { "tested": 8, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Export", "New invoice", "Overdue", "Due this week", "EUR", "Previous", "Next"],

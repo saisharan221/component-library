@@ -168,7 +168,7 @@
       { "t": "$299", "r": 2.6, "px": 13 }
     ]
   },
-  "targets": { "n": 6, "under24": 0, "under44": 6 },
+  "targets": { "n": 6, "under24": 0, "under44": 6, "examples": [] },
   "focus": { "tested": 6, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Upgrade now", "Click here to view all of your recent activity"],

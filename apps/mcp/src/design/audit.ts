@@ -222,7 +222,7 @@ const SOURCE = String.raw`(() => {
     }
     if (el.tagName === "LI" && Array.from(el.children).some((c) => { const cr = rects.get(c); return cr && cr.width <= 28 && Math.abs(cr.width - cr.height) <= 2 && rgba(st(c).backgroundColor) && c.querySelector("svg"); })) bulletIcons++;
     // badges / pills with short static text
-    if (r.height <= 28 && r.height >= 14 && txt && txt.length <= 24 && (bg || allSides) && rad >= 4 && !el.matches("button,a,[role=button],input") && !el.querySelector("button,input")) {
+    if (r.height <= 28 && r.height >= 14 && r.width > r.height + 6 && txt && txt.length <= 24 && (bg || allSides) && rad >= 4 && !el.matches("button,a,[role=button],input") && !el.querySelector("button,input")) {
       badges++;
       const bf = bgF || family(rgba(s.color)) || (allSides && family(bc[0]));
       if (bf) badgeFams.add(bf);
@@ -355,12 +355,12 @@ const SOURCE = String.raw`(() => {
 
   // Targets -------------------------------------------------------------------------------------
   const interactive = visible.filter((el) => el.matches("a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=switch],[role=tab],[role=menuitem],[tabindex]:not([tabindex='-1'])"));
-  let under24 = 0, under44 = 0;
+  let under24 = 0, under44 = 0; const targetEx = [];
   for (const el of interactive) {
     const r = rects.get(el), s = st(el);
     const inline = el.tagName === "A" && s.display === "inline" && clip(el.parentElement && el.parentElement.innerText, 400).length > clip(el.innerText, 400).length + 10;
     if (inline || ((el.type === "checkbox" || el.type === "radio") && el.closest("label"))) continue;
-    if (r.width < 24 || r.height < 24) under24++;
+    if (r.width < 24 || r.height < 24) { under24++; ex(targetEx, Math.round(r.width) + "×" + Math.round(r.height) + " " + desc(el)); }
     else if (r.width < 44 || r.height < 44) under44++;
   }
 
@@ -484,7 +484,7 @@ const SOURCE = String.raw`(() => {
     buttons: { n: btns.length, maxWords, long, unnamed, genericCtas: pairs },
     tables: { numeric, tabular, mixedCols },
     contrast: { checked, fails, greyOnTint, worst: worst.slice(0, 4) },
-    targets: { n: interactive.length, under24, under44 },
+    targets: { n: interactive.length, under24, under44, examples: targetEx },
     focus: { tested, none: noRing, fv, examples: focusEx },
     fold: { buttons: foldBtns.slice(0, 8).map(label).filter(Boolean), filled: filled.length, headings: firstFold.filter((el) => /^H[1-3]$/.test(el.tagName)).slice(0, 4).map((el) => clip(el.innerText, 60)), firstControlY, summaryCardsH: Math.round(summaryH), gradientShare: per(gradFold, W * H) },
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },

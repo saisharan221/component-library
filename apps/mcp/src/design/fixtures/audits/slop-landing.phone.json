@@ -152,7 +152,12 @@
   "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 2 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
   "contrast": { "checked": 27, "fails": 0, "greyOnTint": 0, "worst": [] },
-  "targets": { "n": 4, "under24": 1, "under44": 0 },
+  "targets": {
+    "n": 4,
+    "under24": 1,
+    "under44": 0,
+    "examples": ["310×18 summary \"Is there a free trial?\""]
+  },
   "focus": { "tested": 4, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Get started", "Learn more"],

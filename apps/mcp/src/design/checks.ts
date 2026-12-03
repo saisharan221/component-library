@@ -114,7 +114,7 @@ export interface AuditReport {
     greyOnTint: number;
     worst: { t: string; r: number; px: number }[];
   };
-  targets: { n: number; under24: number; under44: number };
+  targets: { n: number; under24: number; under44: number; examples: string[] };
   focus: { tested: number; none: number; fv: boolean; examples: string[] };
   fold: {
     buttons: string[];
@@ -445,7 +445,7 @@ export const CHECKS: CheckDef[] = [
     measures:
       "Headings followed by 2+ short text blocks; subtext that repeats ≥60% of the heading's words.",
     fix: "Keep one line of subtext only where it adds information; delete captions that restate the title.",
-    run(a) {
+    run(a, c) {
       const s = a.text?.subStacks;
       if (!isNum(s)) return null;
       const e = a.text?.echoes ?? 0;
@@ -454,7 +454,8 @@ export const CHECKS: CheckDef[] = [
           status: "fail",
           measured: `${e} subtexts restate their heading (${list(a.text?.subExamples as string[])})`,
         };
-      if (e >= 1 || s >= 1)
+      // Plan cards legitimately stack name, price and audience line.
+      if (e >= 1 || (s >= 1 && c.pattern !== "pricing"))
         return {
           status: "warn",
           measured: `${s} headings with 2+ subtexts, ${e} restating (${list(a.text?.subExamples as string[])})`,
@@ -1070,7 +1071,10 @@ export const CHECKS: CheckDef[] = [
           status: "fail",
           measured: `${fmt(small / 10)}% of text under 12px, smallest ${fmt(min, "px")}${ex ? ` (${ex})` : ""}`,
         };
-      if (isNum(body) && ((c.mode === "website" && body < 15) || body < 13))
+      // A body size the committed/reference specs chose is a decision, not a defect.
+      const chosen =
+        isNum(body) && (c.specs?.typeSizes ?? []).some((x) => Math.abs(x - body) <= 0.5);
+      if (isNum(body) && !chosen && ((c.mode === "website" && body < 15) || body < 13))
         return { status: "warn", measured: `body text ${body}px` };
       if (small > 30)
         return {
@@ -1163,7 +1167,11 @@ export const CHECKS: CheckDef[] = [
     run(a, c) {
       const u = a.targets?.under24;
       if (!isNum(u)) return null;
-      if (u >= 1) return { status: "fail", measured: `${u} targets under 24px` };
+      if (u >= 1)
+        return {
+          status: "fail",
+          measured: `${u} targets under 24px (${list(a.targets?.examples as string[], 2)})`,
+        };
       if (c.phone && (a.targets?.under44 ?? 0) >= 3)
         return { status: "warn", measured: `${a.targets?.under44} targets under 44px on phone` };
       return pass(`${a.targets?.n} targets ok`);
@@ -1672,9 +1680,11 @@ export function checkDesign(input: CheckInput): CheckResult {
 /** Compact Markdown for the tool's text content. */
 export function renderCheckResult(r: CheckResult): string {
   const icon: Record<Status, string> = { fail: "✗", warn: "!", pass: "✓" };
-  const lines = [
-    `**${r.verdict.toUpperCase()}** — ${r.summary.fail} fail, ${r.summary.warn} warn, ${r.summary.pass} pass (${r.confidence}; playbook ${r.playbook})`,
-  ];
+  const head =
+    r.verdict === "incomplete"
+      ? `**INCOMPLETE** — no failures (${r.summary.warn} warn, ${r.summary.pass} pass); ${r.missing.length} input${r.missing.length === 1 ? "" : "s"} still missing, see Missing (${r.confidence}; playbook ${r.playbook})`
+      : `**${r.verdict.toUpperCase()}** — ${r.summary.fail} fail, ${r.summary.warn} warn, ${r.summary.pass} pass (${r.confidence}; playbook ${r.playbook})`;
+  const lines = [head];
   for (const f of r.findings) {
     lines.push(
       `${icon[f.status]} **${f.id}** — ${f.measured}${f.where ? ` [${f.where.join("; ")}]` : ""}${f.exception ? ` (exception: ${f.exception})` : ""}`,

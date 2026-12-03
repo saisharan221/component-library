@@ -119,7 +119,7 @@
   "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
   "contrast": { "checked": 21, "fails": 0, "greyOnTint": 1, "worst": [] },
-  "targets": { "n": 11, "under24": 0, "under44": 8 },
+  "targets": { "n": 11, "under24": 0, "under44": 8, "examples": [] },
   "focus": { "tested": 11, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Delete workspace", "Save changes"],

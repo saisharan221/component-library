@@ -108,7 +108,7 @@
   "buttons": { "n": 8, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 14, "tabular": 14, "mixedCols": 0 },
   "contrast": { "checked": 64, "fails": 0, "greyOnTint": 2, "worst": [] },
-  "targets": { "n": 13, "under24": 0, "under44": 13 },
+  "targets": { "n": 13, "under24": 0, "under44": 13, "examples": [] },
   "focus": { "tested": 13, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": [

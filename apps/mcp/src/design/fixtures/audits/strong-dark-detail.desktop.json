@@ -102,7 +102,7 @@
   "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
   "contrast": { "checked": 27, "fails": 0, "greyOnTint": 0, "worst": [] },
-  "targets": { "n": 3, "under24": 0, "under44": 3 },
+  "targets": { "n": 3, "under24": 0, "under44": 3, "examples": [] },
   "focus": { "tested": 3, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Refund", "Send receipt"],

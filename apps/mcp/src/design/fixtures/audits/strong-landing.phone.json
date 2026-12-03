@@ -118,7 +118,7 @@
   "buttons": { "n": 2, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 4, "tabular": 4, "mixedCols": 0 },
   "contrast": { "checked": 34, "fails": 0, "greyOnTint": 2, "worst": [] },
-  "targets": { "n": 3, "under24": 0, "under44": 0 },
+  "targets": { "n": 3, "under24": 0, "under44": 0, "examples": [] },
   "focus": { "tested": 3, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Connect a bank", "Connect a bank"],

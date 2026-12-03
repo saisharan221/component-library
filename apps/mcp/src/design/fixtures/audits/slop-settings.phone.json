@@ -110,11 +110,11 @@
     "sparkles": 0
   },
   "badges": {
-    "n": 7,
-    "hues": 5,
+    "n": 4,
+    "hues": 4,
     "inRows": 0,
     "hype": 2,
-    "examples": ["span.step \"1\"", "span.step \"2\"", "span.step \"3\""]
+    "examples": ["span.tag \"Verified\"", "span.tag \"Primary\"", "span.tag \"New\""]
   },
   "grids": [],
   "deadBand": { "share": 0, "px": 0 },
@@ -137,7 +137,7 @@
       { "t": "Your company name.", "r": 2.5, "px": 11 }
     ]
   },
-  "targets": { "n": 5, "under24": 0, "under44": 4 },
+  "targets": { "n": 5, "under24": 0, "under44": 4, "examples": [] },
   "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": [],

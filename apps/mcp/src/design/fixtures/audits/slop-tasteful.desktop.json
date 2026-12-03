@@ -124,7 +124,7 @@
       { "t": "02 / PHILOSOPHY", "r": 2.5, "px": 13 }
     ]
   },
-  "targets": { "n": 2, "under24": 0, "under44": 2 },
+  "targets": { "n": 2, "under24": 0, "under44": 2, "examples": [] },
   "focus": { "tested": 2, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["BEGIN THE JOURNEY →"],

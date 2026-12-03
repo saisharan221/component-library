@@ -129,7 +129,12 @@
       { "t": "initech.com · Growth · UK", "r": 1.5, "px": 11 }
     ]
   },
-  "targets": { "n": 5, "under24": 5, "under44": 0 },
+  "targets": {
+    "n": 5,
+    "under24": 5,
+    "under44": 0,
+    "examples": ["20×20 button.icon-btn", "20×20 button.icon-btn", "20×20 button.icon-btn"]
+  },
   "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": [],
