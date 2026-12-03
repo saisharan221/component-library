@@ -1,6 +1,6 @@
 // Sites: teardowns of real product UI (`/sites`). Content is written by tools/sites from reviewed
 // JSON in git; the web app and the MCP server only read it. Production gets these tables from
-// packages/db/sql/002_sites.sql (idempotent, includes the role grants), which matches this file.
+// the Drizzle migrations in packages/db/drizzle (0001_sites, plus 0002_sites_grants for the roles).
 import type {
   BuiltWithClaim,
   BuiltWithTag,

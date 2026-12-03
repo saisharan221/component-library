@@ -124,7 +124,7 @@ async function writeRows(databaseUrl: string, plan: Plan) {
     );
     if (!tables?.ok) {
       throw new Error(
-        "The sites tables do not exist yet. Apply packages/db/sql/002_sites.sql once (see docs/runbook.md), then re-run.",
+        "The sites tables do not exist yet. Run `bun run db:migrate` once (see docs/runbook.md), then re-run.",
       );
     }
     const known = new Set((await db.select({ id: previews.id }).from(previews)).map((r) => r.id));

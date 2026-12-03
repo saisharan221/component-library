@@ -1,6 +1,6 @@
 // Sites reads (`app.sites`, `app.site_screens`, `app.site_parts`). Kept apart from the catalog:
 // every function catches its own failure, so a database without the sites tables yet (before
-// packages/db/sql/002_sites.sql is applied) only empties /sites and never breaks another page.
+// `bun run db:migrate` has run) only empties /sites and never breaks another page.
 import { type CompareEntry, typeLabel } from "@cc/core";
 import {
   type BuiltWithClaim,

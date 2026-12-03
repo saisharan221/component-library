@@ -16,11 +16,18 @@ cd apps/previews && bunx wrangler rollback     # only after kesai-previews is de
 
 ## Database migrations
 
-Schema lives in `packages/db/src/schema.ts` (Postgres schema `app`) and SQL migrations live in `packages/db/drizzle/`. Merging a PR with new files in `packages/db/drizzle/` automatically runs `.github/workflows/migrate-db.yml` (`bun run db:migrate`) against Supabase via `DIRECT_DATABASE_URL`.
+Schema lives in `packages/db/src/schema.ts` (Postgres schema `app`) and SQL migrations live in `packages/db/drizzle/`. Merging a PR with new files in `packages/db/drizzle/` automatically runs `.github/workflows/migrate-db.yml` (`bun run db:migrate`) against Supabase via `DIRECT_DATABASE_URL`. **Deploy web** also calls that workflow first and only deploys once it succeeds, so the Worker never runs against an older schema. Applied migrations are recorded in `drizzle.__drizzle_migrations`, so each runs once. To run them by hand (same thing the workflow does):
+
+```bash
+DIRECT_DATABASE_URL='postgres://…:5432/postgres' bun run db:migrate
+```
 
 - **From a schema edit:** edit `packages/db/src/schema.ts`, then run `bun run db:generate -- --name=<short_description>`. Review the generated `.sql` file in `packages/db/drizzle/` and commit it along with `packages/db/drizzle/meta/`.
 - **Hand-written raw SQL:** run `bun run db:new -- --name=<short_description>` to create an empty tracked `.sql` file in `packages/db/drizzle/`, write your SQL inside, and commit it. (Never drop an untracked `.sql` file into `packages/db/drizzle/` — `bun run test` and `bun run db:check` fail if `_journal.json` is out of sync.)
-- **New tables:** Workers connect as least-privilege roles (`kesai_web_rw` / `kesai_mcp_ro`, see `packages/db/sql/001_least_privilege.sql`), so include explicit `GRANT` statements in the migration SQL whenever you add a table that `kesai-web` or `kesai-mcp` needs to read or write.
+- **New tables:** Workers connect as least-privilege roles (`kesai_web_rw` / `kesai_mcp_ro`, see `packages/db/sql/001_least_privilege.sql`), so include explicit `GRANT` statements in the migration SQL whenever you add a table that `kesai-web` or `kesai-mcp` needs to read or write. Guard them on the role existing (see `0002_sites_grants.sql`) so the migration also runs on a fresh or local database without those roles.
+- **Keep migrations re-runnable:** `CREATE … IF NOT EXISTS`, constraints in `DO $$ … EXCEPTION WHEN duplicate_object` blocks, `ADD COLUMN IF NOT EXISTS`, no `DROP` (`packages/db/src/migrations.test.ts` enforces all of this; a deliberate drop changes that test in the same PR). Production was built with `db:push` before migrations existed; don't `db:push` to it any more.
+- **Known drift, left alone:** `db:push` always wants to re-set the `'{}'` array defaults on `app.compare_sets` (a drizzle-kit quirk); the migrations don't touch existing tables, so this stays as it is.
+- **Brand-new database:** run `bun run db:migrate`, then `packages/db/sql/001_least_privilege.sql` (it creates the roles and grants on the base tables), then apply the grant migrations by hand, since they already ran (as no-ops) before the roles existed: `psql "$DIRECT_DATABASE_URL" -f packages/db/drizzle/0002_sites_grants.sql`. Production already has the roles, so this is only for new environments.
 
 ## Pause preview builds
 
@@ -32,16 +39,17 @@ Teardowns of real product UI live in `tools/sites/content/` (reviewed JSON + web
 The **Publish sites** workflow uploads screenshots to R2 under `sites/` and upserts
 `app.sites`, `app.site_screens` and `app.site_parts`.
 
-**One-time setup.** Apply the tables and grants, then turn the workflow on:
+**One-time setup.** The tables and their grants come from migrations `0001_sites` and
+`0002_sites_grants`, which run automatically on merge (Migrate DB, and again before Deploy web).
+Once that has run, turn the workflow on:
 
 ```bash
-psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/sql/002_sites.sql   # or paste it into the Supabase SQL editor
 gh variable set SITES_ENABLED --body true --repo saisharan221/component-library
 gh workflow run "Publish sites" --repo saisharan221/component-library
 ```
 
-`002_sites.sql` is idempotent and only adds tables, indexes and SELECT grants for `kesai_web_rw`
-and `kesai_mcp_ro`. Until it runs, `/sites` shows its empty state and nothing else changes.
+The sites migrations only add tables, indexes and SELECT grants for `kesai_web_rw` and
+`kesai_mcp_ro`. Until they run, `/sites` shows its empty state and nothing else changes.
 
 **Pause.** Set the Actions variable `SITES_ENABLED` to `false`. Pages keep serving the last rows.
 
@@ -61,8 +69,8 @@ publish, or `update app.site_parts set status = 'hidden' where id = '<site>/<scr
 
 Do these one at a time. Confirm `https://kesai.dev/api/health` and `https://mcp.kesai.dev/health` both return `"dbConfigured": true` before rotating the next secret.
 
-**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor, then
-`packages/db/sql/002_sites.sql` (it re-grants the sites tables). Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor **session pooler, port 5432** with explicit connection limits summing under Supabase's 15-slot session cap (`8 + 5 = 13 < 15`) and query caching enabled:
+**Database.** Run `packages/db/sql/001_least_privilege.sql` in the Supabase SQL editor, (it leaves
+the sites grants from migration `0002_sites_grants` in place). Set passwords there (`ALTER ROLE ... PASSWORD`), never in the repo. Create two Hyperdrive configs on the Supavisor **session pooler, port 5432** with explicit connection limits summing under Supabase's 15-slot session cap (`8 + 5 = 13 < 15`) and query caching enabled:
 
 ```bash
 bunx wrangler hyperdrive create kesai-web-rw \

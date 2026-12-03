@@ -88,8 +88,8 @@ docker run --name kesai-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=kesai -p
 export DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5439/kesai"
 export DIRECT_DATABASE_URL="$DATABASE_URL"
 
-# Push the isolated `app` schema and ingest a library subset
-bun run db:push
+# Create the isolated `app` schema (Drizzle migrations) and ingest a library subset
+bun run db:migrate
 bun run registry:ingest -- --only=shadcn,magicui,mui
 ```
 
@@ -102,9 +102,9 @@ bun run registry:ingest -- --only=shadcn,magicui,mui
 | `bun run typecheck`                 | TypeScript typecheck across all 9 workspace packages                                 |
 | `bun run test`                      | Run unit tests across workspaces (`MCP_TEST_DATABASE_URL=...` enables live DB tests) |
 | `bun run build`                     | Production builds (`@cc/web` Vite/Workers bundle + `@cc/mcp` wrangler dry-run)       |
-| `bun run db:push`                   | Push `packages/db/src/schema.ts` to Postgres (`app` schema)                          |
+| `bun run db:push`                   | Push `packages/db/src/schema.ts` to a scratch database (never production)            |
 | `bun run db:generate`               | Generate Drizzle SQL migrations                                                      |
-| `bun run db:migrate`                | Apply Drizzle SQL migrations                                                         |
+| `bun run db:migrate`                | Apply the migrations in `packages/db/drizzle` (uses `DIRECT_DATABASE_URL`)           |
 | `bun run registry:ingest`           | Ingest libraries & items into `@cc/db` (`--dry-run`, `--only=slug1,slug2`)           |
 | `bun run previews:build`            | Build isolated component previews and thumbnails (`--only`, `--adapters`)            |
 | `bun --filter @cc/sites-tool check` | Validate the reviewed `/sites` content (see `tools/sites/README.md`)                 |
@@ -113,7 +113,7 @@ bun run registry:ingest -- --only=shadcn,magicui,mui
 
 To deploy your own instance on Cloudflare Workers:
 
-1. Create a Postgres database (e.g. Supabase) and push the `app` schema with `bun run db:push`.
+1. Create a Postgres database (e.g. Supabase) and create the `app` schema with `bun run db:migrate`.
 2. Create a Cloudflare R2 bucket for isolated previews and a Cloudflare Hyperdrive config pointing at your Postgres Session Pooler (port 5432).
 3. Update `routes`, `hyperdrive`, `r2_buckets`, and `vars` in `apps/web/wrangler.jsonc` and `apps/mcp/wrangler.jsonc` to match your domain and Cloudflare resource IDs.
 4. Deploy with `bun --filter @cc/web deploy` and `bun --filter @cc/mcp deploy`.

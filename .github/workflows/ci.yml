@@ -24,3 +24,40 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
+
+  # The migrations build a fresh database, re-running them is a no-op, and they match the schema
+  # (db:generate has nothing left to write).
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s
+          --health-retries 20
+    env:
+      DIRECT_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - name: Migrate a fresh database, twice
+        run: |
+          bun run db:migrate
+          bun run db:migrate
+          applied=$(psql "$DIRECT_DATABASE_URL" -tAc 'select count(*) from drizzle.__drizzle_migrations')
+          files=$(ls packages/db/drizzle/*.sql | wc -l | tr -d ' ')
+          echo "applied $applied of $files migrations"
+          test "$applied" = "$files"
+          psql "$DIRECT_DATABASE_URL" -v ON_ERROR_STOP=1 -c 'select 1 from app.previews, app.site_parts limit 1'
+      - name: Migrations match the schema
+        run: |
+          bun run db:generate
+          git status --porcelain packages/db/drizzle
+          test -z "$(git status --porcelain packages/db/drizzle)"
