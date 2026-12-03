@@ -14,7 +14,6 @@ import type { MatchEntry, PartView } from "../../lib/sites.server.ts";
 import { sitePath } from "../../lib/sites.ts";
 import { copyText } from "../../lib/store.ts";
 import { LibMark, previewSrc } from "../CompareGrid.tsx";
-import { CropStage } from "./Crop.tsx";
 
 const EVIDENCE_TIP: Record<BuiltWithClaim["tag"], string> = {
   confirmed: "From a primary source: the product's own code, design system or blog",
@@ -156,7 +155,7 @@ function MatchStage({ entry: e }: { entry: MatchEntry }) {
         <button
           type="button"
           onClick={goLive}
-          className="absolute right-3 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-meta font-medium text-primary-fg shadow-tile transition-colors hover:bg-primary/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="absolute right-3 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-primary px-3 text-meta font-medium text-primary-fg shadow-tile transition-colors hover:bg-primary/88 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
           title="Load the real component here and try it"
         >
           <Icon name="play" size={12} />
@@ -193,7 +192,7 @@ function CopyInstall({ entry: e, compact = false }: { entry: CompareEntry; compa
       type="button"
       onClick={copy}
       title="Copy install command"
-      className="group/install flex h-10 w-full min-w-0 items-center gap-3 rounded-full bg-surface-2 pr-2 pl-4 text-left transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="group/install flex h-10 w-full min-w-0 items-center gap-3 rounded-full bg-surface-2 pr-2 pl-4 text-left transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
     >
       <code className="min-w-0 flex-1 truncate font-mono text-2xs text-fg-muted">{e.install}</code>
       <span className="inline-flex shrink-0 items-center gap-1.5 text-meta font-medium text-fg">
@@ -209,7 +208,7 @@ function MatchName({ entry: e, sub }: { entry: CompareEntry; sub: string }) {
     <Link
       to="/c/$lib/$"
       params={{ lib: e.lib, _splat: e.item }}
-      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-item outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-item outline-none focus-visible:ring-2 focus-visible:ring-fg"
       title={`Open ${e.library} ${e.title}`}
     >
       <LibMark name={e.library} logo={e.logo} size="sm" />
@@ -232,6 +231,10 @@ export interface InspectorProps {
   part: PartView;
 }
 
+/**
+ * The answer column beside the spotlight: what the part is, the one primary action, the closest
+ * live component with one-click install, the runners-up, then how the product builds it.
+ */
 export function Inspector({ siteSlug, siteName, siteUrl, part }: InspectorProps) {
   const [best, ...rest] = part.matches;
   const prompt = () =>
@@ -252,8 +255,8 @@ export function Inspector({ siteSlug, siteName, siteUrl, part }: InspectorProps)
     });
 
   return (
-    <section aria-labelledby="part-title" className="flex flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <section aria-labelledby="part-title" className="flex min-w-0 flex-col gap-6">
+      <header className="flex flex-col items-start gap-4">
         <div className="min-w-0">
           <Link
             to="/compare/$type"
@@ -281,87 +284,69 @@ export function Inspector({ siteSlug, siteName, siteUrl, part }: InspectorProps)
         </button>
       </header>
 
-      <div className="grid gap-x-6 gap-y-10 md:grid-cols-2">
-        <div className="min-w-0">
-          <Label>{`In ${siteName}`}</Label>
-          {part.crop ? (
-            <CropStage
-              crop={part.crop}
-              alt={`${siteName}: ${part.label}`}
-              eager
-              className="aspect-[16/10] shadow-tile dark:shadow-[0_0_0_1px_var(--line),var(--shadow-tile)]"
-            />
-          ) : (
-            <div className="aspect-[16/10] rounded-card bg-surface" />
-          )}
-          <dl className="mt-5 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <dt className="text-meta text-fg-subtle">{`How ${siteName} builds it`}</dt>
-              <dd>
-                {part.builtWith ? (
-                  <Claim claim={part.builtWith} />
-                ) : (
-                  <span className="text-sm text-fg-muted">Not traced to a component yet</span>
-                )}
-                {part.builtWith?.note && (
-                  <p className="mt-1 text-meta text-fg-muted">{part.builtWith.note}</p>
-                )}
-              </dd>
+      <div>
+        <Label>Closest component</Label>
+        {best ? (
+          <>
+            <MatchStage key={best.id} entry={best} />
+            <div className="mt-4 flex items-center gap-3">
+              <MatchName entry={best} sub={`${best.title}, ${best.licence}`} />
             </div>
-            {part.notes && (
-              <div className="flex flex-col gap-1">
-                <dt className="text-meta text-fg-subtle">What you see</dt>
-                <dd className="text-sm leading-relaxed text-fg-muted">{part.notes}</dd>
-              </div>
+            <div className="mt-3">
+              <CopyInstall entry={best} />
+            </div>
+            {rest.length > 0 && (
+              <ul className="mt-4 flex flex-col gap-1">
+                {rest.map((e) => (
+                  <li key={e.id} className="flex items-center gap-2">
+                    <MatchName entry={e} sub={`${e.title}, ${e.licence}`} />
+                    <CopyInstall entry={e} compact />
+                  </li>
+                ))}
+              </ul>
             )}
-          </dl>
-        </div>
-
-        <div className="min-w-0">
-          <Label>Closest component</Label>
-          {best ? (
-            <>
-              <MatchStage key={best.id} entry={best} />
-              <div className="mt-5 flex items-center gap-3">
-                <MatchName entry={best} sub={`${best.title}, ${best.licence}`} />
-              </div>
-              <div className="mt-3">
-                <CopyInstall entry={best} />
-              </div>
-              {rest.length > 0 && (
-                <div className="mt-6">
-                  <h4 className="mb-2 text-meta text-fg-subtle">Also close</h4>
-                  <ul className="flex flex-col gap-1">
-                    {rest.map((e) => (
-                      <li key={e.id} className="flex items-center gap-2">
-                        <MatchName entry={e} sub={`${e.title}, ${e.licence}`} />
-                        <CopyInstall entry={e} compact />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              <Link
-                to="/compare/$type"
-                params={{ type: part.type }}
-                className="mt-5 inline-flex items-center gap-1.5 text-meta font-medium text-fg-muted hover:text-fg"
-              >
-                Every {part.typeLabel.toLowerCase()} compared
-                <Icon name="arrowRight" size={13} />
-              </Link>
-            </>
-          ) : (
-            <div className="flex aspect-[16/10] flex-col items-start justify-end gap-2 rounded-card bg-surface p-6">
-              <p className="text-sm text-fg-muted">
-                No live {part.typeLabel.toLowerCase()} previews yet.
-              </p>
-              <Link to="/compare" className={button("secondary", "sm")}>
-                Browse comparisons
-              </Link>
-            </div>
-          )}
-        </div>
+            <Link
+              to="/compare/$type"
+              params={{ type: part.type }}
+              className="mt-4 inline-flex items-center gap-1.5 text-meta font-medium text-fg-muted hover:text-fg"
+            >
+              Every {part.typeLabel.toLowerCase()} compared
+              <Icon name="arrowRight" size={13} />
+            </Link>
+          </>
+        ) : (
+          <div className="flex aspect-[16/10] flex-col items-start justify-end gap-2 rounded-card bg-surface p-6">
+            <p className="text-sm text-fg-muted">
+              No live {part.typeLabel.toLowerCase()} previews yet.
+            </p>
+            <Link to="/compare" className={button("secondary", "sm")}>
+              Browse comparisons
+            </Link>
+          </div>
+        )}
       </div>
+
+      <dl className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <dt className="text-meta text-fg-subtle">{`How ${siteName} builds it`}</dt>
+          <dd>
+            {part.builtWith ? (
+              <Claim claim={part.builtWith} />
+            ) : (
+              <span className="text-sm text-fg-muted">Not traced to a component yet</span>
+            )}
+            {part.builtWith?.note && (
+              <p className="mt-1 text-meta text-fg-muted">{part.builtWith.note}</p>
+            )}
+          </dd>
+        </div>
+        {part.notes && (
+          <div className="flex flex-col gap-1">
+            <dt className="text-meta text-fg-subtle">What you see</dt>
+            <dd className="text-sm leading-relaxed text-fg-muted">{part.notes}</dd>
+          </div>
+        )}
+      </dl>
     </section>
   );
 }

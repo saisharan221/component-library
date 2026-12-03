@@ -1,7 +1,7 @@
-// A real part next to its closest live component: the gallery's unit, and the whole idea of Sites
-// in one glance. Title on top (who), the pair (what it looks like, what to install), captions
-// aligned under each picture.
-import { cn } from "@cc/ui";
+// A real part and the closest live component in one frame, joined by an arrow: "this, built with
+// that". The gallery's unit, and the whole idea of Sites in one glance. Both tiles share a height
+// and padding; captions sit under the tile they describe.
+import { Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import type { GalleryPart } from "../../lib/sites.server.ts";
 import { LibMark } from "../CompareGrid.tsx";
@@ -14,64 +14,66 @@ export function PairCard({
   eager = false,
 }: {
   part: GalleryPart;
-  /** Heading above the pair: the product on product cards, the product again on type views. */
+  /** Heading above the pair: the product. */
   title: string;
   /** Right side of the heading row, e.g. "5 parts". */
   aside?: string;
   eager?: boolean;
 }) {
+  const m = part.match;
   return (
     <Link
       to="/sites/$slug"
       params={{ slug: part.site }}
       search={{ part: part.key }}
-      className="group flex min-w-0 flex-col gap-3 rounded-card outline-none"
+      className="group flex min-w-0 flex-col gap-3 rounded-stage outline-none"
     >
       <span className="flex items-baseline justify-between gap-3 px-1">
         <span className="truncate text-ui font-medium text-fg">{title}</span>
         {aside && <span className="shrink-0 text-meta text-fg-subtle tabular-nums">{aside}</span>}
       </span>
-      <span
-        className={cn(
-          "grid grid-cols-2 gap-2 rounded-card transition-transform duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0",
-          "group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-accent",
-        )}
-      >
-        <CropStage
-          crop={part.crop}
-          alt={`${part.siteName}: ${part.label}`}
-          eager={eager}
-          pad="p-3"
-          className="aspect-[16/10] shadow-tile transition-shadow duration-200 group-hover:shadow-lift dark:shadow-[0_0_0_1px_var(--line),var(--shadow-tile)]"
-        />
-        {part.match ? (
-          <MatchThumb
-            entry={part.match}
+      <span className="block rounded-stage bg-surface p-2 shadow-tile transition-[box-shadow,background-color] duration-200 group-hover:bg-surface-2 group-hover:shadow-lift group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-fg">
+        <span className="relative grid grid-cols-2 gap-2">
+          <CropStage
+            crop={part.crop}
+            alt={`${part.siteName}: ${part.label}`}
             eager={eager}
-            className="aspect-[16/10] shadow-tile transition-shadow duration-200 group-hover:shadow-lift dark:shadow-[0_0_0_1px_var(--line),var(--shadow-tile)]"
+            pad="p-4"
+            className="aspect-[16/10]"
           />
-        ) : (
-          <span className="flex aspect-[16/10] items-center justify-center rounded-card bg-surface p-4 text-center text-meta text-fg-subtle">
-            No live {part.typeLabel.toLowerCase()} yet
+          {m ? (
+            <MatchThumb entry={m} eager={eager} window className="aspect-[16/10]" />
+          ) : (
+            <span className="flex aspect-[16/10] items-center justify-center rounded-card bg-stage p-4 text-center text-meta text-fg-subtle">
+              No live {part.typeLabel.toLowerCase()} yet
+            </span>
+          )}
+          <span
+            aria-hidden="true"
+            className="absolute top-1/2 left-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-fg-muted shadow-tile transition-colors group-hover:bg-surface-2"
+          >
+            <Icon name="arrowRight" size={13} />
           </span>
-        )}
-      </span>
-      <span className="grid grid-cols-2 gap-2 px-1 text-meta">
-        <span className="min-w-0">
-          <span className="block truncate text-fg-muted">{part.label}</span>
-          <span className="block truncate text-fg-subtle">{part.typeLabel}</span>
         </span>
-        {part.match ? (
-          <span className="flex min-w-0 items-start gap-2">
-            <LibMark name={part.match.library} logo={part.match.logo} size="sm" />
-            <span className="min-w-0">
-              <span className="block truncate text-fg-muted">{part.match.library}</span>
-              <span className="block truncate text-fg-subtle">Closest match</span>
+        <span className="mt-2.5 grid grid-cols-2 gap-2 px-2 pb-1.5 text-meta">
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-fg">{part.label}</span>
+            <span className="block truncate text-fg-subtle">
+              {part.siteName}, {part.typeLabel.toLowerCase()}
             </span>
           </span>
-        ) : (
-          <span />
-        )}
+          {m ? (
+            <span className="flex min-w-0 items-center gap-2">
+              <LibMark name={m.library} logo={m.logo} size="sm" />
+              <span className="min-w-0">
+                <span className="block truncate font-medium text-fg">{m.library}</span>
+                <span className="block truncate text-fg-subtle">{m.title}</span>
+              </span>
+            </span>
+          ) : (
+            <span />
+          )}
+        </span>
       </span>
     </Link>
   );

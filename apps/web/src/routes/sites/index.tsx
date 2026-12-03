@@ -119,7 +119,7 @@ function SitesIndex() {
   const ofType = type ? parts.filter((p) => p.type === type) : [];
 
   return (
-    <div className="frame pt-14 pb-16 lg:pt-10">
+    <div className="frame pt-14 pb-16 lg:pt-10 [&_:focus-visible]:outline-fg">
       <h1 className="text-5xl leading-none font-medium tracking-[-0.045em] sm:text-6xl lg:text-4xl lg:tracking-[-0.035em]">
         Sites
       </h1>

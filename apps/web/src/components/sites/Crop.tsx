@@ -1,13 +1,22 @@
 // The two pictures every Sites surface is built from: a real part cut out of its product, and the
 // closest live component. Both are theme-aware (light page shows the light capture, dark page the
-// dark one when the product has one) and sit on a stage, so a pair always reads as a pair.
+// dark one when the product has one).
 import { cn } from "@cc/ui";
 import type { CSSProperties } from "react";
 import type { CropView, MatchEntry } from "../../lib/sites.server.ts";
 
+/** Captures are taken at 1.5× device pixels: CSS size = image pixels / 1.5. */
+export const CAPTURE_SCALE = 1.5;
+/** The soft edge of a framed picture: a light shadow on light pages, a hairline + depth on dark. */
+const WINDOW_SHADOW =
+  "shadow-[0_1px_2px_oklch(0_0_0/0.12),0_10px_28px_-14px_oklch(0_0_0/0.4)] dark:shadow-[0_0_0_1px_oklch(1_0_0/0.06),0_14px_36px_-16px_oklch(0_0_0/0.9)]";
+/** Never show a part bigger than this many times its real on-screen size (keeps it crisp). */
+export const MAX_REAL_SCALE = 1.25;
+
 /**
- * A real part on a stage painted with the crop's own edge colour, so the crop blends in instead
- * of ending in a hard edge. Shown at most at its native pixel size, so small controls stay crisp.
+ * A real part as a framed window on a neutral stage: its own pixels with rounded corners and a
+ * soft shadow, never wider than 1.25× its real size, so a tiny toggle and a whole dialog read at
+ * a consistent scale and a light product's crop sits as a card on a dark page (not a white slab).
  */
 export function CropStage({
   crop,
@@ -22,10 +31,7 @@ export function CropStage({
   eager?: boolean;
   pad?: string;
 }) {
-  const style = {
-    "--tone-l": crop.tone.light,
-    "--tone-d": crop.dark ? (crop.tone.dark ?? crop.tone.light) : crop.tone.light,
-  } as CSSProperties;
+  const maxWidth = Math.round((crop.width / CAPTURE_SCALE) * MAX_REAL_SCALE);
   const img = (src: string, cls: string) => (
     <img
       src={src}
@@ -34,15 +40,17 @@ export function CropStage({
       height={crop.height}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className={cn("max-h-full w-auto min-w-0 object-contain", cls)}
-      style={{ maxWidth: `min(100%, ${crop.width}px)` }}
+      className={cn(
+        `max-h-full w-auto min-w-0 rounded-[10px] object-contain ${WINDOW_SHADOW}`,
+        cls,
+      )}
+      style={{ maxWidth: `min(100%, ${maxWidth}px)` }}
     />
   );
   return (
     <div
-      style={style}
       className={cn(
-        "flex items-center justify-center overflow-hidden rounded-card bg-[var(--tone-l)] dark:bg-[var(--tone-d)]",
+        "flex items-center justify-center overflow-hidden rounded-card bg-stage",
         pad,
         className,
       )}
@@ -64,10 +72,13 @@ export function MatchThumb({
   entry: e,
   className,
   eager = false,
+  window = false,
 }: {
   entry: MatchEntry;
   className?: string;
   eager?: boolean;
+  /** Framed like a crop (inset window on a neutral stage), for side-by-side pairs. */
+  window?: boolean;
 }) {
   const tone = e.tone
     ? ({ "--tone-dark": e.tone.dark, "--tone-light": e.tone.light } as CSSProperties)
@@ -81,9 +92,34 @@ export function MatchThumb({
       height={800}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
-      className={cn("absolute inset-0 size-full object-cover text-transparent", cls)}
+      className={cn(
+        window
+          ? `max-h-full w-auto min-w-0 rounded-[10px] object-contain text-transparent ${WINDOW_SHADOW}`
+          : "absolute inset-0 size-full object-cover text-transparent",
+        cls,
+      )}
     />
   );
+  if (window) {
+    return (
+      <div
+        className={cn(
+          "flex items-center justify-center overflow-hidden rounded-card bg-stage p-4",
+          className,
+        )}
+      >
+        {e.card.light &&
+          (dark ? (
+            <>
+              {img(e.card.light, "dark:hidden")}
+              {img(dark, "hidden dark:block")}
+            </>
+          ) : (
+            img(e.card.light, "")
+          ))}
+      </div>
+    );
+  }
   return (
     <div
       style={tone}

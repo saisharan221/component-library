@@ -5,7 +5,7 @@ import { type KeyboardEvent, useCallback, useEffect, useRef } from "react";
 import { Breadcrumbs, crumbLink } from "../../components/CompareGrid.tsx";
 import { CropStage } from "../../components/sites/Crop.tsx";
 import { Claim, Inspector } from "../../components/sites/Inspector.tsx";
-import { SiteViewer } from "../../components/sites/SiteViewer.tsx";
+import { SpotlightViewer } from "../../components/sites/SpotlightViewer.tsx";
 import { breadcrumbJsonLd, canonicalUrl, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
 import { fetchSitePage } from "../../lib/sites.functions.ts";
@@ -76,8 +76,8 @@ export const Route = createFileRoute("/sites/$slug")({
   component: SitePageView,
 });
 
-/** Every part of the site as its own crop: pick one and the inspector answers at once. */
-function PartRail({
+/** Every part of the site as a chip (name, then type): one row, arrow keys move between them. */
+function PartChips({
   parts,
   selected,
   onSelect,
@@ -118,7 +118,7 @@ function PartRail({
       role="toolbar"
       aria-label="Parts"
       onKeyDown={onKeyDown}
-      className="-mx-[var(--frame-x)] flex gap-3 overflow-x-auto px-[var(--frame-x)] pt-1 pb-2 [scrollbar-width:none]"
+      className="-mx-[var(--frame-x)] flex gap-2 overflow-x-auto px-[var(--frame-x)] pb-1 [mask-image:linear-gradient(to_right,transparent,#000_var(--frame-x),#000_calc(100%-var(--frame-x)),transparent)] [scrollbar-width:none]"
     >
       {parts.map((p) => {
         const on = p.key === selected;
@@ -130,32 +130,11 @@ function PartRail({
             aria-pressed={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onSelect(p.key)}
-            title={`${p.label} (${p.typeLabel})`}
-            className="group flex w-32 shrink-0 flex-col gap-1.5 rounded-card text-left outline-none"
+            className={chip(on)}
           >
-            {p.crop ? (
-              <CropStage
-                crop={p.crop}
-                alt=""
-                pad="p-2"
-                className={cn(
-                  "aspect-[4/3] w-full transition-shadow duration-150",
-                  on
-                    ? "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]"
-                    : "shadow-tile group-hover:shadow-lift dark:shadow-[0_0_0_1px_var(--line)]",
-                  "group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]",
-                )}
-              />
-            ) : (
-              <span className="aspect-[4/3] w-full rounded-card bg-surface" />
-            )}
-            <span
-              className={cn(
-                "truncate px-1 text-meta transition-colors",
-                on ? "font-medium text-fg" : "text-fg-muted group-hover:text-fg",
-              )}
-            >
-              {p.label}
+            {p.label}
+            <span className={cn("font-normal", on ? "opacity-60" : "text-fg-subtle")}>
+              {p.typeLabel}
             </span>
           </button>
         );
@@ -191,7 +170,7 @@ function MoreSites({ sites }: { sites: readonly SiteSummary[] }) {
                   crop={s.hero.crop}
                   alt={`${s.name}: ${s.hero.label}`}
                   pad="p-3"
-                  className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--accent)]"
+                  className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--fg)]"
                 />
                 <span className="px-1">
                   <span className="block truncate text-ui font-medium text-fg">{s.name}</span>
@@ -211,7 +190,6 @@ function SitePageView() {
   const { page, dbConfigured } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const inspectorRef = useRef<HTMLDivElement>(null);
 
   const parts = page?.parts ?? [];
   const hero = parts.find((p) => `${slug}/${p.key}` === page?.site.hero);
@@ -220,17 +198,13 @@ function SitePageView() {
   const screen = page?.screens.find((s) => s.slug === selected?.screen) ?? page?.screens[0] ?? null;
 
   const select = useCallback(
-    (key: string, reveal = false) => {
-      navigate({ search: { part: key }, replace: true, resetScroll: false });
-      // Picked on the screenshot below: bring the answer into view (the user asked for it).
-      if (reveal) inspectorRef.current?.scrollIntoView({ block: "start" });
-    },
+    (key: string) => navigate({ search: { part: key }, replace: true, resetScroll: false }),
     [navigate],
   );
 
   if (!page || !screen) {
     return (
-      <div className="frame pt-14 pb-16 lg:pt-10">
+      <div className="frame pt-14 pb-16 lg:pt-10 [&_:focus-visible]:outline-fg">
         <h1 className="text-4xl font-medium tracking-[-0.035em]">{humanizeSlug(slug)}</h1>
         <div className="hairline mt-10 flex flex-col items-start gap-4 rounded-stage p-8">
           <p className="max-w-2xl text-fg-muted">
@@ -248,8 +222,9 @@ function SitePageView() {
 
   const { site: s } = page;
   const screenParts = parts.filter((p) => p.screen === screen.slug);
+
   return (
-    <div className="frame pt-10 pb-16 lg:pt-8">
+    <div className="frame pt-10 pb-16 lg:pt-8 [&_:focus-visible]:outline-fg">
       <Breadcrumbs
         className="mb-5"
         trail={[
@@ -292,11 +267,33 @@ function SitePageView() {
         <>
           {parts.length > 1 && (
             <div className="mt-8">
-              <PartRail parts={parts} selected={selected.key} onSelect={(key) => select(key)} />
+              <PartChips parts={parts} selected={selected.key} onSelect={select} />
             </div>
           )}
 
-          <div ref={inspectorRef} className="mt-6 scroll-mt-20 lg:scroll-mt-6">
+          <div className="mt-5 grid items-start gap-x-8 gap-y-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
+            <div className="min-w-0 lg:sticky lg:top-6">
+              <SpotlightViewer
+                siteName={s.name}
+                screen={screen}
+                parts={screenParts}
+                selected={selected}
+                onSelect={select}
+              />
+              <p className="mt-3 text-meta text-fg-subtle">
+                {s.name}, {screen.title.toLowerCase()}, captured {captureDate(screen.capturedAt)}{" "}
+                from{" "}
+                <a
+                  href={screen.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
+                >
+                  {shortUrl(screen.sourceUrl)}
+                </a>
+                .
+              </p>
+            </div>
             <Inspector
               key={selected.key}
               siteSlug={s.slug}
@@ -305,65 +302,6 @@ function SitePageView() {
               part={selected}
             />
           </div>
-
-          <section aria-labelledby="where" className="mt-20">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-              <h2 id="where" className="text-xl font-semibold tracking-[-0.025em]">
-                Where it lives
-              </h2>
-              {page.screens.length > 1 && (
-                <nav aria-label={`${s.name} screens`} className="flex flex-wrap gap-2">
-                  {page.screens.map((sc) => {
-                    const first = parts.find((p) => p.screen === sc.slug);
-                    const on = sc.slug === screen.slug;
-                    return first ? (
-                      <button
-                        key={sc.slug}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => select(first.key)}
-                        className={chip(on)}
-                      >
-                        {sc.title}
-                      </button>
-                    ) : null;
-                  })}
-                </nav>
-              )}
-            </div>
-            <SiteViewer
-              siteName={s.name}
-              screen={screen}
-              parts={screenParts}
-              selected={selected.key}
-              onSelect={(key) => key && select(key, true)}
-              variant="desktop"
-              className={cn("mt-5", screen.imagePhone && "max-sm:hidden")}
-            />
-            {screen.imagePhone && (
-              <SiteViewer
-                siteName={s.name}
-                screen={screen}
-                parts={screenParts}
-                selected={selected.key}
-                onSelect={(key) => key && select(key, true)}
-                variant="phone"
-                className="mt-5 sm:hidden"
-              />
-            )}
-            <p className="mt-3 text-meta text-fg-subtle">
-              {s.name}, {screen.title.toLowerCase()}, captured {captureDate(screen.capturedAt)} from{" "}
-              <a
-                href={screen.sourceUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg"
-              >
-                {shortUrl(screen.sourceUrl)}
-              </a>
-              .
-            </p>
-          </section>
         </>
       )}
 

@@ -35,7 +35,7 @@ export function SeenIn({ parts, typeLabel }: { parts: readonly SeenInPart[]; typ
                 crop={p.crop}
                 alt={`${typeLabel} in ${p.siteName}: ${p.label}`}
                 pad="p-4"
-                className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-accent"
+                className="aspect-[4/3] shadow-tile transition-shadow duration-200 group-hover:shadow-lift group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-fg"
               />
               <span className="min-w-0 px-1">
                 <span className="block truncate text-ui font-medium text-fg">{p.siteName}</span>
