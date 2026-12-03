@@ -1,17 +1,16 @@
-// Built for choosing: one stage instead of a row of cards. Four things the site does, listed on the
-// left; the stage on the right is a soft white-and-cobalt light with a glass panel on it, and the
-// panel becomes the selected feature, working for real: thumbnails switch light/dark/phone, the copy
-// buttons put real install commands and credited source on the clipboard, the facts are measured,
-// and the stars write to the same shortlist the header tray shows. It advances on its own (a ring
-// fills around the number) until the reader chooses.
+// Built for choosing: a bento, all four ideas visible at once. The big tile is a blue-hour photo
+// with a live preview on it that cycles light, dark and phone while in view (until someone picks a
+// mode). Beside it: the credit header writes itself, sizes measure themselves, and a full-width
+// shortlist strip where stars land and one button copies the share link. Everything works for real
+// (clipboard, shortlist store), and each tile plays once, the first time it is seen.
 import { bundleSource, type CreditInfo, creditHeader } from "@cc/core";
 import { button, cn, Icon, toggle } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { animate } from "motion";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { EASE_OUT, onceInView, reduceMotion, useReveal, waveDelay } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
-import { copyText, shortlist, shortlistSearch, toast } from "../../lib/store.ts";
+import { copyText, shortlist, toast } from "../../lib/store.ts";
 import { ComponentLink, initials, isPreviewUrl, SplitText, safeImage } from "./primitives.tsx";
 import type { FeatureTourCredit, FeatureTourData } from "./types.ts";
 
@@ -22,7 +21,7 @@ export interface FeaturesProps {
   factsLabel?: string;
 }
 
-const STEP = 6.5; // seconds each feature stays on show while the tour runs on its own
+const STEP = 2.6; // seconds each view (light, dark, phone) stays on show while the viewer cycles
 
 const TABS = [
   { id: "views", title: "Light, dark and phone", copy: "Every preview, checked all three ways." },
@@ -38,7 +37,6 @@ const TABS = [
   },
   { id: "shortlist", title: "Shortlist and share", copy: "Star a few. Send one link." },
 ] as const;
-type TabId = (typeof TABS)[number]["id"];
 type ViewMode = "light" | "dark" | "phone";
 
 const creditInfo = (c: FeatureTourCredit): CreditInfo => ({
@@ -60,154 +58,93 @@ export function Features({
   factsLabel = "Date picker",
 }: FeaturesProps) {
   const ref = useReveal<HTMLElement>();
-  const stageRef = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef(new Map<TabId, HTMLButtonElement>());
-  const panelRefs = useRef(new Map<TabId, HTMLDivElement>());
-  const [current, setCurrent] = useState<TabId>("views");
-  const [leaving, setLeaving] = useState<TabId | null>(null);
+  const viewsRef = useRef<HTMLDivElement>(null);
+  const creditRef = useRef<HTMLDivElement>(null);
+  const factsRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<ViewMode>("light");
   const [copying, setCopying] = useState(false);
-  const currentRef = useRef<TabId>("views");
-  const autoRef = useRef(true);
-  // Mirrors the auto-advance timer so the active tab can show how long it stays on.
-  const [running, setRunning] = useState(false);
-  const visibleRef = useRef(false);
-  const timer = useRef(0);
-  const timeouts = useRef<number[]>([]);
+  // The viewer cycles light → dark → phone on its own while in view, until someone picks a mode.
+  const touched = useRef(false);
   const picked = shortlist.use();
 
-  const goRef = useRef<(id: TabId, focus?: boolean) => void>(() => {});
-
-  // What each panel does when it comes on: the feature, playing once.
-  const play = useCallback((id: TabId) => {
-    const p = panelRefs.current.get(id);
-    if (!p) return;
-    const later = (fn: () => void, ms: number) => {
-      timeouts.current.push(window.setTimeout(fn, ms));
-    };
-    if (id === "views") {
-      setMode("light");
-      if (!autoRef.current) return;
-      later(() => currentRef.current === "views" && autoRef.current && setMode("dark"), 1700);
-      later(() => currentRef.current === "views" && autoRef.current && setMode("phone"), 3600);
-      return;
-    }
-    if (reduceMotion()) return;
-    if (id === "credit") {
-      p.querySelectorAll<HTMLElement>(".code-line").forEach((l, i) => {
-        animate(
-          l,
-          { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
-          { duration: 0.5, delay: 0.15 + i * 0.08, ease: EASE_OUT },
-        );
-      });
-    } else if (id === "facts") {
-      p.querySelectorAll<HTMLElement>(".fact-bar").forEach((b, i) => {
-        animate(
-          b,
-          { scaleX: [0, 1] },
-          { type: "spring", duration: 0.9, bounce: 0.15, delay: 0.15 + waveDelay(i, 0.07) },
-        );
-      });
-    } else if (id === "shortlist") {
-      p.querySelectorAll<HTMLElement>('.tour-star[aria-pressed="true"]').forEach((s, i) => {
-        animate(
-          s,
-          { scale: [0.6, 1], rotate: [-25, 0] },
-          { type: "spring", duration: 0.6, bounce: 0.45, delay: 0.25 + i * 0.18 },
-        );
-      });
-    }
-  }, []);
-
-  // While the tour is in view and untouched, it moves on every STEP seconds. Picking a feature
-  // stops it for good, so it never takes the panel away from someone reading it.
-  const runAuto = useCallback(() => {
-    clearTimeout(timer.current);
-    const on = autoRef.current && visibleRef.current;
-    setRunning(on);
-    if (!on) return;
-    timer.current = window.setTimeout(() => {
-      const i = TABS.findIndex((t) => t.id === currentRef.current);
-      const next = TABS[(i + 1) % TABS.length];
-      if (next) goRef.current(next.id);
-    }, STEP * 1000);
-  }, []);
-
-  const go = (id: TabId, focus = false) => {
-    const prev = currentRef.current;
-    if (focus) tabRefs.current.get(id)?.focus();
-    if (id !== prev) {
-      currentRef.current = id;
-      setCurrent(id);
-      const prevEl = panelRefs.current.get(prev);
-      const nextEl = panelRefs.current.get(id);
-      if (!reduceMotion() && prevEl && nextEl) {
-        setLeaving(prev);
-        // Opacity and transform only: the panels sit on glass (backdrop-filter), so animating a
-        // filter here would re-blur the stage every frame.
-        animate(
-          prevEl,
-          { opacity: 0, transform: "translate3d(0, -8px, 0)" },
-          { duration: 0.2, ease: EASE_OUT },
-        ).then(() => {
-          prevEl.style.transform = "";
-          setLeaving((l) => (l === prev ? null : l));
-        });
-        animate(
-          nextEl,
-          { opacity: [0, 1], transform: ["translate3d(0, 12px, 0)", "translate3d(0, 0, 0)"] },
-          { duration: 0.42, delay: 0.08, ease: EASE_OUT },
-        ).then(() => {
-          nextEl.style.transform = "";
-        });
-      } else if (nextEl) {
-        nextEl.style.opacity = "1";
-      }
-    }
-    play(id);
-    runAuto();
-  };
-  goRef.current = go;
-
-  // Any choice by the reader ends the tour: from then on it's theirs.
-  const stopAuto = () => {
-    if (!autoRef.current) return;
-    autoRef.current = false;
-    runAuto();
-  };
-
   useEffect(() => {
-    if (reduceMotion()) autoRef.current = false;
-    const stage = stageRef.current;
-    const section = ref.current;
-    if (!stage || !section) return;
-    // The tour only runs while it can be seen; it starts by playing the first feature.
+    const tile = viewsRef.current;
+    if (!tile || reduceMotion()) return;
+    let timer = 0;
+    const order: ViewMode[] = ["light", "dark", "phone"];
     const io = new IntersectionObserver(
       ([e]) => {
-        const was = visibleRef.current;
-        visibleRef.current = Boolean(e?.isIntersecting);
-        if (visibleRef.current && !was) runAuto();
-        if (!visibleRef.current) {
-          clearTimeout(timer.current);
-        }
+        window.clearInterval(timer);
+        if (!e?.isIntersecting || touched.current) return;
+        timer = window.setInterval(() => {
+          if (touched.current) return window.clearInterval(timer);
+          setMode((m) => order[(order.indexOf(m) + 1) % order.length] ?? "light");
+        }, STEP * 1000);
       },
-      { threshold: 0.4 },
+      { threshold: 0.5 },
     );
-    io.observe(stage);
-    const stop = onceInView(section, () => play(currentRef.current), 0.4);
+    io.observe(tile);
     return () => {
       io.disconnect();
-      stop();
-      clearTimeout(timer.current);
-      for (const t of timeouts.current) clearTimeout(t);
-      timeouts.current = [];
+      window.clearInterval(timer);
     };
-  }, [play, runAuto, ref]);
+  }, []);
+
+  // Each tile plays its idea once, the first time it is seen: code writes itself, bars measure,
+  // stars land. Transform, opacity and clip only, on the house ease-out.
+  useEffect(() => {
+    if (reduceMotion()) return;
+    const stops: (() => void)[] = [];
+    const credit = creditRef.current;
+    if (credit)
+      stops.push(
+        onceInView(credit, () =>
+          credit.querySelectorAll<HTMLElement>(".code-line").forEach((l, i) => {
+            animate(
+              l,
+              { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+              { duration: 0.5, delay: 0.1 + i * 0.07, ease: EASE_OUT },
+            );
+          }),
+        ),
+      );
+    const facts = factsRef.current;
+    if (facts)
+      stops.push(
+        onceInView(facts, () =>
+          facts.querySelectorAll<HTMLElement>(".fact-bar").forEach((bar, i) => {
+            animate(
+              bar,
+              { scaleX: [0, 1] },
+              { type: "spring", duration: 0.9, bounce: 0.15, delay: 0.1 + waveDelay(i, 0.07) },
+            );
+          }),
+        ),
+      );
+    const list = listRef.current;
+    if (list)
+      stops.push(
+        onceInView(list, () =>
+          list
+            .querySelectorAll<HTMLElement>('.tour-star[aria-pressed="true"]')
+            .forEach((star, i) => {
+              animate(
+                star,
+                { scale: [0.6, 1], rotate: [-25, 0] },
+                { type: "spring", duration: 0.6, bounce: 0.45, delay: 0.2 + i * 0.15 },
+              );
+            }),
+        ),
+      );
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, []);
 
   const { viewer, credit, facts, shortlist: shortlistItems } = data;
 
-  // ---------- Credit panel ----------
+  // ---------- Credit ----------
   const header = credit ? creditHeader(creditInfo(credit), site.SITE_NAME, langOf(credit)) : "";
   const copyWithCredit = async () => {
     if (!credit || copying) return;
@@ -244,14 +181,12 @@ export function Features({
     }
   };
 
-  // ---------- Facts panel ----------
+  // ---------- Facts ----------
   const maxKb = Math.max(1, ...facts.map((f) => f.kb ?? 0));
   const sized = facts.filter((f) => f.kb);
   const minKb = sized.length ? Math.min(...sized.map((f) => f.kb ?? Infinity)) : null;
 
-  // ---------- Shortlist panel ----------
-  const tourIds = shortlistItems.map((s) => s.id);
-  const starredHere = picked.filter((id) => tourIds.includes(id));
+  // ---------- Shortlist ----------
   const toggleStar = (id: string, name: string) => {
     const on = shortlist.toggle(id);
     if (on && !shortlist.has(id)) toast("Shortlist is full. Remove one to add another.");
@@ -262,19 +197,6 @@ export function Features({
       );
   };
 
-  const panelProps = (id: TabId) => ({
-    ref: (el: HTMLDivElement | null) => {
-      if (el) panelRefs.current.set(id, el);
-      else panelRefs.current.delete(id);
-    },
-    id: `tour-panel-${id}`,
-    role: "tabpanel" as const,
-    "aria-labelledby": `tour-tab-${id}`,
-    className: "tour-panel",
-    hidden: id !== current && id !== leaving,
-    onPointerDown: stopAuto,
-  });
-
   return (
     <section
       ref={ref}
@@ -283,351 +205,269 @@ export function Features({
     >
       <SplitText
         id="features-title"
-        className="section-title mb-14 max-w-[12ch]"
+        className="section-title mb-12 max-w-[12ch]"
         lines={["Built for choosing."]}
       />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:gap-12">
-        <div
-          className="flex flex-col gap-1.5"
-          role="tablist"
-          data-running={running ? "true" : undefined}
-          style={{ "--tour-step": `${STEP}s` } as CSSProperties}
-          aria-label="Features"
-          aria-orientation="vertical"
-          data-stagger=""
-        >
-          {TABS.map((t, i) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              ref={(el) => {
-                if (el) tabRefs.current.set(t.id, el);
-              }}
-              id={`tour-tab-${t.id}`}
-              aria-controls={`tour-panel-${t.id}`}
-              aria-selected={t.id === current}
-              tabIndex={t.id === current ? 0 : -1}
-              className="tour-tab"
-              onClick={() => {
-                stopAuto();
-                go(t.id);
-              }}
-              onKeyDown={(e) => {
-                const to = (
-                  { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: TABS.length - 1 } as Record<
-                    string,
-                    number
-                  >
-                )[e.key];
-                if (to === undefined) return;
-                e.preventDefault();
-                stopAuto();
-                const next = TABS[(to + TABS.length) % TABS.length];
-                if (next) go(next.id, true);
-              }}
-            >
-              <span className="min-w-0 text-left">
-                <span className="block text-lg font-medium tracking-[-0.02em] text-fg">
-                  {t.title}
-                </span>
-                <span className="tour-copy text-ui leading-snug">
-                  <span className="min-h-0">{t.copy}</span>
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
 
-        <div ref={stageRef} className="tour-stage theme-dark" data-reveal="lead">
+      <div className="grid gap-4 lg:grid-cols-6" data-stagger="">
+        {/* Light, dark and phone: the one big tile, a live preview on a photograph. */}
+        <article
+          ref={viewsRef}
+          className="bento-photo theme-dark relative isolate overflow-hidden rounded-stage lg:col-span-4 lg:row-span-2"
+          aria-labelledby="feat-views"
+        >
           <img
-            src="/media/fluid-3.webp"
+            src="/media/dunes.webp"
             alt=""
             loading="lazy"
             decoding="async"
-            width={960}
-            height={540}
-            className="tour-photo"
+            width={1600}
+            height={900}
+            className="absolute inset-0 -z-10 size-full object-cover"
           />
-          <div className="tour-shade" aria-hidden="true" />
-
-          {/* Light, dark and phone */}
-          <div {...panelProps("views")}>
+          <div className="bento-photo-shade absolute inset-0 -z-10" aria-hidden="true" />
+          <div className="flex h-full flex-col p-6 sm:p-8">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h3 id="feat-views" className="text-xl font-medium tracking-[-0.02em] text-fg">
+                  {TABS[0].title}
+                </h3>
+                <p className="mt-1.5 text-ui text-fg-muted">{TABS[0].copy}</p>
+              </div>
+              {viewer && isPreviewUrl(viewer.light) && (
+                <fieldset className="tour-glass m-0 flex shrink-0 gap-1 border-0 p-1">
+                  <legend className="sr-only">Preview as</legend>
+                  {(["light", "dark", "phone"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={mode === m}
+                      onClick={() => {
+                        touched.current = true;
+                        setMode(m);
+                      }}
+                      className={toggle(mode === m, "sm", "capitalize")}
+                    >
+                      <Icon
+                        name={m === "light" ? "sun" : m === "dark" ? "moon" : "phone"}
+                        size={13}
+                      />
+                      <span className="max-sm:sr-only">{m}</span>
+                    </button>
+                  ))}
+                </fieldset>
+              )}
+            </div>
             {viewer && isPreviewUrl(viewer.light) ? (
-              <>
-                <div className="tour-glass flex items-center justify-between gap-3 px-4 py-3">
-                  <p className="truncate text-meta text-fg-muted">
-                    {viewer.title} <span className="text-fg-subtle">from {viewer.library}</span>
-                  </p>
-                  <fieldset className="m-0 flex shrink-0 gap-1.5 border-0 p-0">
-                    <legend className="sr-only">Preview as</legend>
-                    {(["light", "dark", "phone"] as const).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        aria-pressed={mode === m}
-                        onClick={() => {
-                          stopAuto();
-                          setMode(m);
-                        }}
-                        className={toggle(mode === m, "sm", "capitalize")}
-                      >
-                        <Icon
-                          name={m === "light" ? "sun" : m === "dark" ? "moon" : "phone"}
-                          size={13}
-                        />
-                        <span className="max-sm:sr-only">{m}</span>
-                      </button>
-                    ))}
-                  </fieldset>
-                </div>
-                <ComponentLink
-                  id={viewer.id}
-                  className="mt-3 block"
-                  aria-label={`Open ${viewer.title} from ${viewer.library}`}
-                >
-                  <ViewerShots viewer={viewer} mode={mode} />
-                </ComponentLink>
-              </>
+              <ComponentLink
+                id={viewer.id}
+                className="mt-8 block flex-1"
+                aria-label={`Open ${viewer.title} from ${viewer.library}`}
+              >
+                <ViewerShots viewer={viewer} mode={mode} />
+                <span className="mt-4 block text-center text-meta text-fg-muted">
+                  {viewer.title} <span className="text-fg-subtle">from {viewer.library}</span>
+                </span>
+              </ComponentLink>
             ) : (
-              <EmptyGlass
-                text="Previews are checked in light, dark and phone views once they're published."
-                to="/compare"
-                cta="Browse comparisons"
-              />
+              <div className="mt-8">
+                <EmptyGlass
+                  text="Previews are checked in light, dark and phone views once they're published."
+                  to="/compare"
+                  cta="Browse comparisons"
+                />
+              </div>
             )}
           </div>
+        </article>
 
-          {/* Credited on every copy */}
-          <div {...panelProps("credit")}>
-            {credit ? (
-              <>
-                <div className="tour-glass p-5 sm:p-6">
-                  <pre className="overflow-hidden font-mono text-meta leading-relaxed whitespace-pre-wrap text-fg-muted">
-                    <code>
-                      {header
-                        .trimEnd()
-                        .split("\n")
-                        .map((line, i) => (
-                          <span
-                            key={i}
-                            className={cn(
-                              "code-line block",
-                              /Licence:/.test(line) ? "text-fg" : "text-fg-subtle",
-                            )}
-                          >
-                            {line || " "}
-                          </span>
-                        ))}
-                      <span className="code-line mt-3 block">
-                        <span className="text-accent-ink">$</span>{" "}
-                        <span className="text-fg">{credit.install}</span>
-                      </span>
-                    </code>
-                  </pre>
-                </div>
-                <div className="tour-glass mt-3 flex flex-wrap items-center gap-2 p-2 pl-4">
-                  <code
-                    className="min-w-0 flex-1 truncate font-mono text-xs text-fg-muted"
-                    title={credit.install}
-                  >
-                    {credit.install}
-                  </code>
-                  <button
-                    type="button"
-                    className={button("secondary", "sm")}
-                    onClick={() => copyText(credit.install, "Install command copied")}
-                  >
-                    <Icon name="terminal" size={14} />
-                    Copy install
-                  </button>
-                  <button
-                    type="button"
-                    className={button("primary", "sm")}
-                    onClick={copyWithCredit}
-                    disabled={copying}
-                    aria-busy={copying}
-                  >
-                    <Icon name="copy" size={14} />
-                    {copying ? "Copying…" : "Copy with credit"}
-                  </button>
-                </div>
-                <ComponentLink
-                  id={credit.id}
-                  className={button(
-                    "secondary",
-                    "md",
-                    "mt-3 bg-black/35 text-white backdrop-blur-xl hover:bg-black/50",
-                  )}
-                >
-                  View {credit.title} from {credit.library}
-                  <Icon name="arrowRight" size={15} />
-                </ComponentLink>
-              </>
-            ) : (
-              <EmptyGlass
-                text="Every copy carries the library, author and licence in a header."
-                to="/libraries"
-                cta="Browse libraries"
-              />
-            )}
-          </div>
-
-          {/* Measured, not marketed */}
-          <div {...panelProps("facts")}>
-            {facts.length ? (
-              <>
-                <div className="tour-glass overflow-x-auto p-5 sm:p-6">
-                  <table className="w-full min-w-[30rem] text-left text-sm">
-                    <thead>
-                      <tr className="meta-label">
-                        <th className="pb-3 font-normal">{factsLabel}</th>
-                        <th className="pb-3 font-normal">Built on</th>
-                        <th className="pb-3 text-right font-normal">Files</th>
-                        <th className="w-[36%] pb-3 pl-6 font-normal">Size, gzipped</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {facts.map((f) => (
-                        <tr key={f.library}>
-                          <td className="py-2 font-medium text-fg">{f.library}</td>
-                          <td className="py-2 text-fg-muted">{f.built}</td>
-                          <td className="py-2 text-right text-fg-muted tabular-nums">{f.files}</td>
-                          <td className="py-2 pl-6">
-                            <div className="flex items-center gap-3">
-                              <div className="h-2 flex-1 rounded-full bg-white/8">
-                                <div
-                                  className={cn(
-                                    "fact-bar h-2 rounded-full",
-                                    f.kb != null && f.kb === minKb ? "bg-accent" : "bg-fg-subtle",
-                                  )}
-                                  style={
-                                    {
-                                      "--w": `${Math.max(4, ((f.kb ?? 0) / maxKb) * 100)}%`,
-                                    } as React.CSSProperties
-                                  }
-                                />
-                              </div>
-                              <span className="w-14 text-right font-mono text-xs text-fg-muted tabular-nums">
-                                {f.kb ? `${f.kb} KB` : "n/a"}
-                              </span>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <Link
-                  to="/compare/$type"
-                  params={{ type: factsType }}
-                  className={button(
-                    "secondary",
-                    "md",
-                    "mt-3 bg-black/35 text-white backdrop-blur-xl hover:bg-black/50",
-                  )}
-                >
-                  See all {factsLabel.toLowerCase()}s
-                  <Icon name="arrowRight" size={15} />
-                </Link>
-              </>
-            ) : (
-              <EmptyGlass
-                text="Files, packages, size and the primitive each one is built on, measured from source."
-                to="/compare"
-                cta="Browse comparisons"
-              />
-            )}
-          </div>
-
-          {/* Shortlist and share */}
-          <div {...panelProps("shortlist")}>
-            {shortlistItems.length ? (
-              <>
-                <ul className="tour-glass space-y-1.5 p-2">
-                  {shortlistItems.map((l) => {
-                    const on = picked.includes(l.id);
-                    const logo = safeImage(l.logo);
-                    return (
-                      <li
-                        key={l.id}
-                        className="flex h-14 items-center gap-3 rounded-tile pr-2 pl-2 transition-colors hover:bg-white/5"
-                      >
-                        {logo ? (
-                          <img
-                            src={logo}
-                            alt=""
-                            width={36}
-                            height={36}
-                            loading="lazy"
-                            decoding="async"
-                            className="size-9 rounded-full bg-surface-3 object-cover"
-                          />
-                        ) : (
-                          <span className="flex size-9 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-fg-muted">
-                            {initials(l.name)}
-                          </span>
+        {/* Credited on every copy: the header writes itself. */}
+        <article
+          ref={creditRef}
+          className="bento-tile flex flex-col rounded-stage bg-surface p-6 lg:col-span-2"
+          aria-labelledby="feat-credit"
+        >
+          <h3 id="feat-credit" className="text-lg font-medium tracking-[-0.02em] text-fg">
+            {TABS[1].title}
+          </h3>
+          <p className="mt-1.5 text-meta text-fg-muted">{TABS[1].copy}</p>
+          {credit ? (
+            <>
+              <pre className="mt-5 flex-1 overflow-hidden rounded-tile bg-stage p-4 font-mono text-2xs leading-relaxed whitespace-pre-wrap">
+                <code>
+                  {header
+                    .trimEnd()
+                    .split("\n")
+                    .map((line, i) => (
+                      <span
+                        key={i}
+                        className={cn(
+                          "code-line block",
+                          /Licence:/.test(line) ? "text-fg" : "text-fg-subtle",
                         )}
-                        <ComponentLink
-                          id={l.id}
-                          className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
-                        >
-                          {l.name} <span className="text-fg-subtle">{l.title}</span>
-                        </ComponentLink>
-                        <button
-                          type="button"
-                          className="tour-star flex size-9 items-center justify-center rounded-full text-fg-subtle transition-colors hover:text-fg"
-                          aria-pressed={on}
-                          aria-label={
-                            on
-                              ? `Remove ${l.name} ${l.title} from shortlist`
-                              : `Shortlist ${l.name} ${l.title}`
-                          }
-                          onClick={() => toggleStar(l.id, `${l.name} ${l.title}`)}
-                        >
-                          <Icon name="star" size={17} filled />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <div className="tour-glass mt-3 flex flex-wrap items-center gap-2 p-2 pl-4">
-                  <Icon name="link" size={14} className="text-fg-subtle" />
-                  <Link
-                    to="/shortlist"
-                    search={shortlistSearch(picked)}
-                    className="min-w-0 flex-1 truncate font-mono text-xs text-fg-muted hover:text-fg"
+                      >
+                        {line || " "}
+                      </span>
+                    ))}
+                </code>
+              </pre>
+              <button
+                type="button"
+                className={button("primary", "sm", "mt-4 self-start")}
+                onClick={copyWithCredit}
+                disabled={copying}
+                aria-busy={copying}
+              >
+                <Icon name="copy" size={14} />
+                {copying ? "Copying…" : "Copy with credit"}
+              </button>
+            </>
+          ) : (
+            <p className="mt-5 text-meta text-fg-subtle">
+              Every copy carries the library, author and licence in a header.
+            </p>
+          )}
+        </article>
+
+        {/* Measured, not marketed: sizes measure themselves. */}
+        <article
+          ref={factsRef}
+          className="bento-tile flex flex-col rounded-stage bg-surface p-6 lg:col-span-2"
+          aria-labelledby="feat-facts"
+        >
+          <h3 id="feat-facts" className="text-lg font-medium tracking-[-0.02em] text-fg">
+            {TABS[2].title}
+          </h3>
+          <p className="mt-1.5 text-meta text-fg-muted">{TABS[2].copy}</p>
+          {facts.length ? (
+            <>
+              <ul className="mt-5 flex flex-1 flex-col justify-center gap-3">
+                {facts.slice(0, 4).map((f) => (
+                  <li
+                    key={f.library}
+                    className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-3"
                   >
-                    /shortlist?items=<span className="text-fg">{picked.length}</span>
-                    {starredHere.length !== picked.length && picked.length > 0 ? (
-                      <span className="text-fg-subtle"> ({starredHere.length} from here)</span>
-                    ) : null}
-                  </Link>
-                  <button
-                    type="button"
-                    className={button("primary", "sm")}
-                    disabled={picked.length === 0}
-                    onClick={() =>
-                      copyText(
-                        new URL(itemsHref(picked), window.location.origin).toString(),
-                        "Shortlist link copied",
-                      )
-                    }
-                  >
-                    <Icon name="copy" size={14} />
-                    Copy shortlist link
-                  </button>
-                </div>
-              </>
-            ) : (
-              <EmptyGlass
-                text="Star components on any compare page, then send one link with all of them."
-                to="/shortlist"
-                cta="Open your shortlist"
-              />
-            )}
+                    <span className="truncate text-meta text-fg">{f.library}</span>
+                    <span className="h-2 rounded-full bg-surface-3">
+                      <span
+                        className={cn(
+                          "fact-bar block h-2 rounded-full",
+                          f.kb != null && f.kb === minKb ? "bg-accent" : "bg-fg-subtle",
+                        )}
+                        style={
+                          { "--w": `${Math.max(4, ((f.kb ?? 0) / maxKb) * 100)}%` } as CSSProperties
+                        }
+                      />
+                    </span>
+                    <span className="w-14 text-right font-mono text-2xs text-fg-muted tabular-nums">
+                      {f.kb ? `${f.kb} KB` : "n/a"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                to="/compare/$type"
+                params={{ type: factsType }}
+                className="group mt-4 inline-flex items-center gap-1 self-start text-meta text-fg-muted transition-colors hover:text-fg"
+              >
+                {factsLabel} sizes, side by side
+                <Icon
+                  name="arrowRight"
+                  size={13}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </>
+          ) : (
+            <p className="mt-5 text-meta text-fg-subtle">
+              Files, packages, size and the primitive each one is built on, measured from source.
+            </p>
+          )}
+        </article>
+
+        {/* Shortlist and share: a full-width strip, stars land, one link. */}
+        <article
+          ref={listRef}
+          className="flex flex-col gap-5 rounded-stage bg-surface p-6 lg:col-span-6 lg:flex-row lg:items-center lg:gap-8"
+          aria-labelledby="feat-list"
+        >
+          <div className="lg:w-64 lg:shrink-0">
+            <h3 id="feat-list" className="text-lg font-medium tracking-[-0.02em] text-fg">
+              {TABS[3].title}
+            </h3>
+            <p className="mt-1.5 text-meta text-fg-muted">{TABS[3].copy}</p>
           </div>
-        </div>
+          {shortlistItems.length ? (
+            <>
+              <ul className="flex min-w-0 flex-1 flex-wrap gap-2">
+                {shortlistItems.map((l) => {
+                  const on = picked.includes(l.id);
+                  const logo = safeImage(l.logo);
+                  return (
+                    <li
+                      key={l.id}
+                      className="flex h-12 items-center gap-2.5 rounded-full bg-stage pr-1 pl-1.5"
+                    >
+                      {logo ? (
+                        <img
+                          src={logo}
+                          alt=""
+                          width={32}
+                          height={32}
+                          loading="lazy"
+                          decoding="async"
+                          className="size-8 rounded-full bg-surface-3 object-cover"
+                        />
+                      ) : (
+                        <span className="flex size-8 items-center justify-center rounded-full bg-surface-3 text-2xs font-semibold text-fg-muted">
+                          {initials(l.name)}
+                        </span>
+                      )}
+                      <ComponentLink
+                        id={l.id}
+                        className="max-w-44 truncate text-meta font-medium hover:underline"
+                      >
+                        {l.name}
+                      </ComponentLink>
+                      <button
+                        type="button"
+                        className="tour-star flex size-10 items-center justify-center rounded-full text-fg-subtle transition-colors hover:text-fg"
+                        aria-pressed={on}
+                        aria-label={
+                          on
+                            ? `Remove ${l.name} ${l.title} from shortlist`
+                            : `Shortlist ${l.name} ${l.title}`
+                        }
+                        onClick={() => toggleStar(l.id, `${l.name} ${l.title}`)}
+                      >
+                        <Icon name="star" size={16} filled />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <button
+                type="button"
+                className={button("primary", "md", "shrink-0 self-start lg:self-auto")}
+                disabled={picked.length === 0}
+                onClick={() =>
+                  copyText(
+                    new URL(itemsHref(picked), window.location.origin).toString(),
+                    "Shortlist link copied",
+                  )
+                }
+              >
+                <Icon name="link" size={15} />
+                {picked.length ? `Copy link to ${picked.length}` : "Star one to share"}
+              </button>
+            </>
+          ) : (
+            <Link to="/shortlist" className={button("primary", "md", "self-start")}>
+              Open your shortlist
+              <Icon name="arrowRight" size={15} />
+            </Link>
+          )}
+        </article>
       </div>
     </section>
   );

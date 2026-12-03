@@ -6,7 +6,7 @@
 //      and a structured result (library, primitive, measured gzip KB, licence), with Copy prompt.
 // Motion is CSS only (landing.css `mcp-*`), and switches off under prefers-reduced-motion.
 import { badge, button, chip, cn, Icon } from "@cc/ui";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { mcpClients, SETUP_CLIENTS } from "../../lib/mcp-clients.ts";
 import { useReveal } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
@@ -161,6 +161,23 @@ export function ForAi() {
     reset();
   };
   const exampleIds = EXAMPLES.map((e) => e.id);
+  // The answer plays once it is on screen (not while it sits below the fold), then on every switch.
+  const showRef = useRef<HTMLDivElement>(null);
+  const [played, setPlayed] = useState(false);
+  useEffect(() => {
+    const el = showRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setPlayed(true);
+        io.disconnect();
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section
@@ -285,83 +302,94 @@ export function ForAi() {
           </nav>
         </div>
 
-        {/* Showcase: what the agent gets back, in one frame. */}
+        {/* Showcase: one card standing on a blue-hour photo. It plays out like a real agent run:
+            the prompt, a moment of searching, then the answer and the evidence, in that order. */}
         {example && (
           <div
-            className="ai-show flex min-w-0 flex-col overflow-hidden rounded-card bg-surface shadow-lift"
+            ref={showRef}
+            className="ai-play relative isolate overflow-hidden rounded-stage p-4 pt-10 shadow-lift sm:p-8 sm:pt-16 lg:p-10 lg:pt-20"
+            data-play={played ? "" : undefined}
             data-reveal=""
             data-reveal-delay="0.1"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-              <span className="text-meta font-medium text-fg">What your agent gets back</span>
+            <img
+              src="/media/lake.webp"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={1600}
+              height={900}
+              className="absolute inset-0 -z-10 size-full object-cover"
+            />
+            <div className="ai-card theme-dark flex min-w-0 flex-col rounded-card">
+              <div className="px-4 pt-4 sm:px-5 sm:pt-5">
+                <p className="text-meta text-fg-subtle">Try asking</p>
+                <div
+                  role="tablist"
+                  aria-label="Example prompts"
+                  className="-mx-1 mt-2 flex max-w-full gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]"
+                  onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
+                >
+                  {EXAMPLES.map((ex) => {
+                    const selected = ex.id === exampleId;
+                    return (
+                      <button
+                        key={ex.id}
+                        type="button"
+                        role="tab"
+                        id={`mcp-ex-${ex.id}`}
+                        data-tab={ex.id}
+                        aria-selected={selected}
+                        aria-controls="mcp-ex-panel"
+                        tabIndex={selected ? 0 : -1}
+                        onClick={() => setExampleId(ex.id)}
+                        className={chip(selected, "h-8 px-3")}
+                      >
+                        {ex.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div
-                role="tablist"
-                aria-label="Example prompts"
-                className="flex max-w-full gap-1.5 overflow-x-auto [scrollbar-width:none]"
-                onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
+                key={example.id}
+                id="mcp-ex-panel"
+                role="tabpanel"
+                aria-labelledby={`mcp-ex-${example.id}`}
+                className="mcp-swap flex flex-1 flex-col gap-4 p-4 sm:p-5"
               >
-                {EXAMPLES.map((ex) => {
-                  const selected = ex.id === exampleId;
-                  return (
-                    <button
-                      key={ex.id}
-                      type="button"
-                      role="tab"
-                      id={`mcp-ex-${ex.id}`}
-                      data-tab={ex.id}
-                      aria-selected={selected}
-                      aria-controls="mcp-ex-panel"
-                      tabIndex={selected ? 0 : -1}
-                      onClick={() => setExampleId(ex.id)}
-                      className={chip(selected, "h-8 px-3")}
-                    >
-                      {ex.label}
-                    </button>
-                  );
-                })}
+                <p
+                  className="ai-seq ml-auto max-w-[85%] rounded-item rounded-br-sm bg-surface-3 px-3.5 py-2.5 text-meta leading-relaxed text-fg"
+                  style={{ "--d": "0s" } as CSSProperties}
+                >
+                  {example.prompt}
+                </p>
+
+                <div className="ai-status grid font-mono text-2xs text-fg-subtle">
+                  <span className="ai-think col-start-1 row-start-1">Searching Kesai…</span>
+                  <span
+                    className="ai-seq col-start-1 row-start-1 flex items-center gap-2"
+                    style={{ "--d": "0.95s" } as CSSProperties}
+                  >
+                    <Icon name="check" size={12} className="text-accent-ink" />
+                    <span>
+                      Called <span className="text-fg-muted">{example.tool}</span> in {example.ms}{" "}
+                      ms
+                    </span>
+                  </span>
+                </div>
+
+                <p
+                  className="ai-seq text-ui leading-relaxed text-fg"
+                  style={{ "--d": "1.1s" } as CSSProperties}
+                >
+                  {example.summary}
+                </p>
+
+                {example.rows && <ResultChart rows={example.rows} />}
+                {example.source && <SourcePreview source={example.source} />}
               </div>
-            </div>
-
-            <div
-              key={example.id}
-              id="mcp-ex-panel"
-              role="tabpanel"
-              aria-labelledby={`mcp-ex-${example.id}`}
-              className="mcp-swap flex flex-1 flex-col gap-4 p-4 sm:p-5"
-            >
-              <p className="ml-auto max-w-[85%] rounded-item rounded-br-sm bg-surface-3 px-3.5 py-2.5 text-meta leading-relaxed text-fg">
-                {example.prompt}
-              </p>
-
-              <div className="flex items-center gap-2 font-mono text-2xs text-fg-subtle">
-                <Icon name="check" size={12} className="text-accent-ink" />
-                <span>
-                  Called <span className="text-fg-muted">{example.tool}</span> in {example.ms} ms
-                </span>
-              </div>
-
-              <p className="text-ui leading-relaxed text-fg">{example.summary}</p>
-
-              {example.rows && <ResultChart rows={example.rows} />}
-              {example.source && <SourcePreview source={example.source} />}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4 sm:px-5">
-              <span className="text-2xs text-fg-subtle">
-                Illustrative response. Live data once connected.
-              </span>
-              <button
-                type="button"
-                className={button("secondary", "sm", "gap-1.5")}
-                onClick={() =>
-                  copy(`prompt:${example.id}`, example.prompt, "Example prompt copied")
-                }
-              >
-                <Icon name={copied === `prompt:${example.id}` ? "check" : "copy"} size={13} />
-                <span aria-live="polite">
-                  {copied === `prompt:${example.id}` ? "Copied" : "Copy prompt"}
-                </span>
-              </button>
             </div>
           </div>
         )}
@@ -380,12 +408,12 @@ function ResultChart({ rows }: { rows: Row[] }) {
         <li
           key={r.library}
           className={cn(
-            "ai-row grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] items-center gap-4 rounded-item px-3 py-2.5",
+            "ai-row ai-seq grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-item px-3 py-2.5 sm:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto]",
             r.pick ? "bg-accent-soft" : "bg-stage",
           )}
-          style={{ "--i": i } as CSSProperties}
+          style={{ "--i": i, "--d": `${1.25 + i * 0.07}s` } as CSSProperties}
         >
-          <span className="min-w-0">
+          <span className="col-start-1 row-start-1 min-w-0">
             <span className="flex items-center gap-1.5 truncate text-meta font-medium text-fg">
               {r.library}
               {r.pick && (
@@ -399,7 +427,7 @@ function ResultChart({ rows }: { rows: Row[] }) {
               {r.primitive === r.library ? r.component : `on ${r.primitive}`}
             </span>
           </span>
-          <span className="flex min-w-0 items-center gap-3">
+          <span className="col-span-2 row-start-2 flex min-w-0 items-center gap-3 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <span className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-3">
               <span
                 className={cn(
@@ -414,7 +442,14 @@ function ResultChart({ rows }: { rows: Row[] }) {
               <span className="text-fg-subtle"> KB</span>
             </span>
           </span>
-          <span className={cn(badge, "font-mono")}>{r.licence}</span>
+          <span
+            className={cn(
+              badge,
+              "col-start-2 row-start-1 justify-self-end font-mono sm:col-start-3",
+            )}
+          >
+            {r.licence}
+          </span>
         </li>
       ))}
     </ol>

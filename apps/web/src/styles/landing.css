@@ -530,95 +530,23 @@
 }
 
 /* ---------- Built for choosing (feature tour) ---------- */
-.tour-tab {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-start;
-  border-radius: var(--radius-tile);
-  padding: 1.125rem 1.25rem;
-  text-align: left;
-  transition: background-color 0.25s ease;
-}
-.tour-tab:hover {
-  background: var(--surface);
-}
-.tour-tab[aria-selected="true"] {
-  background: var(--surface);
-}
-/* While the tour runs on its own, a soft fill sweeps across the active feature for as long as it
-   stays on show, so the reader sees it will move on (and that clicking stops it). */
-.tour-tab::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--surface-2);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-[data-running="true"] .tour-tab[aria-selected="true"]::before {
-  animation: tour-fill var(--tour-step, 6.5s) linear both;
-}
-@keyframes tour-fill {
-  to {
-    transform: scaleX(1);
-  }
-}
-/* Every feature keeps its one line, so the list reads on its own; the active one is brighter. */
-.tour-copy {
-  display: block;
-  margin-top: 0.375rem;
-  color: var(--fg-subtle);
-  transition: color 0.25s ease;
-}
-.tour-tab[aria-selected="true"] .tour-copy {
-  color: var(--fg-muted);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-running="true"] .tour-tab[aria-selected="true"]::before {
-    animation: none;
-  }
-}
-.tour-stage {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 34rem;
-  border-radius: var(--radius-stage);
-  display: grid;
-  place-items: center;
-  padding: clamp(1rem, 4vw, 3.5rem);
+/* Built for choosing: a bento. The big tile is a photograph with the live preview standing on it;
+   the shade keeps the title legible at the top and grounds the preview at the bottom. */
+.bento-photo {
+  min-height: 36rem;
   box-shadow: var(--shadow-lift);
 }
-.tour-photo {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.tour-shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    90% 80% at 50% 50%,
-    oklch(0.12 0.03 268 / 25%),
-    oklch(0.12 0.03 268 / 65%)
+.bento-photo-shade {
+  background: linear-gradient(
+    180deg,
+    oklch(0.1 0.02 268 / 72%) 0%,
+    oklch(0.1 0.02 268 / 10%) 38%,
+    oklch(0.1 0.02 268 / 0%) 62%,
+    oklch(0.1 0.02 268 / 40%) 100%
   );
 }
-.tour-panel {
-  grid-area: 1 / 1;
-  width: min(100%, 38rem);
-  color: var(--fg);
-}
-.tour-panel[hidden] {
-  display: block;
-  visibility: hidden;
+.bento-tile {
+  min-height: 17rem;
 }
 /* Glass, as on the board: the photo shows through, a lit rim on top. */
 .tour-glass {
@@ -846,28 +774,80 @@
 }
 
 /* ---------- MCP (#mcp): setup + showcase ----------
-   Content that changes on selection settles in with a short rise; reduced motion gets none of it. */
+   The answer card stands on the lake photo as dark glass. Its contents play in order, like a real
+   agent run: prompt, a beat of "Searching Kesai…", the answer, then the evidence rows and bars.
+   Everything rises on the house ease-out (transform and opacity only); nothing plays until the card
+   is on screen, and reduced motion shows the finished answer at once. */
+.ai-card {
+  background: oklch(0.15 0.012 268 / 86%);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 10%),
+    0 30px 70px -30px oklch(0 0 0 / 70%);
+}
+.ai-think {
+  background:
+    linear-gradient(90deg, var(--fg-subtle) 0%, var(--fg) 50%, var(--fg-subtle) 100%) 0 0 / 200%
+    100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+}
+@keyframes mcp-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
 @keyframes mcp-bar {
   from {
     transform: scaleX(0);
   }
 }
-@keyframes mcp-in {
-  from {
+@keyframes ai-think {
+  0% {
     opacity: 0;
-    transform: translateY(4px);
+    background-position: 100% 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -100% 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .mcp-swap {
     animation: mcp-in 0.32s var(--ease-hero) both;
   }
-  .mcp-swap .ai-row {
-    animation: mcp-in 0.4s var(--ease-hero) calc(var(--i, 0) * 45ms + 60ms) both;
+  .ai-play .mcp-swap {
+    animation: none;
   }
-  /* Bars grow from zero so the size ranking reads as it lands. */
-  .mcp-swap .ai-bar {
+  .ai-play:not([data-play]) .ai-seq {
+    opacity: 0;
+  }
+  .ai-play[data-play] .ai-seq {
+    animation: mcp-in 0.45s var(--ease-hero) var(--d, 0s) both;
+  }
+  .ai-play[data-play] .ai-think {
+    animation: ai-think 0.95s linear 0.15s both;
+  }
+  .ai-play[data-play] .ai-bar {
     transform-origin: left;
-    animation: mcp-bar 0.7s var(--ease-hero) calc(var(--i, 0) * 60ms + 160ms) both;
+    animation: mcp-bar 0.8s var(--ease-hero) calc(var(--d, 0s) + 0.12s) both;
+  }
+  .ai-play[data-play] .ai-row:not(.ai-seq) {
+    animation: mcp-in 0.4s var(--ease-hero) calc(var(--i, 0) * 45ms + 1.2s) both;
+  }
+  .ai-play:not([data-play]) .ai-row:not(.ai-seq) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-think {
+    display: none;
   }
 }
