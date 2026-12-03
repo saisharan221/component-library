@@ -3,12 +3,12 @@
 // dissolve in gradual blur. Hovering stops the drift and names the library under the pointer, and
 // every preview tile is a link to its component page. With no previews yet, quiet architectural
 // blocks hold the wall's shape. The copy layer passes the pointer through, so visible tiles respond.
-// Under the CTAs, a client-agnostic MCP quick-connect bar (HeroConnect).
+// Under the CTAs, the MCP bar (HeroAgent): pick your agent, copy its line.
 import { button, buttonRow, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useReveal } from "../../lib/reveal.ts";
-import { HeroConnect } from "./HeroConnect.tsx";
+import { HeroAgent } from "./HeroAgent.tsx";
 import { ComponentLink, isPreviewUrl, SplitText } from "./primitives.tsx";
 import type { HeroTile } from "./types.ts";
 
@@ -30,9 +30,8 @@ export function heroSubtitle({
   previewLibraryCount,
 }: Pick<HeroProps, "libraryCount" | "previewCount" | "previewLibraryCount">): string {
   if (previewCount > 0 && previewLibraryCount > 0) {
-    const libs = previewLibraryCount === 1 ? "library" : "libraries";
-    const indexed = libraryCount > 0 ? `, plus ${fmt(libraryCount)} indexed` : "";
-    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Browse free — connect your agent in 1 click.`;
+    // Short on purpose: the pain, then the way out. The numbers live further down the page.
+    return "AI agents reach for the same defaults. Compare real components live, and let yours install the one you'd pick.";
   }
   if (libraryCount > 0) {
     return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;
@@ -158,36 +157,15 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
 
       <div className="frame pointer-events-none relative z-10">
         <div className="hero-copy pointer-events-auto flex w-fit max-w-full flex-col items-start">
-          <Link
-            to="/compare"
-            className="group mb-8 inline-flex h-9 items-center gap-2 rounded-full bg-surface pr-3 pl-4 text-meta font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-            data-reveal="fade"
-            data-reveal-delay="0.1"
-          >
-            <span>
-              {previewCount > 0 ? (
-                <>
-                  <span className="text-fg tabular-nums">{previewCount.toLocaleString("en")}</span>{" "}
-                  live previews
-                </>
-              ) : (
-                "Live previews, side by side"
-              )}
-            </span>
-            <Icon
-              name="arrowRight"
-              size={13}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </Link>
           <SplitText
             as="h1"
             id="hero-title"
             className="hero-title"
             delay={0.15}
             lines={[
-              { text: "Every component,", className: "whitespace-nowrap" },
-              { text: "compared side by side.", className: "lg:whitespace-nowrap" },
+              // Two tones, one size: the promise in white, the reason in grey.
+              { text: "Ship UI that doesn't look", className: "lg:whitespace-nowrap" },
+              { text: "like everyone else's.", className: "text-fg-subtle lg:whitespace-nowrap" },
             ]}
           />
           <p
@@ -206,9 +184,7 @@ export function Hero({ tiles, libraryCount, previewCount, previewLibraryCount }:
               Browse libraries
             </Link>
           </div>
-          <div className="mt-7 w-full min-w-0">
-            <HeroConnect />
-          </div>
+          <HeroAgent />
         </div>
       </div>
     </section>

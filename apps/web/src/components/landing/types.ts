@@ -80,6 +80,10 @@ export interface FeatureTourViewer {
   phone: string;
   toneLight: string;
   toneDark: string;
+  /** Absolute URL of the live preview page on the preview origin (empty when there is none). */
+  path: string;
+  /** Rendered content height in px at desktop and phone width. */
+  height: { desktop: number; phone: number };
 }
 
 export interface FeatureTourCredit {

@@ -8,7 +8,6 @@ import {
   Features,
   ForAi,
   Hero,
-  LibraryStrip,
   LibraryWall,
   landingStylesheet,
   Proof,
@@ -66,8 +65,7 @@ function Home() {
         label={stageLabel}
         total={stage?.totalCount ?? 0}
       />
-      <LibraryStrip libraries={data.stripLibraries} />
-      <ForAi />
+      <ForAi groups={data.explorerGroups} />
       <Proof stats={stats} />
       <SwipeCompare pairs={data.swipePairs} />
       <TypeExplorer groups={data.explorerGroups} total={stats.compareSets} skipType={stageType} />

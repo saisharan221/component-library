@@ -1,7 +1,7 @@
 /* Landing-only styles (Kesai home page). Tokens come from @cc/ui/tokens.css; nothing here defines a
    theme colour of its own except the fixed dark glass that sits over imagery.
    Every rule is scoped to a landing class (hero-*, board-*, strip-*, proof-*, swipe-*, explorer-*,
-   tour-*, viewer-*, cmd-*, ai-*, wall-*, faq-*, closing-*), so nothing reaches into CompareGrid or the
+   tour-*, live-*, cmd-*, ai-*, wall-*, faq-*, closing-*), so nothing reaches into CompareGrid or the
    rest of the app. This file is plain CSS (no Tailwind directives) and is linked by the home route. */
 
 /* ---------- Entrances (lib/reveal.ts) ----------
@@ -360,43 +360,6 @@
   padding: clamp(1.5rem, 4vw, 3rem);
 }
 
-/* ---------- Library strip ---------- */
-.strip-mask {
-  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
-}
-/* Rows are centred on the strip and start offset from each other, in rem so the layout does not
-   change with screen width. */
-.strip-row {
-  position: relative;
-  left: 50%;
-  translate: calc(-50% + 4rem) 0;
-}
-.strip-row-b {
-  translate: calc(-50% - 6rem) 0;
-}
-@keyframes strip-left {
-  to {
-    transform: translateX(-14rem);
-  }
-}
-@keyframes strip-right {
-  to {
-    transform: translateX(14rem);
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .strip-row {
-      animation: strip-left linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    .strip-row-b {
-      animation-name: strip-right;
-    }
-  }
-}
-
 /* ---------- Proof ---------- */
 .proof-num {
   font-size: clamp(3rem, 7vw, 5.75rem);
@@ -568,65 +531,55 @@
 
 /* ---------- Built for choosing (feature tour) ---------- */
 .tour-tab {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   align-items: flex-start;
-  gap: 1rem;
   border-radius: var(--radius-tile);
-  padding: 1rem 1.125rem;
+  padding: 1.125rem 1.25rem;
   text-align: left;
   transition: background-color 0.25s ease;
 }
-.tour-tab:hover,
+.tour-tab:hover {
+  background: var(--surface);
+}
 .tour-tab[aria-selected="true"] {
   background: var(--surface);
 }
-.tour-copy {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  margin-top: 0;
-  transition:
-    grid-template-rows 0.35s cubic-bezier(0.23, 1, 0.32, 1),
-    opacity 0.3s ease,
-    margin 0.35s cubic-bezier(0.23, 1, 0.32, 1);
-  overflow: hidden;
-}
-.tour-tab[aria-selected="true"] .tour-copy {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  margin-top: 0.375rem;
-}
-/* The number sits in a ring that fills while this step is on show (auto-advance). */
-.tour-num {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  width: 2.25rem;
-  height: 2.25rem;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-meta);
-  font-weight: 600;
-  color: var(--fg-muted);
-}
-.tour-num svg {
+/* While the tour runs on its own, a soft fill sweeps across the active feature for as long as it
+   stays on show, so the reader sees it will move on (and that clicking stops it). */
+.tour-tab::before {
+  content: "";
   position: absolute;
   inset: 0;
-  rotate: -90deg;
-  fill: none;
-  stroke-width: 2.5;
+  z-index: -1;
+  background: var(--surface-2);
+  transform: scaleX(0);
+  transform-origin: left;
 }
-.tour-num circle:first-child {
-  stroke: var(--surface-3);
+[data-running="true"] .tour-tab[aria-selected="true"]::before {
+  animation: tour-fill var(--tour-step, 6.5s) linear both;
 }
-.tour-ring {
-  stroke: var(--accent);
-  stroke-linecap: round;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
+@keyframes tour-fill {
+  to {
+    transform: scaleX(1);
+  }
 }
-.tour-tab[aria-selected="true"] .tour-num {
-  color: var(--fg);
+/* Every feature keeps its one line, so the list reads on its own; the active one is brighter. */
+.tour-copy {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--fg-subtle);
+  transition: color 0.25s ease;
+}
+.tour-tab[aria-selected="true"] .tour-copy {
+  color: var(--fg-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-running="true"] .tour-tab[aria-selected="true"]::before {
+    animation: none;
+  }
 }
 .tour-stage {
   position: relative;
@@ -635,6 +588,8 @@
   min-height: 34rem;
   border-radius: var(--radius-stage);
   display: grid;
+  /* One column that never grows past the stage, whatever the widest (hidden) panel wants. */
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: clamp(1rem, 4vw, 3.5rem);
   box-shadow: var(--shadow-lift);
@@ -654,13 +609,13 @@
   z-index: -1;
   background: radial-gradient(
     90% 80% at 50% 50%,
-    oklch(0.12 0.03 268 / 10%),
-    oklch(0.12 0.03 268 / 50%)
+    oklch(0.12 0.03 268 / 25%),
+    oklch(0.12 0.03 268 / 65%)
   );
 }
 .tour-panel {
   grid-area: 1 / 1;
-  width: min(100%, 38rem);
+  width: min(100%, 46rem);
   color: var(--fg);
 }
 .tour-panel[hidden] {
@@ -676,58 +631,79 @@
     inset 0 1px 0 0 oklch(1 0 0 / 12%),
     0 24px 60px -24px oklch(0 0 0 / 60%);
 }
-/* Viewer: the desktop shot and the phone share the stage; switching morphs between them. */
-.viewer-stage {
+/* Live viewer: three live frames, loaded once. Light and dark crossfade in place; phone is its own
+   device frame that rises in while the desktop frame eases back. Opacity and transform only. */
+.live-viewer {
   position: relative;
-  display: block;
-  height: 22rem;
+  height: clamp(18rem, 42vw, 26rem);
 }
-.viewer-desk,
-.viewer-phone {
+.live-desk,
+.live-phone {
   position: absolute;
-  top: 0;
+  top: 50%;
   left: 50%;
   overflow: hidden;
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 8%),
+    0 40px 80px -36px oklch(0 0 0 / 75%);
   transition:
-    opacity 0.5s var(--ease-hero),
+    opacity 0.45s var(--ease-hero),
     transform 0.6s var(--ease-hero);
 }
-.viewer-desk {
+.live-desk {
   width: 100%;
-  height: 100%;
   border-radius: var(--radius-tile);
-  transform: translateX(-50%);
-  box-shadow: 0 30px 60px -30px oklch(0 0 0 / 60%);
+  transform: translate(-50%, -50%);
 }
-.viewer-img {
+.live-phone {
+  border-radius: 2rem;
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.92);
+  pointer-events: none;
+}
+.live-viewer[data-mode="phone"] .live-desk {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.94);
+  pointer-events: none;
+}
+.live-viewer[data-mode="phone"] .live-phone {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.live-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s ease;
+}
+.live-viewer[data-mode="dark"] .live-layer[data-shot="light"],
+.live-viewer:not([data-mode="dark"]) .live-layer[data-shot="dark"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.live-thumb {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top;
-  transition: opacity 0.45s var(--ease-hero);
+  object-fit: contain;
+  object-position: center top;
+  transition: opacity 0.35s ease;
 }
-.viewer-stage[data-mode="light"] [data-shot="dark"],
-.viewer-stage[data-mode="dark"] [data-shot="light"] {
-  opacity: 0;
+.live-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: top left;
+  transition: opacity 0.35s ease;
 }
-.viewer-phone {
-  width: 12rem;
-  max-height: 100%;
-  border-radius: 1.75rem;
-  transform: translateX(-50%) translateY(10%) scale(0.92);
-  opacity: 0;
-  box-shadow: 0 30px 60px -30px oklch(0 0 0 / 60%);
-  padding-top: 1.25rem;
-}
-.viewer-stage[data-mode="phone"] .viewer-desk {
-  opacity: 0;
-  transform: translateX(-50%) scale(0.94);
-}
-.viewer-stage[data-mode="phone"] .viewer-phone {
-  opacity: 1;
-  transform: translateX(-50%);
+@media (prefers-reduced-motion: reduce) {
+  .live-desk,
+  .live-phone,
+  .live-layer {
+    transition: none;
+  }
 }
 .tour-star[aria-pressed="true"] {
   color: var(--accent-ink);
@@ -892,63 +868,41 @@
   display: none;
 }
 
-/* ---------- MCP: hero quick-connect and #mcp setup + showcase ----------
-   A pill row whose highlight travels to the chosen client (HeroConnect sets --pill-x/--pill-w);
-   until it is measured, the selected pill carries its own fill. Content that changes on selection
-   settles in with a short rise; reduced motion gets none of it. */
-.mcp-tabs {
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+/* ---------- MCP (#mcp): setup + showcase ----------
+   The answer card stands on the lake photo as dark glass. Its contents play in order, like a real
+   agent run: prompt, a beat of "Searching Kesai…", the answer, then the evidence rows and bars.
+   Everything rises on the house ease-out (transform and opacity only); nothing plays until the card
+   is on screen, and reduced motion shows the finished answer at once. */
+.ai-card {
+  background: oklch(0.15 0.012 268 / 86%);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 10%),
+    0 30px 70px -30px oklch(0 0 0 / 70%);
 }
-.mcp-tabs::-webkit-scrollbar {
-  display: none;
-}
-.mcp-tabs-pill {
+.ex-run::before {
+  content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--pill-w, 0px);
-  translate: var(--pill-x, 0px) 0;
-  border-radius: 999px;
-  background: var(--surface-2);
-  box-shadow:
-    inset 0 0 0 1px var(--line-strong),
-    0 1px 2px oklch(0 0 0 / 18%);
+  inset: 0;
+  z-index: -1;
+  background: oklch(1 0 0 / 16%);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: tour-fill var(--ex-step, 7s) linear both;
+}
+.ai-think {
+  background:
+    linear-gradient(90deg, var(--fg-subtle) 0%, var(--fg) 50%, var(--fg-subtle) 100%) 0 0 / 200%
+    100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   opacity: 0;
-  pointer-events: none;
-}
-.mcp-tabs[data-pill-ready] .mcp-tabs-pill {
-  opacity: 1;
-}
-.mcp-tab[aria-selected="true"] {
-  color: var(--fg);
-}
-.mcp-tabs:not([data-pill-ready]) .mcp-tab[aria-selected="true"] {
-  background: var(--surface-2);
-}
-:root[data-theme="light"] .mcp-tabs-pill {
-  background: var(--bg);
-  box-shadow:
-    inset 0 0 0 1px var(--line-strong),
-    0 1px 2px oklch(0.2 0.01 268 / 8%);
-}
-/* Each step hands off to the next with a short hairline across the gap. */
-@media (min-width: 40rem) {
-  .ai-step:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: -0.5rem;
-    width: 0.5rem;
-    height: 1px;
-    background: var(--line-strong);
-  }
 }
 @keyframes mcp-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
 }
 @keyframes mcp-bar {
@@ -956,29 +910,49 @@
     transform: scaleX(0);
   }
 }
-@keyframes mcp-live {
-  50% {
-    opacity: 0.4;
+@keyframes ai-think {
+  0% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -100% 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .mcp-tabs[data-pill-ready] .mcp-tabs-pill {
-    transition:
-      translate 0.38s var(--ease-hero),
-      width 0.38s var(--ease-hero);
-  }
-  .mcp-line,
   .mcp-swap {
     animation: mcp-in 0.32s var(--ease-hero) both;
   }
-  .mcp-swap .ai-row {
-    animation: mcp-in 0.4s var(--ease-hero) calc(var(--i, 0) * 45ms + 60ms) both;
+  .ai-play .mcp-swap {
+    animation: none;
   }
-  .mcp-swap .ai-bar {
+  .ai-play:not([data-play]) .ai-seq {
+    opacity: 0;
+  }
+  .ai-play[data-play] .ai-seq {
+    animation: mcp-in 0.45s var(--ease-hero) var(--d, 0s) both;
+  }
+  .ai-play[data-play] .ai-think {
+    animation: ai-think 0.95s linear 0.15s both;
+  }
+  .ai-play[data-play] .ai-bar {
     transform-origin: left;
-    animation: mcp-bar 0.6s var(--ease-hero) calc(var(--i, 0) * 45ms + 120ms) both;
+    animation: mcp-bar 0.8s var(--ease-hero) calc(var(--d, 0s) + 0.12s) both;
   }
-  .ai-live {
-    animation: mcp-live 2.4s ease-out infinite;
+  .ai-play[data-play] .ai-row:not(.ai-seq) {
+    animation: mcp-in 0.4s var(--ease-hero) calc(var(--i, 0) * 45ms + 1.2s) both;
+  }
+  .ai-play:not([data-play]) .ai-row:not(.ai-seq) {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-think {
+    display: none;
   }
 }

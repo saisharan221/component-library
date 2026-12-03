@@ -2,10 +2,12 @@ import { describe, expect, it } from "bun:test";
 import { heroSubtitle } from "./Hero.tsx";
 
 describe("hero subtitle", () => {
-  it("separates live previews from the indexed catalog", () => {
-    expect(heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 })).toBe(
-      "1,240 live previews from 8 libraries, plus 637 indexed. Browse free — connect your agent in 1 click.",
+  it("leads with the pain and stays short, without totals", () => {
+    const text = heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 });
+    expect(text).toBe(
+      "AI agents reach for the same defaults. Compare real components live, and let yours install the one you'd pick.",
     );
+    expect(text).not.toMatch(/\d/);
   });
 
   it("never claims previews before any exist", () => {
