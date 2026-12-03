@@ -32,7 +32,7 @@ export function heroSubtitle({
   if (previewCount > 0 && previewLibraryCount > 0) {
     const libs = previewLibraryCount === 1 ? "library" : "libraries";
     const indexed = libraryCount > 0 ? `, plus ${fmt(libraryCount)} indexed` : "";
-    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Browse free, or ask your AI agent.`;
+    return `${fmt(previewCount)} live ${previewCount === 1 ? "preview" : "previews"} from ${fmt(previewLibraryCount)} ${libs}${indexed}. Pick the one that doesn't look like everyone else's, and let your agent install it.`;
   }
   if (libraryCount > 0) {
     return `${fmt(libraryCount)} open-source UI ${libraryCount === 1 ? "library" : "libraries"} indexed, in one place. Browse free without an account.`;

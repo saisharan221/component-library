@@ -24,8 +24,8 @@ export function HeroAgent() {
   return (
     <div className="mt-9 w-full max-w-full sm:w-[42rem]" data-reveal="" data-reveal-delay="0.72">
       <p className="mb-2.5 flex items-center gap-2 text-meta text-fg-muted">
-        <span className="font-medium text-fg">Kesai MCP</span>
-        <span>for your AI agent. Free, no API key.</span>
+        <span className="font-medium text-fg">Give your agent taste.</span>
+        <span>Kesai MCP, free, no API key.</span>
       </p>
       <div className="flex flex-col gap-1.5 rounded-tile bg-surface/90 p-1.5 shadow-tile backdrop-blur-md sm:flex-row sm:items-center">
         <div
@@ -103,7 +103,7 @@ export function HeroAgent() {
         href="#mcp"
         className="group mt-2.5 inline-flex items-center gap-1 text-meta text-fg-subtle transition-colors hover:text-fg"
       >
-        Every client and what your agent gets back
+        See what your agent gets back
         <Icon
           name="arrowRight"
           size={12}

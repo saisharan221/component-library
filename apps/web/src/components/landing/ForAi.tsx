@@ -13,6 +13,7 @@ import { site } from "../../lib/site.ts";
 import { ClientMark } from "./ClientMark.tsx";
 import { tabKeys, useCopied } from "./mcp-ui.ts";
 import { SplitText } from "./primitives.tsx";
+import type { ExplorerGroup, ExplorerPick } from "./types.ts";
 
 const clients = mcpClients(site.MCP_URL);
 
@@ -37,6 +38,86 @@ interface Example {
   summary: string;
   rows?: Row[];
   source?: { file: string; meta: string; tags: string[]; lines: string[] };
+  /** Real previews the agent found, shown as a visual answer; the first is the pick. */
+  picks?: ExplorerPick[];
+}
+
+/** Prompts people actually ask: "make it not look like everyone else's". Each one is answered with
+ *  real previews from the catalog (the explorer's picks for that type), first match wins. */
+const VISUAL_ASKS: {
+  type: string;
+  label: string;
+  prompt: string;
+  args: string;
+  ms: number;
+  summary: (pick: ExplorerPick) => string;
+  skipLib?: string;
+}[] = [
+  {
+    type: "date-picker",
+    label: "Not stock shadcn",
+    prompt:
+      "Find a date picker that doesn't look like default shadcn. Show me a few, then install the one I pick.",
+    args: '{ type: "date-picker", exclude: ["shadcn"] }',
+    ms: 131,
+    skipLib: "shadcn",
+    summary: (p) =>
+      `Four date pickers from different libraries, none of them stock. Installed ${p.library}'s with its exact command.`,
+  },
+  {
+    type: "pricing",
+    label: "Pricing, five libraries",
+    prompt:
+      "Show me pricing sections from different libraries side by side, then add the best one.",
+    args: '{ type: "pricing", limit: 4 }',
+    ms: 118,
+    summary: (p) =>
+      `Compared four live. Added ${p.library}'s ${p.title.toLowerCase()} to the page.`,
+  },
+  {
+    type: "dialog",
+    label: "A dialog with taste",
+    prompt:
+      "I want a dialog that feels premium, not the default. Compare a few and add the best one.",
+    args: '{ type: "dialog", limit: 4 }',
+    ms: 96,
+    summary: (p) =>
+      `Four dialogs from different libraries, live. Added ${p.library}'s with its exact install command.`,
+  },
+  {
+    type: "text-effect",
+    label: "Hero text effect",
+    prompt: "Give the hero headline a text effect from a real library, not something you make up.",
+    args: '{ type: "text-effect", limit: 4 }',
+    ms: 104,
+    summary: (p) =>
+      `Four real text effects, live. Installed ${p.library}'s with its source and credit.`,
+  },
+];
+
+/** Up to three visual examples, from whatever types the catalog actually has previews for. */
+function visualExamples(groups: readonly ExplorerGroup[]): Example[] {
+  const byType = new Map(groups.flatMap((g) => g.items).map((t) => [t.type, t]));
+  const out: Example[] = [];
+  for (const ask of VISUAL_ASKS) {
+    const t = byType.get(ask.type);
+    const picks = (t?.picks ?? [])
+      .filter((p) => !ask.skipLib || !p.id.startsWith(`${ask.skipLib}/`))
+      .slice(0, 4);
+    if (picks.length < 3 || !picks[0]) continue;
+    out.push({
+      id: ask.type,
+      label: ask.label,
+      prompt: ask.prompt,
+      tool: "compare_components",
+      args: ask.args,
+      ms: ask.ms,
+      summary: ask.summary(picks[0]),
+      picks,
+    });
+    if (out.length === 3) break;
+  }
+  return out;
 }
 
 // Illustrative responses in the shape the tools return (the card says so); live numbers come from
@@ -148,19 +229,23 @@ const EXAMPLES: Example[] = [
   },
 ];
 
-export function ForAi() {
+export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
   const ref = useReveal<HTMLElement>();
   const [client, setClient] = useState<SetupClient>("cursor");
-  const [exampleId, setExampleId] = useState(EXAMPLES[0]?.id ?? "date");
+  const visual = visualExamples(groups);
+  const examples = visual.length >= 2 ? visual : EXAMPLES;
+  const [chosen, setExampleId] = useState<string | null>(null);
+  const exampleId =
+    chosen && examples.some((e) => e.id === chosen) ? chosen : (examples[0]?.id ?? "");
   const { copied, copy, reset } = useCopied();
 
   const active = clients[client];
-  const example = EXAMPLES.find((e) => e.id === exampleId) ?? EXAMPLES[0];
+  const example = examples.find((e) => e.id === exampleId) ?? examples[0];
   const selectClient = (id: SetupClient) => {
     setClient(id);
     reset();
   };
-  const exampleIds = EXAMPLES.map((e) => e.id);
+  const exampleIds = examples.map((e) => e.id);
   // The answer plays once it is on screen (not while it sits below the fold), then on every switch.
   const showRef = useRef<HTMLDivElement>(null);
   const [played, setPlayed] = useState(false);
@@ -189,17 +274,17 @@ export function ForAi() {
       <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-end lg:gap-16">
         <SplitText
           id="ai-title"
-          className="section-title max-w-[15ch]"
-          lines={["Bring Kesai into", "any AI client."]}
+          className="section-title max-w-[22ch]"
+          lines={["Stop your agent shipping", "the same UI as everyone."]}
         />
         <p
           className="max-w-lg text-lg leading-relaxed text-fg-muted"
           data-reveal=""
           data-reveal-delay="0.15"
         >
-          Your coding agent checks measured gzip sizes, headless primitives, licences and credited
-          source before it installs a thing. Sign-in is free and opens on first use; there's no API
-          key.
+          Kesai shows your coding agent the real components from 600+ libraries, live and side by
+          side. It picks one with taste, installs the exact thing instead of guessing, and keeps the
+          credit. Free sign-in on first use, no API key.
         </p>
       </header>
 
@@ -330,7 +415,7 @@ export function ForAi() {
                   className="-mx-1 mt-2 flex max-w-full gap-1.5 overflow-x-auto p-1 [scrollbar-width:none]"
                   onKeyDown={(e) => tabKeys(e, exampleIds, exampleId, setExampleId)}
                 >
-                  {EXAMPLES.map((ex) => {
+                  {examples.map((ex) => {
                     const selected = ex.id === exampleId;
                     return (
                       <button
@@ -387,6 +472,7 @@ export function ForAi() {
                   {example.summary}
                 </p>
 
+                {example.picks && <PickGrid picks={example.picks} />}
                 {example.rows && <ResultChart rows={example.rows} />}
                 {example.source && <SourcePreview source={example.source} />}
               </div>
@@ -395,6 +481,48 @@ export function ForAi() {
         )}
       </div>
     </section>
+  );
+}
+
+/** The agent's answer as the components themselves: real previews from different libraries, the
+ *  pick ringed in the accent. Each card opens its component page. */
+function PickGrid({ picks }: { picks: ExplorerPick[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-2.5" aria-label="Components found">
+      {picks.map((p, i) => (
+        <li
+          key={p.id}
+          className="ai-seq min-w-0"
+          style={{ "--d": `${1.25 + i * 0.08}s` } as CSSProperties}
+        >
+          <a
+            href={p.href}
+            className={cn(
+              "group/pick block overflow-hidden rounded-item transition-transform duration-200 ease-out active:scale-[0.98]",
+              i === 0 ? "shadow-[0_0_0_2px_var(--accent)]" : "shadow-[0_0_0_1px_oklch(1_0_0_/_8%)]",
+            )}
+          >
+            <span className="relative block aspect-[16/10]" style={{ background: p.toneLight }}>
+              <img
+                src={p.cardLight}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 size-full object-cover object-top transition-transform duration-500 ease-out group-hover/pick:scale-[1.03]"
+              />
+            </span>
+            <span className="flex items-center justify-between gap-2 bg-stage px-2.5 py-2">
+              <span className="truncate text-2xs font-medium text-fg">{p.library}</span>
+              {i === 0 && (
+                <span className="shrink-0 rounded-full bg-accent px-1.5 text-2xs leading-4 font-medium text-accent-fg">
+                  Pick
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

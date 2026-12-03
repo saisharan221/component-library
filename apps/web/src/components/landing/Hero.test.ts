@@ -4,7 +4,7 @@ import { heroSubtitle } from "./Hero.tsx";
 describe("hero subtitle", () => {
   it("separates live previews from the indexed catalog", () => {
     expect(heroSubtitle({ previewCount: 1240, previewLibraryCount: 8, libraryCount: 637 })).toBe(
-      "1,240 live previews from 8 libraries, plus 637 indexed. Browse free, or ask your AI agent.",
+      "1,240 live previews from 8 libraries, plus 637 indexed. Pick the one that doesn't look like everyone else's, and let your agent install it.",
     );
   });
 
