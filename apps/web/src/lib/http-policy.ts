@@ -28,6 +28,8 @@ export interface SecurityHeaderInput {
   clerkPublishableKey?: string | null;
   /** WordPress.com blog origin (`CMS_ORIGIN`); when set, its image and avatar hosts are allowed. */
   cmsOrigin?: string | null;
+  /** When Webflow CMS is configured, allow Webflow CDN image hosts in `img-src`. */
+  webflowEnabled?: boolean;
 }
 
 /**
@@ -40,6 +42,13 @@ export const WORDPRESS_IMAGE_HOSTS = [
   "https://*.wordpress.com",
   "https://secure.gravatar.com",
   "https://*.gravatar.com",
+] as const;
+
+/** Image hosts for Webflow CMS featured and rich-text media assets. */
+export const WEBFLOW_IMAGE_HOSTS = [
+  "https://cdn.prod.website-files.com",
+  "https://assets-global.website-files.com",
+  "https://uploads-ssl.webflow.com",
 ] as const;
 
 /** 301 target for `https://www.kesai.dev/*`, or null when the host should stay. */
@@ -137,6 +146,11 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   if (input.cmsOrigin?.trim()) {
     const cms = originOf(input.cmsOrigin.trim(), null);
     for (const host of [...(cms ? [cms] : []), ...WORDPRESS_IMAGE_HOSTS]) {
+      if (!imgSrc.includes(host)) imgSrc.push(host);
+    }
+  }
+  if (input.webflowEnabled) {
+    for (const host of WEBFLOW_IMAGE_HOSTS) {
       if (!imgSrc.includes(host)) imgSrc.push(host);
     }
   }

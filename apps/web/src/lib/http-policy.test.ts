@@ -90,6 +90,15 @@ describe("security headers", () => {
     expect(invalid).toContain("https://*.files.wordpress.com");
   });
 
+  it("allows Webflow CDN image hosts only when Webflow CMS is enabled", () => {
+    const without = contentSecurityPolicy(prod);
+    expect(without).not.toContain("website-files.com");
+    const withWf = contentSecurityPolicy({ ...prod, webflowEnabled: true });
+    expect(withWf).toContain("https://cdn.prod.website-files.com");
+    expect(withWf).toContain("https://uploads-ssl.webflow.com");
+    expect(withWf).toContain("script-src 'self' 'unsafe-inline';");
+  });
+
   it("skips HSTS and CSP off the production host", () => {
     const headers = securityHeaders({
       ...prod,

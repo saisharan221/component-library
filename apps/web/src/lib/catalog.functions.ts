@@ -88,7 +88,9 @@ export const fetchChromeSummary = createServerFn({ method: "GET" }).handler(
     return {
       ...(await getChromeSummary()),
       githubRepo: env.GITHUB_REPO,
-      cmsOrigin: env.CMS_ORIGIN ?? null,
+      cmsOrigin:
+        env.CMS_ORIGIN ??
+        (env.WEBFLOW_API_TOKEN && env.WEBFLOW_COLLECTION_ID ? "https://api.webflow.com" : null),
     };
   },
 );

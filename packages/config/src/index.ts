@@ -28,6 +28,8 @@ export const serverEnvSchema = publicConfigSchema.extend({
   DIRECT_DATABASE_URL: optionalString,
   CLERK_SECRET_KEY: optionalString,
   VITE_CLERK_PUBLISHABLE_KEY: optionalString,
+  WEBFLOW_API_TOKEN: optionalString,
+  WEBFLOW_COLLECTION_ID: optionalString,
   R2_ACCOUNT_ID: optionalString,
   R2_ACCESS_KEY_ID: optionalString,
   R2_SECRET_ACCESS_KEY: optionalString,
