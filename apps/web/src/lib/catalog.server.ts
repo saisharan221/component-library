@@ -1138,7 +1138,15 @@ export function getLandingData(): Promise<LandingData> {
             isNotNull(previews.thumbPhone),
           ),
         )
-        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(previews.id))
+        // The chosen chart first; otherwise the fullest chart (a lone chart icon would leave the
+        // tour's stage nearly empty), then featured and ranked libraries.
+        .orderBy(
+          sql`${previews.id} = ${VIEWER_ID} desc`,
+          sql`coalesce(${previews.heightDesktop}, 0) >= 240 desc`,
+          desc(libraries.featured),
+          desc(libraries.rankingScore),
+          asc(previews.id),
+        )
         .limit(6),
     ]);
 
