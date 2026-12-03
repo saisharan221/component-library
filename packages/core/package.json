@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./types": "./src/types.ts",
-    "./sites": "./src/sites.ts"
+    "./sites": "./src/sites.ts",
+    "./design-playbook": "./src/design-playbook.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -10,7 +10,15 @@ export const VIEWPORTS = {
   tablet: { width: 820, height: 1180 },
   phone: { width: 390, height: 844 },
 } as const;
-export type ViewportName = keyof typeof VIEWPORTS;
+/** A preset name, or any `<width>x<height>` (e.g. `768x1024`). */
+export type ViewportName = keyof typeof VIEWPORTS | `${number}x${number}`;
+
+function viewportSize(name: ViewportName): { width: number; height: number } {
+  if (name in VIEWPORTS) return VIEWPORTS[name as keyof typeof VIEWPORTS];
+  const m = /^(\d+)x(\d+)$/.exec(name);
+  if (!m) throw new Error(`Unknown viewport ${name}: use desktop, tablet, phone or WIDTHxHEIGHT`);
+  return { width: Number(m[1]), height: Number(m[2]) };
+}
 export type Theme = "light" | "dark";
 
 export interface Capture {
@@ -33,6 +41,11 @@ export async function capture(
     themes?: Theme[];
     screenshotDir?: string;
     name?: string;
+    /** For sites that choose their theme from storage rather than `prefers-color-scheme`: the
+     *  localStorage key set to the theme name ("light" / "dark") before the page loads. */
+    themeKey?: string;
+    /** Full-page screenshots (default: the viewport only). */
+    fullPage?: boolean;
   } = {},
 ): Promise<Capture[]> {
   const viewports = opts.viewports ?? ["desktop", "tablet", "phone"];
@@ -42,7 +55,19 @@ export async function capture(
   try {
     for (const viewport of viewports) {
       for (const theme of themes) {
-        const page = await browser.newPage({ viewport: VIEWPORTS[viewport], colorScheme: theme });
+        const page = await browser.newPage({
+          viewport: viewportSize(viewport),
+          colorScheme: theme,
+        });
+        if (opts.themeKey)
+          await page.addInitScript(
+            ([key, value]) => {
+              try {
+                localStorage.setItem(key, value);
+              } catch {}
+            },
+            [opts.themeKey, theme] as const,
+          );
         const errors: string[] = [];
         page.on("console", (m) => {
           if (m.type() === "error") errors.push(m.text());
@@ -56,7 +81,7 @@ export async function capture(
             opts.screenshotDir,
             `${opts.name ?? "page"}.${viewport}.${theme}.png`,
           );
-          await page.screenshot({ path: screenshot, fullPage: false });
+          await page.screenshot({ path: screenshot, fullPage: opts.fullPage ?? false });
         }
         out.push({ viewport, theme, audit, console: errors, screenshot });
         await page.close();

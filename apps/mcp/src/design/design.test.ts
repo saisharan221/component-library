@@ -3,6 +3,14 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+  CALIBRATION,
+  CHECK_COUNT,
+  PATTERN_GUIDES,
+  PATTERNS,
+  PLAYBOOK_VERSION,
+  TELLS,
+} from "@cc/core/design-playbook";
 import { AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
 import {
   type Audit,
@@ -12,7 +20,6 @@ import {
   consoleErrors,
   renderCheckResult,
 } from "./checks.ts";
-import { CALIBRATION, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION, TELLS } from "./content.ts";
 import { renderPlaybook, SECTIONS } from "./render.ts";
 
 const FIX = join(import.meta.dir, "fixtures");
@@ -379,6 +386,8 @@ describe("playbook content", () => {
       for (const id of PATTERN_GUIDES[p].avoid) expect(TELLS.map((t) => t.id)).toContain(id);
     expect(new Set(TELLS.map((t) => t.id)).size).toBe(TELLS.length);
     expect(new Set(CHECK_IDS).size).toBe(CHECK_IDS.length);
+    // kesai.dev/design states this number.
+    expect(CHECK_IDS.length).toBe(CHECK_COUNT);
   });
 
   test("calibration includes good screens that must not change", () => {

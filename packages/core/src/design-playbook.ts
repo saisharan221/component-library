@@ -1,5 +1,7 @@
-// Kesai design playbook, v1. Reviewed content served by `get_design_playbook` / `check_design`.
-// Edit here, bump PLAYBOOK_VERSION, merge: Deploy MCP ships it to every connected agent.
+// Kesai design playbook. Reviewed content served by `get_design_playbook` / `check_design` on
+// the MCP server and rendered on kesai.dev/design, so the page shows exactly what agents get.
+// Edit here, bump PLAYBOOK_VERSION, merge: Deploy MCP ships it to every connected agent and Deploy
+// web updates the page.
 //
 // Three layers, kept separate on purpose so outputs don't converge on one new house look:
 //   TELLS         patterns with broad evidence of reading as generated (universal or context-bound)
@@ -7,6 +9,9 @@
 //   DIALS         style choices the agent sets from the brief, never defaults
 
 export const PLAYBOOK_VERSION = "2026-12-03.v2";
+
+/** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
+export const CHECK_COUNT = 53;
 
 export const PATTERNS = [
   "dashboard",

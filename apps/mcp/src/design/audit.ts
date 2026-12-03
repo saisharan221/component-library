@@ -80,12 +80,15 @@ const SOURCE = String.raw`(() => {
 
   // Visible elements -----------------------------------------------------------------------------
   const skipTag = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|META|LINK|BR|WBR|IMG|VIDEO|CANVAS|IFRAME|PICTURE|SOURCE|OPTION)$/;
+  const QUOTED = "code,pre,samp,kbd,q";
   const visible = [], rects = new Map();
   let revealHidden = 0;
   for (const el of all.slice(0, MAX)) {
     if (skipTag.test(el.tagName) || el instanceof SVGElement) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
+    // Visually hidden (sr-only: a skip link, a table caption): read by assistive tech, not seen.
+    if (r.width <= 1 && r.height <= 1) continue;
     const s = st(el);
     if (s.visibility === "hidden") continue;
     if (px(s.opacity) < 0.05) { if (r.width >= 100 && r.height >= 30 && clip(el.textContent, 40).length > 10 && !el.closest("[aria-hidden=true],[hidden],dialog:not([open])")) revealHidden++; continue; }
@@ -130,7 +133,7 @@ const SOURCE = String.raw`(() => {
       if (kicker) { eyebrows++; ex(eyebrowEx, el); }
     }
     if (/^0\d(\s|$|\s*[\/.—–-])/.test(t) && n <= 40) indices++;
-    sepDots += Math.max(0, (t.match(/[·•∙]/g) || []).length - (/^[·•∙]/.test(t) ? 1 : 0));
+    if (!el.closest(QUOTED)) sepDots += Math.max(0, (t.match(/[·•∙]/g) || []).length - (/^[·•∙]/.test(t) ? 1 : 0));
     if (deltaRe.test(t) && f && !rgba(s.backgroundColor) && !(el.parentElement && rgba(st(el.parentElement).backgroundColor) && rects.get(el.parentElement).height <= 32)) { bareDeltas++; ex(deltaEx, el); }
     if (emojiRe.test(t) && el.closest("h1,h2,h3,h4,h5,h6,button,a,label,th,summary,legend,nav,[role=button],[role=tab]")) { emoji++; ex(emojiEx, el); }
     if (el.tagName === "P" && words(t).length >= 20) paragraphs++;
@@ -323,7 +326,10 @@ const SOURCE = String.raw`(() => {
   let maxWords = 0, unnamed = 0, pairs = 0; const long = [];
   const label = (b) => clip(b.getAttribute("aria-label") || b.innerText || b.value || b.title, 60);
   for (const b of btns) {
-    const l = label(b), vis = clip(b.innerText || b.value, 80);
+    // Key hints (⌘ K) aren't words of the label.
+    let shown = b.innerText || b.value || "";
+    for (const k of b.querySelectorAll("kbd")) shown = shown.replace(k.innerText, " ");
+    const l = label(b), vis = clip(shown, 80);
     if (!l) { unnamed++; continue; }
     const n = vis ? vis.split(" ").length : 0;
     maxWords = Math.max(maxWords, n);
@@ -366,7 +372,14 @@ const SOURCE = String.raw`(() => {
   }
 
   // Copy ----------------------------------------------------------------------------------------
-  const text = (document.body ? document.body.innerText : "").slice(0, 200000);
+  // The page's own voice: quoted or literal text (q, code, samp, kbd, pre) is left out, so a page
+  // that quotes examples of generated copy isn't scored as writing it.
+  let text = (document.body ? document.body.innerText : "").slice(0, 200000);
+  for (const q of document.querySelectorAll(QUOTED)) {
+    if (q.parentElement && q.parentElement.closest(QUOTED)) continue;
+    const qt = q.innerText;
+    if (qt) text = text.replace(qt, " ");
+  }
   const low = text.toLowerCase();
   const HYPEW = ["unlock", "supercharge", "seamless", "effortless", "elevate", "revolutioniz", "game-changer", "game changer", "all-in-one", "next-level", "streamline", "empower", "cutting-edge", "harness the power", "to the next level", "blazing fast", "lightning fast", "transform your", "robust", "delve", "world-class", "reimagin", "in today's", "fast-paced", "not just", "look no further", "say goodbye to"];
   const FAKE = ["lorem ipsum", "john doe", "jane doe", "acme", "your company", "company name", "$xx", "xx%", "welcome back", "trusted by", "loved by", "join thousands", "10,000+", "10k+", "99.9%"];

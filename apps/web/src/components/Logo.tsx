@@ -23,7 +23,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link
       to="/"
-      className={cn("group flex min-w-0 items-center gap-2.5", className)}
+      className={cn("group flex min-h-10 min-w-0 items-center gap-2.5", className)}
       aria-label={`${site.SITE_NAME} home`}
     >
       <Mark size={22} className="text-fg" />

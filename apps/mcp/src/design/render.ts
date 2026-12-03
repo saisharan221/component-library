@@ -1,8 +1,6 @@
 // Markdown views of the playbook. The default ("start") view is what an agent needs before
 // building one screen, kept around ~1.5k tokens; everything else is one `section` away.
 
-import { AUDIT_SCRIPT } from "./audit.ts";
-import { checkCatalogue } from "./checks.ts";
 import {
   CALIBRATION,
   CONTEXT_RULES,
@@ -18,7 +16,9 @@ import {
   TELLS,
   type Tell,
   WORKFLOW,
-} from "./content.ts";
+} from "@cc/core/design-playbook";
+import { AUDIT_SCRIPT } from "./audit.ts";
+import { checkCatalogue } from "./checks.ts";
 
 export const SECTIONS = [
   "start",

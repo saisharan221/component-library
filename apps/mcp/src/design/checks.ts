@@ -2,8 +2,13 @@
 // No I/O, no clock: the same input always gives the same findings, so it is unit-testable and
 // cheap enough to run on every call inside the Worker.
 
+import {
+  type Mode,
+  PATTERN_GUIDES,
+  type Pattern,
+  PLAYBOOK_VERSION,
+} from "@cc/core/design-playbook";
 import { AUDIT_VERSION } from "./audit.ts";
-import { type Mode, PATTERN_GUIDES, type Pattern, PLAYBOOK_VERSION } from "./content.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Inputs

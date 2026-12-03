@@ -8,11 +8,15 @@ server). It renders pages in Chromium (Playwright), runs the same audit script a
 ```bash
 bunx playwright install chromium                     # once
 bun run check page.html --pattern dashboard --mode platform [--json] [--themes light,dark]
+bun run check http://localhost:3000/design --mode website --themes light,dark \
+  --theme-key cc:theme --viewports desktop,768x1024,phone   # theme from localStorage, any WxH
 bun run calibrate                                    # re-record apps/mcp/src/design/fixtures
 bun run bench eval/runs/<date> --shots               # with/without comparison
 ```
 
 - `check` exits 1 when any check fails, so it can gate a PR (`--json` for machine output).
+  `--theme-key` is for sites that pick their theme from localStorage rather than the OS setting
+  (kesai.dev uses `cc:theme`); `--viewports` takes presets or any `WIDTHxHEIGHT`.
 - `calibrate` renders `eval/screens/*.html` (strong screens that must not be flagged, known
   slop that must be) and rewrites the fixtures the MCP unit tests use. Commit the fixture diff
   with the change that caused it.

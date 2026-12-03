@@ -3,6 +3,7 @@
 // modules. Stateless: check_design only reads find_references records to resolve the references
 // the agent names, so it can compare the rendered page with their measured specs.
 
+import { MODES, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION } from "@cc/core/design-playbook";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -15,7 +16,6 @@ import {
   renderCheckResult,
   type Specs,
 } from "./checks.ts";
-import { MODES, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION } from "./content.ts";
 import { renderPlaybook, SECTIONS } from "./render.ts";
 
 export const DESIGN_TOOL_NAMES = ["get_design_playbook", "check_design"] as const;

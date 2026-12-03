@@ -21,6 +21,10 @@
     "mode": "platform",
     "theme": "dark"
   },
+  "strong-docs": {
+    "pattern": "docs",
+    "mode": "website"
+  },
   "slop-dashboard": {
     "pattern": "dashboard",
     "mode": "platform",
