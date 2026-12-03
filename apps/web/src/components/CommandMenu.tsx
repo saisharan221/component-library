@@ -115,6 +115,16 @@ const QUICK_NAV: Hit[] = [
     keywords: "ai agent claude cursor oauth model context protocol",
   },
   {
+    id: "nav:blog",
+    group: "nav",
+    title: "Blog",
+    sub: "Engineering & UI guides",
+    url: "/blog",
+    icon: "list",
+    badge: "Page",
+    keywords: "articles posts guides news engineering rss",
+  },
+  {
     id: "nav:shortlist",
     group: "nav",
     title: "Your shortlist",
@@ -163,7 +173,12 @@ function isTypingTarget(target: EventTarget | null): boolean {
   return Boolean(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)));
 }
 
-export function CommandMenu() {
+/** Pages offered in ⌘K: the blog entry only exists when a CMS is configured. */
+function quickNav(cmsEnabled: boolean): Hit[] {
+  return cmsEnabled ? QUICK_NAV : QUICK_NAV.filter((h) => h.id !== "nav:blog");
+}
+
+export function CommandMenu({ cmsEnabled = false }: { cmsEnabled?: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -274,7 +289,7 @@ export function CommandMenu() {
           }),
         ),
         ...POPULAR,
-        ...QUICK_NAV,
+        ...quickNav(cmsEnabled),
       ];
     } else {
       order = SEARCH_ORDER;
@@ -284,7 +299,7 @@ export function CommandMenu() {
       const localCompare = POPULAR.filter((h) => matches(h, q) && !seen.has(h.url)).map(
         (h): Hit => ({ ...h, group: "compare" }),
       );
-      const pages = QUICK_NAV.filter((h) => matches(h, q));
+      const pages = quickNav(cmsEnabled).filter((h) => matches(h, q));
       const term = query.trim();
       const all: Hit = {
         id: "all:search",
@@ -298,7 +313,7 @@ export function CommandMenu() {
     return order
       .map((group) => ({ group, hits: hits.filter((h) => h.group === group) }))
       .filter((g) => g.hits.length);
-  }, [q, query, results, recentTerms]);
+  }, [q, query, results, recentTerms, cmsEnabled]);
 
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
   /** Rows that are actual matches (everything but the "See all results" row). */

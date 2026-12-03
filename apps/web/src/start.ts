@@ -12,6 +12,7 @@ import {
   clerkOriginsFromPublishableKey,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
+  PUBLIC_CACHE_CONTROL,
   securityHeaders,
 } from "./lib/http-policy.ts";
 import { site } from "./lib/site.ts";
@@ -86,6 +87,11 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
         const { searchCatalog } = await import("./lib/catalog.server.ts");
         return searchCatalog(query);
       },
+      // `Accept: text/markdown` on /blog and /blog/<slug> returns the real WordPress article.
+      blogMarkdown: async (path) => {
+        const { getBlogMarkdown } = await import("./lib/wordpress.server.ts");
+        return getBlogMarkdown(path);
+      },
     });
     if (discovery) {
       applySecurity(discovery, request);
@@ -99,7 +105,11 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       result.response.headers.has("set-cookie") ||
       Boolean(request.headers.get("cookie")?.includes("__session="));
     const cache = hasAuthSession ? "private, no-store" : cacheControlForPath(pathname);
-    if (cache) result.response.headers.set("cache-control", cache);
+    // A handler that opted out of caching (e.g. the RSS feed during a CMS outage) keeps no-store.
+    const handlerNoStore = /\bno-store\b/i.test(result.response.headers.get("cache-control") ?? "");
+    if (cache && !(handlerNoStore && cache === PUBLIC_CACHE_CONTROL)) {
+      result.response.headers.set("cache-control", cache);
+    }
     if (isAgentPagePath(pathname)) {
       result.response.headers.set("link", DISCOVERY_LINK_HEADER);
       appendVary(result.response.headers, "Accept");
@@ -114,6 +124,7 @@ function applySecurity(response: Response, request: Request) {
     previewOrigin: previewOrigin(),
     clerkEnabled: isClerkConfigured(),
     clerkPublishableKey: process.env.VITE_CLERK_PUBLISHABLE_KEY,
+    cmsOrigin: process.env.CMS_ORIGIN,
   });
   for (const [name, value] of Object.entries(headers)) {
     response.headers.set(name, value);

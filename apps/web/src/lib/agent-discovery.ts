@@ -37,6 +37,12 @@ export interface AgentDiscoveryOptions {
   search?: (query: string) => Promise<AgentSearchHit[]>;
   /** Optional rate-limit check for `/.well-known/search`. Returns true when exceeded. */
   isSearchRateLimited?: (request: Request) => Promise<boolean>;
+  /**
+   * Optional Markdown for `/blog` and `/blog/<slug>` (the real articles from the CMS). Returns null
+   * when there is nothing to serve: `/blog` then falls back to the generic page, and an unknown
+   * `/blog/<slug>` answers 404 like its HTML twin.
+   */
+  blogMarkdown?: (pathname: string) => Promise<string | null>;
 }
 
 const DISCOVERY_CACHE = "public, max-age=300";
@@ -578,6 +584,20 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     ].join("\n");
   }
 
+  if (path === "/blog" || path.startsWith("/blog/")) {
+    return [
+      ...frontmatter,
+      `# ${site.siteName} Blog`,
+      "",
+      "Deep dives on open-source UI libraries, bundle benchmarks, accessibility, and building with Kesai.",
+      "",
+      `- Blog: ${base}/blog`,
+      `- RSS feed: ${base}/blog/rss.xml`,
+      `- Compare components: ${base}/compare`,
+      "",
+    ].join("\n");
+  }
+
   if (path.startsWith("/c/")) {
     const id = decodeURIComponent(path.slice("/c/".length));
     return [
@@ -607,6 +627,7 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     `- [Libraries](${base}/libraries): browse 600+ indexed UI component libraries by framework, licence, and GitHub stars.`,
     `- [Methodology](${base}/about/methodology): how previews are installed, bundled, rendered, and measured.`,
     `- [Submit a library](${base}/submit): submit an open-source UI library, claim a page, or request opt-out.`,
+    `- [Blog](${base}/blog): engineering and UI guides on open-source component libraries, bundle benchmarks, and accessibility (RSS: ${base}/blog/rss.xml).`,
     "",
     "## Remote MCP Server",
     "",
@@ -871,7 +892,27 @@ export async function handleAgentDiscovery(
     isAgentPagePath(path) &&
     prefersMarkdown(request.headers.get("accept"))
   ) {
-    const markdown = buildMarkdownForPage(path, site);
+    const isBlog = path === "/blog" || path.startsWith("/blog/");
+    const blog = isBlog && options.blogMarkdown ? await options.blogMarkdown(path) : null;
+    if (isBlog && options.blogMarkdown && blog === null && path !== "/blog") {
+      const missing = [
+        "# Article not found",
+        "",
+        `There is no article at ${normalizeSiteUrl(site.siteUrl)}${path}. Browse every article at ${normalizeSiteUrl(site.siteUrl)}/blog.`,
+        "",
+      ].join("\n");
+      return new Response(method === "HEAD" ? null : missing, {
+        status: 404,
+        headers: {
+          "content-type": "text/markdown; charset=utf-8",
+          "x-markdown-tokens": String(estimateMarkdownTokens(missing)),
+          vary: "Accept",
+          link: DISCOVERY_LINK_HEADER,
+          "cache-control": PUBLIC_CACHE_CONTROL,
+        },
+      });
+    }
+    const markdown = blog ?? buildMarkdownForPage(path, site);
     const cache = cacheControlForPath(path) ?? PUBLIC_CACHE_CONTROL;
     return new Response(method === "HEAD" ? null : markdown, {
       status: 200,

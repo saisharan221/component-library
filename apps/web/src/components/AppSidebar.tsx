@@ -23,8 +23,10 @@ import {
 import { Logo } from "./Logo.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-const SECTIONS = MAIN_NAV.filter((item) => item.key !== "mcp");
+// Blog is editorial, so it sits with the secondary links at the bottom, not with the sections.
+const SECTIONS = MAIN_NAV.filter((item) => item.key !== "mcp" && item.key !== "blog");
 const MCP = MAIN_NAV.find((item) => item.key === "mcp");
+const BLOG = MAIN_NAV.find((item) => item.key === "blog");
 
 const FOOT: { label: string; to: "/about/methodology"; icon: IconName }[] = [
   { label: "Methodology", to: "/about/methodology", icon: "eye" },
@@ -34,10 +36,13 @@ export function AppSidebar({
   types,
   facets,
   clerkEnabled,
+  cmsEnabled = false,
 }: {
   types: readonly CatalogNavType[];
   facets: LibraryFacets;
   clerkEnabled: boolean;
+  /** The Blog link only appears when a CMS is configured. */
+  cmsEnabled?: boolean;
 }) {
   const pathname = usePathname();
   const hash = useLocationHash();
@@ -124,6 +129,19 @@ export function AppSidebar({
               >
                 <Icon name={MCP.icon} size={16} className="shrink-0 opacity-80" />
                 Connect MCP
+              </NavLink>
+            </li>
+          )}
+          {cmsEnabled && BLOG && (
+            <li>
+              <NavLink
+                item={BLOG}
+                active={false}
+                ids={ids}
+                className={cn(sideRow, sideRowState(false))}
+              >
+                <Icon name={BLOG.icon} size={16} className="shrink-0 opacity-80" />
+                {BLOG.label}
               </NavLink>
             </li>
           )}

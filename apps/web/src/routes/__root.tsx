@@ -93,6 +93,7 @@ function RootComponent() {
 function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEnabled: boolean }) {
   const { chrome, navTypes, libraryFacets } = Route.useLoaderData();
   const platform = isPlatformPath(usePathname());
+  const cmsEnabled = Boolean(chrome.cmsOrigin);
   useEffect(() => registerWebMcpTools(), []);
   return (
     // The theme boot script sets data-theme before hydration.
@@ -112,8 +113,13 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
           // The platform is an app: on desktop a full-height sidebar replaces the header and the
           // page uses the full width. Phones keep the header and its drawer.
           <div className="app-shell flex min-h-dvh flex-col">
-            <Header clerkEnabled={clerkEnabled} className="lg:hidden" />
-            <AppSidebar types={navTypes} facets={libraryFacets} clerkEnabled={clerkEnabled} />
+            <Header clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />
+            <AppSidebar
+              types={navTypes}
+              facets={libraryFacets}
+              clerkEnabled={clerkEnabled}
+              cmsEnabled={cmsEnabled}
+            />
             <main id="main" className="flex-1">
               {children}
             </main>
@@ -124,14 +130,14 @@ function RootDocument({ children, clerkEnabled }: { children: ReactNode; clerkEn
         ) : (
           // The website (landing, about): the header and footer.
           <div className="flex min-h-dvh flex-col">
-            <Header clerkEnabled={clerkEnabled} />
+            <Header clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} />
             <main id="main" className="flex-1">
               {children}
             </main>
             <Footer data={chrome} />
           </div>
         )}
-        <CommandMenu />
+        <CommandMenu cmsEnabled={cmsEnabled} />
         <ShortlistTray />
         <Toaster />
         <Scripts />

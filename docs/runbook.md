@@ -58,6 +58,15 @@ A library opt-out is a row in `app.submissions` with `kind = 'opt_out'`. To take
 
 Confirm the library URL 404s and the compare page no longer shows it.
 
+## WordPress.com marketing blog (`CMS_ORIGIN`)
+
+`kesai.dev/blog`, `/blog/<slug>`, `/blog/rss.xml` and the blog entries in `/sitemap.xml` are rendered natively by the `kesai-web` Worker from a WordPress.com site. Content is read from WordPress.com's public REST API (`public-api.wordpress.com/wp/v2/sites/<host>`), which serves published posts on every plan (Free included) with no plugin and no token. Drafts and private posts are never fetched.
+
+1. Point the Worker at the site. Either set the GitHub Actions variable `CMS_ORIGIN=https://<your-site>.wordpress.com` (Settings → Secrets and variables → Actions → Variables) and run **Deploy web**, which passes `--var CMS_ORIGIN:…` to `wrangler deploy`; or set it directly on the Worker with `cd apps/web && bunx wrangler secret put CMS_ORIGIN`. A secret survives later deploys; a plain variable added in the dashboard is replaced by the next `wrangler deploy`. Use one of the two, not both (the binding names would collide).
+2. Publish posts on WordPress.com. They appear on `kesai.dev/blog` within about two minutes (60s in-Worker cache plus 60s edge cache), and links between posts are rewritten to `kesai.dev/blog/<slug>`.
+
+Check it with `curl -s https://kesai.dev/api/health` (`"cmsConfigured": true`) and `curl -sI https://kesai.dev/blog/rss.xml`. A custom domain (`https://blog.kesai.dev`) works too: the Worker tries WordPress.com's API for that host first and falls back to `<origin>/wp-json/wp/v2` (self-hosted or Business sites). If WordPress is unreachable, `/blog` shows a short retry message and the sitemap keeps only `/blog`; nothing else on the site is affected. Unset `CMS_ORIGIN` to hide the blog links again.
+
 ## Repository settings
 
 The cloud agent token cannot change branch protection, Dependabot security updates, or secret scanning (`Resource not accessible by integration`). Run these as the repo owner. The check name is `ci` (the job in `.github/workflows/ci.yml`).

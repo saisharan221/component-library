@@ -22,6 +22,7 @@ export const Route = createFileRoute("/llms.txt")({
           `- [Libraries](${url("/libraries")}): directory of UI component libraries with licence, stars and framework`,
           `- [About](${url("/about")}): what ${site.SITE_NAME} is and who it is for`,
           `- [Methodology](${url("/about/methodology")}): how previews are installed, built, rendered and measured`,
+          `- [Blog](${url("/blog")}): engineering and UI guides on open-source component libraries, bundle benchmarks and accessibility; every article is also available as Markdown with \`Accept: text/markdown\` ([RSS](${url("/blog/rss.xml")}))`,
           "",
           "## MCP",
           "",

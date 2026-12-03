@@ -74,7 +74,8 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
     [data.previewCount, "live previews"],
     [data.compareSetCount, "comparisons"],
   ];
-  const blog = data.cmsOrigin ? `${data.cmsOrigin.replace(/\/+$/, "")}/blog` : null;
+  // The blog is served natively at /blog (WordPress.com content), so links stay on kesai.dev.
+  const blogEnabled = Boolean(data.cmsOrigin);
 
   return (
     <footer className={cn("relative mt-36 pb-10", className)}>
@@ -142,6 +143,13 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 Submit a library
               </Link>
             </li>
+            {blogEnabled && (
+              <li>
+                <Link to="/blog" className={linkClass}>
+                  Blog
+                </Link>
+              </li>
+            )}
           </Column>
           <Column title="AI & Developers">
             <li>
@@ -164,6 +172,13 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 API catalog
               </a>
             </li>
+            {blogEnabled && (
+              <li>
+                <a href="/blog/rss.xml" className={linkClass}>
+                  Blog RSS
+                </a>
+              </li>
+            )}
             {data.githubRepo && (
               <li>
                 <a
@@ -230,13 +245,6 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
                 Opt out or correct
               </Link>
             </li>
-            {blog && (
-              <li>
-                <a href={blog} className={linkClass}>
-                  Blog
-                </a>
-              </li>
-            )}
           </Column>
         </div>
 
