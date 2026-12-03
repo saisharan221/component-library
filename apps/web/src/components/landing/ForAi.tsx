@@ -6,7 +6,7 @@
 //      and a structured result (library, primitive, measured gzip KB, licence), with Copy prompt.
 // Motion is CSS only (landing.css `mcp-*`), and switches off under prefers-reduced-motion.
 import { badge, button, chip, cn, Icon } from "@cc/ui";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { mcpClients, SETUP_CLIENTS } from "../../lib/mcp-clients.ts";
 import { useReveal } from "../../lib/reveal.ts";
 import { site } from "../../lib/site.ts";
@@ -16,6 +16,9 @@ import { SplitText } from "./primitives.tsx";
 import type { ExplorerGroup, ExplorerPick } from "./types.ts";
 
 const clients = mcpClients(site.MCP_URL);
+
+/** Seconds each example stays on while they play on their own (the answer plays out in ~1.6s). */
+const EXAMPLE_STEP = 7;
 
 type SetupClient = (typeof SETUP_CLIENTS)[number];
 
@@ -232,8 +235,11 @@ const EXAMPLES: Example[] = [
 export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
   const ref = useReveal<HTMLElement>();
   const [client, setClient] = useState<SetupClient>("cursor");
-  const visual = visualExamples(groups);
-  const examples = visual.length >= 2 ? visual : EXAMPLES;
+  // Stable across renders, so the example timer isn't reset by unrelated state changes.
+  const examples = useMemo(() => {
+    const visual = visualExamples(groups);
+    return visual.length >= 2 ? visual : EXAMPLES;
+  }, [groups]);
   const [chosen, setExampleId] = useState<string | null>(null);
   const exampleId =
     chosen && examples.some((e) => e.id === chosen) ? chosen : (examples[0]?.id ?? "");
@@ -249,20 +255,33 @@ export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
   // The answer plays once it is on screen (not while it sits below the fold), then on every switch.
   const showRef = useRef<HTMLDivElement>(null);
   const [played, setPlayed] = useState(false);
+  const [inView, setInView] = useState(false);
+  // Examples play in turn while the card is on screen; picking one hands control to the reader.
+  const [auto, setAuto] = useState(true);
   useEffect(() => {
     const el = showRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
       ([e]) => {
-        if (!e?.isIntersecting) return;
-        setPlayed(true);
-        io.disconnect();
+        const on = Boolean(e?.isIntersecting);
+        setInView(on);
+        if (on) setPlayed(true);
       },
       { threshold: 0.35 },
     );
     io.observe(el);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setAuto(false);
     return () => io.disconnect();
   }, []);
+  const running = auto && inView && examples.length > 1;
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setTimeout(() => {
+      const i = examples.findIndex((e) => e.id === exampleId);
+      setExampleId(examples[(i + 1) % examples.length]?.id ?? null);
+    }, EXAMPLE_STEP * 1000);
+    return () => window.clearTimeout(timer);
+  }, [running, exampleId, examples]);
 
   return (
     <section
@@ -311,7 +330,10 @@ export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
                   tabIndex={selected ? 0 : -1}
                   title={clients[id].kind}
                   onClick={() => selectClient(id)}
-                  className={chip(selected)}
+                  className={chip(
+                    selected,
+                    selected ? undefined : "bg-surface-2 text-fg hover:bg-surface-3",
+                  )}
                 >
                   <ClientMark id={id} size={18} className="-ml-1.5 rounded-[5px]" />
                   {clients[id].name}
@@ -324,7 +346,7 @@ export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
             id="mcp-panel"
             role="tabpanel"
             aria-labelledby={`mcp-tab-${client}`}
-            className="mt-5 overflow-hidden rounded-card bg-surface shadow-tile"
+            className="mt-5 overflow-hidden rounded-card bg-surface-2 shadow-[0_0_0_1px_var(--line),var(--shadow-tile)]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 py-2.5 pr-2.5 pl-4">
               <span className="min-w-0 truncate font-mono text-2xs text-fg-subtle">
@@ -352,14 +374,14 @@ export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
             </div>
             <pre
               key={client}
-              className="mcp-swap min-h-[8.5rem] overflow-x-auto bg-stage px-4 py-4 font-mono text-xs leading-relaxed text-fg"
+              className="mcp-swap overflow-x-auto bg-stage px-4 py-4 font-mono text-xs leading-relaxed text-fg"
             >
               <code>
                 {active.lang === "shell" && <span className="text-fg-subtle select-none">$ </span>}
                 {active.code}
               </code>
             </pre>
-            <p className="px-4 py-3 text-xs leading-relaxed text-fg-muted">{active.hint}</p>
+            <p className="px-4 py-3 text-meta leading-relaxed text-fg-muted">{active.hint}</p>
           </div>
 
           <nav
@@ -427,8 +449,19 @@ export function ForAi({ groups = [] }: { groups?: readonly ExplorerGroup[] }) {
                         aria-selected={selected}
                         aria-controls="mcp-ex-panel"
                         tabIndex={selected ? 0 : -1}
-                        onClick={() => setExampleId(ex.id)}
-                        className={chip(selected, "h-8 px-3")}
+                        onClick={() => {
+                          setAuto(false);
+                          setExampleId(ex.id);
+                        }}
+                        // While the examples play on their own, the active chip fills over the
+                        // time it stays on, like a timer; once someone picks, it's a plain chip.
+                        data-run={selected && running ? "" : undefined}
+                        style={{ "--ex-step": `${EXAMPLE_STEP}s` } as CSSProperties}
+                        className={
+                          selected && running
+                            ? "ex-run relative isolate inline-flex h-8 shrink-0 items-center overflow-hidden rounded-full bg-surface-3 px-3 text-meta font-medium text-fg"
+                            : chip(selected, "h-8 px-3")
+                        }
                       >
                         {ex.label}
                       </button>

@@ -855,6 +855,16 @@
     inset 0 1px 0 0 oklch(1 0 0 / 10%),
     0 30px 70px -30px oklch(0 0 0 / 70%);
 }
+.ex-run::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: oklch(1 0 0 / 16%);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: tour-fill var(--ex-step, 7s) linear both;
+}
 .ai-think {
   background:
     linear-gradient(90deg, var(--fg-subtle) 0%, var(--fg) 50%, var(--fg-subtle) 100%) 0 0 / 200%
