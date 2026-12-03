@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly SITE_TAGLINE?: string;
   readonly PREVIEW_ORIGIN?: string;
   readonly VITE_MCP_URL?: string;
+  readonly VITE_GTM_ID?: string;
 }
 
 interface ImportMeta {

@@ -5,6 +5,13 @@ const emptyToUndefined = (value: unknown) =>
 
 const optionalUrl = z.preprocess(emptyToUndefined, z.string().url().optional());
 const optionalString = z.preprocess(emptyToUndefined, z.string().min(1).optional());
+const optionalGtmId = z.preprocess(
+  emptyToUndefined,
+  z
+    .string()
+    .regex(/^GTM-[A-Z0-9]+$/i, "GTM_ID must match GTM-XXXXXXX")
+    .optional(),
+);
 
 export const publicConfigSchema = z.object({
   SITE_NAME: z.preprocess(emptyToUndefined, z.string().min(1).default("Kesai")),
@@ -16,6 +23,8 @@ export const publicConfigSchema = z.object({
   PREVIEW_ORIGIN: z.preprocess(emptyToUndefined, z.string().url().default("http://localhost:4401")),
   /** Remote MCP endpoint (Streamable HTTP) served by apps/mcp. */
   MCP_URL: z.preprocess(emptyToUndefined, z.string().url().default("https://mcp.kesai.dev/mcp")),
+  /** Optional Google Tag Manager container ID (e.g. `GTM-NWZZDJWQ`). */
+  GTM_ID: optionalGtmId,
   CMS_ORIGIN: optionalUrl,
   GITHUB_REPO: z.preprocess(
     emptyToUndefined,
