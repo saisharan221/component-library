@@ -115,4 +115,25 @@ describe("buildCompareSets", () => {
       "badge",
     ]);
   });
+
+  test("skips pure icon packs, standalone icons, and dialog video lightboxes", () => {
+    const previews = [
+      preview("shadcn", "chart-demo", "chart"),
+      preview("evilcharts", "area-chart", "chart"),
+      preview("panelo", "pie-chart", "chart"),
+      preview("bklit", "bar-chart", "chart"),
+      preview("lucide-animated", "chart-bar-decreasing", "chart"),
+      preview("coolicons", "chart-area", "chart"),
+      preview("animateicons", "hu-chart-line", "chart"),
+      preview("logoforge", "chartjs", "chart"),
+      preview("animate-ui", "icons-chart-bar", "chart"),
+    ];
+    const [chartSet] = buildCompareSets(previews, new Map());
+    expect(chartSet?.entryIds).toEqual([
+      "bklit/bar-chart",
+      "evilcharts/area-chart",
+      "panelo/pie-chart",
+      "shadcn/chart-demo",
+    ]);
+  });
 });

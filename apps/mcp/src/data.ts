@@ -6,6 +6,7 @@ import {
   type Adapter,
   displayTitle,
   humanizeSlug,
+  isCompareExcluded,
   type LicenceClass,
   licenceLabel,
   type PreviewFacts,
@@ -582,7 +583,9 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
         let source: CompareRecord["source"] = "type";
         if (set?.entryIds.length) {
           entries = (await componentsByIds(db, set.entryIds)).filter(
-            (e) => !adapter || e.adapter === adapter,
+            (e) =>
+              (!adapter || e.adapter === adapter) &&
+              !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
           );
           source = "compare_set";
         }
@@ -597,8 +600,10 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
                 : eq(previews.componentType, type),
             )
             .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(previews.id))
-            .limit(limit);
-          entries = rows.map((r) => toComponentRecord(r.preview, r.library));
+            .limit(limit * 2);
+          entries = rows
+            .map((r) => toComponentRecord(r.preview, r.library))
+            .filter((e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib));
           source = "type";
         }
         if (!set && !entries.length) return null;

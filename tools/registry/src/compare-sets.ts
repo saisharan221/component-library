@@ -4,6 +4,7 @@
  * `MAX_ENTRIES`, reserving slots so npm/HTML/source entries are not crowded out by registries.
  * Order: featured first, then ranking score, then name. No editorial ranking.
  */
+import { isCompareExcluded } from "@cc/core";
 import type { Adapter } from "@cc/core/types";
 import { TYPE_LABELS, TYPES } from "./lib/taxonomy.ts";
 
@@ -69,6 +70,7 @@ export function buildCompareSets(
   // type → library → candidates
   const grouped = new Map<string, Map<string, PreviewCandidate[]>>();
   for (const p of previews) {
+    if (isCompareExcluded({ name: p.itemName }, p.componentType, p.librarySlug)) continue;
     let byLib = grouped.get(p.componentType);
     if (!byLib) {
       byLib = new Map();

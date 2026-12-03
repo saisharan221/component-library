@@ -9,8 +9,8 @@ import {
   classifyType,
   displayTitle,
   humanizeSlug,
-  isStandaloneIconItem,
-  isVideoLightboxItem,
+  ICON_PACK_LIBRARIES,
+  isCompareExcluded,
   LEAD_TYPES,
   licenceLabel,
   MIN_STAGE,
@@ -456,14 +456,11 @@ export function getComparePageData(type: string): Promise<ComparePageData | null
     const rawEntries = set
       ? await entriesByIds(db, set.entryIds)
       : await entriesOfType(db, type, 48);
-    // Filter out known false-positive items (standalone SVG icons, YouTube hero video lightboxes)
-    // immediately at read time, even before the next full registry rebuild re-ingests them.
-    const entries = rawEntries.filter((e) => {
-      const item = { name: e.item, title: e.title };
-      if (isStandaloneIconItem(item)) return false;
-      if (type === "dialog" && isVideoLightboxItem(item)) return false;
-      return true;
-    });
+    // Filter out pure icon/logo packs, standalone SVG icons, and YouTube hero video lightboxes
+    // immediately at read time, even before the next full registry rebuild re-ingests compare_sets.
+    const entries = rawEntries.filter(
+      (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
+    );
     if (!set && !entries.length) return null;
     const siblings = (await db.select().from(compareSets))
       .filter((s) => s.type !== type)
@@ -901,16 +898,7 @@ interface LibraryLite {
 }
 
 /** Icon packs and logo sets file their glyphs under many types; as a picture of "a dialog" they mislead. */
-const GLYPH_LIBS = new Set([
-  "coolicons",
-  "vadivam",
-  "iconaut",
-  "logoforge",
-  "heroicons-animated",
-  "hugeicons-animated",
-  "animate-ui",
-  "000h-cojeev",
-]);
+const GLYPH_LIBS = new Set([...ICON_PACK_LIBRARIES, "animate-ui", "000h-cojeev"]);
 
 /** Relative luminance of a `#rrggbb` tone (1 when unknown, so missing tones never exclude). */
 function lightness(hex: string | undefined): number {
@@ -1586,7 +1574,7 @@ export async function getComponentTypePageData(
 ): Promise<ComponentTypePageData | null> {
   if (!type || type === "other") return null;
   const result = await withDb(async (db) => {
-    const [entries, [totals], [itemTotal], [set]] = await Promise.all([
+    const [rawEntries, [totals], [itemTotal], [set]] = await Promise.all([
       entriesOfType(db, type, TYPE_PAGE_LIMIT),
       db
         .select({ n: count(), libs: sql<number>`count(distinct ${previews.librarySlug})` })
@@ -1599,6 +1587,9 @@ export async function getComponentTypePageData(
         .where(eq(compareSets.type, type))
         .limit(1),
     ]);
+    const entries = rawEntries.filter(
+      (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
+    );
     if (!entries.length) return null;
     const adapterCounts = new Map<Adapter, number>();
     const primitiveCounts = new Map<string, number>();
