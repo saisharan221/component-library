@@ -16,6 +16,9 @@ import { DIST_DIR, hasFlag } from "./paths.ts";
 
 const UPLOADABLE =
   /\.(html|js|mjs|css|json|webp|png|jpe?g|gif|svg|ico|woff2?|ttf|otf|mp4|webm|txt)$/i;
+/** Non-preview R2 prefixes owned by other trusted pipelines (must never be overwritten by Job 2). */
+const RESERVED_PREFIXES = new Set(["logos", "sites"]);
+const SAFE_SEGMENT = /^[a-z0-9][a-z0-9._-]*$/i;
 const CONCURRENCY = 16;
 
 export interface UploadEntry {
@@ -34,19 +37,37 @@ function uploadRank(key: string): number {
   return 0;
 }
 
+function isAllowedUploadKey(key: string): boolean {
+  if (!key || key.startsWith("/") || key.includes("\\") || key.includes("\0")) return false;
+  if (key === "manifest.json") return true;
+  const parts = key.split("/");
+  if (parts.length < 2) return false;
+  const top = parts[0] ?? "";
+  if (RESERVED_PREFIXES.has(top.toLowerCase())) return false;
+  return parts.every((seg) => seg !== "." && seg !== ".." && SAFE_SEGMENT.test(seg));
+}
+
 export function collectUploads(distDir = DIST_DIR): UploadEntry[] {
   if (!fs.existsSync(distDir)) return [];
+  const rootReal = fs.realpathSync(distDir);
+  const rootPrefix = rootReal.endsWith(path.sep) ? rootReal : `${rootReal}${path.sep}`;
   const entries: UploadEntry[] = [];
   for (const rel of fs.readdirSync(distDir, { recursive: true }).map(String)) {
     const file = path.join(distDir, rel);
-    if (!UPLOADABLE.test(rel) || !fs.statSync(file).isFile()) continue;
+    const lstat = fs.lstatSync(file);
+    // Reject symlinks and directories from untrusted preview build artifacts.
+    if (lstat.isSymbolicLink() || !lstat.isFile()) continue;
+    if (!UPLOADABLE.test(rel)) continue;
+    const real = fs.realpathSync(file);
+    if (!real.startsWith(rootPrefix)) continue;
     const key = rel.split(path.sep).join("/");
+    if (!isAllowedUploadKey(key)) continue;
     entries.push({
       key,
-      file,
+      file: real,
       contentType: contentTypeFor(key),
       cacheControl: cacheControlFor(key),
-      bytes: fs.statSync(file).size,
+      bytes: lstat.size,
     });
   }
   return entries.sort(
