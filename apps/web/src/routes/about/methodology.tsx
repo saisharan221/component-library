@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { fetchChromeSummary } from "../../lib/catalog.functions.ts";
 import { breadcrumbJsonLd, jsonLdScript, seo } from "../../lib/seo.ts";
 import { site } from "../../lib/site.ts";
+import { useActiveId } from "../../lib/use-active-id.ts";
 
 const SECTIONS = [
   { id: "inclusion", title: "What gets listed" },
@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: "licences", title: "Licence policy" },
   { id: "corrections", title: "Corrections and opt-out" },
 ] as const;
+const SECTION_IDS = SECTIONS.map((s) => s.id);
 
 export const Route = createFileRoute("/about/methodology")({
   loader: () => fetchChromeSummary(),
@@ -41,23 +42,7 @@ const code = "rounded-mini bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] te
 
 function MethodologyPage() {
   const data = Route.useLoaderData();
-  const [active, setActive] = useState<string>(SECTIONS[0].id);
-
-  useEffect(() => {
-    if (typeof IntersectionObserver !== "function") return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.find((e) => e.isIntersecting);
-        if (hit) setActive(hit.target.id);
-      },
-      { rootMargin: "-20% 0px -70% 0px" },
-    );
-    for (const s of SECTIONS) {
-      const el = document.getElementById(s.id);
-      if (el) io.observe(el);
-    }
-    return () => io.disconnect();
-  }, []);
+  const active = useActiveId(SECTION_IDS);
 
   return (
     <div className="frame grid gap-12 py-20 lg:grid-cols-[14rem_1fr]">

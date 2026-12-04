@@ -166,6 +166,11 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
               </Link>
             </li>
             <li>
+              <Link to="/design/tells" className={linkClass}>
+                Tells of AI UI
+              </Link>
+            </li>
+            <li>
               <a href="/auth.md" className={linkClass}>
                 Auth docs
               </a>

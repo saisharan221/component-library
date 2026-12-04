@@ -12,7 +12,6 @@ bun run check http://localhost:3000/design --mode website --themes light,dark \
   --theme-key cc:theme --viewports desktop,768x1024,phone   # theme from localStorage, any WxH
 bun run calibrate                                    # re-record apps/mcp/src/design/fixtures
 bun run bench eval/runs/<date> --shots               # with/without comparison
-bun run demos                                        # kesai.dev/design tell demos (eval/tell-demos.html)
 DATABASE_URL=… bun run mcp get_design_playbook '{"pattern":"settings"}'   # the MCP tools, in-process
 DATABASE_URL=… bun run mcp check_design '{"pattern":"settings"}' --render page.html
 bun run judge-set eval/runs/<date> baseline kesai <outDir>   # blind A/B screenshots for a judge

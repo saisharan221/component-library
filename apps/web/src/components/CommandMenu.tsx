@@ -3,6 +3,7 @@
 // entries instantly while the catalog search runs behind a 150ms debounce (a newer keystroke
 // aborts the request in flight); previous results stay on screen until fresh ones land, so the
 // list never flickers. While searching, a last row (and ⌘↵) opens the shareable `/search?q=` page.
+import { TELLS } from "@cc/core/design-playbook";
 import { cn, Icon, type IconName, kbd } from "@cc/ui";
 import { useRouter } from "@tanstack/react-router";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -129,6 +130,17 @@ const QUICK_NAV: Hit[] = [
     icon: "eye",
     badge: "MCP",
     keywords: "ai slop generated design playbook check_design tells references not ai looking",
+  },
+  {
+    id: "nav:tells",
+    group: "nav",
+    title: "Tells of AI-generated UI",
+    sub: `${TELLS.length} patterns, each with the AI default and the fix`,
+    url: "/design/tells",
+    icon: "eye",
+    badge: "Page",
+    keywords:
+      "ai slop tells catalogue dots accent stripe eyebrow icon tiles gradient generated ui examples",
   },
   {
     id: "nav:mcp",
