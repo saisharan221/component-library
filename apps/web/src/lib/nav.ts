@@ -108,6 +108,13 @@ const ITEMS = {
     icon: "flask",
     hint: "How previews are built and measured",
   },
+  submit: {
+    key: "submit",
+    label: "Submit a library",
+    to: "/submit",
+    icon: "arrowUpRight",
+    hint: "Add, claim or opt out a library",
+  },
   shortlist: {
     key: "shortlist",
     label: "Shortlist",
@@ -115,7 +122,7 @@ const ITEMS = {
     icon: "star",
     hint: "Components you starred",
   },
-} as const satisfies Record<Exclude<NavKey, "submit">, NavItem>;
+} as const satisfies Record<NavKey, NavItem>;
 
 export interface NavGroup {
   key: "browse" | "agents" | "resources";
@@ -137,7 +144,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { key: "agents", label: "Agents", items: [ITEMS.design, ITEMS.tells, ITEMS.mcp] },
   // Reading: the blog, how Kesai works, and every content hub added later (guides, comparisons).
   // A new hub is one item here; the header menu, the drawer and the sidebar all pick it up.
-  { key: "resources", label: "Resources", items: [ITEMS.blog, ITEMS.methodology] },
+  {
+    key: "resources",
+    label: "Resources",
+    items: [ITEMS.blog, ITEMS.methodology, ITEMS.submit],
+  },
 ];
 
 export const BROWSE = NAV_GROUPS[0] as NavGroup;
@@ -156,13 +167,7 @@ export function mainNav(cmsEnabled: boolean): readonly NavItem[] {
   return [...NAV_GROUPS.flatMap((g) => groupItems(g, cmsEnabled)), SHORTLIST];
 }
 
-export const SUBMIT: NavItem = {
-  key: "submit",
-  label: "Submit",
-  to: "/submit",
-  icon: "arrowUpRight",
-  hint: "Add, claim or opt out a library",
-};
+export const SUBMIT: NavItem = ITEMS.submit;
 
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";
