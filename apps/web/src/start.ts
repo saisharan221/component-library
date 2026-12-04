@@ -15,13 +15,13 @@ import {
 } from "./lib/edge-cache.ts";
 import {
   cacheControlForPath,
-  canonicalRedirectUrl,
   clerkOriginsFromPublishableKey,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
   PUBLIC_CACHE_CONTROL,
   securityHeaders,
 } from "./lib/http-policy.ts";
+import { canonicalRequestRedirectUrl } from "./lib/https-redirect.ts";
 import { site } from "./lib/site.ts";
 
 const EDGE_BUILD_ID = typeof __KESAI_BUILD_ID__ === "string" ? __KESAI_BUILD_ID__ : "dev";
@@ -63,7 +63,7 @@ function appendVary(headers: Headers, value: string) {
 
 const edgeMiddleware = createMiddleware({ type: "request" }).server(
   async ({ request, pathname, next }) => {
-    const redirectTo = canonicalRedirectUrl(request.url);
+    const redirectTo = canonicalRequestRedirectUrl(request.url);
     if (redirectTo) {
       const response = new Response(null, {
         status: 301,
