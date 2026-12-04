@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -62,7 +62,7 @@ jobs:
           DIRECT_DATABASE_URL: ${{ secrets.DIRECT_DATABASE_URL }}
         run: bun run candidates -- --out "$GITHUB_WORKSPACE/.cache/sites/candidates.json"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sites-candidates
           path: .cache/sites/candidates.json
@@ -78,7 +78,7 @@ jobs:
     env:
       PREVIEW_ORIGIN: ${{ vars.PREVIEW_ORIGIN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -89,7 +89,7 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sites-candidates
           path: .cache/sites
@@ -111,7 +111,7 @@ jobs:
         working-directory: tools/sites
         run: bun run publish-sites --dry-run
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sites-dist
           path: tools/sites/dist
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The commit Deploy web deployed (workflow_run), otherwise the triggering commit.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
@@ -136,7 +136,7 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sites-dist
           path: tools/sites/dist
