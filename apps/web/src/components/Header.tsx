@@ -5,27 +5,12 @@
 import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import {
-  isActiveItem,
-  isActivePath,
-  NAV_GROUPS,
-  type NavItem,
-  SHORTLIST,
-  SUBMIT,
-} from "../lib/nav.ts";
+import { isActiveItem, NAV_GROUPS, type NavItem, SHORTLIST } from "../lib/nav.ts";
 import { shortlist, shortlistSearch } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
-import {
-  AgentsGroup,
-  barItem,
-  barItemState,
-  loadLatestPosts,
-  NavMenus,
-  NavRow,
-  ResourcesGroup,
-} from "./NavMenus.tsx";
+import { AgentsGroup, loadLatestPosts, NavMenus, NavRow, ResourcesGroup } from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
@@ -232,7 +217,7 @@ export function MobileMenu({
     };
   }, [open]);
 
-  const more: NavItem[] = [SHORTLIST, SUBMIT];
+  const more: NavItem[] = [SHORTLIST];
 
   return (
     <div ref={root} className={className}>
@@ -344,9 +329,8 @@ export function Header({
   cmsEnabled?: boolean;
   className?: string;
 }) {
-  const pathname = usePathname();
+  const _pathname = usePathname();
   const _hash = useLocationHash();
-  const submitActive = isActivePath(pathname, SUBMIT.to);
   return (
     <header
       className={cn(
@@ -370,20 +354,12 @@ export function Header({
           >
             <Icon name="search" size={18} />
           </button>
-          <ShortlistButton />
-          <Link
-            to={SUBMIT.to}
-            aria-current={submitActive ? "page" : undefined}
-            className={cn(barItem, barItemState(submitActive), "max-lg:hidden")}
-          >
-            {SUBMIT.label}
-          </Link>
-          <span className="max-lg:hidden">
-            <ThemeToggle />
-          </span>
+          {/* Only search and sign-in earn a permanent slot. The shortlist appears once something
+              is starred; Submit lives in Resources; the theme sits in the footer and drawer. */}
+          <ShortlistButton hideWhenEmpty />
           {clerkEnabled && (
-            <span className="flex items-center max-lg:hidden">
-              <AuthControls clerkEnabled={clerkEnabled} />
+            <span className="ml-1 flex items-center max-lg:hidden">
+              <AuthControls clerkEnabled={clerkEnabled} compact />
             </span>
           )}
           <MobileMenu clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />

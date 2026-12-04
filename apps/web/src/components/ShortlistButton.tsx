@@ -3,8 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { shortlist, shortlistSearch, toast } from "../lib/store.ts";
 
-/** Header entry point: star + count. Pulses once when something is added. */
-export function ShortlistButton() {
+/** Header entry point: star + count. Pulses once when something is added. With `hideWhenEmpty`
+ *  it only appears once something is starred, so an empty "0" never takes a slot in the bar. */
+export function ShortlistButton({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) {
   const ids = shortlist.use();
   const [bump, setBump] = useState(false);
   const previous = useRef<number | null>(null);
@@ -17,6 +18,7 @@ export function ShortlistButton() {
     return () => clearTimeout(t);
   }, [ids.length]);
   const n = ids.length;
+  if (hideWhenEmpty && n === 0) return null;
   return (
     <Link
       to="/shortlist"
