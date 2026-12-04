@@ -7,6 +7,13 @@ import {
 } from "@tanstack/react-start";
 import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
 import {
+  buildEdgeCacheKey,
+  isRequestEdgeCacheable,
+  matchEdgeCache,
+  resolveEdgeCacheStore,
+  storeEdgeCache,
+} from "./lib/edge-cache.ts";
+import {
   cacheControlForPath,
   canonicalRedirectUrl,
   clerkOriginsFromPublishableKey,
@@ -16,6 +23,8 @@ import {
   securityHeaders,
 } from "./lib/http-policy.ts";
 import { site } from "./lib/site.ts";
+
+const EDGE_BUILD_ID = typeof __KESAI_BUILD_ID__ === "string" ? __KESAI_BUILD_ID__ : "dev";
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
@@ -64,6 +73,13 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       return response;
     }
 
+    const edgeStore = isRequestEdgeCacheable(request, pathname) ? resolveEdgeCacheStore() : null;
+    const edgeKey = edgeStore ? buildEdgeCacheKey(request, pathname, EDGE_BUILD_ID) : null;
+    if (edgeKey) {
+      const cached = await matchEdgeCache(edgeStore, edgeKey, request.method);
+      if (cached) return cached;
+    }
+
     const clerkIssuer = isClerkConfigured()
       ? (clerkOriginsFromPublishableKey(process.env.VITE_CLERK_PUBLISHABLE_KEY)[0] ?? null)
       : null;
@@ -95,6 +111,10 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
     });
     if (discovery) {
       applySecurity(discovery, request);
+      if (edgeKey && request.method === "GET") {
+        await storeEdgeCache(edgeStore, edgeKey, discovery, pathname);
+        discovery.headers.set("x-edge-cache", "MISS");
+      }
       return discovery;
     }
 
@@ -113,6 +133,10 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
     if (isAgentPagePath(pathname)) {
       result.response.headers.set("link", DISCOVERY_LINK_HEADER);
       appendVary(result.response.headers, "Accept");
+    }
+    if (edgeKey && request.method === "GET" && !hasAuthSession && !handlerNoStore) {
+      await storeEdgeCache(edgeStore, edgeKey, result.response, pathname);
+      result.response.headers.set("x-edge-cache", "MISS");
     }
     return result;
   },

@@ -511,6 +511,27 @@ function primitiveCondition(primitive: string): SQL {
   return sql`exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(${prims}) = 'array' then ${prims} else '[]'::jsonb end) as prim(v) where prim.v ilike ${likePattern(primitive)})`;
 }
 
+const MCP_CACHE_TTL_MS = 5 * 60_000;
+const MCP_CACHE_MAX = 128;
+const mcpReadCache = new Map<string, { promise: Promise<unknown>; expiresAt: number }>();
+
+function cachedMcpRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = mcpReadCache.get(key);
+  if (hit && now < hit.expiresAt) return hit.promise as Promise<T>;
+  if (hit) mcpReadCache.delete(key);
+  const promise = load().catch((err) => {
+    if (mcpReadCache.get(key)?.promise === promise) mcpReadCache.delete(key);
+    throw err;
+  });
+  if (mcpReadCache.size >= MCP_CACHE_MAX) {
+    const oldest = mcpReadCache.keys().next().value;
+    if (oldest !== undefined) mcpReadCache.delete(oldest);
+  }
+  mcpReadCache.set(key, { promise, expiresAt: now + MCP_CACHE_TTL_MS });
+  return promise;
+}
+
 export function createDbCatalog(env: Env | undefined): CatalogProvider {
   const conn = connectionString(env);
   if (!conn) return emptyCatalog;
@@ -523,12 +544,14 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       throw new CatalogError(label, error);
     }
   };
+  const cached = <T>(key: string, label: string, fn: (db: Database) => Promise<T>): Promise<T> =>
+    cachedMcpRead(`${conn}:${label}:${key}`, () => run(label, fn));
 
   return {
     configured: true,
 
     searchComponents: (search) =>
-      run("searchComponents", async (db) => {
+      cached(JSON.stringify(search), "searchComponents", async (db) => {
         const tokens = searchTokens(search.query);
         if (!tokens.length) return [];
         const conditions: (SQL | undefined)[] = tokens.map((t) => {
@@ -573,7 +596,7 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       }),
 
     compare: (type, { adapter, limit }) =>
-      run("compare", async (db) => {
+      cached(`${type}:${adapter ?? ""}:${limit}`, "compare", async (db) => {
         const [set] = await db
           .select()
           .from(compareSets)
@@ -616,7 +639,7 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       }),
 
     getComponent: (id) =>
-      run("getComponent", async (db) => {
+      cached(id, "getComponent", async (db) => {
         const parts = parseComponentId(id);
         if (!parts) return null;
         const [row] = await db
@@ -629,7 +652,7 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       }),
 
     listLibraries: (search) =>
-      run("listLibraries", async (db) => {
+      cached(JSON.stringify(search), "listLibraries", async (db) => {
         const conditions: (SQL | undefined)[] = [];
         const q = search.query?.trim();
         if (q) {
@@ -662,7 +685,7 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       }),
 
     getLibrary: (slug, { type, limit }) =>
-      run("getLibrary", async (db) => {
+      cached(`${slug}:${type ?? ""}:${limit}`, "getLibrary", async (db) => {
         const [lib] = await db.select().from(libraries).where(eq(libraries.slug, slug)).limit(1);
         if (!lib) return null;
         const [rows, [total]] = await Promise.all([
@@ -709,7 +732,7 @@ export function createDbCatalog(env: Env | undefined): CatalogProvider {
       }),
 
     listTypes: () =>
-      run("listTypes", async (db) => {
+      cached("all", "listTypes", async (db) => {
         const [typeRows, setRows] = await Promise.all([
           db
             .select({
