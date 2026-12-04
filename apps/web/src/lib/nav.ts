@@ -147,7 +147,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     key: "resources",
     label: "Resources",
-    items: [ITEMS.blog, ITEMS.methodology, ITEMS.submit],
+    items: [ITEMS.blog, ITEMS.methodology],
   },
 ];
 

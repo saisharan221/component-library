@@ -5,12 +5,27 @@
 import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { isActiveItem, NAV_GROUPS, type NavItem, SHORTLIST } from "../lib/nav.ts";
+import {
+  isActiveItem,
+  isActivePath,
+  NAV_GROUPS,
+  type NavItem,
+  SHORTLIST,
+  SUBMIT,
+} from "../lib/nav.ts";
 import { shortlist, shortlistSearch } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
-import { AgentsGroup, loadLatestPosts, NavMenus, NavRow, ResourcesGroup } from "./NavMenus.tsx";
+import {
+  AgentsGroup,
+  barItem,
+  barItemState,
+  loadLatestPosts,
+  NavMenus,
+  NavRow,
+  ResourcesGroup,
+} from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
@@ -217,7 +232,7 @@ export function MobileMenu({
     };
   }, [open]);
 
-  const more: NavItem[] = [SHORTLIST];
+  const more: NavItem[] = [SHORTLIST, SUBMIT];
 
   return (
     <div ref={root} className={className}>
@@ -329,8 +344,8 @@ export function Header({
   cmsEnabled?: boolean;
   className?: string;
 }) {
-  const _pathname = usePathname();
-  const _hash = useLocationHash();
+  const pathname = usePathname();
+  const submitActive = isActivePath(pathname, SUBMIT.to);
   return (
     <header
       className={cn(
@@ -344,7 +359,7 @@ export function Header({
         <NavMenus cmsEnabled={cmsEnabled} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <SearchPill className="hidden w-64 xl:flex" label="Search components" />
+          <SearchPill className="hidden w-44 xl:flex" label="Search" />
           <button
             type="button"
             onClick={openCommandMenu}
@@ -354,12 +369,32 @@ export function Header({
           >
             <Icon name="search" size={18} />
           </button>
-          {/* Only search and sign-in earn a permanent slot. The shortlist appears once something
-              is starred; Submit lives in Resources; the theme sits in the footer and drawer. */}
-          <ShortlistButton hideWhenEmpty />
+          {/* Three groups, quiet to strong: the personal tools (shortlist, theme) as one icon
+              pair, Submit as a text link for library authors, then the account actions with
+              Sign up as the bar's single filled button. Same height and pill shape throughout. */}
+          <span className="flex items-center gap-0.5">
+            <ShortlistButton />
+            <span className="max-lg:hidden">
+              <ThemeToggle />
+            </span>
+          </span>
+          <Link
+            to={SUBMIT.to}
+            aria-current={submitActive ? "page" : undefined}
+            data-tip="Add, claim or opt out a library"
+            className={cn(barItem, barItemState(submitActive), "ml-1 max-lg:hidden")}
+          >
+            Submit
+          </Link>
           {clerkEnabled && (
             <span className="ml-1 flex items-center max-lg:hidden">
-              <AuthControls clerkEnabled={clerkEnabled} compact />
+              {/* Below xl the bar can't fit both; Sign in's dialog offers sign-up. */}
+              <span className="flex xl:hidden">
+                <AuthControls clerkEnabled={clerkEnabled} compact />
+              </span>
+              <span className="flex max-xl:hidden">
+                <AuthControls clerkEnabled={clerkEnabled} />
+              </span>
             </span>
           )}
           <MobileMenu clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />

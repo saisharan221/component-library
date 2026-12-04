@@ -15,6 +15,7 @@ import {
   type NavItem,
   RESOURCES,
   SHORTLIST,
+  SUBMIT,
 } from "../lib/nav.ts";
 import { site } from "../lib/site.ts";
 import { shortlist } from "../lib/store.ts";
@@ -131,6 +132,17 @@ export function AppSidebar({
               </li>
             );
           })}
+          <li>
+            <NavLink
+              item={SUBMIT}
+              active={isActiveItem(SUBMIT, pathname, hash)}
+              ids={ids}
+              className={cn(sideRow, sideRowState(isActiveItem(SUBMIT, pathname, hash)))}
+            >
+              <Icon name={SUBMIT.icon} size={16} className="shrink-0 opacity-80" />
+              {SUBMIT.label}
+            </NavLink>
+          </li>
           {site.GTM_ID && (
             <li>
               <button

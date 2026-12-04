@@ -1,11 +1,11 @@
-import { button, cn, Icon } from "@cc/ui";
+import { cn, Icon, iconButton } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { shortlist, shortlistSearch, toast } from "../lib/store.ts";
 
-/** Header entry point: star + count. Pulses once when something is added. With `hideWhenEmpty`
- *  it only appears once something is starred, so an empty "0" never takes a slot in the bar. */
-export function ShortlistButton({ hideWhenEmpty = false }: { hideWhenEmpty?: boolean }) {
+/** Header entry point: a star with the count as a badge once something is starred. The badge
+ *  pops once when something is added, so the user sees where their pick went. */
+export function ShortlistButton() {
   const ids = shortlist.use();
   const [bump, setBump] = useState(false);
   const previous = useRef<number | null>(null);
@@ -18,25 +18,26 @@ export function ShortlistButton({ hideWhenEmpty = false }: { hideWhenEmpty?: boo
     return () => clearTimeout(t);
   }, [ids.length]);
   const n = ids.length;
-  if (hideWhenEmpty && n === 0) return null;
   return (
     <Link
       to="/shortlist"
       search={shortlistSearch(ids)}
-      className={button("ghost", "md", "gap-1.5 px-2.5")}
-      aria-label={`Shortlist, ${n} items`}
+      className={iconButton("ghost", "md", "relative")}
+      aria-label={n ? `Shortlist, ${n} items` : "Shortlist"}
+      data-tip="Shortlist"
     >
-      <Icon
-        name="star"
-        size={16}
-        filled={n > 0}
-        className={cn(
-          "transition-transform duration-300",
-          n > 0 && "text-star",
-          bump && "scale-125",
-        )}
-      />
-      <span className="font-mono text-xs tabular-nums">{n}</span>
+      <Icon name="star" size={17} />
+      {n > 0 && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-2xs leading-none text-accent-fg tabular-nums transition-transform duration-300",
+            bump && "scale-125",
+          )}
+        >
+          {n}
+        </span>
+      )}
     </Link>
   );
 }
