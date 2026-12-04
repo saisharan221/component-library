@@ -21,6 +21,22 @@ import appCss from "../styles/app.css?url";
 
 const GTM_BOOT_SCRIPT = buildGtmConsentBootScript();
 
+/** Kesai says "Log in" (not "Sign in", which is one glance away from "Sign up"); Clerk's own
+ *  dialogs follow so the button and the dialog it opens use the same words. */
+const CLERK_COPY = {
+  signIn: {
+    start: {
+      title: "Log in to {{applicationName}}",
+      actionLink: "Sign up",
+    },
+  },
+  signUp: {
+    start: {
+      actionLink: "Log in",
+    },
+  },
+};
+
 const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
   clerkPublishableKey: getClerkPublishableKey(),
 }));
@@ -99,7 +115,9 @@ function RootComponent() {
     </RootDocument>
   );
   return clerkPublishableKey ? (
-    <ClerkProvider publishableKey={clerkPublishableKey}>{app}</ClerkProvider>
+    <ClerkProvider publishableKey={clerkPublishableKey} localization={CLERK_COPY}>
+      {app}
+    </ClerkProvider>
   ) : (
     app
   );

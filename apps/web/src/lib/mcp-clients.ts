@@ -91,7 +91,7 @@ export function mcpClients(mcpUrl: string): Record<McpClientId, McpClient> {
       where: "Terminal",
       code: `claude mcp add --transport http kesai ${mcpUrl}`,
       lang: "shell",
-      hint: "Run once, then type /mcp in Claude Code and pick kesai to sign in.",
+      hint: "Run once, then type /mcp in Claude Code and pick kesai to log in.",
       toast: "Claude Code command copied",
     },
     "claude-desktop": {

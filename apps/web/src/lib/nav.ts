@@ -36,8 +36,6 @@ export interface NavItem {
   icon: IconName;
   /** One line of context, shown in the menus and the mobile drawer. */
   hint: string;
-  /** A real screen from the page, shown on its card in the Agents menu (16:10, local media). */
-  image?: string;
 }
 
 const ITEMS = {
@@ -76,7 +74,6 @@ const ITEMS = {
     exact: true,
     icon: "eye",
     hint: "Your agent designs from real references",
-    image: "/media/design/nav-design.webp",
   },
   tells: {
     key: "tells",
@@ -84,7 +81,6 @@ const ITEMS = {
     to: "/design/tells",
     icon: "check",
     hint: "30 signs a UI was generated",
-    image: "/media/design/nav-tells.webp",
   },
   mcp: {
     key: "mcp",
@@ -108,6 +104,13 @@ const ITEMS = {
     icon: "flask",
     hint: "How previews are built and measured",
   },
+  submit: {
+    key: "submit",
+    label: "Submit a library",
+    to: "/submit",
+    icon: "arrowUpRight",
+    hint: "Add, claim or opt out a library",
+  },
   shortlist: {
     key: "shortlist",
     label: "Shortlist",
@@ -115,7 +118,7 @@ const ITEMS = {
     icon: "star",
     hint: "Components you starred",
   },
-} as const satisfies Record<Exclude<NavKey, "submit">, NavItem>;
+} as const satisfies Record<NavKey, NavItem>;
 
 export interface NavGroup {
   key: "browse" | "agents" | "resources";
@@ -124,9 +127,9 @@ export interface NavGroup {
 }
 
 /**
- * The two halves of Kesai: the catalogue people browse, and what their coding agent uses. The
- * header shows the catalogue as plain links (they say what Kesai has) and the agent side as one
- * menu; the drawer and sidebar keep the same two groups, so all three agree.
+ * Kesai's three areas: the catalogue people browse, what their coding agent uses, and reading.
+ * The header shows each as one menu (the pages as a list, a drawn preview of the hovered one beside
+ * it), the drawer and sidebar keep the same groups, so all three agree.
  */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
@@ -137,7 +140,11 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { key: "agents", label: "Agents", items: [ITEMS.design, ITEMS.tells, ITEMS.mcp] },
   // Reading: the blog, how Kesai works, and every content hub added later (guides, comparisons).
   // A new hub is one item here; the header menu, the drawer and the sidebar all pick it up.
-  { key: "resources", label: "Resources", items: [ITEMS.blog, ITEMS.methodology] },
+  {
+    key: "resources",
+    label: "Resources",
+    items: [ITEMS.blog, ITEMS.methodology],
+  },
 ];
 
 export const BROWSE = NAV_GROUPS[0] as NavGroup;
@@ -156,13 +163,7 @@ export function mainNav(cmsEnabled: boolean): readonly NavItem[] {
   return [...NAV_GROUPS.flatMap((g) => groupItems(g, cmsEnabled)), SHORTLIST];
 }
 
-export const SUBMIT: NavItem = {
-  key: "submit",
-  label: "Submit",
-  to: "/submit",
-  icon: "arrowUpRight",
-  hint: "Add, claim or opt out a library",
-};
+export const SUBMIT: NavItem = ITEMS.submit;
 
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";

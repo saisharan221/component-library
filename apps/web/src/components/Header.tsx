@@ -18,13 +18,12 @@ import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
 import {
-  AgentsGroup,
   barItem,
   barItemState,
   loadLatestPosts,
   NavMenus,
-  NavRow,
   ResourcesGroup,
+  RowList,
 } from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
@@ -265,29 +264,19 @@ export function MobileMenu({
                 >
                   {group.label}
                 </h2>
-                {group.key === "agents" ? (
-                  <AgentsGroup
-                    isActive={(item) => isActiveItem(item, pathname, hash)}
-                    onPick={close}
-                  />
-                ) : group.key === "resources" ? (
+                {group.key === "resources" ? (
                   <ResourcesGroup
                     cmsEnabled={cmsEnabled}
                     isActive={(item) => isActiveItem(item, pathname, hash)}
                     onPick={close}
                   />
                 ) : (
-                  <ul>
-                    {group.items.map((item) => (
-                      <li key={item.key}>
-                        <NavRow
-                          item={item}
-                          active={isActiveItem(item, pathname, hash)}
-                          onClick={close}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  // No hover on a phone, so the drawer lists the pages without previews.
+                  <RowList
+                    items={group.items}
+                    isActive={(item) => isActiveItem(item, pathname, hash)}
+                    onPick={close}
+                  />
                 )}
               </section>
             ))}
@@ -345,7 +334,6 @@ export function Header({
   className?: string;
 }) {
   const pathname = usePathname();
-  const _hash = useLocationHash();
   const submitActive = isActivePath(pathname, SUBMIT.to);
   return (
     <header
@@ -360,7 +348,7 @@ export function Header({
         <NavMenus cmsEnabled={cmsEnabled} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <SearchPill className="hidden w-64 xl:flex" label="Search components" />
+          <SearchPill className="hidden w-60 xl:flex" label="Search components" />
           <button
             type="button"
             onClick={openCommandMenu}
@@ -370,19 +358,25 @@ export function Header({
           >
             <Icon name="search" size={18} />
           </button>
-          <ShortlistButton />
+          {/* Three groups, quiet to strong: the personal tools (shortlist, theme) as one icon
+              pair, Submit as a text link for library authors, then the account actions with
+              Sign up as the bar's single filled button. Same height and pill shape throughout. */}
+          <span className="flex items-center gap-0.5">
+            <ShortlistButton />
+            <span className="max-lg:hidden">
+              <ThemeToggle />
+            </span>
+          </span>
           <Link
             to={SUBMIT.to}
             aria-current={submitActive ? "page" : undefined}
-            className={cn(barItem, barItemState(submitActive), "max-lg:hidden")}
+            data-tip="Add, claim or opt out a library"
+            className={cn(barItem, barItemState(submitActive), "ml-1 max-lg:hidden")}
           >
-            {SUBMIT.label}
+            Submit
           </Link>
-          <span className="max-lg:hidden">
-            <ThemeToggle />
-          </span>
           {clerkEnabled && (
-            <span className="flex items-center max-lg:hidden">
+            <span className="ml-1 flex items-center max-lg:hidden">
               <AuthControls clerkEnabled={clerkEnabled} />
             </span>
           )}

@@ -1,11 +1,11 @@
-// The header's main nav: the catalogue as plain links (Compare, Components, Libraries, Sites say
-// what Kesai has at a glance), then two menus for groups with several pages behind them. Agents
-// holds the design workflow, the tells catalogue and the MCP server (one product); Resources holds
-// the blog, the methodology and every content hub added later. Each menu shows real visuals (a
-// screen from each agent page, the latest posts' covers), so people see what they will get before
-// they click. Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by
-// opens nothing); once one is open, moving to the other switches at once. They close on Escape,
-// outside click, tabbing away and navigation.
+// The header's main nav: three menus, one per area of Kesai. Browse holds the catalogue (Compare,
+// Components, Libraries, Sites), Agents the design workflow, the tells catalogue and the MCP server,
+// Resources the blog, the methodology and every content hub added later. Each menu lists its pages
+// first, in a left column, and shows a drawn preview of the hovered or focused page beside the list,
+// smaller than the list, so the visual helps people choose without crowding the navigation.
+// Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by opens
+// nothing); once one is open, moving to another switches at once. They close on Escape, outside
+// click, tabbing away and navigation.
 import { cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -23,13 +23,14 @@ import {
 import { shortlist } from "../lib/store.ts";
 import { NavLink, useLocationHash, usePathname } from "./Header.tsx";
 import { ClientMark } from "./landing/ClientMark.tsx";
+import { hasNavVisual, NavVisual } from "./NavVisuals.tsx";
 
 /** Hover must rest this long before a closed menu opens, so a pointer passing by opens nothing. */
 const OPEN_DELAY = 90;
 /** Leaving the trigger for the panel crosses a small gap; this keeps the panel open across it. */
 const CLOSE_DELAY = 180;
 
-/** Pill shared by every item in the bar (links and menu triggers), so it reads as one row. */
+/** Pill shared by every item in the bar (menu triggers and links), so it reads as one row. */
 export const barItem =
   "inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors";
 export const barItemState = (active: boolean) =>
@@ -127,38 +128,6 @@ function CardText({ title, line }: { title: string; line: string }) {
   );
 }
 
-/** A page with a real screen from it: the design workflow's result, the tells' before and after. */
-export function NavCard({
-  item,
-  active,
-  onClick,
-}: {
-  item: NavItem;
-  active: boolean;
-  onClick?: () => void;
-}) {
-  const ids = shortlist.use();
-  return (
-    <NavLink item={item} active={active} ids={ids} onClick={onClick} className={cardFrame(active)}>
-      {item.image && (
-        <span className={cardMedia}>
-          <img
-            src={item.image}
-            alt=""
-            width={360}
-            height={225}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="size-full object-cover object-left-top"
-          />
-        </span>
-      )}
-      <CardText title={item.label} line={item.hint} />
-    </NavLink>
-  );
-}
-
 /** Both latest posts have a cover: show them as cards. Otherwise they read better as plain rows
  *  than as two empty image frames. */
 const hasCovers = (
@@ -240,7 +209,7 @@ export function AgentMarks({ className }: { className?: string }) {
   );
 }
 
-function RowList({
+export function RowList({
   items,
   isActive,
   onPick,
@@ -265,30 +234,49 @@ function RowList({
   );
 }
 
-/** The Agents group's content: the pages with a screen as cards, then the MCP row. */
-export function AgentsGroup({
+/** A menu's content: every page as a row on the left, and a drawn preview of the hovered or focused
+ *  page on the right. The preview starts on the current page (or the first one) and swaps at once,
+ *  with no animation: it answers "what's behind this link" while the pointer is on it. */
+export function PreviewGroup({
+  group,
   isActive,
   onPick,
 }: {
+  group: NavGroup;
   isActive: (item: NavItem) => boolean;
   onPick?: () => void;
 }) {
+  const ids = shortlist.use();
+  const withImage = group.items.filter(hasNavVisual);
+  const start = withImage.find(isActive) ?? withImage[0];
+  const [shown, setShown] = useState(start?.key);
+  const preview = withImage.find((item) => item.key === shown) ?? start;
   return (
-    <div className="flex flex-col gap-1">
-      <ul className="grid grid-cols-2 gap-1">
-        {AGENTS.items
-          .filter((item) => item.image)
-          .map((item) => (
-            <li key={item.key} className="flex">
-              <NavCard item={item} active={isActive(item)} onClick={onPick} />
-            </li>
-          ))}
+    <div className="flex gap-2">
+      <ul className="w-72">
+        {group.items.map((item) => (
+          <li
+            key={item.key}
+            onPointerEnter={() => hasNavVisual(item) && setShown(item.key)}
+            onFocus={() => hasNavVisual(item) && setShown(item.key)}
+          >
+            <NavRow item={item} active={isActive(item)} onClick={onPick} />
+          </li>
+        ))}
       </ul>
-      <RowList
-        items={AGENTS.items.filter((item) => !item.image)}
-        isActive={isActive}
-        onPick={onPick}
-      />
+      {preview && (
+        // A second, larger target for the previewed page; the row is the accessible link.
+        <NavLink
+          item={preview}
+          active={false}
+          ids={ids}
+          onClick={onPick}
+          className="block w-64 shrink-0 self-stretch rounded-tile bg-surface transition-colors hover:bg-surface-2"
+        >
+          <NavVisual key={preview.key} item={preview} />
+          <span className="sr-only">{preview.label}</span>
+        </NavLink>
+      )}
     </div>
   );
 }
@@ -336,13 +324,13 @@ export function ResourcesGroup({
   );
 }
 
-type MenuKey = Exclude<NavGroup["key"], "browse">;
-const MENUS: readonly NavGroup[] = [AGENTS, RESOURCES];
+type MenuKey = NavGroup["key"];
+const MENUS: readonly NavGroup[] = [BROWSE, AGENTS, RESOURCES];
 
 export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
   const pathname = usePathname();
   const hash = useLocationHash();
-  const ids = shortlist.use();
+  const _ids = shortlist.use();
   const [open, setOpen] = useState<MenuKey | null>(null);
   const root = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -399,21 +387,6 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
         if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(null);
       }}
     >
-      {BROWSE.items.map((item) => {
-        const active = isActive(item);
-        return (
-          <NavLink
-            key={item.key}
-            item={item}
-            active={active}
-            ids={ids}
-            className={cn(barItem, barItemState(active))}
-          >
-            {item.label}
-          </NavLink>
-        );
-      })}
-
       {MENUS.map((group) => {
         const key = group.key as MenuKey;
         const expanded = open === key;
@@ -475,21 +448,29 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
             <div
               id={`menu-${key}`}
               hidden={!expanded}
-              className="absolute top-full left-1/2 z-50 -translate-x-1/2 pt-2"
+              className="absolute top-full left-0 z-50 pt-2"
             >
               <div
                 className={cn(
                   "rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]",
-                  // Cards need two columns; post titles need room; a menu of rows stays as wide as its rows.
-                  key === "agents" || (posts && hasCovers(posts))
-                    ? "w-136"
-                    : posts && posts.length > 0
-                      ? "w-96"
-                      : "w-80",
+                  // List plus preview sizes itself; post cards need two columns; post titles need room.
+                  key !== "resources"
+                    ? undefined
+                    : posts && hasCovers(posts)
+                      ? "w-136"
+                      : posts && posts.length > 0
+                        ? "w-96"
+                        : "w-80",
                 )}
               >
-                {key === "agents" ? (
-                  <AgentsGroup isActive={isActive} onPick={close} />
+                {key !== "resources" ? (
+                  <PreviewGroup
+                    // Remount on each open so the preview starts on the current page again.
+                    key={expanded ? "open" : "closed"}
+                    group={group}
+                    isActive={isActive}
+                    onPick={close}
+                  />
                 ) : (
                   <ResourcesGroup cmsEnabled={cmsEnabled} isActive={isActive} onPick={close} />
                 )}

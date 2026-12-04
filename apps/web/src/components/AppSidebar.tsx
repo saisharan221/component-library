@@ -140,7 +140,7 @@ export function AppSidebar({
               className={cn(sideRow, sideRowState(isActiveItem(SUBMIT, pathname, hash)))}
             >
               <Icon name={SUBMIT.icon} size={16} className="shrink-0 opacity-80" />
-              Submit a library
+              {SUBMIT.label}
             </NavLink>
           </li>
           {site.GTM_ID && (
