@@ -1,17 +1,17 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "strong-pinned.html",
   "title": "Harbor Pine workspace: members (anchored bar)",
   "vp": { "w": 390, "h": 844 },
   "page": { "h": 1166 },
   "theme": "light",
-  "elements": 43,
+  "elements": 61,
   "truncated": false,
-  "textChars": 357,
+  "textChars": 393,
   "type": {
-    "sizes": [[16, 350], [28, 7]],
-    "weights": [[400, 350], [650, 7]],
-    "families": [["ui-sans-serif", 357]],
+    "sizes": [[16, 350], [12, 36], [28, 7]],
+    "weights": [[400, 350], [600, 36], [650, 7]],
+    "families": [["ui-sans-serif", 393]],
     "bodyPx": 16,
     "h1Px": 28,
     "small": 0,
@@ -51,7 +51,7 @@
     "hype": [],
     "fake": [],
     "emDash": 0,
-    "words": 61
+    "words": 79
   },
   "color": { "families": [{ "f": "teal", "uses": 5, "area": 6.7, "text": 0 }] },
   "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
@@ -72,8 +72,8 @@
     "slowTransitions": 0
   },
   "shape": {
-    "surfaces": 4,
-    "pills": 0,
+    "surfaces": 22,
+    "pills": 18,
     "radius": [[6, 2], [8, 1], [0, 1]],
     "topRadiusShare": 500,
     "roles": { "controls": [[6, 2]], "containers": [], "ctl": [2, 0], "box": [0, 0] },
@@ -116,7 +116,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 2, "maxWords": 1, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
-  "contrast": { "checked": 40, "fails": 0, "greyOnTint": 1, "worst": [] },
+  "contrast": { "checked": 58, "fails": 0, "greyOnTint": 1, "worst": [] },
   "targets": { "n": 2, "under24": 0, "under44": 0, "examples": [] },
   "focus": { "tested": 2, "none": 0, "fv": true, "examples": [] },
   "fold": {
@@ -152,7 +152,7 @@
     "crushedExamples": []
   },
   "overlap": {
-    "sampled": 111,
+    "sampled": 165,
     "text": 0,
     "textExamples": [],
     "floatingBars": 0,
@@ -169,8 +169,10 @@
     "scrollExamples": [],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

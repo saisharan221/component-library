@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quillmark accounts at risk (unmarked)</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%232347b8'/%3E%3C/svg%3E">
+<!-- Must flag: a list of accounts and their channels with no mark on any row: no monogram,
+     no channel icon. Invented data. -->
+<style>
+  :root { --bg:#f6f7f9; --fg:#16191d; --muted:#4f5660; --line:#dde1e6; --accent:#2347b8; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  main { max-width:1120px; margin:0 auto; padding:32px 32px 80px; display:grid; grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); gap:24px; align-items:start; }
+  h1 { grid-column:1 / -1; font-size:28px; line-height:1.2; margin:0; font-weight:650; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; }
+  h2 { font-size:17px; margin:0; padding:16px 20px 8px; font-weight:650; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:10px 20px; border-top:1px solid var(--line); }
+  th { font-size:13px; font-weight:600; color:var(--muted); }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .who { display:flex; align-items:center; gap:10px; }
+  .mk { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:8px; font-size:12px; font-weight:700; flex:none; }
+  .ch { display:inline-flex; align-items:center; gap:6px; color:var(--muted); }
+  .ch svg { width:16px; height:16px; flex:none; }
+  #chart { padding:0 20px 16px; }
+  #chart svg { display:block; }
+  @media (max-width: 760px) { main { grid-template-columns:1fr; padding:24px 16px 64px; } th, td { padding:10px 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Accounts at risk</h1>
+  <section aria-label="Accounts">
+    <h2>Accounts with an open escalation</h2>
+    <table>
+      <thead><tr><th scope="col">Account</th><th scope="col">Channel</th><th class="num" scope="col">Open</th></tr></thead>
+      <tbody>
+        <tr><td><span class="who">Hartmann Logistik</span></td><td><span class="ch">Email</span></td><td class="num">6</td></tr>
+        <tr><td><span class="who">Northfield Dental</span></td><td><span class="ch">Chat</span></td><td class="num">4</td></tr>
+        <tr><td><span class="who">Okafor &amp; Partners</span></td><td><span class="ch">Slack</span></td><td class="num">3</td></tr>
+        <tr><td><span class="who">Brightwell Foods</span></td><td><span class="ch">Email</span></td><td class="num">2</td></tr>
+        <tr><td><span class="who">Tidewater Clinics</span></td><td><span class="ch">Chat</span></td><td class="num">2</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-label="Escalations per day">
+    <h2>Escalations per day</h2>
+    <div id="chart"></div>
+  </section>
+</main>
+<script>
+const data = [4, 6, 3, 7, 5, 8, 6, 9, 7, 5, 6, 8, 10, 7];
+function draw() {
+  const el = document.getElementById("chart");
+  const cs = getComputedStyle(el);
+  const W = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = 180, L = 28, B = 22;
+  const g = (W - L) / data.length, bw = Math.max(4, g - 6);
+  let s = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Escalations per day, last 14 days">';
+  [0, 5, 10].forEach((v) => { const y = H - B - v / 10 * (H - B - 16); s += '<line x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#dde1e6"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#4f5660">' + v + '</text>'; });
+  data.forEach((v, i) => { const h = v / 10 * (H - B - 16); s += '<rect x="' + (L + i * g + 3) + '" y="' + (H - B - h) + '" width="' + bw + '" height="' + h + '" rx="2" fill="#2347b8"/>'; });
+  s += '<text x="' + (L + 4) + '" y="' + (H - 6) + '" font-size="12" fill="#4f5660">21 Nov</text><text x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end" font-size="12" fill="#4f5660">4 Dec</text>';
+  el.innerHTML = s + '</svg>';
+}
+draw(); addEventListener("resize", draw);
+</script>
+</body>
+</html>

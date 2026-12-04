@@ -1,17 +1,17 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "strong-landing.html",
   "title": "Tidewater — strong landing",
   "vp": { "w": 390, "h": 844 },
-  "page": { "h": 1628 },
+  "page": { "h": 1661 },
   "theme": "light",
-  "elements": 53,
+  "elements": 57,
   "truncated": false,
-  "textChars": 1001,
+  "textChars": 1009,
   "type": {
-    "sizes": [[17, 576], [14, 191], [22, 119], [36, 54], [16, 39], [30, 22]],
-    "weights": [[400, 741], [700, 123], [650, 76], [600, 61]],
-    "families": [["Söhne", 1001]],
+    "sizes": [[17, 576], [14, 191], [22, 119], [36, 54], [16, 39], [30, 22], [12, 8]],
+    "weights": [[400, 741], [700, 123], [650, 76], [600, 69]],
+    "families": [["Söhne", 1009]],
     "bodyPx": 17,
     "h1Px": 36,
     "small": 0,
@@ -55,8 +55,8 @@
   },
   "color": {
     "families": [
-      { "f": "orange", "uses": 2, "area": 0, "text": 33 },
-      { "f": "teal", "uses": 2, "area": 22.2, "text": 0 }
+      { "f": "orange", "uses": 2, "area": 0, "text": 32.7 },
+      { "f": "teal", "uses": 2, "area": 21.8, "text": 0 }
     ]
   },
   "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
@@ -77,10 +77,10 @@
     "slowTransitions": 0
   },
   "shape": {
-    "surfaces": 3,
+    "surfaces": 7,
     "pills": 0,
-    "radius": [[8, 2], [10, 1]],
-    "topRadiusShare": 666.7,
+    "radius": [[6, 4], [8, 2], [10, 1]],
+    "topRadiusShare": 571.4,
     "roles": { "controls": [[8, 2]], "containers": [[10, 1]], "ctl": [2, 0], "box": [1, 0] },
     "offCorner": 0,
     "cornerEx": []
@@ -106,7 +106,7 @@
     "nested": 0,
     "nestedData": 0,
     "examples": [],
-    "cardedShare": 210.2,
+    "cardedShare": 224.1,
     "fieldCards": 0
   },
   "marks": {
@@ -132,7 +132,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 2, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 4, "tabular": 4, "mixedCols": 0 },
-  "contrast": { "checked": 34, "fails": 0, "greyOnTint": 2, "worst": [] },
+  "contrast": { "checked": 38, "fails": 0, "greyOnTint": 2, "worst": [] },
   "targets": { "n": 3, "under24": 0, "under44": 0, "examples": [] },
   "focus": { "tested": 3, "none": 0, "fv": true, "examples": [] },
   "fold": {
@@ -168,7 +168,7 @@
     "crushedExamples": []
   },
   "overlap": {
-    "sampled": 168,
+    "sampled": 183,
     "text": 0,
     "textExamples": [],
     "floatingBars": 0,
@@ -185,8 +185,10 @@
     "scrollExamples": [],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

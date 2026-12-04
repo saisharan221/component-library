@@ -166,5 +166,19 @@
     "pattern": "dashboard",
     "mode": "platform",
     "mustWarn": ["shape-system"]
+  },
+  "strong-identity-chart": {
+    "pattern": "dashboard",
+    "mode": "platform"
+  },
+  "slop-chart-spill": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustFail": ["clipping"]
+  },
+  "slop-entities-unmarked": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["entity-marks"]
   }
 }

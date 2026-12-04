@@ -187,8 +187,12 @@ export interface AuditReport {
     /** SVG chart labels cut by the chart's bounds / within 2px of its edge (audit v3). */
     chartCut: number;
     chartEdge: number;
+    /** Charts (SVG/canvas) drawn past the card that holds them. */
+    chartSpill?: number;
     chartExamples: string[];
   };
+  /** Lists of entities (customers, channels, apps, people) with no visual mark on any row. */
+  entities?: { unmarked: number; examples: string[] };
   /** Price figures: [left, page top, font px, text] (audit v4). */
   prices: [number, number, number, string][];
   /** Ellipsis / line-clamp that cuts text with no title, tooltip or link to it (audit v3). */
@@ -263,9 +267,16 @@ export interface ShapeSpec {
   reason?: string;
 }
 
+/** One placement decision and the reference it comes from (playbook v3.4, Composition step). */
+export interface CompositionDecision {
+  decision: string;
+  from?: string;
+}
+
 export interface Specs {
   character?: CharacterSpec;
   shape?: ShapeSpec;
+  composition?: CompositionDecision[];
   typeSizes?: number[];
   spacing?: number[];
   radius?: number[];
@@ -1545,7 +1556,7 @@ export const CHECKS: CheckDef[] = [
     id: "clipping",
     title: "Nothing is cut off",
     measures:
-      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
+      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; charts (SVG/canvas bars, axes, labels) drawn >2px past their card; tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
     fix: "Show all content, or make the cut deliberate and visible.",
     run(a) {
       const c = a.clip;
@@ -1554,7 +1565,8 @@ export const CHECKS: CheckDef[] = [
       const scroll = c.scrollNoCue ?? 0;
       const chart = c.chartCut ?? 0;
       const edge = c.chartEdge ?? 0;
-      if (!text && !scroll && !chart) {
+      const spill = c.chartSpill ?? 0;
+      if (!text && !scroll && !chart && !spill) {
         if (edge)
           return {
             status: "warn",
@@ -1571,6 +1583,9 @@ export const CHECKS: CheckDef[] = [
         chart
           ? "Cut chart labels: pad the plot area inside the SVG (or set overflow: visible on it) so axis and value labels fit; shorten long labels."
           : "",
+        spill
+          ? "Chart drawn past its card: size the SVG/canvas to the card's content box (clientWidth includes padding; subtract it, or use width: 100% with a viewBox) and redraw on resize."
+          : "",
         scroll
           ? "Hidden table columns: show that the table scrolls (fade or shadow on the cut edge, e.g. a gradient ::after on a wrapper; a visible 'Scroll for more →' hint; or a sticky first column so the cut column visibly slides), or on phones drop secondary columns / stack each row as a card."
           : "",
@@ -1580,6 +1595,7 @@ export const CHECKS: CheckDef[] = [
         measured: [
           text ? `${text} text elements cut off by their container` : "",
           chart ? `${chart} chart labels cut by the chart edge` : "",
+          spill ? `${spill} charts drawn past their card` : "",
           scroll ? `${scroll} tables scroll sideways with no visible cue` : "",
         ]
           .filter(Boolean)
@@ -1587,6 +1603,24 @@ export const CHECKS: CheckDef[] = [
         fix: fixes.join(" "),
         evidence: [...strs(c.scrollExamples), ...strs(c.textExamples), ...strs(c.chartExamples)],
       };
+    },
+  },
+  {
+    id: "entity-marks",
+    title: "Entities show their marks",
+    measures:
+      "Tables and lists of 4+ rows whose heading, label or header names entities (customers, companies, channels, integrations, apps, members, agents, vendors) where no row has a visual mark: an image, inline SVG, or a 16–48px initials badge.",
+    fix: "Show the real-world mark next to each entity, as product UIs do: a simple monogram or mark for (fictional) companies, a plain inline-SVG icon for channels and integrations (email, chat, Slack, GitHub), avatars or initials for people. Inline SVG or data URIs only; never a real company's brand presented as your customer.",
+    run(a) {
+      const e = a.entities;
+      if (!e || !isNum(e.unmarked)) return null;
+      return e.unmarked
+        ? {
+            status: "warn",
+            measured: `${e.unmarked} list(s) of entities with no visual marks`,
+            evidence: strs(e.examples),
+          }
+        : pass("entity lists carry marks");
     },
   },
   {
@@ -2011,17 +2045,18 @@ export function checkDesign(input: CheckInput): CheckResult {
   // Spec drift: the agent's committed specs, or the first named reference's measured ones.
   // A character decision alone isn't a committed spec: the reference still sets the comparison.
   // So is a shape style alone, but its radii replace the reference's in the radius comparison.
-  const { character, shape, ...values } = input.specs ?? {};
+  const { character, shape, composition, ...values } = input.specs ?? {};
   const committed = Object.values(values).some((v) => v !== undefined);
   const specSource = committed ? null : (resolved.find((r) => r.specs) ?? null);
   const base = committed ? values : (specSource?.specs ?? undefined);
   const specs =
-    base || character || shape
+    base || character || shape || composition
       ? {
           ...base,
           ...(shape?.radii?.length && !values.radius ? { radius: shape.radii } : {}),
           ...(character ? { character } : {}),
           ...(shape ? { shape } : {}),
+          ...(composition ? { composition } : {}),
         }
       : undefined;
   const findings: Finding[] = [];
@@ -2159,6 +2194,10 @@ export function checkDesign(input: CheckInput): CheckResult {
   if (!input.specs?.shape?.style)
     missing.push(
       "Shape: the design's one shape style in specs.shape ({ style: sharp | middle | round, radii?, from, reason }); see the playbook's Shape step.",
+    );
+  if ((input.specs?.composition ?? []).filter((d) => d?.decision).length < 2)
+    missing.push(
+      "Composition: 2–3 placement decisions with their references in specs.composition ([{ decision, from }]); see the playbook's Composition step.",
     );
   if ((input.decisions ?? []).length < 3)
     missing.push(

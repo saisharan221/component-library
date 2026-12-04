@@ -8,10 +8,10 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-04.v3.3";
+export const PLAYBOOK_VERSION = "2026-12-04.v3.4";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
-export const CHECK_COUNT = 57;
+export const CHECK_COUNT = 58;
 
 export const PATTERNS = [
   "dashboard",
@@ -91,12 +91,21 @@ export const WORKFLOW: Step[] = [
     output: "One shape style and its source, as specs.shape.",
   },
   {
+    id: "composition",
+    title: "Composition and identity",
+    do: [
+      "Study how your references arrange the screen and the inside of each component (what leads, how things group, actions beside the object they act on, alignment), not only their specs. Default skeleton (title + filters, KPI row, table left, chart right) and default placement (label top-left, number under it, badge beside, button far right) are tells unless a reference justifies them. Record 2–3 placement decisions in `specs.composition` `[{ decision, from }]`.",
+      "Give entities their marks: monograms for (fictional) companies, simple inline-SVG icons for channels and integrations, avatars or initials for people, the product's own logo and favicon. Inline SVG or data URIs only; never a real brand as your customer.",
+    ],
+    output: "2–3 placement decisions with their references, as specs.composition.",
+  },
+  {
     id: "specs",
     title: "Commit to specs",
     do: [
       "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (from the Shape step), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
       "Each value gets a reason tied to the brief or a reference ('14px body: dense daily table, matches <reference>'). 'Library default' is not a reason; 'the default fits because…' is.",
-      "Keep `specs.character` and `specs.shape` from the Character and Shape steps in the block. Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
+      "Keep `specs.character`, `specs.shape` and `specs.composition` from the earlier steps in the block. Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
     ],
     output: "A spec block with a reason per value.",
   },
@@ -141,7 +150,7 @@ export const WORKFLOW: Step[] = [
     id: "check",
     title: "Measure: check_design",
     do: [
-      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (`character`, `shape`, plus only the values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
+      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (`character`, `shape`, `composition`, plus only the values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
       "Run it at scroll top with the page settled (fonts and images loaded, menus in the state you're showing). It measures what screenshots hide: text covered by sticky bars, badges or decoration; cards pulled onto each other; text cut by overflow: hidden; truncated names nobody can read in full; chart labels cut by or touching the chart edge; tables that scroll sideways on phones with no visible cue; broken or stretched images; failed requests. Each finding names the element (CSS path), its page rect and the viewport.",
       "No browser? Pass `selfReport` with what you measured from screenshots and code; it is scored at lower confidence.",
     ],
@@ -515,12 +524,12 @@ export const TELLS: Tell[] = [
     group: "template",
     name: "The AI dashboard",
     looks:
-      "'Welcome back 👋', four KPI cards with icon tiles and arrow deltas, one area chart, 'Recent activity', 8-item sidebar with an 'Upgrade to Pro' card, John Doe avatar.",
+      "'Welcome back 👋', four KPI cards with icon tiles and arrow deltas, one area chart, 'Recent activity', 'Upgrade to Pro' card; or its tidy cousin: title + filters, KPI row, table left and chart right, every card with label top-left, number below, badge beside, button far right.",
     why: "Decorative summaries take the first viewport instead of the user's main job.",
     instead:
-      "Lead with the job (the queue, the table, the thing that needs action); summaries small and in context.",
+      "Lead with the job (the queue, the table, the thing that needs action); summaries small and in context; arrange the screen and each component the way a reference does, actions beside their object.",
     scope: "universal",
-    checks: ["dashboard-template", "summary-above-work"],
+    checks: ["dashboard-template", "summary-above-work", "entity-marks"],
   },
   {
     id: "thin-empty",

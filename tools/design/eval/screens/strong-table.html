@@ -41,6 +41,7 @@
   .status-paid { color:var(--muted); }
   footer { display:flex; align-items:center; gap:8px; margin-top:12px; color:var(--muted); }
   @media (max-width: 720px) { .app { grid-template-columns: 1fr; } nav { display:none; } main { padding:16px; } input[type=search]{ width:100%; } header { flex-wrap:wrap; } }
+  .mk { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:6px; background:#e9edf3; color:#25303d; font-size:12px; font-weight:600; margin-right:8px; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -70,13 +71,13 @@
       <table>
         <thead><tr><th>Number</th><th>Customer</th><th>Status</th><th>Issued</th><th class="num">Amount</th><th class="num">Days late</th></tr></thead>
         <tbody>
-          <tr><td>INV-2291</td><td>Hartmann Logistik GmbH</td><td class="status-overdue">Overdue</td><td>12 Oct 2026</td><td class="num">€14,820.00</td><td class="num">38</td></tr>
-          <tr><td>INV-2288</td><td>Northfield Dental Group</td><td class="status-overdue">Overdue</td><td>9 Oct 2026</td><td class="num">€1,240.50</td><td class="num">41</td></tr>
-          <tr><td>INV-2301</td><td>Okafor &amp; Partners</td><td class="status-due">Due Friday</td><td>2 Nov 2026</td><td class="num">€6,300.00</td><td class="num">0</td></tr>
-          <tr><td>INV-2297</td><td>Studio Lindqvist</td><td class="status-due">Due Thursday</td><td>30 Oct 2026</td><td class="num">€980.00</td><td class="num">0</td></tr>
-          <tr><td>INV-2276</td><td>Marchetti Costruzioni S.p.A.</td><td class="status-paid">Paid</td><td>1 Oct 2026</td><td class="num">€22,415.75</td><td class="num">0</td></tr>
-          <tr><td>INV-2270</td><td>Brightwater Kayak Co.</td><td class="status-paid">Paid</td><td>28 Sep 2026</td><td class="num">€415.00</td><td class="num">0</td></tr>
-          <tr><td>INV-2265</td><td>Tanaka Precision Tools</td><td class="status-paid">Paid</td><td>25 Sep 2026</td><td class="num">€3,090.00</td><td class="num">0</td></tr>
+          <tr><td>INV-2291</td><td><span class="mk" aria-hidden="true">HL</span>Hartmann Logistik GmbH</td><td class="status-overdue">Overdue</td><td>12 Oct 2026</td><td class="num">€14,820.00</td><td class="num">38</td></tr>
+          <tr><td>INV-2288</td><td><span class="mk" aria-hidden="true">ND</span>Northfield Dental Group</td><td class="status-overdue">Overdue</td><td>9 Oct 2026</td><td class="num">€1,240.50</td><td class="num">41</td></tr>
+          <tr><td>INV-2301</td><td><span class="mk" aria-hidden="true">OP</span>Okafor &amp; Partners</td><td class="status-due">Due Friday</td><td>2 Nov 2026</td><td class="num">€6,300.00</td><td class="num">0</td></tr>
+          <tr><td>INV-2297</td><td><span class="mk" aria-hidden="true">SL</span>Studio Lindqvist</td><td class="status-due">Due Thursday</td><td>30 Oct 2026</td><td class="num">€980.00</td><td class="num">0</td></tr>
+          <tr><td>INV-2276</td><td><span class="mk" aria-hidden="true">MC</span>Marchetti Costruzioni S.p.A.</td><td class="status-paid">Paid</td><td>1 Oct 2026</td><td class="num">€22,415.75</td><td class="num">0</td></tr>
+          <tr><td>INV-2270</td><td><span class="mk" aria-hidden="true">BK</span>Brightwater Kayak Co.</td><td class="status-paid">Paid</td><td>28 Sep 2026</td><td class="num">€415.00</td><td class="num">0</td></tr>
+          <tr><td>INV-2265</td><td><span class="mk" aria-hidden="true">TP</span>Tanaka Precision Tools</td><td class="status-paid">Paid</td><td>25 Sep 2026</td><td class="num">€3,090.00</td><td class="num">0</td></tr>
         </tbody>
       </table>
     </div></div>

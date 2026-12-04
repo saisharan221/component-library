@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "slop-table.html",
   "title": "Customers — slop table",
   "vp": { "w": 390, "h": 844 },
@@ -201,8 +201,10 @@
     "scrollExamples": [],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

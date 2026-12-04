@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "slop-pricing.html",
   "title": "Pricing — benchmark misses",
   "vp": { "w": 390, "h": 844 },
@@ -182,8 +182,10 @@
     ],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [
     [49, 667, 48, "Free $0 Create a"],

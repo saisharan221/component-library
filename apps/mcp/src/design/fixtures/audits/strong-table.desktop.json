@@ -1,22 +1,22 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "strong-table.html",
   "title": "Invoices — strong table",
   "vp": { "w": 1440, "h": 900 },
   "page": { "h": 900 },
   "theme": "light",
-  "elements": 86,
+  "elements": 93,
   "truncated": false,
-  "textChars": 565,
+  "textChars": 579,
   "type": {
-    "sizes": [[14, 516], [13, 41], [20, 8]],
-    "weights": [[400, 451], [500, 96], [700, 10], [600, 8]],
-    "families": [["Inter Tight", 565]],
+    "sizes": [[14, 516], [13, 41], [12, 14], [20, 8]],
+    "weights": [[400, 451], [500, 96], [600, 22], [700, 10]],
+    "families": [["Inter Tight", 579]],
     "bodyPx": 14,
     "h1Px": 20,
     "small": 0,
     "smallExamples": [],
-    "upper": 99.1,
+    "upper": 96.7,
     "mono": 0,
     "serifHeadings": 0,
     "italicDisplay": 0,
@@ -55,8 +55,8 @@
   },
   "color": {
     "families": [
-      { "f": "red", "uses": 2, "area": 0, "text": 24.8 },
-      { "f": "orange", "uses": 2, "area": 0, "text": 38.9 },
+      { "f": "red", "uses": 2, "area": 0, "text": 24.2 },
+      { "f": "orange", "uses": 2, "area": 0, "text": 38 },
       { "f": "green", "uses": 1, "area": 2.6, "text": 0 }
     ]
   },
@@ -78,10 +78,10 @@
     "slowTransitions": 0
   },
   "shape": {
-    "surfaces": 10,
+    "surfaces": 17,
     "pills": 0,
-    "radius": [[6, 9], [8, 1]],
-    "topRadiusShare": 900,
+    "radius": [[6, 16], [8, 1]],
+    "topRadiusShare": 941.2,
     "roles": { "controls": [[6, 9]], "containers": [[8, 1]], "ctl": [9, 0], "box": [1, 0] },
     "offCorner": 0,
     "cornerEx": []
@@ -122,7 +122,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 8, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 14, "tabular": 14, "mixedCols": 0 },
-  "contrast": { "checked": 64, "fails": 0, "greyOnTint": 2, "worst": [] },
+  "contrast": { "checked": 71, "fails": 0, "greyOnTint": 2, "worst": [] },
   "targets": { "n": 13, "under24": 0, "under44": 13, "examples": [] },
   "focus": { "tested": 13, "none": 0, "fv": true, "examples": [] },
   "fold": {
@@ -167,7 +167,7 @@
     "crushedExamples": []
   },
   "overlap": {
-    "sampled": 177,
+    "sampled": 198,
     "text": 0,
     "textExamples": [],
     "floatingBars": 0,
@@ -184,8 +184,10 @@
     "scrollExamples": [],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

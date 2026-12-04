@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/5";
+export const AUDIT_VERSION = "kesai-audit/6";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/5";
+  const VERSION = "kesai-audit/6";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -749,6 +749,36 @@ const SOURCE = String.raw`(() => {
     const gap = Math.min(r.left - sr.left, sr.right - r.right, r.top - sr.top, sr.bottom - r.bottom);
     if (gap < 2 && st(svg).overflow !== "visible") { chartEdge++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " " + Math.max(0, Math.round(gap * 10) / 10) + "px from the chart edge"); }
   }
+  // Chart graphics (bars, axes, labels) drawn past their card: an SVG or canvas wider than the
+  // box that holds it. Measured on what shows: SVG shapes clipped to the SVG unless it overflows.
+  let chartSpill = 0;
+  for (const g of document.querySelectorAll("svg,canvas")) {
+    const gr = g.getBoundingClientRect();
+    if (gr.width < 40 || gr.height < 24 || g.parentElement.closest("svg")) continue;
+    let p = g.parentElement;
+    while (p && !(shapeEls.has(p) && rects.get(p).width < 0.98 * W)) p = p.parentElement;
+    if (!p) continue;
+    const pr = rects.get(p), open = st(g).overflow === "visible";
+    let l = 1e9, r = -1e9;
+    for (const k of g.tagName === "CANVAS" ? [g] : g.querySelectorAll("rect,line,path,circle,polyline,polygon,text")) {
+      const b = k.getBoundingClientRect();
+      if (b.width || b.height) { l = Math.min(l, open ? b.left : Math.max(b.left, gr.left)); r = Math.max(r, open ? b.right : Math.min(b.right, gr.right)); }
+    }
+    const d = Math.max(r - pr.right, pr.left - l);
+    if (d > 2) { chartSpill++; ex2(chartEx, at(g) + " drawn " + Math.round(d) + "px past its card " + at(p)); }
+  }
+  // Lists of entities (customers, channels, apps, people) with no visual mark on any row.
+  const ENT = /customer|client|compan|account|integration|\bapps?\b|channel|member|agent|assignee|people|vendor|merchant|supplier/i;
+  let unmarked = 0; const unmarkedEx = [];
+  for (const box of visible.filter((el) => el.matches("table,ul,ol,[role=list],[role=table],[role=grid]"))) {
+    const rows = Array.from(box.querySelectorAll("tbody > tr, :scope > li, [role=row], [role=listitem]")).filter((r) => rects.has(r) && !r.querySelector("th"));
+    if (rows.length < 4) continue;
+    let h = box, head = "";
+    for (let i = 0; i < 4 && h && !head; i++, h = h.parentElement) { const x = h.querySelector("h1,h2,h3,h4,caption,thead"); head = x ? x.innerText : ""; }
+    if (!ENT.test((box.getAttribute("aria-label") || "") + " " + head)) continue;
+    const mark = (r) => r.querySelector("img,svg,canvas,[role=img]") || Array.from(r.querySelectorAll("*")).some((k) => { const b = rects.get(k); return b && b.width >= 16 && b.width <= 48 && Math.abs(b.width - b.height) <= 2 && rgba(st(k).backgroundColor) && clip(k.innerText, 4).length <= 3; });
+    if (!rows.some(mark)) { unmarked++; ex(unmarkedEx, desc(box) + " " + rows.length + " rows"); }
+  }
   // Price figures (a currency amount at ≥22px, or a large number next to a currency sign), with
   // their page position and size, for checking that pricing plans sit side by side.
   const prices = [];
@@ -879,7 +909,8 @@ const SOURCE = String.raw`(() => {
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
     layout: { overflowX: root.scrollWidth > W + 1, overflowXBy: Math.max(0, root.scrollWidth - W), overflowXExamples: overXEx, overflowText, overflowTextExamples: overTextEx, flushCards, brokenImages, brokenImageExamples: brokenEx, distorted, distortedExamples: distortEx, cropped, croppedExamples: cropEx, crushed, crushedExamples: crushedEx },
     overlap: { sampled, text: occl.size, textExamples: occlEx, floatingBars: floatingBars.size, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
-    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartExamples: chartEx },
+    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartSpill, chartExamples: chartEx },
+    entities: { unmarked, examples: unmarkedEx },
     truncation: { n: truncated, identity: truncatedIdentity, examples: truncEx },
     prices,
     resources: { failed: failedRes.length, examples: resEx },

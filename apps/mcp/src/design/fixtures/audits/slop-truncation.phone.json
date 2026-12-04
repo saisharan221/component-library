@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "slop-truncation.html",
   "title": "Larkspur support: agent workload",
   "vp": { "w": 390, "h": 844 },
@@ -169,11 +169,16 @@
     "scrollExamples": [],
     "chartCut": 3,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": [
       "main > div.chart > svg [33,483 324×168] label \"6 minutes median\" cut by the chart edge",
       "main > div.chart > svg [33,483 324×168] label \"22 minutes median\" cut by the chart edge",
       "main > div.chart > svg [33,483 324×168] label \"1.6 hours median\" cut by the chart edge"
     ]
+  },
+  "entities": {
+    "unmarked": 1,
+    "examples": ["table \"Agent Open Urgent Oldest Maximiliana\" 4 rows"]
   },
   "truncation": {
     "n": 3,

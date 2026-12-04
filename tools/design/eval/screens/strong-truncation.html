@@ -21,6 +21,7 @@
   .chart { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
   svg text { font:14px ui-sans-serif, system-ui, sans-serif; fill:var(--fg); }
   @media (max-width: 700px) { main { padding:24px 16px 64px; } col.c1 { width:45% !important; } }
+  .mk { display:inline-grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#e9edf3; color:#25303d; font-size:12px; font-weight:600; margin-right:8px; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -30,10 +31,10 @@
     <colgroup><col class="c1" style="width:22%"><col><col><col></colgroup>
     <thead><tr><th scope="col">Agent</th><th class="num" scope="col">Open</th><th class="num" scope="col">Urgent</th><th class="num" scope="col">Oldest</th></tr></thead>
     <tbody>
-      <tr><td class="name" title="Maximiliana Oyelaran-Whitcombe">Maximiliana Oyelaran-Whitcombe</td><td class="num">17</td><td class="num">6</td><td class="num">2d 4h</td></tr>
-      <tr><td class="name" title="Bartholomew Fitzgerald-Nakamura">Bartholomew Fitzgerald-Nakamura</td><td class="num">15</td><td class="num">3</td><td class="num">1d 9h</td></tr>
-      <tr><td class="name" title="Priya Raman">Priya Raman</td><td class="num">14</td><td class="num">5</td><td class="num">3d 1h</td></tr>
-      <tr><td class="name" title="Joaquín Herrera-Castellanos">Joaquín Herrera-Castellanos</td><td class="num">7</td><td class="num">1</td><td class="num">9h</td></tr>
+      <tr><td class="name" title="Maximiliana Oyelaran-Whitcombe"><span class="mk" aria-hidden="true">MO</span>Maximiliana Oyelaran-Whitcombe</td><td class="num">17</td><td class="num">6</td><td class="num">2d 4h</td></tr>
+      <tr><td class="name" title="Bartholomew Fitzgerald-Nakamura"><span class="mk" aria-hidden="true">BF</span>Bartholomew Fitzgerald-Nakamura</td><td class="num">15</td><td class="num">3</td><td class="num">1d 9h</td></tr>
+      <tr><td class="name" title="Priya Raman"><span class="mk" aria-hidden="true">PR</span>Priya Raman</td><td class="num">14</td><td class="num">5</td><td class="num">3d 1h</td></tr>
+      <tr><td class="name" title="Joaquín Herrera-Castellanos"><span class="mk" aria-hidden="true">JH</span>Joaquín Herrera-Castellanos</td><td class="num">7</td><td class="num">1</td><td class="num">9h</td></tr>
     </tbody>
   </table>
 

@@ -196,6 +196,10 @@ describe("check_design rules", () => {
       specs: {
         character: { decision: "Overdue invoices sort first with the amount at risk" },
         shape: { style: "middle", reason: "quiet next to dense figures" },
+        composition: [
+          { decision: "Remind sits on each overdue invoice's row", from: "stripe/invoices" },
+          { decision: "The amount at risk leads, above the list it sums", from: "stripe/invoices" },
+        ],
       },
       exceptions: ["targets: phone layout is read-only for this release"],
     });
@@ -479,8 +483,8 @@ describe("playbook content", () => {
   test("default view stays compact and points at find_references with a fallback", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
-      // ~3.7K tokens: v3 added the Character step, v3.2 the Shape step; keep new text in sections, not the default view.
-      expect(text.length).toBeLessThan(15_000);
+      // ~4K tokens: v3 added Character, v3.2 Shape, v3.4 Composition; keep new text in sections, not the default view.
+      expect(text.length).toBeLessThan(16_000);
       expect(text).toContain(`find_references({ pattern: "${PATTERN_GUIDES[p].refs.pattern ?? p}"`);
       expect(text).toContain("get_site");
       expect(text).toContain("https://mcp.test/design/audit.js");
@@ -506,6 +510,7 @@ describe("playbook content", () => {
     expect(AUDIT_SCRIPT).toContain(`"${AUDIT_VERSION}"`);
     expect(AUDIT_SCRIPT).not.toContain("__name");
     // Served from auditUrl; the inline copy is only a fallback. Overlap/clipping sampling grew it.
-    expect(AUDIT_SCRIPT.length).toBeLessThan(60_000);
+    // v3.4 added chart spill and entity marks.
+    expect(AUDIT_SCRIPT.length).toBeLessThan(63_000);
   });
 });

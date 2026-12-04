@@ -1,17 +1,17 @@
 {
-  "v": "kesai-audit/5",
+  "v": "kesai-audit/6",
   "url": "strong-truncation.html",
   "title": "Larkspur support: agent workload (readable)",
   "vp": { "w": 1440, "h": 900 },
   "page": { "h": 900 },
   "theme": "light",
-  "elements": 50,
+  "elements": 54,
   "truncated": false,
-  "textChars": 185,
+  "textChars": 193,
   "type": {
-    "sizes": [[15, 148], [20, 23], [28, 14]],
-    "weights": [[400, 127], [650, 37], [600, 21]],
-    "families": [["ui-sans-serif", 185]],
+    "sizes": [[15, 148], [20, 23], [28, 14], [12, 8]],
+    "weights": [[400, 127], [650, 37], [600, 29]],
+    "families": [["ui-sans-serif", 193]],
     "bodyPx": 15,
     "h1Px": 28,
     "small": 0,
@@ -72,8 +72,8 @@
     "slowTransitions": 0
   },
   "shape": {
-    "surfaces": 2,
-    "pills": 0,
+    "surfaces": 6,
+    "pills": 4,
     "radius": [[8, 2]],
     "topRadiusShare": 1000,
     "roles": { "controls": [], "containers": [[8, 2]], "ctl": [0, 0], "box": [2, 0] },
@@ -90,7 +90,7 @@
     "nested": 0,
     "nestedData": 0,
     "examples": [],
-    "cardedShare": 466.7,
+    "cardedShare": 477.4,
     "fieldCards": 0
   },
   "marks": {
@@ -116,7 +116,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 0, "maxWords": 0, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 8, "tabular": 8, "mixedCols": 0 },
-  "contrast": { "checked": 22, "fails": 0, "greyOnTint": 0, "worst": [] },
+  "contrast": { "checked": 26, "fails": 0, "greyOnTint": 0, "worst": [] },
   "targets": { "n": 0, "under24": 0, "under44": 0, "examples": [] },
   "focus": { "tested": 0, "none": 0, "fv": false, "examples": [] },
   "fold": {
@@ -152,7 +152,7 @@
     "crushedExamples": []
   },
   "overlap": {
-    "sampled": 60,
+    "sampled": 70,
     "text": 0,
     "textExamples": [],
     "floatingBars": 0,
@@ -169,8 +169,10 @@
     "scrollExamples": [],
     "chartCut": 0,
     "chartEdge": 0,
+    "chartSpill": 0,
     "chartExamples": []
   },
+  "entities": { "unmarked": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

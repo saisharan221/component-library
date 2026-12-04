@@ -139,10 +139,27 @@ const shapeSchema = z
   })
   .describe("The Shape step: one shape style, applied throughout, never mixed.");
 
+const compositionSchema = z
+  .array(
+    z.object({
+      decision: z
+        .string()
+        .min(8)
+        .max(240)
+        .describe(
+          "Where something sits or what leads, e.g. `Reassign sits on the overloaded agent's row`.",
+        ),
+      from: z.string().max(160).optional().describe("The reference it comes from (`site/screen`)."),
+    }),
+  )
+  .max(4)
+  .describe("The Composition step: 2–3 placement decisions, each from a reference.");
+
 const specsSchema = z
   .object({
     character: characterSchema.optional(),
     shape: shapeSchema.optional(),
+    composition: compositionSchema.optional(),
     typeSizes: z.array(z.number().positive().max(200)).max(8).optional(),
     spacing: z.array(z.number().nonnegative().max(400)).max(8).optional(),
     radius: z.array(z.number().nonnegative().max(100)).max(4).optional(),
@@ -156,7 +173,7 @@ const specsSchema = z
     density: z.enum(["dense", "balanced", "airy"]).optional(),
   })
   .describe(
-    "`character` and `shape` (always): your Character decision and shape style. Size values only if you changed them from your main reference: committed specs in px (find_references `specs` format); without them the first reference's measured specs are used.",
+    "`character`, `shape` and `composition` (always): your Character decision, shape style and placement decisions. Size values only if you changed them from your main reference: committed specs in px (find_references `specs` format); without them the first reference's measured specs are used.",
   );
 
 const selfReportSchema = z
