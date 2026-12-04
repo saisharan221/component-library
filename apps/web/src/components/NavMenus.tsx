@@ -159,13 +159,21 @@ export function NavCard({
   );
 }
 
-/** A post with its cover (the server only sends posts that have one). */
+/** Both latest posts have a cover: show them as cards. Otherwise they read better as plain rows
+ *  than as two empty image frames. */
+const hasCovers = (
+  posts: readonly LatestPost[],
+): posts is (LatestPost & {
+  image: NonNullable<LatestPost["image"]>;
+})[] => posts.length > 0 && posts.every((post) => post.image);
+
+/** A post with its cover. */
 function PostCard({
   post,
   active,
   onClick,
 }: {
-  post: LatestPost;
+  post: LatestPost & { image: NonNullable<LatestPost["image"]> };
   active: boolean;
   onClick?: () => void;
 }) {
@@ -190,6 +198,33 @@ function PostCard({
         />
       </span>
       <CardText title={post.title} line={`${post.readingMinutes} min read`} />
+    </Link>
+  );
+}
+
+/** A post without a cover: its title and reading time, like the rows below it. */
+function PostRow({
+  post,
+  active,
+  onClick,
+}: {
+  post: LatestPost;
+  active: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <Link
+      to="/blog/$slug"
+      params={{ slug: post.slug }}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "block rounded-item px-3 py-2.5 transition-colors",
+        active ? "bg-surface-2" : "hover:bg-surface-2",
+      )}
+    >
+      <span className="line-clamp-2 block text-sm font-medium text-fg">{post.title}</span>
+      <span className="mt-0.5 block text-xs text-fg-subtle">{post.readingMinutes} min read</span>
     </Link>
   );
 }
@@ -272,9 +307,9 @@ export function ResourcesGroup({
   const posts = useLatestPosts(cmsEnabled);
   return (
     <div className="flex flex-col gap-1">
-      {/* Cards only once two covered posts have loaded: no placeholder that could collapse under
-          the cursor. Desktop prefetches on idle, so they are normally ready before the menu opens. */}
-      {posts && posts.length === 2 && (
+      {/* Posts appear once loaded, with no placeholder that could collapse under the cursor.
+          Desktop prefetches on idle, so they are normally ready before the menu opens. */}
+      {posts && hasCovers(posts) ? (
         <ul className="grid grid-cols-2 gap-1" aria-label="Latest posts">
           {posts.map((post) => (
             <li key={post.slug} className="flex">
@@ -282,7 +317,20 @@ export function ResourcesGroup({
             </li>
           ))}
         </ul>
-      )}
+      ) : posts && posts.length > 0 ? (
+        <section aria-labelledby="latest-posts" className="border-b border-line/60 pb-1">
+          <h3 id="latest-posts" className="px-3 pt-2 pb-1 text-xs font-medium text-fg-subtle">
+            Latest posts
+          </h3>
+          <ul>
+            {posts.map((post) => (
+              <li key={post.slug}>
+                <PostRow post={post} active={pathname === `/blog/${post.slug}`} onClick={onPick} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <RowList items={groupItems(RESOURCES, cmsEnabled)} isActive={isActive} onPick={onPick} />
     </div>
   );
@@ -432,8 +480,12 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
               <div
                 className={cn(
                   "rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]",
-                  // Cards need two columns; a menu of rows stays as wide as its rows.
-                  key === "agents" || posts?.length === 2 ? "w-136" : "w-80",
+                  // Cards need two columns; post titles need room; a menu of rows stays as wide as its rows.
+                  key === "agents" || (posts && hasCovers(posts))
+                    ? "w-136"
+                    : posts && posts.length > 0
+                      ? "w-96"
+                      : "w-80",
                 )}
               >
                 {key === "agents" ? (
