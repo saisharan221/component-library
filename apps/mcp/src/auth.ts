@@ -9,14 +9,25 @@
  *   when `CLERK_SECRET_KEY` is omitted.
  */
 
-import type { ClerkAuthConfig } from "./env.ts";
+import { agentRegistrations, agentTokens, eq, withDbClient } from "@cc/db";
+import { type ClerkAuthConfig, connectionString, type Env } from "./env.ts";
 
 export interface AuthenticatedPrincipal {
   userId: string;
   clientId?: string;
   scopes: string[];
-  tokenType: "jwt" | "oauth_token";
+  tokenType: "jwt" | "oauth_token" | "agent_token";
 }
+
+export interface AgentTokenRecord {
+  registrationId: string;
+  claimedByClerkUserId: string | null;
+  scopes: string[];
+  expiresAt: Date;
+  revoked: boolean;
+}
+
+export type AgentTokenLookup = (tokenHash: string) => Promise<AgentTokenRecord | null>;
 
 export type AuthVerificationResult =
   | { ok: true; principal: AuthenticatedPrincipal }
@@ -35,12 +46,25 @@ interface JwksCacheEntry {
 }
 
 const JWKS_TTL_MS = 5 * 60 * 1000;
+const AGENT_TOKEN_CACHE_TTL_MS = 60 * 1000;
+const AGENT_TOKEN_CACHE_MAX = 500;
 const AUTH_FETCH_TIMEOUT_MS = 5000;
 const CLOCK_SKEW_SECONDS = 5;
 const jwksCache = new Map<string, JwksCacheEntry>();
+const agentTokenCache = new Map<string, { principal: AuthenticatedPrincipal; expiresAt: number }>();
 
 export function clearJwksCache() {
   jwksCache.clear();
+  agentTokenCache.clear();
+}
+
+export function isAgentBearerToken(token: string): boolean {
+  return token.startsWith("ksm_") && token.length >= 20 && token.length <= 256;
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function extractBearerToken(authorization: string | undefined): string | null {
@@ -63,10 +87,11 @@ export function buildProtectedResourceMetadata(
   siteUrl: string,
 ) {
   const base = siteUrl.replace(/\/+$/, "");
+  const servers = issuer === base ? [issuer] : [issuer, base];
   return {
     resource: resourceUrl,
-    authorization_servers: [issuer],
-    scopes_supported: ["openid", "profile", "email"],
+    authorization_servers: servers,
+    scopes_supported: ["openid", "profile", "email", "mcp:read"],
     bearer_methods_supported: ["header"],
     resource_documentation: `${base}/auth.md`,
   };
@@ -410,4 +435,102 @@ export async function verifyClerkBearerToken(
     return verifyJwtToken(token, config, resourceUrl, siteUrl, fetchFn);
   }
   return verifyOpaqueOAuthToken(token, config, resourceUrl, siteUrl, fetchFn);
+}
+
+/** Look up a hashed Auth.md agent token in Postgres via Hyperdrive / DATABASE_URL. */
+export function createDbAgentTokenLookup(env: Env): AgentTokenLookup | null {
+  const conn = connectionString(env);
+  if (!conn) return null;
+  return async (tokenHash: string) => {
+    return withDbClient(
+      conn,
+      async (db) => {
+        const [row] = await db
+          .select({
+            registrationId: agentTokens.registrationId,
+            scopes: agentTokens.scopes,
+            expiresAt: agentTokens.expiresAt,
+            tokenRevokedAt: agentTokens.revokedAt,
+            regRevokedAt: agentRegistrations.revokedAt,
+            claimedByClerkUserId: agentRegistrations.claimedByClerkUserId,
+          })
+          .from(agentTokens)
+          .innerJoin(agentRegistrations, eq(agentTokens.registrationId, agentRegistrations.id))
+          .where(eq(agentTokens.tokenHash, tokenHash))
+          .limit(1);
+        if (!row) return null;
+        return {
+          registrationId: row.registrationId,
+          claimedByClerkUserId: row.claimedByClerkUserId,
+          scopes: row.scopes,
+          expiresAt: row.expiresAt,
+          revoked: Boolean(row.tokenRevokedAt || row.regRevokedAt),
+        };
+      },
+      { max: 1 },
+    );
+  };
+}
+
+/** Verify a Kesai Auth.md autonomous agent Bearer token (`ksm_...`) with a 60s isolate cache. */
+export async function verifyAgentBearerToken(
+  token: string,
+  lookup: AgentTokenLookup | null,
+): Promise<AuthVerificationResult> {
+  if (!isAgentBearerToken(token)) {
+    return { ok: false, error: "invalid_token", description: "Malformed agent access token." };
+  }
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+  const cached = agentTokenCache.get(tokenHash);
+  if (cached && cached.expiresAt > now) {
+    return { ok: true, principal: cached.principal };
+  }
+  if (cached) agentTokenCache.delete(tokenHash);
+
+  if (!lookup) {
+    return {
+      ok: false,
+      error: "invalid_token",
+      description: "Agent token verification is unavailable on this instance.",
+    };
+  }
+
+  let record: AgentTokenRecord | null;
+  try {
+    record = await lookup(tokenHash);
+  } catch {
+    return {
+      ok: false,
+      error: "invalid_token",
+      description: "Agent token verification unreachable.",
+    };
+  }
+
+  if (!record || record.revoked) {
+    return {
+      ok: false,
+      error: "invalid_token",
+      description: "Agent access token is invalid or revoked.",
+    };
+  }
+  if (record.expiresAt.getTime() <= now) {
+    return { ok: false, error: "invalid_token", description: "Agent access token expired." };
+  }
+
+  const principal: AuthenticatedPrincipal = {
+    userId: record.claimedByClerkUserId ?? `agent:${record.registrationId}`,
+    clientId: record.registrationId,
+    scopes: record.scopes,
+    tokenType: "agent_token",
+  };
+  if (agentTokenCache.size >= AGENT_TOKEN_CACHE_MAX) {
+    const oldest = agentTokenCache.keys().next().value;
+    if (oldest) agentTokenCache.delete(oldest);
+  }
+  agentTokenCache.set(tokenHash, {
+    principal,
+    expiresAt: Math.min(now + AGENT_TOKEN_CACHE_TTL_MS, record.expiresAt.getTime()),
+  });
+  return { ok: true, principal };
 }

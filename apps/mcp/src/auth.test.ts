@@ -88,7 +88,7 @@ describe("MCP Clerk OAuth 2.1 authentication", () => {
         bearer_methods_supported: string[];
       };
       expect(body.resource).toBe("https://mcp.kesai.dev/mcp");
-      expect(body.authorization_servers).toEqual([ISSUER]);
+      expect(body.authorization_servers).toEqual([ISSUER, TEST_ENV.SITE_URL]);
       expect(body.bearer_methods_supported).toContain("header");
     }
 
@@ -254,5 +254,82 @@ describe("MCP Clerk OAuth 2.1 authentication", () => {
     expect((await callWith("oat_valid_token")).status).toBe(200);
     expect((await callWith("oat_inactive_token")).status).toBe(401);
     expect((await callWith("oat_unknown_token")).status).toBe(401);
+  });
+
+  test("accepts valid Auth.md agent tokens (ksm_*), caches lookup, and rejects revoked/expired tokens", async () => {
+    const env: Env = { ...TEST_ENV, CLERK_ISSUER: ISSUER };
+    const validToken = "ksm_valid_autonomous_agent_token_1234567890";
+    const revokedToken = "ksm_revoked_autonomous_agent_token_1234567890";
+    const expiredToken = "ksm_expired_autonomous_agent_token_1234567890";
+
+    const hash = async (raw: string) => {
+      const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+    };
+    const [validHash, revokedHash, expiredHash] = await Promise.all([
+      hash(validToken),
+      hash(revokedToken),
+      hash(expiredToken),
+    ]);
+
+    let lookupCount = 0;
+    const app = createApp({
+      catalog: () => fixtureCatalog(),
+      agentTokenLookup: () => async (tokenHash) => {
+        lookupCount += 1;
+        if (tokenHash === validHash) {
+          return {
+            registrationId: "reg_agent_1",
+            claimedByClerkUserId: null,
+            scopes: ["mcp:read"],
+            expiresAt: new Date(Date.now() + 3600_000),
+            revoked: false,
+          };
+        }
+        if (tokenHash === revokedHash) {
+          return {
+            registrationId: "reg_agent_2",
+            claimedByClerkUserId: null,
+            scopes: ["mcp:read"],
+            expiresAt: new Date(Date.now() + 3600_000),
+            revoked: true,
+          };
+        }
+        if (tokenHash === expiredHash) {
+          return {
+            registrationId: "reg_agent_3",
+            claimedByClerkUserId: null,
+            scopes: ["mcp:read"],
+            expiresAt: new Date(Date.now() - 1000),
+            revoked: false,
+          };
+        }
+        return null;
+      },
+    });
+
+    const callWith = (token: string) =>
+      app.request(
+        "https://mcp.kesai.dev/mcp",
+        {
+          method: "POST",
+          headers: {
+            authorization: `Bearer ${token}`,
+            "content-type": "application/json",
+            accept: ACCEPT,
+          },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+        },
+        env,
+      );
+
+    expect((await callWith(validToken)).status).toBe(200);
+    // Second call hits the 60s in-isolate cache (no extra DB/Hyperdrive query).
+    expect((await callWith(validToken)).status).toBe(200);
+    expect(lookupCount).toBe(1);
+
+    expect((await callWith(revokedToken)).status).toBe(401);
+    expect((await callWith(expiredToken)).status).toBe(401);
+    expect((await callWith("ksm_unknown_token_1234567890")).status).toBe(401);
   });
 });

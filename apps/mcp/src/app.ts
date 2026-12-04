@@ -6,11 +6,15 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import {
+  type AgentTokenLookup,
   buildAuthorizationServerFallback,
   buildProtectedResourceMetadata,
   buildWwwAuthenticateHeader,
+  createDbAgentTokenLookup,
   extractBearerToken,
+  isAgentBearerToken,
   protectedResourceMetadataUrl,
+  verifyAgentBearerToken,
   verifyClerkBearerToken,
 } from "./auth.ts";
 import { type CatalogProvider, createDbCatalog } from "./data.ts";
@@ -42,6 +46,8 @@ export interface AppOptions {
   fetch?: typeof fetch;
   /** `fetch` used for Clerk JWKS / OAuth verification calls (tests). */
   authFetch?: typeof fetch;
+  /** Lookup for Kesai Auth.md autonomous agent tokens (`ksm_...`). Defaults to Postgres. */
+  agentTokenLookup?: (env: Env) => AgentTokenLookup | null;
 }
 
 export const MCP_PATH = "/mcp";
@@ -117,6 +123,7 @@ function isProductionHttps(requestUrl: string): boolean {
 export function createApp(options: AppOptions = {}) {
   const makeCatalog = options.catalog ?? createDbCatalog;
   const makeSites = options.sites ?? createDbSites;
+  const makeAgentTokenLookup = options.agentTokenLookup ?? createDbAgentTokenLookup;
   const app = new Hono<{ Bindings: Env }>();
 
   // Security headers on every response, including errors. HSTS only on the public HTTPS host
@@ -321,13 +328,15 @@ export function createApp(options: AppOptions = {}) {
         );
       }
       const site = siteConfig(c.env);
-      const verified = await verifyClerkBearerToken(
-        token,
-        auth,
-        publicEndpoint(c.req.url),
-        site.siteUrl,
-        options.authFetch ?? globalThis.fetch,
-      );
+      const verified = isAgentBearerToken(token)
+        ? await verifyAgentBearerToken(token, makeAgentTokenLookup(c.env))
+        : await verifyClerkBearerToken(
+            token,
+            auth,
+            publicEndpoint(c.req.url),
+            site.siteUrl,
+            options.authFetch ?? globalThis.fetch,
+          );
       if (!verified.ok) {
         return c.json(jsonRpcError(-32001, `Unauthorized: ${verified.description}`), 401, {
           "WWW-Authenticate": buildWwwAuthenticateHeader(
