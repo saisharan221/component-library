@@ -1,11 +1,11 @@
-// The header's main nav: the catalogue as plain links (Compare, Components, Libraries, Sites say
-// what Kesai has at a glance), then two menus for groups with several pages behind them. Agents
-// holds the design workflow, the tells catalogue and the MCP server (one product); Resources holds
-// the blog, the methodology and every content hub added later. Each menu shows real visuals (a
-// screen from each agent page, the latest posts' covers), so people see what they will get before
-// they click. Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by
-// opens nothing); once one is open, moving to the other switches at once. They close on Escape,
-// outside click, tabbing away and navigation.
+// The header's main nav: three menus, one per area of Kesai. Browse holds the catalogue (Compare,
+// Components, Libraries, Sites), Agents the design workflow, the tells catalogue and the MCP server,
+// Resources the blog, the methodology and every content hub added later. Each menu lists its pages
+// first, in a left column, and shows a real screen of the hovered or focused page beside the list,
+// smaller than the list, so the visual helps people choose without crowding the navigation.
+// Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by opens
+// nothing); once one is open, moving to another switches at once. They close on Escape, outside
+// click, tabbing away and navigation.
 import { cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -127,38 +127,6 @@ function CardText({ title, line }: { title: string; line: string }) {
   );
 }
 
-/** A page with a real screen from it: the design workflow's result, the tells' before and after. */
-export function NavCard({
-  item,
-  active,
-  onClick,
-}: {
-  item: NavItem;
-  active: boolean;
-  onClick?: () => void;
-}) {
-  const ids = shortlist.use();
-  return (
-    <NavLink item={item} active={active} ids={ids} onClick={onClick} className={cardFrame(active)}>
-      {item.image && (
-        <span className={cardMedia}>
-          <img
-            src={item.image}
-            alt=""
-            width={360}
-            height={225}
-            loading="lazy"
-            decoding="async"
-            draggable={false}
-            className="size-full object-cover object-left-top"
-          />
-        </span>
-      )}
-      <CardText title={item.label} line={item.hint} />
-    </NavLink>
-  );
-}
-
 /** Both latest posts have a cover: show them as cards. Otherwise they read better as plain rows
  *  than as two empty image frames. */
 const hasCovers = (
@@ -240,7 +208,7 @@ export function AgentMarks({ className }: { className?: string }) {
   );
 }
 
-function RowList({
+export function RowList({
   items,
   isActive,
   onPick,
@@ -265,9 +233,10 @@ function RowList({
   );
 }
 
-/** A group's content: the pages with a real screen as cards, then the rest as rows. Browse and
- *  Agents use it in the header menus and the drawer alike. */
-export function CardGroup({
+/** A menu's content: every page as a row on the left, and a real screen of the hovered or focused
+ *  page on the right. The preview starts on the current page (or the first one) and swaps at once,
+ *  with no animation: it answers "what's behind this link" while the pointer is on it. */
+export function PreviewGroup({
   group,
   isActive,
   onPick,
@@ -276,22 +245,51 @@ export function CardGroup({
   isActive: (item: NavItem) => boolean;
   onPick?: () => void;
 }) {
+  const ids = shortlist.use();
+  const withImage = group.items.filter((item) => item.image);
+  const start = withImage.find(isActive) ?? withImage[0];
+  const [shown, setShown] = useState(start?.key);
+  const preview = withImage.find((item) => item.key === shown) ?? start;
   return (
-    <div className="flex flex-col gap-1">
-      <ul className="grid grid-cols-2 gap-1">
-        {group.items
-          .filter((item) => item.image)
-          .map((item) => (
-            <li key={item.key} className="flex">
-              <NavCard item={item} active={isActive(item)} onClick={onPick} />
-            </li>
-          ))}
+    <div className="flex gap-2">
+      <ul className="w-72">
+        {group.items.map((item) => (
+          <li
+            key={item.key}
+            onPointerEnter={() => item.image && setShown(item.key)}
+            onFocus={() => item.image && setShown(item.key)}
+          >
+            <NavRow
+              item={item}
+              active={isActive(item)}
+              onClick={onPick}
+              trailing={item.key === "mcp" ? <AgentMarks /> : undefined}
+            />
+          </li>
+        ))}
       </ul>
-      <RowList
-        items={group.items.filter((item) => !item.image)}
-        isActive={isActive}
-        onPick={onPick}
-      />
+      {preview?.image && (
+        // A second, larger target for the previewed page; the row is the accessible link.
+        <NavLink
+          item={preview}
+          active={false}
+          ids={ids}
+          onClick={onPick}
+          className="relative block w-64 shrink-0 self-stretch overflow-hidden rounded-tile bg-surface"
+        >
+          <img
+            key={preview.key}
+            src={preview.image}
+            alt=""
+            width={360}
+            height={225}
+            decoding="async"
+            draggable={false}
+            className="absolute inset-0 size-full object-cover object-left-top"
+          />
+          <span className="sr-only">{preview.label}</span>
+        </NavLink>
+      )}
     </div>
   );
 }
@@ -468,16 +466,18 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
               <div
                 className={cn(
                   "rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]",
-                  // Cards need two columns; post titles need room; a menu of rows stays as wide as its rows.
-                  key !== "resources" || (posts && hasCovers(posts))
-                    ? "w-136"
-                    : posts && posts.length > 0
-                      ? "w-96"
-                      : "w-80",
+                  // List plus preview sizes itself; post cards need two columns; post titles need room.
+                  key !== "resources"
+                    ? undefined
+                    : posts && hasCovers(posts)
+                      ? "w-136"
+                      : posts && posts.length > 0
+                        ? "w-96"
+                        : "w-80",
                 )}
               >
                 {key !== "resources" ? (
-                  <CardGroup group={group} isActive={isActive} onPick={close} />
+                  <PreviewGroup group={group} isActive={isActive} onPick={close} />
                 ) : (
                   <ResourcesGroup cmsEnabled={cmsEnabled} isActive={isActive} onPick={close} />
                 )}

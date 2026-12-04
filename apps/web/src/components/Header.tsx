@@ -20,10 +20,10 @@ import { Logo } from "./Logo.tsx";
 import {
   barItem,
   barItemState,
-  CardGroup,
   loadLatestPosts,
   NavMenus,
   ResourcesGroup,
+  RowList,
 } from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
@@ -271,8 +271,9 @@ export function MobileMenu({
                     onPick={close}
                   />
                 ) : (
-                  <CardGroup
-                    group={group}
+                  // No hover on a phone, so the drawer lists the pages without previews.
+                  <RowList
+                    items={group.items}
                     isActive={(item) => isActiveItem(item, pathname, hash)}
                     onPick={close}
                   />

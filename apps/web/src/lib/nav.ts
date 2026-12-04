@@ -36,7 +36,7 @@ export interface NavItem {
   icon: IconName;
   /** One line of context, shown in the menus and the mobile drawer. */
   hint: string;
-  /** A real screen from the page, shown on its card in the Agents menu (16:10, local media). */
+  /** A real screen from the page, previewed beside the menu's list (16:10, local media). */
   image?: string;
 }
 
@@ -55,6 +55,7 @@ const ITEMS = {
     to: "/components",
     icon: "grid",
     hint: "Browse by component type",
+    image: "/media/design/nav-components.webp",
   },
   libraries: {
     key: "libraries",
@@ -62,6 +63,7 @@ const ITEMS = {
     to: "/libraries",
     icon: "book",
     hint: "The full library directory",
+    image: "/media/design/nav-libraries.webp",
   },
   sites: {
     key: "sites",
@@ -95,6 +97,7 @@ const ITEMS = {
     hash: "mcp",
     icon: "terminal",
     hint: "Connect Kesai to your agent",
+    image: "/media/design/nav-mcp.webp",
   },
   blog: {
     key: "blog",
@@ -134,8 +137,8 @@ export interface NavGroup {
 
 /**
  * Kesai's three areas: the catalogue people browse, what their coding agent uses, and reading.
- * The header shows each as one menu (a real screen on the pages that have one), the drawer and
- * sidebar keep the same groups, so all three agree.
+ * The header shows each as one menu (the pages as a list, a real screen of the hovered one beside
+ * it), the drawer and sidebar keep the same groups, so all three agree.
  */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
