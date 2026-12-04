@@ -53,6 +53,89 @@ import { isDbConfigured, withDb } from "./db.server.ts";
 import { EMPTY_FACETS, type LibraryFacets } from "./library-filters.ts";
 import { MAX_SHORTLIST } from "./limits.ts";
 import { encodePathSegment, encodeSplatPath } from "./seo.ts";
+import { TtlCache } from "./ttl-cache.ts";
+
+/** Per-isolate cache TTLs for read-only catalog data (catalog updates weekly or on deploy). */
+const CATALOG_TTL_MS = 10 * 60_000;
+const LIST_TTL_MS = 5 * 60_000;
+const SEARCH_TTL_MS = 2 * 60_000;
+const SITEMAP_TTL_MS = 15 * 60_000;
+
+const overviewCache = new TtlCache<OverviewStats>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.libraries > 0 || v.previews > 0,
+});
+const compareSetsCache = new TtlCache<CompareSetSummary[]>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
+const comparePageCache = new TtlCache<ComparePageData | null>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 64,
+  shouldCache: (v) => v !== null,
+});
+const librariesListCache = new TtlCache<LibrarySummary[]>({
+  ttlMs: LIST_TTL_MS,
+  maxEntries: 64,
+  shouldCache: (v) => v.length > 0,
+});
+const libraryDetailCache = new TtlCache<LibraryDetail | null>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 128,
+  shouldCache: (v) => v !== null,
+});
+const componentDetailCache = new TtlCache<ComponentDetail | null>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 256,
+  shouldCache: (v) => v !== null,
+});
+const searchCache = new TtlCache<SearchHit[]>({
+  ttlMs: SEARCH_TTL_MS,
+  maxEntries: 128,
+});
+const sitemapCache = new TtlCache<SitemapEntry[]>({
+  ttlMs: SITEMAP_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
+const chromeTtlCache = new TtlCache<ChromeSummary>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.libraryCount > 0 || v.previewCount > 0,
+});
+const landingCache = new TtlCache<LandingData>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.dbConfigured && (v.stats.libraries > 0 || v.stats.previews > 0),
+});
+const compareHubCache = new TtlCache<CompareHubSet[]>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
+const navTtlCache = new TtlCache<CatalogNavType[]>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
+const facetsTtlCache = new TtlCache<LibraryFacets>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.total > 0,
+});
+const componentTypesCache = new TtlCache<ComponentTypeSummary[]>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
+const componentTypePageCache = new TtlCache<ComponentTypePageData | null>({
+  ttlMs: CATALOG_TTL_MS,
+  maxEntries: 64,
+  shouldCache: (v) => v !== null,
+});
+
 import { site } from "./site.ts";
 import { searchSites } from "./sites.server.ts";
 
@@ -397,195 +480,221 @@ const EMPTY_OVERVIEW: OverviewStats = {
 };
 
 export function getOverviewStats(): Promise<OverviewStats> {
-  return query("getOverviewStats", EMPTY_OVERVIEW, async (db) => {
-    const [[libCount], [itemCount], [previewCount], sets, featuredLibs] = await Promise.all([
-      db.select({ n: count() }).from(libraries),
-      db.select({ n: count() }).from(items),
-      db.select({ n: count() }).from(previews),
-      db.select().from(compareSets),
-      db
-        .select()
-        .from(libraries)
-        .where(eq(libraries.archived, false))
-        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(libraries.name))
-        .limit(8),
-    ]);
-    const ranked = rankSets(sets.map(toSetSummary));
-    const counts = await previewCounts(
-      db,
-      featuredLibs.map((l) => l.slug),
-    );
+  if (!isDbConfigured()) return Promise.resolve(EMPTY_OVERVIEW);
+  return overviewCache.getOrLoad("overview", () =>
+    query("getOverviewStats", EMPTY_OVERVIEW, async (db) => {
+      const [[libCount], [itemCount], [previewCount], sets, featuredLibs] = await Promise.all([
+        db.select({ n: count() }).from(libraries),
+        db.select({ n: count() }).from(items),
+        db.select({ n: count() }).from(previews),
+        db.select().from(compareSets),
+        db
+          .select()
+          .from(libraries)
+          .where(eq(libraries.archived, false))
+          .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(libraries.name))
+          .limit(8),
+      ]);
+      const ranked = rankSets(sets.map(toSetSummary));
+      const counts = await previewCounts(
+        db,
+        featuredLibs.map((l) => l.slug),
+      );
 
-    let stage: OverviewStats["stage"] = null;
-    const stageSet = ranked.find((s) => s.entryCount >= 2);
-    const stageRow = stageSet && sets.find((s) => s.type === stageSet.type);
-    if (stageSet && stageRow) {
-      const entries = await entriesByIds(db, stageRow.entryIds.slice(0, 4));
-      if (entries.length) {
-        stage = {
-          type: stageSet.type,
-          label: stageSet.label,
-          libraryCount: stageSet.libraryCount,
-          entries,
-        };
+      let stage: OverviewStats["stage"] = null;
+      const stageSet = ranked.find((s) => s.entryCount >= 2);
+      const stageRow = stageSet && sets.find((s) => s.type === stageSet.type);
+      if (stageSet && stageRow) {
+        const entries = await entriesByIds(db, stageRow.entryIds.slice(0, 4));
+        if (entries.length) {
+          stage = {
+            type: stageSet.type,
+            label: stageSet.label,
+            libraryCount: stageSet.libraryCount,
+            entries,
+          };
+        }
       }
-    }
 
-    return {
-      libraries: Number(libCount?.n ?? 0),
-      items: Number(itemCount?.n ?? 0),
-      previews: Number(previewCount?.n ?? 0),
-      compareSets: sets.length,
-      featuredSets: ranked.slice(0, 8),
-      featuredLibraries: featuredLibs.map((l) => toLibrarySummary(l, counts.get(l.slug) ?? 0)),
-      stage,
-    };
-  });
+      return {
+        libraries: Number(libCount?.n ?? 0),
+        items: Number(itemCount?.n ?? 0),
+        previews: Number(previewCount?.n ?? 0),
+        compareSets: sets.length,
+        featuredSets: ranked.slice(0, 8),
+        featuredLibraries: featuredLibs.map((l) => toLibrarySummary(l, counts.get(l.slug) ?? 0)),
+        stage,
+      };
+    }),
+  );
 }
 
 export function listCompareSets(): Promise<CompareSetSummary[]> {
-  return query("listCompareSets", [], async (db) => {
-    const sets = await db.select().from(compareSets);
-    return rankSets(sets.map(toSetSummary));
-  });
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return compareSetsCache.getOrLoad("sets", () =>
+    query("listCompareSets", [], async (db) => {
+      const sets = await db.select().from(compareSets);
+      return rankSets(sets.map(toSetSummary));
+    }),
+  );
 }
 
 export function getComparePageData(type: string): Promise<ComparePageData | null> {
-  return query("getComparePageData", null, async (db) => {
-    const [set] = await db.select().from(compareSets).where(eq(compareSets.type, type)).limit(1);
-    const rawEntries = set
-      ? await entriesByIds(db, set.entryIds)
-      : await entriesOfType(db, type, 48);
-    // Filter out pure icon/logo packs, standalone SVG icons, and YouTube hero video lightboxes
-    // immediately at read time, even before the next full registry rebuild re-ingests compare_sets.
-    const entries = rawEntries.filter(
-      (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
-    );
-    if (!set && !entries.length) return null;
-    const siblings = (await db.select().from(compareSets))
-      .filter((s) => s.type !== type)
-      .map(toSetSummary);
-    return {
-      type,
-      label: set?.label || typeLabel(type),
-      libraryCount: new Set(entries.map((e) => e.lib)).size || set?.libraryCount || 0,
-      entries,
-      siblings: rankSets(siblings),
-    };
-  });
+  if (!isDbConfigured()) return Promise.resolve(null);
+  return comparePageCache.getOrLoad(type, () =>
+    query("getComparePageData", null, async (db) => {
+      const [set] = await db.select().from(compareSets).where(eq(compareSets.type, type)).limit(1);
+      const rawEntries = set
+        ? await entriesByIds(db, set.entryIds)
+        : await entriesOfType(db, type, 48);
+      // Filter out pure icon/logo packs, standalone SVG icons, and YouTube hero video lightboxes
+      // immediately at read time, even before the next full registry rebuild re-ingests compare_sets.
+      const entries = rawEntries.filter(
+        (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
+      );
+      if (!set && !entries.length) return null;
+      const siblings = (await db.select().from(compareSets))
+        .filter((s) => s.type !== type)
+        .map(toSetSummary);
+      return {
+        type,
+        label: set?.label || typeLabel(type),
+        libraryCount: new Set(entries.map((e) => e.lib)).size || set?.libraryCount || 0,
+        entries,
+        siblings: rankSets(siblings),
+      };
+    }),
+  );
 }
 
 export function listLibraries(filters: LibraryFilters = {}): Promise<LibrarySummary[]> {
-  return query("listLibraries", [], async (db) => {
-    const conditions = [];
-    const q = filters.q?.trim();
-    if (q) {
-      const pattern = likePattern(q);
-      conditions.push(
-        or(
-          ilike(libraries.name, pattern),
-          ilike(libraries.slug, pattern),
-          ilike(libraries.description, pattern),
-        ),
-      );
-    }
-    if (filters.adapter)
-      conditions.push(eq(libraries.adapter, filters.adapter as Library["adapter"]));
-    if (filters.licenceClass) {
-      conditions.push(eq(libraries.licenceClass, filters.licenceClass as Library["licenceClass"]));
-    }
-    const rows = await db
-      .select()
-      .from(libraries)
-      .where(conditions.length ? and(...conditions) : undefined)
-      .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(libraries.name))
-      .limit(Math.min(Math.max(filters.limit ?? 1000, 1), 1000));
-    const counts = await previewCounts(db);
-    return rows.map((l) => toLibrarySummary(l, counts.get(l.slug) ?? 0));
-  });
+  if (!isDbConfigured()) return Promise.resolve([]);
+  const key = JSON.stringify([
+    filters.q?.trim().toLowerCase() ?? "",
+    filters.adapter ?? "",
+    filters.licenceClass ?? "",
+    filters.limit ?? 1000,
+  ]);
+  return librariesListCache.getOrLoad(key, () =>
+    query("listLibraries", [], async (db) => {
+      const conditions = [];
+      const q = filters.q?.trim();
+      if (q) {
+        const pattern = likePattern(q);
+        conditions.push(
+          or(
+            ilike(libraries.name, pattern),
+            ilike(libraries.slug, pattern),
+            ilike(libraries.description, pattern),
+          ),
+        );
+      }
+      if (filters.adapter)
+        conditions.push(eq(libraries.adapter, filters.adapter as Library["adapter"]));
+      if (filters.licenceClass) {
+        conditions.push(
+          eq(libraries.licenceClass, filters.licenceClass as Library["licenceClass"]),
+        );
+      }
+      const rows = await db
+        .select()
+        .from(libraries)
+        .where(conditions.length ? and(...conditions) : undefined)
+        .orderBy(desc(libraries.featured), desc(libraries.rankingScore), asc(libraries.name))
+        .limit(Math.min(Math.max(filters.limit ?? 1000, 1), 1000));
+      const counts = await previewCounts(db);
+      return rows.map((l) => toLibrarySummary(l, counts.get(l.slug) ?? 0));
+    }),
+  );
 }
 
 export function getLibraryDetail(slug: string): Promise<LibraryDetail | null> {
-  return query("getLibraryDetail", null, async (db) => {
-    const [lib] = await db.select().from(libraries).where(eq(libraries.slug, slug)).limit(1);
-    if (!lib) return null;
-    const [previewRows, itemRows, sets] = await Promise.all([
-      db
-        .select()
-        .from(previews)
-        .where(eq(previews.librarySlug, slug))
-        .orderBy(asc(previews.componentType), asc(previews.itemName)),
-      db
-        .select()
-        .from(items)
-        .where(eq(items.librarySlug, slug))
-        .orderBy(asc(items.componentType), asc(items.name))
-        .limit(200),
-      db.select({ type: compareSets.type, label: compareSets.label }).from(compareSets),
-    ]);
-    const entries = previewRows.map((p) => toEntry(p, lib));
-    const types = new Set(previewRows.map((p) => p.componentType));
-    return {
-      library: toLibrarySummary(lib, entries.length),
-      previews: entries,
-      items: itemRows.map((i) => ({
-        id: i.id,
-        name: i.name,
-        title: displayTitle(i.title, i.name),
-        componentType: i.componentType,
-        role: i.role,
-        installCmd: i.installCmd,
-        fileCount: i.fileCount,
-      })),
-      compareTypes: sets
-        .filter((s) => types.has(s.type))
-        .map((s) => ({ type: s.type, label: s.label || typeLabel(s.type) })),
-    };
-  });
+  if (!isDbConfigured()) return Promise.resolve(null);
+  return libraryDetailCache.getOrLoad(slug, () =>
+    query("getLibraryDetail", null, async (db) => {
+      const [lib] = await db.select().from(libraries).where(eq(libraries.slug, slug)).limit(1);
+      if (!lib) return null;
+      const [previewRows, itemRows, sets] = await Promise.all([
+        db
+          .select()
+          .from(previews)
+          .where(eq(previews.librarySlug, slug))
+          .orderBy(asc(previews.componentType), asc(previews.itemName)),
+        db
+          .select()
+          .from(items)
+          .where(eq(items.librarySlug, slug))
+          .orderBy(asc(items.componentType), asc(items.name))
+          .limit(200),
+        db.select({ type: compareSets.type, label: compareSets.label }).from(compareSets),
+      ]);
+      const entries = previewRows.map((p) => toEntry(p, lib));
+      const types = new Set(previewRows.map((p) => p.componentType));
+      return {
+        library: toLibrarySummary(lib, entries.length),
+        previews: entries,
+        items: itemRows.map((i) => ({
+          id: i.id,
+          name: i.name,
+          title: displayTitle(i.title, i.name),
+          componentType: i.componentType,
+          role: i.role,
+          installCmd: i.installCmd,
+          fileCount: i.fileCount,
+        })),
+        compareTypes: sets
+          .filter((s) => types.has(s.type))
+          .map((s) => ({ type: s.type, label: s.label || typeLabel(s.type) })),
+      };
+    }),
+  );
 }
 
 export function getComponentDetail(lib: string, item: string): Promise<ComponentDetail | null> {
-  return query("getComponentDetail", null, async (db) => {
-    const [row] = await db
-      .select({ preview: previews, library: libraries })
-      .from(previews)
-      .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
-      .where(and(eq(previews.librarySlug, lib), eq(previews.itemName, item)))
-      .limit(1);
-    if (!row) return null;
-    const p = row.preview;
-    const [set] = await db
-      .select()
-      .from(compareSets)
-      .where(eq(compareSets.type, p.componentType))
-      .limit(1);
-    const [setEntries, sameTypeRest, otherRows] = await Promise.all([
-      set ? entriesByIds(db, set.entryIds.slice(0, 24)) : Promise.resolve([]),
-      p.componentType === "other"
-        ? Promise.resolve([])
-        : entriesOfType(db, p.componentType, 24, lib),
-      db
-        .select()
+  if (!isDbConfigured()) return Promise.resolve(null);
+  return componentDetailCache.getOrLoad(`${lib}/${item}`, () =>
+    query("getComponentDetail", null, async (db) => {
+      const [row] = await db
+        .select({ preview: previews, library: libraries })
         .from(previews)
-        .where(and(eq(previews.librarySlug, lib), ne(previews.id, p.id)))
-        .orderBy(asc(previews.itemName))
-        .limit(3),
-    ]);
-    const sameType = onePerLibrary(
-      [...setEntries, ...sameTypeRest].filter((e) => e.lib !== lib),
-      3,
-    );
-    return {
-      entry: toEntry(p, row.library),
-      description: p.description,
-      componentType: p.componentType,
-      typeLabel: typeLabel(p.componentType),
-      library: row.library ? toLibrarySummary(row.library) : null,
-      compareCount: set ? set.entryIds.filter((id) => id !== p.id).length : 0,
-      sameType,
-      others: otherRows.map((o) => toEntry(o, row.library)),
-    };
-  });
+        .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
+        .where(and(eq(previews.librarySlug, lib), eq(previews.itemName, item)))
+        .limit(1);
+      if (!row) return null;
+      const p = row.preview;
+      const [set] = await db
+        .select()
+        .from(compareSets)
+        .where(eq(compareSets.type, p.componentType))
+        .limit(1);
+      const [setEntries, sameTypeRest, otherRows] = await Promise.all([
+        set ? entriesByIds(db, set.entryIds.slice(0, 24)) : Promise.resolve([]),
+        p.componentType === "other"
+          ? Promise.resolve([])
+          : entriesOfType(db, p.componentType, 24, lib),
+        db
+          .select()
+          .from(previews)
+          .where(and(eq(previews.librarySlug, lib), ne(previews.id, p.id)))
+          .orderBy(asc(previews.itemName))
+          .limit(3),
+      ]);
+      const sameType = onePerLibrary(
+        [...setEntries, ...sameTypeRest].filter((e) => e.lib !== lib),
+        3,
+      );
+      return {
+        entry: toEntry(p, row.library),
+        description: p.description,
+        componentType: p.componentType,
+        typeLabel: typeLabel(p.componentType),
+        library: row.library ? toLibrarySummary(row.library) : null,
+        compareCount: set ? set.entryIds.filter((id) => id !== p.id).length : 0,
+        sameType,
+        others: otherRows.map((o) => toEntry(o, row.library)),
+      };
+    }),
+  );
 }
 
 export function getPreviewsByIds(ids: readonly string[]): Promise<CompareEntry[]> {
@@ -613,8 +722,14 @@ function livePreviewsLabel(n: number): string {
  */
 export function searchCatalog(raw: string, limit = SEARCH_LIMIT): Promise<SearchHit[]> {
   const term = raw.trim().slice(0, 64);
-  if (!term) return Promise.resolve([]);
+  if (!term || !isDbConfigured()) return Promise.resolve([]);
   const max = Math.max(1, Math.min(Math.floor(limit), 60));
+  return searchCache.getOrLoad(`${term.toLowerCase()}:${max}`, () =>
+    searchCatalogUncached(term, max),
+  );
+}
+
+function searchCatalogUncached(term: string, max: number): Promise<SearchHit[]> {
   const pattern = likePattern(term);
   // Words people use for a type ("command palette", "snackbar", "date range") find its comparison.
   const synonym = classifyType({ name: term });
@@ -744,49 +859,52 @@ function balanceHits(hits: SearchHit[], max: number): SearchHit[] {
 }
 
 export function getSitemapEntries(): Promise<SitemapEntry[]> {
-  return query("getSitemapEntries", [], async (db) => {
-    const [setRows, libRows, previewRows] = await Promise.all([
-      db.select({ type: compareSets.type, updatedAt: compareSets.updatedAt }).from(compareSets),
-      db
-        .select({ slug: libraries.slug, updatedAt: libraries.updatedAt })
-        .from(libraries)
-        .where(eq(libraries.archived, false)),
-      db
-        .select({
-          lib: previews.librarySlug,
-          item: previews.itemName,
-          type: previews.componentType,
-          updatedAt: previews.updatedAt,
-        })
-        .from(previews)
-        .limit(20_000),
-    ]);
-    const typeLastmod = new Map<string, string>();
-    for (const row of previewRows) {
-      if (!/^[a-z0-9-]{1,80}$/.test(row.type) || row.type === "other") continue;
-      const iso = row.updatedAt.toISOString();
-      const prev = typeLastmod.get(row.type);
-      if (!prev || iso > prev) typeLastmod.set(row.type, iso);
-    }
-    return [
-      ...setRows.map((s) => ({
-        path: `/compare/${encodePathSegment(s.type)}`,
-        lastmod: s.updatedAt.toISOString(),
-      })),
-      ...[...typeLastmod.entries()].map(([type, lastmod]) => ({
-        path: `/components/${encodePathSegment(type)}`,
-        lastmod,
-      })),
-      ...libRows.map((l) => ({
-        path: `/libraries/${encodePathSegment(l.slug)}`,
-        lastmod: l.updatedAt.toISOString(),
-      })),
-      ...previewRows.map((p) => ({
-        path: componentPath(p.lib, p.item),
-        lastmod: p.updatedAt.toISOString(),
-      })),
-    ];
-  });
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return sitemapCache.getOrLoad("sitemap", () =>
+    query("getSitemapEntries", [], async (db) => {
+      const [setRows, libRows, previewRows] = await Promise.all([
+        db.select({ type: compareSets.type, updatedAt: compareSets.updatedAt }).from(compareSets),
+        db
+          .select({ slug: libraries.slug, updatedAt: libraries.updatedAt })
+          .from(libraries)
+          .where(eq(libraries.archived, false)),
+        db
+          .select({
+            lib: previews.librarySlug,
+            item: previews.itemName,
+            type: previews.componentType,
+            updatedAt: previews.updatedAt,
+          })
+          .from(previews)
+          .limit(20_000),
+      ]);
+      const typeLastmod = new Map<string, string>();
+      for (const row of previewRows) {
+        if (!/^[a-z0-9-]{1,80}$/.test(row.type) || row.type === "other") continue;
+        const iso = row.updatedAt.toISOString();
+        const prev = typeLastmod.get(row.type);
+        if (!prev || iso > prev) typeLastmod.set(row.type, iso);
+      }
+      return [
+        ...setRows.map((s) => ({
+          path: `/compare/${encodePathSegment(s.type)}`,
+          lastmod: s.updatedAt.toISOString(),
+        })),
+        ...[...typeLastmod.entries()].map(([type, lastmod]) => ({
+          path: `/components/${encodePathSegment(type)}`,
+          lastmod,
+        })),
+        ...libRows.map((l) => ({
+          path: `/libraries/${encodePathSegment(l.slug)}`,
+          lastmod: l.updatedAt.toISOString(),
+        })),
+        ...previewRows.map((p) => ({
+          path: componentPath(p.lib, p.item),
+          lastmod: p.updatedAt.toISOString(),
+        })),
+      ];
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1010,73 +1128,68 @@ const EMPTY_CHROME: ChromeSummary = {
   updatedAt: null,
 };
 
-const CHROME_TTL_MS = 60_000;
-let chromeCache: { value: ChromeSummary; expiresAt: number } | null = null;
-
-/** Everything the header, rail and footer show, in one connection (short isolate cache). */
-export async function getChromeSummary(): Promise<ChromeSummary> {
-  if (!isDbConfigured()) return EMPTY_CHROME;
-  const now = Date.now();
-  if (chromeCache && now < chromeCache.expiresAt) return chromeCache.value;
-  const value = await query("getChromeSummary", EMPTY_CHROME, async (db) => {
-    const [[libCount], [previewTotals], sets, topLibs] = await Promise.all([
-      db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
-      db
-        .select({
-          n: count(),
-          libraries: sql<number>`count(distinct ${previews.librarySlug})`,
-          updatedAt: sql<Date | string | null>`max(${previews.updatedAt})`,
-        })
-        .from(previews),
-      db
-        .select({
-          type: compareSets.type,
-          label: compareSets.label,
-          libraryCount: compareSets.libraryCount,
-          updatedAt: compareSets.updatedAt,
-        })
-        .from(compareSets),
-      // Featured libraries with the most live previews (any library when none are featured).
-      db
-        .select({ slug: libraries.slug, name: libraries.name, n: count(previews.id) })
-        .from(libraries)
-        .leftJoin(previews, eq(previews.librarySlug, libraries.slug))
-        .where(eq(libraries.archived, false))
-        .groupBy(libraries.slug, libraries.name, libraries.featured)
-        .orderBy(desc(libraries.featured), desc(count(previews.id)), asc(libraries.name))
-        .limit(6),
-    ]);
-    const ranked = [...sets].sort(
-      (a, b) =>
-        leadIndex(a.type) - leadIndex(b.type) ||
-        b.libraryCount - a.libraryCount ||
-        a.type.localeCompare(b.type),
-    );
-    const setUpdated = sets.reduce<number>((max, s) => Math.max(max, s.updatedAt.getTime()), 0);
-    // postgres-js may hand back the aggregate as a Date or as text, depending on type parsing.
-    const rawUpdated: unknown = previewTotals?.updatedAt;
-    const previewUpdated =
-      rawUpdated instanceof Date
-        ? rawUpdated.getTime()
-        : typeof rawUpdated === "string"
-          ? Date.parse(rawUpdated)
-          : 0;
-    const latest = Math.max(setUpdated, Number.isNaN(previewUpdated) ? 0 : previewUpdated);
-    return {
-      libraryCount: Number(libCount?.n ?? 0),
-      previewCount: Number(previewTotals?.n ?? 0),
-      previewLibraryCount: Number(previewTotals?.libraries ?? 0),
-      compareSetCount: sets.length,
-      popularSets: ranked.slice(0, 6).map((s) => ({
-        type: s.type,
-        label: s.label || typeLabel(s.type),
-      })),
-      topLibraries: topLibs.map((l) => ({ slug: l.slug, name: l.name })),
-      updatedAt: latest ? new Date(latest).toISOString() : null,
-    };
-  });
-  if (value !== EMPTY_CHROME) chromeCache = { value, expiresAt: now + CHROME_TTL_MS };
-  return value;
+/** Everything the header, rail and footer show, in one connection (per-isolate TTL + dedupe). */
+export function getChromeSummary(): Promise<ChromeSummary> {
+  if (!isDbConfigured()) return Promise.resolve(EMPTY_CHROME);
+  return chromeTtlCache.getOrLoad("chrome", () =>
+    query("getChromeSummary", EMPTY_CHROME, async (db) => {
+      const [[libCount], [previewTotals], sets, topLibs] = await Promise.all([
+        db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
+        db
+          .select({
+            n: count(),
+            libraries: sql<number>`count(distinct ${previews.librarySlug})`,
+            updatedAt: sql<Date | string | null>`max(${previews.updatedAt})`,
+          })
+          .from(previews),
+        db
+          .select({
+            type: compareSets.type,
+            label: compareSets.label,
+            libraryCount: compareSets.libraryCount,
+            updatedAt: compareSets.updatedAt,
+          })
+          .from(compareSets),
+        // Featured libraries with the most live previews (any library when none are featured).
+        db
+          .select({ slug: libraries.slug, name: libraries.name, n: count(previews.id) })
+          .from(libraries)
+          .leftJoin(previews, eq(previews.librarySlug, libraries.slug))
+          .where(eq(libraries.archived, false))
+          .groupBy(libraries.slug, libraries.name, libraries.featured)
+          .orderBy(desc(libraries.featured), desc(count(previews.id)), asc(libraries.name))
+          .limit(6),
+      ]);
+      const ranked = [...sets].sort(
+        (a, b) =>
+          leadIndex(a.type) - leadIndex(b.type) ||
+          b.libraryCount - a.libraryCount ||
+          a.type.localeCompare(b.type),
+      );
+      const setUpdated = sets.reduce<number>((max, s) => Math.max(max, s.updatedAt.getTime()), 0);
+      // postgres-js may hand back the aggregate as a Date or as text, depending on type parsing.
+      const rawUpdated: unknown = previewTotals?.updatedAt;
+      const previewUpdated =
+        rawUpdated instanceof Date
+          ? rawUpdated.getTime()
+          : typeof rawUpdated === "string"
+            ? Date.parse(rawUpdated)
+            : 0;
+      const latest = Math.max(setUpdated, Number.isNaN(previewUpdated) ? 0 : previewUpdated);
+      return {
+        libraryCount: Number(libCount?.n ?? 0),
+        previewCount: Number(previewTotals?.n ?? 0),
+        previewLibraryCount: Number(previewTotals?.libraries ?? 0),
+        compareSetCount: sets.length,
+        popularSets: ranked.slice(0, 6).map((s) => ({
+          type: s.type,
+          label: s.label || typeLabel(s.type),
+        })),
+        topLibraries: topLibs.map((l) => ({ slug: l.slug, name: l.name })),
+        updatedAt: latest ? new Date(latest).toISOString() : null,
+      };
+    }),
+  );
 }
 
 const EMPTY_TOUR: FeatureTourData = { viewer: null, credit: null, facts: [], shortlist: [] };
@@ -1119,286 +1232,294 @@ const VIEWER_ID = "panelo/balance-chart";
 /** How many of each set's entries are sampled for tiles. */
 const SAMPLE_PER_SET = 16;
 
-/** Everything the landing page renders, in one connection. */
+/** Everything the landing page renders, in one connection (per-isolate TTL + dedupe). */
 export function getLandingData(): Promise<LandingData> {
-  return query("getLandingData", EMPTY_LANDING, async (db) => {
-    const [[libCount], [itemCount], [previewCount], sets, libs, counts] = await Promise.all([
-      db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
-      db.select({ n: count() }).from(items),
-      db.select({ n: count() }).from(previews),
-      db.select().from(compareSets),
-      libraryLites(db),
-      previewCounts(db),
-    ]);
-    const setByType = new Map(sets.map((s) => [s.type, s]));
+  if (!isDbConfigured()) return Promise.resolve(EMPTY_LANDING);
+  return landingCache.getOrLoad("landing", () =>
+    query("getLandingData", EMPTY_LANDING, async (db) => {
+      const [[libCount], [itemCount], [previewCount], sets, libs, counts] = await Promise.all([
+        db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
+        db.select({ n: count() }).from(items),
+        db.select({ n: count() }).from(previews),
+        db.select().from(compareSets),
+        libraryLites(db),
+        previewCounts(db),
+      ]);
+      const setByType = new Map(sets.map((s) => [s.type, s]));
 
-    // The stage: date pickers when published, else the widest comparison.
-    const stageSet =
-      setByType.get("date-picker") ??
-      [...sets].sort((a, b) => b.entryIds.length - a.entryIds.length)[0];
-    const stageIds = stageSet
-      ? [
-          ...STAGE_IDS.filter((id) => stageSet.entryIds.includes(id)),
-          ...stageSet.entryIds.filter((id) => !STAGE_IDS.includes(id)),
-        ].slice(0, 12)
-      : [];
+      // The stage: date pickers when published, else the widest comparison.
+      const stageSet =
+        setByType.get("date-picker") ??
+        [...sets].sort((a, b) => b.entryIds.length - a.entryIds.length)[0];
+      const stageIds = stageSet
+        ? [
+            ...STAGE_IDS.filter((id) => stageSet.entryIds.includes(id)),
+            ...stageSet.entryIds.filter((id) => !STAGE_IDS.includes(id)),
+          ].slice(0, 12)
+        : [];
 
-    const sampleIds = [...sets.flatMap((s) => s.entryIds.slice(0, SAMPLE_PER_SET)), VIEWER_ID];
-    const [tileRows, stagePool, chartFallback] = await Promise.all([
-      tileRowsByIds(db, sampleIds),
-      entriesByIds(db, stageIds),
-      db
-        .select({ preview: previews, library: libraries })
-        .from(previews)
-        .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
-        .where(
-          and(
-            eq(previews.componentType, "chart"),
-            isNotNull(previews.thumbLight),
-            isNotNull(previews.thumbPhone),
-          ),
-        )
-        // The chosen chart first; otherwise the fullest chart (a lone chart icon would leave the
-        // tour's stage nearly empty), then featured and ranked libraries.
-        .orderBy(
-          sql`${previews.id} = ${VIEWER_ID} desc`,
-          sql`coalesce(${previews.heightDesktop}, 0) >= 240 desc`,
-          desc(libraries.featured),
-          desc(libraries.rankingScore),
-          asc(previews.id),
-        )
-        .limit(6),
-    ]);
+      const sampleIds = [...sets.flatMap((s) => s.entryIds.slice(0, SAMPLE_PER_SET)), VIEWER_ID];
+      const [tileRows, stagePool, chartFallback] = await Promise.all([
+        tileRowsByIds(db, sampleIds),
+        entriesByIds(db, stageIds),
+        db
+          .select({ preview: previews, library: libraries })
+          .from(previews)
+          .leftJoin(libraries, eq(previews.librarySlug, libraries.slug))
+          .where(
+            and(
+              eq(previews.componentType, "chart"),
+              isNotNull(previews.thumbLight),
+              isNotNull(previews.thumbPhone),
+            ),
+          )
+          // The chosen chart first; otherwise the fullest chart (a lone chart icon would leave the
+          // tour's stage nearly empty), then featured and ranked libraries.
+          .orderBy(
+            sql`${previews.id} = ${VIEWER_ID} desc`,
+            sql`coalesce(${previews.heightDesktop}, 0) >= 240 desc`,
+            desc(libraries.featured),
+            desc(libraries.rankingScore),
+            asc(previews.id),
+          )
+          .limit(6),
+      ]);
 
-    const stageEntries = onePerLibrary(stagePool, 4);
-    const stage =
-      stageSet && stageEntries.length
-        ? {
-            type: stageSet.type,
-            label: stageSet.label || typeLabel(stageSet.type),
-            totalCount: stageSet.entryIds.length,
-            entries: stageEntries,
-          }
-        : null;
+      const stageEntries = onePerLibrary(stagePool, 4);
+      const stage =
+        stageSet && stageEntries.length
+          ? {
+              type: stageSet.type,
+              label: stageSet.label || typeLabel(stageSet.type),
+              totalCount: stageSet.entryIds.length,
+              entries: stageEntries,
+            }
+          : null;
 
-    // Hero: three rounds over the hero types, never two from one library in a row.
-    const heroPicks = HERO_TYPES.map((t) =>
-      pickTiles(setByType.get(t)?.entryIds ?? [], tileRows, 3, 100),
-    );
-    const heroRows: TileRow[] = [];
-    const heroSeen = new Set<string>();
-    for (let round = 0; round < 3; round++) {
-      for (const list of heroPicks) {
-        const row = list[round];
-        if (!row || heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
-        heroSeen.add(row.id);
-        heroRows.push(row);
-      }
-    }
-    // Top up from every other set so the wall is never sparse.
-    for (const s of sets) {
-      if (heroRows.length >= 40) break;
-      for (const row of pickTiles(s.entryIds, tileRows, 2, 100)) {
-        if (heroRows.length >= 40) break;
-        if (heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
-        heroSeen.add(row.id);
-        heroRows.push(row);
-      }
-    }
-    const heroTiles: HeroTile[] = heroRows
-      .slice(0, 40)
-      .map((r) => ({ ...toTile(r, libs), lib: r.lib, item: r.item }));
-
-    // Libraries with live previews; marks first, then featured, then most previews.
-    const ranked: StripLibrary[] = [...libs.values()]
-      .map((l) => ({
-        slug: l.slug,
-        name: l.name,
-        logo: previewAsset(l.logoUrl) || null,
-        previews: counts.get(l.slug) ?? 0,
-        featured: l.featured,
-      }))
-      .filter((l) => l.previews > 0 || l.logo)
-      .sort(
-        (a, b) =>
-          Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
-          Number(b.featured) - Number(a.featured) ||
-          b.previews - a.previews ||
-          a.name.localeCompare(b.name),
+      // Hero: three rounds over the hero types, never two from one library in a row.
+      const heroPicks = HERO_TYPES.map((t) =>
+        pickTiles(setByType.get(t)?.entryIds ?? [], tileRows, 3, 100),
       );
-
-    // Drag the line: two previews per type, at rest, similar in height, from different libraries.
-    const side = (row: TileRow): SwipeSide | null => {
-      const src = liveSrc(row.previewPath);
-      if (!src) return null;
-      const lib = libs.get(row.lib);
-      return {
-        id: row.id,
-        library: row.creditLibrary ?? lib?.name ?? humanizeSlug(row.lib),
-        logo: previewAsset(lib?.logoUrl) || null,
-        src,
-        height: row.heightDesktop ?? MIN_STAGE,
-        tone: row.tone?.light ?? "#ffffff",
-        href: componentPath(row.lib, row.item),
-      };
-    };
-    const swipeTypes = [
-      ...SWIPE_TYPES.filter((t) => setByType.has(t)),
-      ...rankSets(sets.map(toSetSummary))
-        .map((s) => s.type)
-        .filter((t) => !SWIPE_TYPES.includes(t)),
-    ];
-    const swipePairs: SwipePair[] = [];
-    for (const type of swipeTypes) {
-      if (swipePairs.length >= 4) break;
-      const set = setByType.get(type);
-      if (!set) continue;
-      const pool = set.entryIds.flatMap((id) => {
-        const row = tileRows.get(id);
-        const h = row?.heightDesktop ?? 0;
-        return row && showable(row) && !row.autoOpen && h >= 220 && h <= 480 ? [row] : [];
-      });
-      let pair: SwipePair | null = null;
-      for (let i = 0; i < pool.length && !pair; i++) {
-        for (let j = i + 1; j < pool.length && !pair; j++) {
-          const a = pool[i];
-          const b = pool[j];
-          if (!a || !b || a.lib === b.lib) continue;
-          const ha = a.heightDesktop ?? MIN_STAGE;
-          const hb = b.heightDesktop ?? MIN_STAGE;
-          if (Math.max(ha, hb) / Math.min(ha, hb) > 1.25) continue;
-          const sa = side(a);
-          const sb = side(b);
-          if (sa && sb) {
-            pair = { type, label: set.label || typeLabel(type), left: sa, right: sb };
-          }
+      const heroRows: TileRow[] = [];
+      const heroSeen = new Set<string>();
+      for (let round = 0; round < 3; round++) {
+        for (const list of heroPicks) {
+          const row = list[round];
+          if (!row || heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
+          heroSeen.add(row.id);
+          heroRows.push(row);
         }
       }
-      if (pair) swipePairs.push(pair);
-    }
+      // Top up from every other set so the wall is never sparse.
+      for (const s of sets) {
+        if (heroRows.length >= 40) break;
+        for (const row of pickTiles(s.entryIds, tileRows, 2, 100)) {
+          if (heroRows.length >= 40) break;
+          if (heroSeen.has(row.id) || heroRows.at(-1)?.lib === row.lib) continue;
+          heroSeen.add(row.id);
+          heroRows.push(row);
+        }
+      }
+      const heroTiles: HeroTile[] = heroRows
+        .slice(0, 40)
+        .map((r) => ({ ...toTile(r, libs), lib: r.lib, item: r.item }));
 
-    // Explorer: up to three types per group, most-searched first, each with real previews.
-    const explorerGroups: ExplorerGroup[] = TYPE_GROUPS.map((group) => ({
-      id: group.id,
-      label: group.label,
-      items: group.types
-        .flatMap((type): ExplorerType[] => {
-          const set = setByType.get(type);
-          if (!set) return [];
-          const picks = pickTiles(set.entryIds, tileRows, 4, 160);
-          if (!picks.length) return [];
-          return [
-            {
-              type,
-              label: set.label || typeLabel(type),
-              count: set.entryIds.length,
-              libraries: set.libraryCount,
-              picks: picks.map((r) => toTile(r, libs)),
-            },
-          ];
-        })
+      // Libraries with live previews; marks first, then featured, then most previews.
+      const ranked: StripLibrary[] = [...libs.values()]
+        .map((l) => ({
+          slug: l.slug,
+          name: l.name,
+          logo: previewAsset(l.logoUrl) || null,
+          previews: counts.get(l.slug) ?? 0,
+          featured: l.featured,
+        }))
+        .filter((l) => l.previews > 0 || l.logo)
         .sort(
           (a, b) =>
-            leadIndex(a.type) - leadIndex(b.type) ||
-            b.picks.length - a.picks.length ||
-            b.libraries - a.libraries,
-        )
-        .slice(0, 3),
-    })).filter((g) => g.items.length > 0);
+            Number(Boolean(b.logo)) - Number(Boolean(a.logo)) ||
+            Number(b.featured) - Number(a.featured) ||
+            b.previews - a.previews ||
+            a.name.localeCompare(b.name),
+        );
 
-    // Feature tour: a real chart for light/dark/phone, the stage's first entry as the worked
-    // credit example, measured facts from the stage pool, and stage entries to shortlist.
-    const viewerRow = chartFallback.find((r) => r.preview.id === VIEWER_ID) ?? chartFallback[0];
-    let viewer: FeatureTourData["viewer"] = null;
-    if (viewerRow) {
-      const e = toEntry(viewerRow.preview, viewerRow.library);
-      if (e.thumbs.light) {
-        viewer = {
-          id: e.id,
-          library: e.library,
-          title: e.title,
-          href: e.componentUrl,
-          light: e.thumbs.light,
-          dark: e.thumbs.dark,
-          phone: e.thumbs.phone,
-          toneLight: e.tone?.light ?? "#ffffff",
-          toneDark: e.tone?.dark ?? "#000000",
-          path: e.path,
-          height: e.height,
+      // Drag the line: two previews per type, at rest, similar in height, from different libraries.
+      const side = (row: TileRow): SwipeSide | null => {
+        const src = liveSrc(row.previewPath);
+        if (!src) return null;
+        const lib = libs.get(row.lib);
+        return {
+          id: row.id,
+          library: row.creditLibrary ?? lib?.name ?? humanizeSlug(row.lib),
+          logo: previewAsset(lib?.logoUrl) || null,
+          src,
+          height: row.heightDesktop ?? MIN_STAGE,
+          tone: row.tone?.light ?? "#ffffff",
+          href: componentPath(row.lib, row.item),
         };
-      }
-    }
-    const example = stageEntries[0] ?? stagePool[0];
-    const credit: FeatureTourData["credit"] = example
-      ? {
-          id: example.id,
-          library: example.library,
-          title: example.title,
-          author: example.author,
-          licence: example.licence,
-          install: example.install,
-          sourceUrl: example.homepage,
-          sourceFile: example.sourceFile,
-          adapter: example.adapter,
+      };
+      const swipeTypes = [
+        ...SWIPE_TYPES.filter((t) => setByType.has(t)),
+        ...rankSets(sets.map(toSetSummary))
+          .map((s) => s.type)
+          .filter((t) => !SWIPE_TYPES.includes(t)),
+      ];
+      const swipePairs: SwipePair[] = [];
+      for (const type of swipeTypes) {
+        if (swipePairs.length >= 4) break;
+        const set = setByType.get(type);
+        if (!set) continue;
+        const pool = set.entryIds.flatMap((id) => {
+          const row = tileRows.get(id);
+          const h = row?.heightDesktop ?? 0;
+          return row && showable(row) && !row.autoOpen && h >= 220 && h <= 480 ? [row] : [];
+        });
+        let pair: SwipePair | null = null;
+        for (let i = 0; i < pool.length && !pair; i++) {
+          for (let j = i + 1; j < pool.length && !pair; j++) {
+            const a = pool[i];
+            const b = pool[j];
+            if (!a || !b || a.lib === b.lib) continue;
+            const ha = a.heightDesktop ?? MIN_STAGE;
+            const hb = b.heightDesktop ?? MIN_STAGE;
+            if (Math.max(ha, hb) / Math.min(ha, hb) > 1.25) continue;
+            const sa = side(a);
+            const sb = side(b);
+            if (sa && sb) {
+              pair = { type, label: set.label || typeLabel(type), left: sa, right: sb };
+            }
+          }
         }
-      : null;
-    const facts: FeatureTourFact[] = [];
-    for (const e of stagePool) {
-      if (facts.length >= 4) break;
-      if (!e.sizeKB || facts.some((f) => f.library === e.library)) continue;
-      facts.push({
-        library: e.library,
-        built:
-          e.facts.primitives.join(" + ") ||
-          (e.adapter === "html" ? "No JavaScript" : "Plain React"),
-        files: e.facts.filesAdded,
-        packages: e.facts.packages.length,
-        kb: e.sizeKB,
-      });
-    }
-    const shortlist = stageEntries.slice(0, 4).map((e) => ({
-      id: e.id,
-      name: e.library,
-      title: e.title,
-      logo: e.logo ?? null,
-    }));
+        if (pair) swipePairs.push(pair);
+      }
 
-    return {
-      dbConfigured: true,
-      stats: {
-        libraries: Number(libCount?.n ?? 0),
-        items: Number(itemCount?.n ?? 0),
-        previews: Number(previewCount?.n ?? 0),
-        previewLibraryCount: [...counts.values()].filter((n) => n > 0).length,
-        compareSets: sets.length,
-      },
-      heroTiles,
-      stage,
-      wallLibraries: ranked.slice(0, 24),
-      swipePairs,
-      explorerGroups,
-      featureTour: { viewer, credit, facts, shortlist },
-    };
-  });
+      // Explorer: up to three types per group, most-searched first, each with real previews.
+      const explorerGroups: ExplorerGroup[] = TYPE_GROUPS.map((group) => ({
+        id: group.id,
+        label: group.label,
+        items: group.types
+          .flatMap((type): ExplorerType[] => {
+            const set = setByType.get(type);
+            if (!set) return [];
+            const picks = pickTiles(set.entryIds, tileRows, 4, 160);
+            if (!picks.length) return [];
+            return [
+              {
+                type,
+                label: set.label || typeLabel(type),
+                count: set.entryIds.length,
+                libraries: set.libraryCount,
+                picks: picks.map((r) => toTile(r, libs)),
+              },
+            ];
+          })
+          .sort(
+            (a, b) =>
+              leadIndex(a.type) - leadIndex(b.type) ||
+              b.picks.length - a.picks.length ||
+              b.libraries - a.libraries,
+          )
+          .slice(0, 3),
+      })).filter((g) => g.items.length > 0);
+
+      // Feature tour: a real chart for light/dark/phone, the stage's first entry as the worked
+      // credit example, measured facts from the stage pool, and stage entries to shortlist.
+      const viewerRow = chartFallback.find((r) => r.preview.id === VIEWER_ID) ?? chartFallback[0];
+      let viewer: FeatureTourData["viewer"] = null;
+      if (viewerRow) {
+        const e = toEntry(viewerRow.preview, viewerRow.library);
+        if (e.thumbs.light) {
+          viewer = {
+            id: e.id,
+            library: e.library,
+            title: e.title,
+            href: e.componentUrl,
+            light: e.thumbs.light,
+            dark: e.thumbs.dark,
+            phone: e.thumbs.phone,
+            toneLight: e.tone?.light ?? "#ffffff",
+            toneDark: e.tone?.dark ?? "#000000",
+            path: e.path,
+            height: e.height,
+          };
+        }
+      }
+      const example = stageEntries[0] ?? stagePool[0];
+      const credit: FeatureTourData["credit"] = example
+        ? {
+            id: example.id,
+            library: example.library,
+            title: example.title,
+            author: example.author,
+            licence: example.licence,
+            install: example.install,
+            sourceUrl: example.homepage,
+            sourceFile: example.sourceFile,
+            adapter: example.adapter,
+          }
+        : null;
+      const facts: FeatureTourFact[] = [];
+      for (const e of stagePool) {
+        if (facts.length >= 4) break;
+        if (!e.sizeKB || facts.some((f) => f.library === e.library)) continue;
+        facts.push({
+          library: e.library,
+          built:
+            e.facts.primitives.join(" + ") ||
+            (e.adapter === "html" ? "No JavaScript" : "Plain React"),
+          files: e.facts.filesAdded,
+          packages: e.facts.packages.length,
+          kb: e.sizeKB,
+        });
+      }
+      const shortlist = stageEntries.slice(0, 4).map((e) => ({
+        id: e.id,
+        name: e.library,
+        title: e.title,
+        logo: e.logo ?? null,
+      }));
+
+      return {
+        dbConfigured: true,
+        stats: {
+          libraries: Number(libCount?.n ?? 0),
+          items: Number(itemCount?.n ?? 0),
+          previews: Number(previewCount?.n ?? 0),
+          previewLibraryCount: [...counts.values()].filter((n) => n > 0).length,
+          compareSets: sets.length,
+        },
+        heroTiles,
+        stage,
+        wallLibraries: ranked.slice(0, 24),
+        swipePairs,
+        explorerGroups,
+        featureTour: { viewer, credit, facts, shortlist },
+      };
+    }),
+  );
 }
 
 /** Every compare set, ranked, with up to four card tiles for `TypeCard`. */
 export function getCompareHubData(): Promise<CompareHubSet[]> {
-  return query("getCompareHubData", [], async (db) => {
-    const [sets, libs] = await Promise.all([db.select().from(compareSets), libraryLites(db)]);
-    const rows = await tileRowsByIds(
-      db,
-      sets.flatMap((s) => s.entryIds.slice(0, 10)),
-    );
-    const byType = new Map(sets.map((s) => [s.type, s]));
-    return rankSets(sets.map(toSetSummary)).map((summary) => ({
-      ...summary,
-      tiles: pickTiles(byType.get(summary.type)?.entryIds.slice(0, 10) ?? [], rows, 4).map((r) => {
-        const t = toTile(r, libs);
-        return { id: t.id, library: t.library, cardLight: t.cardLight, toneLight: t.toneLight };
-      }),
-    }));
-  });
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return compareHubCache.getOrLoad("compare-hub", () =>
+    query("getCompareHubData", [], async (db) => {
+      const [sets, libs] = await Promise.all([db.select().from(compareSets), libraryLites(db)]);
+      const rows = await tileRowsByIds(
+        db,
+        sets.flatMap((s) => s.entryIds.slice(0, 10)),
+      );
+      const byType = new Map(sets.map((s) => [s.type, s]));
+      return rankSets(sets.map(toSetSummary)).map((summary) => ({
+        ...summary,
+        tiles: pickTiles(byType.get(summary.type)?.entryIds.slice(0, 10) ?? [], rows, 4).map(
+          (r) => {
+            const t = toTile(r, libs);
+            return { id: t.id, library: t.library, cardLight: t.cardLight, toneLight: t.toneLight };
+          },
+        ),
+      }));
+    }),
+  );
 }
 
 /** One row in the /compare and /components sidebar. */
@@ -1410,158 +1531,155 @@ export interface CatalogNavType {
   compareCount: number;
 }
 
-const NAV_TTL_MS = 60_000;
-let navCache: { value: CatalogNavType[]; expiresAt: number } | null = null;
-
 /** Every type with previews or a compare page, with counts only (no tiles): the sidebar's data.
- *  Two narrow aggregate queries, cached per isolate like the header/footer summary. */
-export async function getCatalogNav(): Promise<CatalogNavType[]> {
-  if (!isDbConfigured()) return [];
-  const now = Date.now();
-  if (navCache && now < navCache.expiresAt) return navCache.value;
-  const value = await query("getCatalogNav", [] as CatalogNavType[], async (db) => {
-    const [typeRows, setRows] = await Promise.all([
-      db
-        .select({ type: previews.componentType, n: count() })
-        .from(previews)
-        .where(ne(previews.componentType, "other"))
-        .groupBy(previews.componentType),
-      db
-        .select({
-          type: compareSets.type,
-          label: compareSets.label,
-          libraryCount: compareSets.libraryCount,
-        })
-        .from(compareSets),
-    ]);
-    const byType = new Map<string, CatalogNavType>();
-    for (const r of typeRows) {
-      byType.set(r.type, {
-        type: r.type,
-        label: typeLabel(r.type),
-        previewCount: Number(r.n),
-        compareCount: 0,
-      });
-    }
-    for (const s of setRows) {
-      const row = byType.get(s.type);
-      if (row) row.compareCount = s.libraryCount;
-      else
-        byType.set(s.type, {
-          type: s.type,
-          label: s.label || typeLabel(s.type),
-          previewCount: 0,
-          compareCount: s.libraryCount,
+ *  Two narrow aggregate queries, cached per isolate with in-flight deduplication. */
+export function getCatalogNav(): Promise<CatalogNavType[]> {
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return navTtlCache.getOrLoad("nav", () =>
+    query("getCatalogNav", [] as CatalogNavType[], async (db) => {
+      const [typeRows, setRows] = await Promise.all([
+        db
+          .select({ type: previews.componentType, n: count() })
+          .from(previews)
+          .where(ne(previews.componentType, "other"))
+          .groupBy(previews.componentType),
+        db
+          .select({
+            type: compareSets.type,
+            label: compareSets.label,
+            libraryCount: compareSets.libraryCount,
+          })
+          .from(compareSets),
+      ]);
+      const byType = new Map<string, CatalogNavType>();
+      for (const r of typeRows) {
+        byType.set(r.type, {
+          type: r.type,
+          label: typeLabel(r.type),
+          previewCount: Number(r.n),
+          compareCount: 0,
         });
-    }
-    return [...byType.values()];
-  });
-  if (value.length) navCache = { value, expiresAt: now + NAV_TTL_MS };
-  return value;
+      }
+      for (const s of setRows) {
+        const row = byType.get(s.type);
+        if (row) row.compareCount = s.libraryCount;
+        else
+          byType.set(s.type, {
+            type: s.type,
+            label: s.label || typeLabel(s.type),
+            previewCount: 0,
+            compareCount: s.libraryCount,
+          });
+      }
+      return [...byType.values()];
+    }),
+  );
 }
 
-let facetsCache: { value: LibraryFacets; expiresAt: number } | null = null;
-
 /** Directory filter counts (source, licence, live previews) for the sidebar, cached like the nav. */
-export async function getLibraryFacets(): Promise<LibraryFacets> {
-  if (!isDbConfigured()) return EMPTY_FACETS;
-  const now = Date.now();
-  if (facetsCache && now < facetsCache.expiresAt) return facetsCache.value;
-  const value = await query("getLibraryFacets", EMPTY_FACETS, async (db) => {
-    const [bySource, byLicence, [previewed]] = await Promise.all([
-      db.select({ key: libraries.adapter, n: count() }).from(libraries).groupBy(libraries.adapter),
-      db
-        .select({ key: libraries.licenceClass, n: count() })
-        .from(libraries)
-        .groupBy(libraries.licenceClass),
-      db.select({ n: sql<number>`count(distinct ${previews.librarySlug})` }).from(previews),
-    ]);
-    const sources = Object.fromEntries(bySource.map((r) => [r.key, Number(r.n)]));
-    return {
-      total: Object.values(sources).reduce((a, b) => a + b, 0),
-      withPreviews: Number(previewed?.n ?? 0),
-      sources,
-      licences: Object.fromEntries(byLicence.map((r) => [r.key, Number(r.n)])),
-    };
-  });
-  if (value.total) facetsCache = { value, expiresAt: now + NAV_TTL_MS };
-  return value;
+export function getLibraryFacets(): Promise<LibraryFacets> {
+  if (!isDbConfigured()) return Promise.resolve(EMPTY_FACETS);
+  return facetsTtlCache.getOrLoad("facets", () =>
+    query("getLibraryFacets", EMPTY_FACETS, async (db) => {
+      const [bySource, byLicence, [previewed]] = await Promise.all([
+        db
+          .select({ key: libraries.adapter, n: count() })
+          .from(libraries)
+          .groupBy(libraries.adapter),
+        db
+          .select({ key: libraries.licenceClass, n: count() })
+          .from(libraries)
+          .groupBy(libraries.licenceClass),
+        db.select({ n: sql<number>`count(distinct ${previews.librarySlug})` }).from(previews),
+      ]);
+      const sources = Object.fromEntries(bySource.map((r) => [r.key, Number(r.n)]));
+      return {
+        total: Object.values(sources).reduce((a, b) => a + b, 0),
+        withPreviews: Number(previewed?.n ?? 0),
+        sources,
+        licences: Object.fromEntries(byLicence.map((r) => [r.key, Number(r.n)])),
+      };
+    }),
+  );
 }
 
 /** Every classified component type with counts and up to four sample tiles (one per library). */
 export function listComponentTypes(): Promise<ComponentTypeSummary[]> {
-  return query("listComponentTypes", [], async (db) => {
-    const [typeRows, itemRows, setRows, libs, samples] = await Promise.all([
-      db
-        .select({
-          type: previews.componentType,
-          n: count(),
-          libs: sql<number>`count(distinct ${previews.librarySlug})`,
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return componentTypesCache.getOrLoad("component-types", () =>
+    query("listComponentTypes", [], async (db) => {
+      const [typeRows, itemRows, setRows, libs, samples] = await Promise.all([
+        db
+          .select({
+            type: previews.componentType,
+            n: count(),
+            libs: sql<number>`count(distinct ${previews.librarySlug})`,
+          })
+          .from(previews)
+          .where(ne(previews.componentType, "other"))
+          .groupBy(previews.componentType),
+        db
+          .select({ type: items.componentType, n: count() })
+          .from(items)
+          .where(and(isNotNull(items.componentType), ne(items.componentType, "other")))
+          .groupBy(items.componentType),
+        db.select({ type: compareSets.type }).from(compareSets),
+        libraryLites(db),
+        // One preview per (type, library): the sample pool, a few thousand narrow rows at most.
+        db
+          .selectDistinctOn([previews.componentType, previews.librarySlug], TILE_COLUMNS)
+          .from(previews)
+          .where(
+            and(
+              ne(previews.componentType, "other"),
+              or(isNotNull(previews.cardLight), isNotNull(previews.thumbLight)),
+            ),
+          )
+          .orderBy(
+            previews.componentType,
+            previews.librarySlug,
+            desc(previews.heightDesktop),
+            asc(previews.id),
+          ) as Promise<TileRow[]>,
+      ]);
+      const itemCounts = new Map(itemRows.map((r) => [r.type ?? "", Number(r.n)]));
+      const compareTypes = new Set(setRows.map((r) => r.type));
+      const libRank = (slug: string) => {
+        const l = libs.get(slug);
+        return (l?.featured ? 1000 : 0) + (l?.rankingScore ?? 0);
+      };
+      const pool = new Map<string, TileRow[]>();
+      for (const row of samples) {
+        const list = pool.get(row.componentType);
+        if (list) list.push(row);
+        else pool.set(row.componentType, [row]);
+      }
+      return typeRows
+        .map((r) => {
+          const rows = (pool.get(r.type) ?? []).sort(
+            (a, b) =>
+              Number(showable(b)) - Number(showable(a)) ||
+              libRank(b.lib) - libRank(a.lib) ||
+              a.id.localeCompare(b.id),
+          );
+          return {
+            type: r.type,
+            label: typeLabel(r.type),
+            libraryCount: Number(r.libs),
+            itemCount: itemCounts.get(r.type) ?? Number(r.n),
+            previewCount: Number(r.n),
+            hasCompare: compareTypes.has(r.type),
+            tiles: rows.slice(0, 4).map((row) => toTile(row, libs)),
+          };
         })
-        .from(previews)
-        .where(ne(previews.componentType, "other"))
-        .groupBy(previews.componentType),
-      db
-        .select({ type: items.componentType, n: count() })
-        .from(items)
-        .where(and(isNotNull(items.componentType), ne(items.componentType, "other")))
-        .groupBy(items.componentType),
-      db.select({ type: compareSets.type }).from(compareSets),
-      libraryLites(db),
-      // One preview per (type, library): the sample pool, a few thousand narrow rows at most.
-      db
-        .selectDistinctOn([previews.componentType, previews.librarySlug], TILE_COLUMNS)
-        .from(previews)
-        .where(
-          and(
-            ne(previews.componentType, "other"),
-            or(isNotNull(previews.cardLight), isNotNull(previews.thumbLight)),
-          ),
-        )
-        .orderBy(
-          previews.componentType,
-          previews.librarySlug,
-          desc(previews.heightDesktop),
-          asc(previews.id),
-        ) as Promise<TileRow[]>,
-    ]);
-    const itemCounts = new Map(itemRows.map((r) => [r.type ?? "", Number(r.n)]));
-    const compareTypes = new Set(setRows.map((r) => r.type));
-    const libRank = (slug: string) => {
-      const l = libs.get(slug);
-      return (l?.featured ? 1000 : 0) + (l?.rankingScore ?? 0);
-    };
-    const pool = new Map<string, TileRow[]>();
-    for (const row of samples) {
-      const list = pool.get(row.componentType);
-      if (list) list.push(row);
-      else pool.set(row.componentType, [row]);
-    }
-    return typeRows
-      .map((r) => {
-        const rows = (pool.get(r.type) ?? []).sort(
+        .sort(
           (a, b) =>
-            Number(showable(b)) - Number(showable(a)) ||
-            libRank(b.lib) - libRank(a.lib) ||
-            a.id.localeCompare(b.id),
+            leadIndex(a.type) - leadIndex(b.type) ||
+            b.libraryCount - a.libraryCount ||
+            a.label.localeCompare(b.label),
         );
-        return {
-          type: r.type,
-          label: typeLabel(r.type),
-          libraryCount: Number(r.libs),
-          itemCount: itemCounts.get(r.type) ?? Number(r.n),
-          previewCount: Number(r.n),
-          hasCompare: compareTypes.has(r.type),
-          tiles: rows.slice(0, 4).map((row) => toTile(row, libs)),
-        };
-      })
-      .sort(
-        (a, b) =>
-          leadIndex(a.type) - leadIndex(b.type) ||
-          b.libraryCount - a.libraryCount ||
-          a.label.localeCompare(b.label),
-      );
-  });
+    }),
+  );
 }
 
 const TYPE_PAGE_LIMIT = 240;
@@ -1572,48 +1690,55 @@ const TYPE_PAGE_LIMIT = 240;
 export async function getComponentTypePageData(
   type: string,
 ): Promise<ComponentTypePageData | null> {
-  if (!type || type === "other") return null;
-  const result = await withDb(async (db) => {
-    const [rawEntries, [totals], [itemTotal], [set]] = await Promise.all([
-      entriesOfType(db, type, TYPE_PAGE_LIMIT),
-      db
-        .select({ n: count(), libs: sql<number>`count(distinct ${previews.librarySlug})` })
-        .from(previews)
-        .where(eq(previews.componentType, type)),
-      db.select({ n: count() }).from(items).where(eq(items.componentType, type)),
-      db
-        .select({ entryIds: compareSets.entryIds })
-        .from(compareSets)
-        .where(eq(compareSets.type, type))
-        .limit(1),
-    ]);
-    const entries = rawEntries.filter(
-      (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
-    );
-    if (!entries.length) return null;
-    const adapterCounts = new Map<Adapter, number>();
-    const primitiveCounts = new Map<string, number>();
-    for (const e of entries) {
-      adapterCounts.set(e.adapter, (adapterCounts.get(e.adapter) ?? 0) + 1);
-      for (const p of e.facts.primitives) primitiveCounts.set(p, (primitiveCounts.get(p) ?? 0) + 1);
-    }
-    const previewTotal = Number(totals?.n ?? entries.length);
-    return {
-      type,
-      label: typeLabel(type),
-      libraryCount: Number(totals?.libs ?? new Set(entries.map((e) => e.lib)).size),
-      itemCount: Number(itemTotal?.n ?? 0) || previewTotal,
-      previewCount: previewTotal,
-      compareCount: set?.entryIds.length ?? 0,
-      // Featured libraries first, then registry ranking (the compare pages' ordering rule).
-      entries,
-      adapters: [...adapterCounts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([adapter, n]) => ({ adapter, label: ADAPTER_LABELS[adapter] ?? adapter, count: n })),
-      primitives: [...primitiveCounts.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([name, n]) => ({ name, count: n })),
-    };
+  if (!type || type === "other" || !isDbConfigured()) return null;
+  return componentTypePageCache.getOrLoad(type, async () => {
+    const result = await withDb(async (db) => {
+      const [rawEntries, [totals], [itemTotal], [set]] = await Promise.all([
+        entriesOfType(db, type, TYPE_PAGE_LIMIT),
+        db
+          .select({ n: count(), libs: sql<number>`count(distinct ${previews.librarySlug})` })
+          .from(previews)
+          .where(eq(previews.componentType, type)),
+        db.select({ n: count() }).from(items).where(eq(items.componentType, type)),
+        db
+          .select({ entryIds: compareSets.entryIds })
+          .from(compareSets)
+          .where(eq(compareSets.type, type))
+          .limit(1),
+      ]);
+      const entries = rawEntries.filter(
+        (e) => !isCompareExcluded({ name: e.item, title: e.title }, type, e.lib),
+      );
+      if (!entries.length) return null;
+      const adapterCounts = new Map<Adapter, number>();
+      const primitiveCounts = new Map<string, number>();
+      for (const e of entries) {
+        adapterCounts.set(e.adapter, (adapterCounts.get(e.adapter) ?? 0) + 1);
+        for (const p of e.facts.primitives)
+          primitiveCounts.set(p, (primitiveCounts.get(p) ?? 0) + 1);
+      }
+      const previewTotal = Number(totals?.n ?? entries.length);
+      return {
+        type,
+        label: typeLabel(type),
+        libraryCount: Number(totals?.libs ?? new Set(entries.map((e) => e.lib)).size),
+        itemCount: Number(itemTotal?.n ?? 0) || previewTotal,
+        previewCount: previewTotal,
+        compareCount: set?.entryIds.length ?? 0,
+        // Featured libraries first, then registry ranking (the compare pages' ordering rule).
+        entries,
+        adapters: [...adapterCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([adapter, n]) => ({
+            adapter,
+            label: ADAPTER_LABELS[adapter] ?? adapter,
+            count: n,
+          })),
+        primitives: [...primitiveCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .map(([name, n]) => ({ name, count: n })),
+      };
+    });
+    return result ?? null;
   });
-  return result ?? null;
 }

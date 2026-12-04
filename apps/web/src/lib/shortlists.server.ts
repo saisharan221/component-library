@@ -1,12 +1,18 @@
 // Cloud-synced shortlists for signed-in Clerk users. Server-only: called from the server functions
 // in `shortlists.functions.ts`, which are what client components import.
+import { env as cfEnv } from "cloudflare:workers";
 import type { CompareEntry } from "@cc/core";
-import { and, asc, desc, eq, inArray, previews, shortlistItems, shortlists } from "@cc/db";
+import { and, asc, count, desc, eq, inArray, previews, shortlistItems, shortlists } from "@cc/db";
+import { getRequest, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 import type { z } from "zod";
 import { currentUserId } from "./auth.server.ts";
 import { getPreviewsByIds } from "./catalog.server.ts";
 import { isDbConfigured, withDb } from "./db.server.ts";
+import { RATE_LIMIT_WINDOW_SECONDS, rateLimitExceeded } from "./rate-limit.ts";
 import type { saveShortlistInput } from "./schemas.ts";
+
+/** Hard cap per signed-in user to match `listMyShortlists` and prevent unbounded DB growth. */
+export const MAX_SHORTLISTS_PER_USER = 50;
 
 export interface SavedShortlist {
   id: string;
@@ -78,10 +84,23 @@ export async function saveShortlist(
 ): Promise<ShortlistResult<{ id: string; slug: string }>> {
   const userId = await currentUserId();
   if (!userId) return { ok: false, error: "Sign in to save shortlists to your account." };
+  if (await rateLimitExceeded(cfEnv.SUBMIT_RATE_LIMITER, getRequest())) {
+    setResponseStatus(429);
+    setResponseHeader("Retry-After", String(RATE_LIMIT_WINDOW_SECONDS));
+    setResponseHeader("cache-control", "no-store");
+    return { ok: false, error: "Too many saves. Retry in 60 seconds." };
+  }
   if (!isDbConfigured()) return { ok: false, error: "Saving isn't available right now." };
   try {
     const saved = await withDb((db) =>
       db.transaction(async (tx) => {
+        const [owned] = await tx
+          .select({ n: count() })
+          .from(shortlists)
+          .where(eq(shortlists.clerkUserId, userId));
+        if (Number(owned?.n ?? 0) >= MAX_SHORTLISTS_PER_USER) {
+          return { limitExceeded: true as const };
+        }
         const wanted = [...new Set(input.previewIds)];
         const existing = await tx
           .select({ id: previews.id })
@@ -103,11 +122,17 @@ export async function saveShortlist(
         await tx
           .insert(shortlistItems)
           .values(ids.map((previewId, position) => ({ shortlistId: row.id, previewId, position })));
-        return row;
+        return { limitExceeded: false as const, row };
       }),
     );
     if (!saved) return { ok: false, error: "None of these components are in the catalog." };
-    return { ok: true, value: saved };
+    if (saved.limitExceeded) {
+      return {
+        ok: false,
+        error: `You can save up to ${MAX_SHORTLISTS_PER_USER} shortlists. Delete an old one to save another.`,
+      };
+    }
+    return { ok: true, value: saved.row };
   } catch (error) {
     console.error("[shortlists] save failed", error);
     return { ok: false, error: "Couldn't save the shortlist. Try again." };

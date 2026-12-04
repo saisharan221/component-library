@@ -7,15 +7,24 @@ import {
 } from "@tanstack/react-start";
 import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
 import {
+  buildEdgeCacheKey,
+  isRequestEdgeCacheable,
+  matchEdgeCache,
+  resolveEdgeCacheStore,
+  storeEdgeCache,
+} from "./lib/edge-cache.ts";
+import {
   cacheControlForPath,
-  canonicalRedirectUrl,
   clerkOriginsFromPublishableKey,
   DISCOVERY_LINK_HEADER,
   isAgentPagePath,
   PUBLIC_CACHE_CONTROL,
   securityHeaders,
 } from "./lib/http-policy.ts";
+import { canonicalRequestRedirectUrl } from "./lib/https-redirect.ts";
 import { site } from "./lib/site.ts";
+
+const EDGE_BUILD_ID = typeof __KESAI_BUILD_ID__ === "string" ? __KESAI_BUILD_ID__ : "dev";
 
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
@@ -54,7 +63,7 @@ function appendVary(headers: Headers, value: string) {
 
 const edgeMiddleware = createMiddleware({ type: "request" }).server(
   async ({ request, pathname, next }) => {
-    const redirectTo = canonicalRedirectUrl(request.url);
+    const redirectTo = canonicalRequestRedirectUrl(request.url);
     if (redirectTo) {
       const response = new Response(null, {
         status: 301,
@@ -62,6 +71,13 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       });
       applySecurity(response, request);
       return response;
+    }
+
+    const edgeStore = isRequestEdgeCacheable(request, pathname) ? resolveEdgeCacheStore() : null;
+    const edgeKey = edgeStore ? buildEdgeCacheKey(request, pathname, EDGE_BUILD_ID) : null;
+    if (edgeKey) {
+      const cached = await matchEdgeCache(edgeStore, edgeKey, request.method);
+      if (cached) return cached;
     }
 
     const clerkIssuer = isClerkConfigured()
@@ -95,6 +111,10 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
     });
     if (discovery) {
       applySecurity(discovery, request);
+      if (edgeKey && request.method === "GET") {
+        await storeEdgeCache(edgeStore, edgeKey, discovery, pathname);
+        discovery.headers.set("x-edge-cache", "MISS");
+      }
       return discovery;
     }
 
@@ -113,6 +133,10 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
     if (isAgentPagePath(pathname)) {
       result.response.headers.set("link", DISCOVERY_LINK_HEADER);
       appendVary(result.response.headers, "Accept");
+    }
+    if (edgeKey && request.method === "GET" && !hasAuthSession && !handlerNoStore) {
+      await storeEdgeCache(edgeStore, edgeKey, result.response, pathname);
+      result.response.headers.set("x-edge-cache", "MISS");
     }
     return result;
   },

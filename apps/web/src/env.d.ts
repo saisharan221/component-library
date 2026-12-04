@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** Injected at Vite build time so Cloudflare edge cache keys automatically roll on every deploy. */
+declare const __KESAI_BUILD_ID__: string | undefined;
+
 interface ImportMetaEnv {
   readonly VITE_CLERK_PUBLISHABLE_KEY?: string;
   readonly SITE_NAME?: string;

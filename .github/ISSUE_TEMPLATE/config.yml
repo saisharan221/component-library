@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security Vulnerability (Private)
-    url: https://github.com/saisharan221/component-library/security/advisories/new
+  - name: Security Vulnerability (Private Advisory)
+    url: https://github.com/saisharan221/kesai/security/advisories/new
     about: Report a security issue privately via GitHub Security Advisories
-  - name: Live Site
+  - name: Live Catalog (kesai.dev)
     url: https://kesai.dev
-    about: Browse and compare open-source UI components on Kesai
+    about: Browse and compare open-source UI components side by side
+  - name: Remote MCP Auth & Setup Guide
+    url: https://kesai.dev/auth.md
+    about: Connect Claude Code, Cursor, VS Code, or Codex to mcp.kesai.dev

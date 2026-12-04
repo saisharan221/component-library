@@ -5,9 +5,9 @@
  */
 
 export const FRAME_ANCESTORS = "frame-ancestors https://kesai.dev https://www.kesai.dev";
-/** HTML policy: only Kesai may frame previews, and a demo's form can never navigate anywhere
- *  (submit handlers still run; the web app's sandbox allows forms for that). */
-export const PREVIEW_HTML_CSP = `${FRAME_ANCESTORS}; form-action 'none'`;
+/** HTML policy: only Kesai may frame previews, forms can never navigate anywhere, plugins and
+ *  `<base>` hijacking are disabled, and preview scripts cannot phone home to third-party origins. */
+export const PREVIEW_HTML_CSP = `${FRAME_ANCESTORS}; form-action 'none'; object-src 'none'; base-uri 'none'; connect-src 'self'`;
 
 const ALLOWED_CORS_ORIGINS = new Set([
   "https://kesai.dev",

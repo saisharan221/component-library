@@ -82,7 +82,7 @@ export function buildServerCard(env: Env, requestUrl: string) {
     description: REGISTRY_DESCRIPTION,
     websiteUrl: site.siteUrl,
     repository: {
-      url: "https://github.com/saisharan221/component-library",
+      url: "https://github.com/saisharan221/kesai",
       source: "github",
       subfolder: "apps/mcp",
     },
@@ -129,6 +129,7 @@ export function createApp(options: AppOptions = {}) {
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "no-referrer");
     c.header("X-Frame-Options", "DENY");
+    c.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
   });
 
   // Public discovery and health endpoints may be fetched from any origin.
