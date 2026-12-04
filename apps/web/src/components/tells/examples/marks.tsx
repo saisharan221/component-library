@@ -3,10 +3,10 @@ import { Icon, type IconName, kbd } from "@cc/ui";
 import { Btn, Head, Panel, Rows, State } from "./parts.tsx";
 import type { TellExample } from "./types.ts";
 
-const MONITORS: [string, boolean, string, string][] = [
-  ["checkout-api", true, "Frankfurt", "142 ms"],
-  ["search", false, "Virginia", "Timeout"],
-  ["webhooks", true, "Singapore", "88 ms"],
+const MONITORS: [string, boolean, string][] = [
+  ["checkout-api", true, "142 ms"],
+  ["search", false, "Timeout"],
+  ["webhooks", true, "88 ms"],
 ];
 
 const ACTIONS: [IconName, string, string][] = [
@@ -20,19 +20,18 @@ export const marks: Record<string, TellExample> = {
     slop: {
       css: ".dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 0 3px rgb(34 197 94 / .2)}.dot.red{background:#ef4444;box-shadow:0 0 0 3px rgb(239 68 68 / .2)}",
       html: `<div class="card"><p class="title">Monitors</p><div class="list">${MONITORS.map(
-        ([n, up, r, ms]) =>
-          `<div class="row"><span class="dot${up ? "" : " red"}"></span><span style="flex:1">${n}</span><span class="small muted num">${r} · ${ms} · 1m ago</span></div>`,
+        ([n, up, ms]) =>
+          `<div class="row"><span class="dot${up ? "" : " red"}"></span><span style="flex:1">${n}</span><span class="small muted num">${ms} · 1m ago</span></div>`,
       ).join("")}</div></div>`,
     },
     fixed: (
       <Panel>
         <Head title="Monitors" sub="Checked every minute" />
         <Rows
-          numeric={[3]}
-          rows={MONITORS.map(([n, up, r, ms]) => [
+          numeric={[2]}
+          rows={MONITORS.map(([n, up, ms]) => [
             n,
             up ? "Up" : <State tone="danger">Down</State>,
-            r,
             ms,
           ])}
         />
@@ -61,7 +60,7 @@ export const marks: Record<string, TellExample> = {
 
   "icon-tiles": {
     slop: {
-      css: ".grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.f{background:var(--surface-2);border-radius:12px;padding:12px;font-size:12px}.tile{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;margin-bottom:8px;background:#ede9fe;color:#7c3aed;font-size:14px}.tile.b{background:#dbeafe;color:#2563eb}.tile.g{background:#dcfce7;color:#16a34a}.f b{display:block;font-size:13px;margin-bottom:2px}",
+      css: ".grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.f{background:var(--surface-2);border-radius:12px;padding:12px;font-size:12px}.tile{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;margin-bottom:8px;background:#ede9fe;color:#7c3aed;font-size:14px}.tile.b{background:#dbeafe;color:#2563eb}.tile.g{background:#dcfce7;color:#16a34a}.f b{display:block;font-size:13px;margin-bottom:2px}",
       html: `<div class="card"><p class="title">Built for speed</p><div class="grid"><div class="f"><div class="tile">⚡</div><b>Create fast</b><span class="muted">New issues in seconds</span></div><div class="f"><div class="tile b">👤</div><b>Assign</b><span class="muted">One click away</span></div><div class="f"><div class="tile g">✨</div><b>AI triage</b><span class="muted">Smart status</span></div></div></div>`,
     },
     fixed: (

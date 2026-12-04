@@ -60,7 +60,7 @@ export const structure: Record<string, TellExample> = {
 
   "card-row": {
     slop: {
-      css: ".g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.c{background:var(--surface);border-radius:14px;box-shadow:var(--shadow-tile);padding:14px}.c b{display:block;font-size:20px;letter-spacing:-.02em;margin-top:4px}.wrap{display:flex;flex-direction:column;gap:12px}",
+      css: ".g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.c{background:var(--surface);border-radius:14px;box-shadow:var(--shadow-tile);padding:14px}.c b{display:block;font-size:20px;letter-spacing:-.02em;margin-top:4px}.wrap{display:flex;flex-direction:column;gap:12px}",
       html: `<div class="wrap"><p class="title">This week</p><div class="g"><div class="c"><span class="small muted">Visitors</span><b class="num">12,480</b></div><div class="c"><span class="small muted">Pageviews</span><b class="num">38,206</b></div><div class="c"><span class="small muted">Bounce</span><b class="num">41%</b></div></div></div>`,
     },
     fixed: (
