@@ -6,7 +6,6 @@ import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  BLOG,
   isActiveItem,
   isActivePath,
   NAV_GROUPS,
@@ -18,7 +17,15 @@ import { shortlist, shortlistSearch } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
-import { AgentsGroup, barItem, barItemState, NavMenus, NavRow } from "./NavMenus.tsx";
+import {
+  AgentsGroup,
+  barItem,
+  barItemState,
+  loadLatestPosts,
+  NavMenus,
+  NavRow,
+  ResourcesGroup,
+} from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
@@ -225,7 +232,7 @@ export function MobileMenu({
     };
   }, [open]);
 
-  const more: NavItem[] = [...(cmsEnabled ? [BLOG] : []), SHORTLIST, SUBMIT];
+  const more: NavItem[] = [SHORTLIST, SUBMIT];
 
   return (
     <div ref={root} className={className}>
@@ -235,7 +242,10 @@ export function MobileMenu({
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open && cmsEnabled) loadLatestPosts();
+          setOpen((v) => !v);
+        }}
       >
         <Icon name={open ? "x" : "menu"} size={18} />
       </button>
@@ -257,6 +267,12 @@ export function MobileMenu({
                 </h2>
                 {group.key === "agents" ? (
                   <AgentsGroup
+                    isActive={(item) => isActiveItem(item, pathname, hash)}
+                    onPick={close}
+                  />
+                ) : group.key === "resources" ? (
+                  <ResourcesGroup
+                    cmsEnabled={cmsEnabled}
                     isActive={(item) => isActiveItem(item, pathname, hash)}
                     onPick={close}
                   />
@@ -300,16 +316,6 @@ export function MobileMenu({
                   </li>
                 );
               })}
-              <li>
-                <Link
-                  to="/about/methodology"
-                  onClick={close}
-                  className="flex h-11 items-center gap-3 rounded-item px-3 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-                >
-                  <Icon name="flask" size={16} className="shrink-0 text-fg-subtle" />
-                  Methodology
-                </Link>
-              </li>
             </ul>
 
             <div className="flex items-center justify-between gap-2 border-t border-line/60 pt-4 pl-3 text-sm text-fg-muted">
@@ -339,9 +345,8 @@ export function Header({
   className?: string;
 }) {
   const pathname = usePathname();
-  const hash = useLocationHash();
+  const _hash = useLocationHash();
   const submitActive = isActivePath(pathname, SUBMIT.to);
-  const blogActive = isActiveItem(BLOG, pathname, hash);
   return (
     <header
       className={cn(
@@ -352,17 +357,7 @@ export function Header({
       <div className="frame flex h-14 items-center gap-3 lg:h-[var(--header-h)] lg:gap-5">
         <Logo className="shrink-0" />
 
-        <NavMenus>
-          {cmsEnabled && (
-            <Link
-              to={BLOG.to}
-              aria-current={blogActive ? "page" : undefined}
-              className={cn(barItem, barItemState(blogActive))}
-            >
-              {BLOG.label}
-            </Link>
-          )}
-        </NavMenus>
+        <NavMenus cmsEnabled={cmsEnabled} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           <SearchPill className="hidden w-64 xl:flex" label="Search components" />

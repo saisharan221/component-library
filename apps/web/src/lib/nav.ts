@@ -11,6 +11,7 @@ export type NavKey =
   | "tells"
   | "mcp"
   | "blog"
+  | "methodology"
   | "shortlist"
   | "submit";
 
@@ -26,6 +27,7 @@ export interface NavItem {
     | "/design/tells"
     | "/"
     | "/blog"
+    | "/about/methodology"
     | "/shortlist"
     | "/submit";
   hash?: string;
@@ -99,6 +101,13 @@ const ITEMS = {
     icon: "list",
     hint: "Engineering & UI guides",
   },
+  methodology: {
+    key: "methodology",
+    label: "Methodology",
+    to: "/about/methodology",
+    icon: "flask",
+    hint: "How previews are built and measured",
+  },
   shortlist: {
     key: "shortlist",
     label: "Shortlist",
@@ -109,7 +118,7 @@ const ITEMS = {
 } as const satisfies Record<Exclude<NavKey, "submit">, NavItem>;
 
 export interface NavGroup {
-  key: "browse" | "agents";
+  key: "browse" | "agents" | "resources";
   label: string;
   items: readonly NavItem[];
 }
@@ -126,16 +135,25 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [ITEMS.compare, ITEMS.components, ITEMS.libraries, ITEMS.sites],
   },
   { key: "agents", label: "Agents", items: [ITEMS.design, ITEMS.tells, ITEMS.mcp] },
+  // Reading: the blog, how Kesai works, and every content hub added later (guides, comparisons).
+  // A new hub is one item here; the header menu, the drawer and the sidebar all pick it up.
+  { key: "resources", label: "Resources", items: [ITEMS.blog, ITEMS.methodology] },
 ];
 
 export const BROWSE = NAV_GROUPS[0] as NavGroup;
 export const AGENTS = NAV_GROUPS[1] as NavGroup;
+export const RESOURCES = NAV_GROUPS[2] as NavGroup;
 export const BLOG: NavItem = ITEMS.blog;
 export const SHORTLIST: NavItem = ITEMS.shortlist;
 
-/** Every destination in display order (drawer, tests). Blog only when a CMS is configured. */
+/** A group's items for this deployment: the Blog only exists when a CMS is configured. */
+export function groupItems(group: NavGroup, cmsEnabled: boolean): readonly NavItem[] {
+  return cmsEnabled ? group.items : group.items.filter((item) => item.key !== "blog");
+}
+
+/** Every destination in display order. */
 export function mainNav(cmsEnabled: boolean): readonly NavItem[] {
-  return [...BROWSE.items, ...AGENTS.items, ...(cmsEnabled ? [BLOG] : []), SHORTLIST];
+  return [...NAV_GROUPS.flatMap((g) => groupItems(g, cmsEnabled)), SHORTLIST];
 }
 
 export const SUBMIT: NavItem = {

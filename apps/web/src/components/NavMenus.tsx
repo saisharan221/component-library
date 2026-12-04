@@ -1,28 +1,72 @@
 // The header's main nav: the catalogue as plain links (Compare, Components, Libraries, Sites say
-// what Kesai has at a glance) and the agent side as one menu, because the design workflow, the tells
-// catalogue and the MCP server are one product. The menu shows a real screen from each page, so
-// people see what they will get before they click. It opens on click, ↓ or hover (after a short
-// intent delay, so a pointer passing by opens nothing) and closes on Escape, outside click,
-// tabbing away and navigation.
+// what Kesai has at a glance), then two menus for groups with several pages behind them. Agents
+// holds the design workflow, the tells catalogue and the MCP server (one product); Resources holds
+// the blog, the methodology and every content hub added later. Each menu shows real visuals (a
+// screen from each agent page, the latest posts' covers), so people see what they will get before
+// they click. Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by
+// opens nothing); once one is open, moving to the other switches at once. They close on Escape,
+// outside click, tabbing away and navigation.
 import { cn, Icon } from "@cc/ui";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { AGENTS, BROWSE, isActiveItem, type NavItem } from "../lib/nav.ts";
+import { fetchLatestPosts, type LatestPost } from "../lib/blog.functions.ts";
+import { blogImageSrcSet, blogImageUrl } from "../lib/blog.ts";
+import {
+  AGENTS,
+  BROWSE,
+  groupItems,
+  isActiveItem,
+  type NavGroup,
+  type NavItem,
+  RESOURCES,
+} from "../lib/nav.ts";
 import { shortlist } from "../lib/store.ts";
 import { NavLink, useLocationHash, usePathname } from "./Header.tsx";
 import { ClientMark } from "./landing/ClientMark.tsx";
 
-/** Hover must rest this long before the menu opens, so a pointer passing by opens nothing. */
+/** Hover must rest this long before a closed menu opens, so a pointer passing by opens nothing. */
 const OPEN_DELAY = 90;
 /** Leaving the trigger for the panel crosses a small gap; this keeps the panel open across it. */
 const CLOSE_DELAY = 180;
 
-/** Pill shared by every item in the bar (links and the menu trigger), so it reads as one row. */
+/** Pill shared by every item in the bar (links and menu triggers), so it reads as one row. */
 export const barItem =
   "inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors";
 export const barItemState = (active: boolean) =>
   active ? "bg-surface text-fg" : "text-fg-muted hover:bg-surface/60 hover:text-fg";
 
-/** One page with its context line: the drawer's rows and the MCP row in the Agents menu. */
+/* Latest posts: fetched once per page load, the first time anything shows intent (idle after
+   load on desktop, a hover or focus on Resources, opening the drawer), then shared. */
+let postsRequest: Promise<LatestPost[]> | null = null;
+const postsListeners = new Set<(posts: LatestPost[]) => void>();
+let postsCache: LatestPost[] | null = null;
+
+export function loadLatestPosts(): void {
+  if (postsRequest) return;
+  postsRequest = fetchLatestPosts()
+    .catch(() => [] as LatestPost[])
+    .then((posts) => {
+      postsCache = posts;
+      for (const fn of postsListeners) fn(posts);
+      return posts;
+    });
+}
+
+/** The latest posts, or null while they load. Nothing loads when the blog is off. */
+export function useLatestPosts(enabled: boolean): LatestPost[] | null {
+  const [posts, setPosts] = useState<LatestPost[] | null>(postsCache);
+  useEffect(() => {
+    if (!enabled) return;
+    postsListeners.add(setPosts);
+    if (postsCache) setPosts(postsCache);
+    return () => {
+      postsListeners.delete(setPosts);
+    };
+  }, [enabled]);
+  return enabled ? posts : [];
+}
+
+/** One page with its context line: the drawer's rows and the plain rows in each menu. */
 export function NavRow({
   item,
   active,
@@ -66,6 +110,23 @@ export function NavRow({
   );
 }
 
+/** Card frame shared by the agent pages and the posts: a 16:10 visual, a title, one line. */
+const cardFrame = (active: boolean) =>
+  cn(
+    "flex w-full min-w-0 flex-col gap-2.5 rounded-tile p-2 transition-colors",
+    active ? "bg-surface-2" : "hover:bg-surface-2",
+  );
+const cardMedia = "relative block aspect-[16/10] overflow-hidden rounded-item bg-surface";
+
+function CardText({ title, line }: { title: string; line: string }) {
+  return (
+    <span className="block px-1 pb-0.5">
+      <span className="line-clamp-2 block text-sm font-medium text-fg">{title}</span>
+      <span className="mt-0.5 block text-xs text-fg-subtle">{line}</span>
+    </span>
+  );
+}
+
 /** A page with a real screen from it: the design workflow's result, the tells' before and after. */
 export function NavCard({
   item,
@@ -78,18 +139,9 @@ export function NavCard({
 }) {
   const ids = shortlist.use();
   return (
-    <NavLink
-      item={item}
-      active={active}
-      ids={ids}
-      onClick={onClick}
-      className={cn(
-        "flex w-full min-w-0 flex-col gap-2.5 rounded-tile p-2 transition-colors",
-        active ? "bg-surface-2" : "hover:bg-surface-2",
-      )}
-    >
+    <NavLink item={item} active={active} ids={ids} onClick={onClick} className={cardFrame(active)}>
       {item.image && (
-        <span className="block aspect-[16/10] overflow-hidden rounded-item bg-surface">
+        <span className={cardMedia}>
           <img
             src={item.image}
             alt=""
@@ -102,11 +154,43 @@ export function NavCard({
           />
         </span>
       )}
-      <span className="block px-1 pb-0.5">
-        <span className="block text-sm font-medium text-fg">{item.label}</span>
-        <span className="mt-0.5 block text-xs text-fg-subtle">{item.hint}</span>
-      </span>
+      <CardText title={item.label} line={item.hint} />
     </NavLink>
+  );
+}
+
+/** A post with its cover (the server only sends posts that have one). */
+function PostCard({
+  post,
+  active,
+  onClick,
+}: {
+  post: LatestPost;
+  active: boolean;
+  onClick?: () => void;
+}) {
+  return (
+    <Link
+      to="/blog/$slug"
+      params={{ slug: post.slug }}
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className={cardFrame(active)}
+    >
+      <span className={cardMedia}>
+        <img
+          src={blogImageUrl(post.image.url, 360)}
+          srcSet={blogImageSrcSet(post.image.url, 360)}
+          sizes="16rem"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="absolute inset-0 size-full object-cover"
+        />
+      </span>
+      <CardText title={post.title} line={`${post.readingMinutes} min read`} />
+    </Link>
   );
 }
 
@@ -121,6 +205,31 @@ export function AgentMarks({ className }: { className?: string }) {
   );
 }
 
+function RowList({
+  items,
+  isActive,
+  onPick,
+}: {
+  items: readonly NavItem[];
+  isActive: (item: NavItem) => boolean;
+  onPick?: () => void;
+}) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.key}>
+          <NavRow
+            item={item}
+            active={isActive(item)}
+            onClick={onPick}
+            trailing={item.key === "mcp" ? <AgentMarks /> : undefined}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The Agents group's content: the pages with a screen as cards, then the MCP row. */
 export function AgentsGroup({
   isActive,
@@ -129,66 +238,96 @@ export function AgentsGroup({
   isActive: (item: NavItem) => boolean;
   onPick?: () => void;
 }) {
-  const cards = AGENTS.items.filter((item) => item.image);
-  const rows = AGENTS.items.filter((item) => !item.image);
   return (
     <div className="flex flex-col gap-1">
       <ul className="grid grid-cols-2 gap-1">
-        {cards.map((item) => (
-          <li key={item.key} className="flex">
-            <NavCard item={item} active={isActive(item)} onClick={onPick} />
-          </li>
-        ))}
+        {AGENTS.items
+          .filter((item) => item.image)
+          .map((item) => (
+            <li key={item.key} className="flex">
+              <NavCard item={item} active={isActive(item)} onClick={onPick} />
+            </li>
+          ))}
       </ul>
-      <ul>
-        {rows.map((item) => (
-          <li key={item.key}>
-            <NavRow
-              item={item}
-              active={isActive(item)}
-              onClick={onPick}
-              trailing={item.key === "mcp" ? <AgentMarks /> : undefined}
-            />
-          </li>
-        ))}
-      </ul>
+      <RowList
+        items={AGENTS.items.filter((item) => !item.image)}
+        isActive={isActive}
+        onPick={onPick}
+      />
     </div>
   );
 }
 
-export function NavMenus({
-  children,
+/** The Resources group's content: the two latest posts as cards, then the blog and other rows. */
+export function ResourcesGroup({
+  cmsEnabled,
+  isActive,
+  onPick,
 }: {
-  /** Plain links that sit after the menu (Blog). */
-  children?: ReactNode;
+  cmsEnabled: boolean;
+  isActive: (item: NavItem) => boolean;
+  onPick?: () => void;
 }) {
+  const pathname = usePathname();
+  const posts = useLatestPosts(cmsEnabled);
+  return (
+    <div className="flex flex-col gap-1">
+      {/* Cards only once two covered posts have loaded: no placeholder that could collapse under
+          the cursor. Desktop prefetches on idle, so they are normally ready before the menu opens. */}
+      {posts && posts.length === 2 && (
+        <ul className="grid grid-cols-2 gap-1" aria-label="Latest posts">
+          {posts.map((post) => (
+            <li key={post.slug} className="flex">
+              <PostCard post={post} active={pathname === `/blog/${post.slug}`} onClick={onPick} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <RowList items={groupItems(RESOURCES, cmsEnabled)} isActive={isActive} onPick={onPick} />
+    </div>
+  );
+}
+
+type MenuKey = Exclude<NavGroup["key"], "browse">;
+const MENUS: readonly NavGroup[] = [AGENTS, RESOURCES];
+
+export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
   const pathname = usePathname();
   const hash = useLocationHash();
   const ids = shortlist.use();
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState<MenuKey | null>(null);
+  const root = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const hoverOpenedAt = useRef(0);
   const isActive = (item: NavItem) => isActiveItem(item, pathname, hash);
-  const close = () => setOpen(false);
+  const posts = useLatestPosts(cmsEnabled);
+  const close = () => setOpen(null);
   const clear = () => clearTimeout(timer.current);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Warm the latest posts once the page is idle, so Resources opens with its covers ready.
+  useEffect(() => {
+    if (!cmsEnabled || !window.matchMedia("(min-width: 64rem)").matches) return;
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 1500));
+    const id = idle(() => loadLatestPosts());
+    return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
+  }, [cmsEnabled]);
+
   // Close on navigation (also covers the hash change for MCP).
   useEffect(() => {
-    if (pathname || hash) setOpen(false);
+    if (pathname || hash) setOpen(null);
   }, [pathname, hash]);
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
-      if (!menu.current?.contains(e.target as Node)) setOpen(false);
+      if (!root.current?.contains(e.target as Node)) setOpen(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setOpen(false);
-      trigger.current?.focus();
+      const trigger = root.current?.querySelector<HTMLElement>(`[aria-controls="menu-${open}"]`);
+      setOpen(null);
+      trigger?.focus();
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -198,10 +337,20 @@ export function NavMenus({
     };
   }, [open]);
 
-  const agentsCurrent = AGENTS.items.some(isActive);
+  const intent = (key: MenuKey) => {
+    if (key === "resources" && cmsEnabled) loadLatestPosts();
+  };
 
   return (
-    <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+    <nav
+      ref={root}
+      aria-label="Main"
+      className="hidden items-center gap-0.5 lg:flex"
+      // Tabbing out of the nav closes the open menu.
+      onBlur={(e) => {
+        if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(null);
+      }}
+    >
       {BROWSE.items.map((item) => {
         const active = isActive(item);
         return (
@@ -217,65 +366,86 @@ export function NavMenus({
         );
       })}
 
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover intent and focus-out only; the button is the control and works by click and keyboard */}
-      <div
-        ref={menu}
-        className="relative"
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "mouse") return;
-          clear();
-          if (open) return;
-          timer.current = setTimeout(() => {
-            hoverOpenedAt.current = Date.now();
-            setOpen(true);
-          }, OPEN_DELAY);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType !== "mouse") return;
-          clear();
-          timer.current = setTimeout(close, CLOSE_DELAY);
-        }}
-        // Tabbing out of the menu closes it.
-        onBlur={(e) => {
-          if (!menu.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
-        }}
-      >
-        <button
-          ref={trigger}
-          type="button"
-          aria-expanded={open}
-          aria-controls="menu-agents"
-          className={cn(barItem, barItemState(agentsCurrent || open), "pr-2.5")}
-          onClick={() => {
-            clear();
-            // A click right after hover opened the menu confirms it rather than closing it.
-            if (open && Date.now() - hoverOpenedAt.current < 400) return;
-            setOpen(!open);
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== "ArrowDown") return;
-            e.preventDefault();
-            setOpen(true);
-            requestAnimationFrame(() =>
-              menu.current?.querySelector<HTMLElement>("#menu-agents a")?.focus(),
-            );
-          }}
-        >
-          {AGENTS.label}
-          <Icon
-            name="chevronDown"
-            size={14}
-            className={cn("text-fg-subtle transition-transform duration-200", open && "rotate-180")}
-          />
-        </button>
-        <div id="menu-agents" hidden={!open} className="absolute top-full left-0 z-50 pt-2">
-          <div className="w-136 rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]">
-            <AgentsGroup isActive={isActive} onPick={close} />
+      {MENUS.map((group) => {
+        const key = group.key as MenuKey;
+        const expanded = open === key;
+        const current = groupItems(group, cmsEnabled).some(isActive);
+        return (
+          <div
+            key={key}
+            className="relative"
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
+              clear();
+              intent(key);
+              if (open) {
+                setOpen(key);
+                return;
+              }
+              timer.current = setTimeout(() => {
+                hoverOpenedAt.current = Date.now();
+                setOpen(key);
+              }, OPEN_DELAY);
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              clear();
+              timer.current = setTimeout(close, CLOSE_DELAY);
+            }}
+          >
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-controls={`menu-${key}`}
+              className={cn(barItem, barItemState(current || expanded), "pr-2.5")}
+              onFocus={() => intent(key)}
+              onClick={() => {
+                clear();
+                // A click right after hover opened the menu confirms it rather than closing it.
+                if (expanded && Date.now() - hoverOpenedAt.current < 400) return;
+                setOpen(expanded ? null : key);
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowDown") return;
+                e.preventDefault();
+                setOpen(key);
+                requestAnimationFrame(() =>
+                  root.current?.querySelector<HTMLElement>(`#menu-${key} a`)?.focus(),
+                );
+              }}
+            >
+              {group.label}
+              <Icon
+                name="chevronDown"
+                size={14}
+                className={cn(
+                  "text-fg-subtle transition-transform duration-200",
+                  expanded && "rotate-180",
+                )}
+              />
+            </button>
+            <div
+              id={`menu-${key}`}
+              hidden={!expanded}
+              className="absolute top-full left-1/2 z-50 -translate-x-1/2 pt-2"
+            >
+              <div
+                className={cn(
+                  "rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]",
+                  // Cards need two columns; a menu of rows stays as wide as its rows.
+                  key === "agents" || posts?.length === 2 ? "w-136" : "w-80",
+                )}
+              >
+                {key === "agents" ? (
+                  <AgentsGroup isActive={isActive} onPick={close} />
+                ) : (
+                  <ResourcesGroup cmsEnabled={cmsEnabled} isActive={isActive} onPick={close} />
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-
-      {children}
+        );
+      })}
     </nav>
   );
 }
