@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/3",
+  "v": "kesai-audit/4",
   "url": "slop-truncation.html",
   "title": "Larkspur support: agent workload",
   "vp": { "w": 390, "h": 844 },
@@ -176,6 +176,7 @@
       "table > tbody > tr:nth-of-type(4) > td.name [17,340 161×48] \"Joaquín Herrera-Castellanos\" truncated in the row's first column, no title or tooltip"
     ]
   },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

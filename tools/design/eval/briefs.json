@@ -28,5 +28,15 @@
     "pattern": "landing",
     "mode": "website",
     "prompt": "Build the landing page for an invoice-chasing tool for small agencies. Make it not look AI-generated."
+  },
+  "docs": {
+    "pattern": "docs",
+    "mode": "website",
+    "prompt": "Build the API reference page for the webhooks endpoint of a payments platform's developer docs: signature verification, retries and an example payload. Make it not look AI-generated."
+  },
+  "search": {
+    "pattern": "search",
+    "mode": "platform",
+    "prompt": "Build the search results page for an internal knowledge base used by a 200-person engineering org, with filters by team, type and date. Make it not look AI-generated."
   }
 }

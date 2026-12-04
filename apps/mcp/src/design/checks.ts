@@ -179,6 +179,8 @@ export interface AuditReport {
     chartEdge: number;
     chartExamples: string[];
   };
+  /** Price figures: [left, page top, font px, text] (audit v4). */
+  prices: [number, number, number, string][];
   /** Ellipsis / line-clamp that cuts text with no title, tooltip or link to it (audit v3). */
   truncation: { n: number; identity: number; examples: string[] };
   resources: { failed: number; examples: string[] };
@@ -1491,6 +1493,39 @@ export const CHECKS: CheckDef[] = [
           .join("; "),
         fix: fixes.join(" "),
         evidence: [...strs(c.scrollExamples), ...strs(c.textExamples), ...strs(c.chartExamples)],
+      };
+    },
+  },
+  {
+    id: "pricing-layout",
+    title: "Plans sit side by side",
+    measures:
+      "Pricing pages at desktop width: the plan prices (currency figures at ≥22px) sit in one row, at the same height (±12px). Plans stacked as rows (every price in one column, over 200px apart vertically) fail; prices side by side at different heights warn.",
+    fix: "Keep the structure people compare plans in: plans as columns side by side, the price at the same height in each, the full comparison below. Put your Character decision inside that layout.",
+    run(a, c) {
+      if (c.pattern !== "pricing" || (a.vp?.w ?? 0) < 1100) return null;
+      const all = (a.prices ?? []).filter(
+        (p): p is [number, number, number, string] => Array.isArray(p) && isNum(p[2]),
+      );
+      // Every currency figure at ≥22px is a plan price candidate; a featured plan may be larger.
+      const plans = all;
+      if (plans.length < 2) return null;
+      const tops = plans.map((p) => p[1]);
+      const lefts = plans.map((p) => p[0]);
+      const spreadY = Math.max(...tops) - Math.min(...tops);
+      const spreadX = Math.max(...lefts) - Math.min(...lefts);
+      if (spreadY <= 12)
+        return pass(`${plans.length} plan prices side by side, aligned within ${spreadY}px`);
+      if (spreadX < 120 && spreadY > 200)
+        return {
+          status: "fail",
+          measured: `${plans.length} plan prices stacked in one column (${spreadY}px apart vertically): plans laid out as rows`,
+          evidence: plans.map((p) => `${p[3]} at x=${p[0]}, y=${p[1]}`),
+        };
+      return {
+        status: "warn",
+        measured: `${plans.length} plan prices side by side but ${spreadY}px apart vertically`,
+        evidence: plans.map((p) => `${p[3]} at x=${p[0]}, y=${p[1]}`),
       };
     },
   },

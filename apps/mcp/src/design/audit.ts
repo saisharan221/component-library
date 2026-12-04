@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/3";
+export const AUDIT_VERSION = "kesai-audit/4";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/3";
+  const VERSION = "kesai-audit/4";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -743,6 +743,21 @@ const SOURCE = String.raw`(() => {
     const gap = Math.min(r.left - sr.left, sr.right - r.right, r.top - sr.top, sr.bottom - r.bottom);
     if (gap < 2 && st(svg).overflow !== "visible") { chartEdge++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " " + Math.max(0, Math.round(gap * 10) / 10) + "px from the chart edge"); }
   }
+  // Price figures (a currency amount at ≥22px, or a large number next to a currency sign), with
+  // their page position and size, for checking that pricing plans sit side by side.
+  const prices = [];
+  const PRICE = /^[$€£¥]\s?\d[\d,.]*$/, NUMBER = /^\d[\d,.]*$/;
+  for (const el of visible) {
+    const t = clip(directText(el), 16);
+    if (!t || prices.length >= 12) continue;
+    const size = px(st(el).fontSize);
+    if (size < 22 || !shown(el)) continue;
+    const ctx = clip(el.parentElement && el.parentElement.innerText, 24);
+    if (!PRICE.test(t) && !(NUMBER.test(t) && /[$€£¥]\s?\d/.test(ctx))) continue;
+    const r = rects.get(el);
+    prices.push([Math.round(r.left), Math.round(r.top + scrollY), r1(size), clip(ctx || t, 16)]);
+  }
+
   // The largest type on the page and what it says, for checking a committed hero figure.
   const largest = visible.filter((el) => directText(el) && shown(el)).map((el) => [r1(px(st(el).fontSize)), clip(directText(el), 60)]).sort((a, b) => b[0] - a[0]).slice(0, 5);
 
@@ -847,6 +862,7 @@ const SOURCE = String.raw`(() => {
     overlap: { sampled, text: occl.size, textExamples: occlEx, floatingBars: floatingBars.size, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
     clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartExamples: chartEx },
     truncation: { n: truncated, identity: truncatedIdentity, examples: truncEx },
+    prices,
     resources: { failed: failedRes.length, examples: resEx },
     headings: { skipped, rhythm, stragglers },
     polish: { justified, cramped, bounce, wideTrack, halos, blobShapes },

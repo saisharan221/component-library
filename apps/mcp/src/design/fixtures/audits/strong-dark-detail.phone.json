@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/3",
+  "v": "kesai-audit/4",
   "url": "strong-dark-detail.html",
   "title": "Payment detail — strong dark",
   "vp": { "w": 390, "h": 844 },
@@ -164,6 +164,7 @@
     "chartExamples": []
   },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [[16, 56, 28, "€2,480.00 Succee"]],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

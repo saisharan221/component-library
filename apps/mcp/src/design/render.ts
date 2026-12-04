@@ -75,6 +75,7 @@ function patternSection(p: Pattern): string {
   return [
     `## Pattern: ${p}`,
     `Job: ${g.job}`,
+    `Keep: ${g.keep} Your Character decision works inside this structure, never replaces it.`,
     ...g.structure.map((s) => `- ${s}`),
     `Watch for: ${avoid}.`,
     `States to render: ${g.states.join(", ")}.`,

@@ -112,5 +112,14 @@
     "pattern": "table",
     "mode": "platform",
     "mustFail": ["overlap"]
+  },
+  "strong-pricing-columns": {
+    "pattern": "pricing",
+    "mode": "website"
+  },
+  "slop-pricing-rows": {
+    "pattern": "pricing",
+    "mode": "website",
+    "mustFail": ["pricing-layout"]
   }
 }

@@ -8,10 +8,10 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-04.v3";
+export const PLAYBOOK_VERSION = "2026-12-04.v3.1";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
-export const CHECK_COUNT = 55;
+export const CHECK_COUNT = 56;
 
 export const PATTERNS = [
   "dashboard",
@@ -76,7 +76,7 @@ export const WORKFLOW: Step[] = [
     id: "character",
     title: "Character",
     do: [
-      "Decide ONE thing this screen does that a generic version would not, from the work itself or a reference's mechanism, never decoration: the key figure as the panel (one number far larger than the rest); one jump in scale; the action exactly where the need shows (re-assign beside the overloaded person); a list sorted by what needs attention; one confident colour that means something here.",
+      "Decide ONE thing this screen does that a generic version would not, from the work itself or a reference's mechanism, never decoration, and inside the structure people expect (the pattern's Keep line: pricing keeps plan columns, a table keeps rows, settings keeps nav and sections, onboarding keeps steps): the key figure as the panel (one number far larger than the rest); one jump in scale; the action exactly where the need shows (re-assign beside the overloaded person); a list sorted by what needs attention; one confident colour that means something here.",
       "Record it as `specs.character` `{ decision, reason, hero?, accent? }` (`hero`: text of the figure that should be the largest type; `accent`: its #hex). check_design warns when it doesn't show.",
       "Character is not a costume: no tasteful default (warm paper, serif display, italic accent word, mono caps, terracotta), eyebrows, glows or other tells.",
     ],
@@ -622,6 +622,9 @@ export const SELF_CHECK = [
 
 export interface PatternGuide {
   job: string;
+  /** The structure people expect from this kind of screen. Character works inside it, never
+   *  by replacing it. */
+  keep: string;
   structure: string[];
   avoid: string[];
   states: string[];
@@ -634,6 +637,7 @@ export interface PatternGuide {
 export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   dashboard: {
     job: "Answer 'what needs my attention now?' and get the user to act on it.",
+    keep: "The working object (queue, table, the chart people compare) in the first viewport, with its filters above it.",
     structure: [
       "Lead with the working object (queue, table, alerts, the chart people actually compare); summaries are a shallow strip, not the first viewport.",
       "Group metrics by meaning, not one row of equal peers; keep label, value, unit and comparison period together.",
@@ -647,6 +651,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   settings: {
     job: "Find one setting quickly, change it, and trust it saved.",
+    keep: "A section nav beside grouped sections of label and control rows; destructive actions last.",
     structure: [
       "Sections with a heading and aligned label/control rows; a section nav for long pages.",
       "Inputs sized to their content; descriptions only where the setting is not self-explanatory.",
@@ -659,6 +664,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   table: {
     job: "Scan, compare and act on many rows.",
+    keep: "One row per record under a header row, numbers right-aligned, filters and bulk actions above the rows.",
     structure: [
       "One frame (or none) with the title on the page; sticky header; numeric columns right-aligned with tabular figures; consistent alignment per column.",
       "Visible filters as chips, a count ('1–50 of 1,204'), sort state shown on the header; row actions next to the row, bulk actions next to the selection.",
@@ -671,6 +677,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   detail: {
     job: "Understand one object fully and act on it.",
+    keep: "The object's name and status at the top, its fields grouped below, actions next to the object.",
     structure: [
       "Title with the key value (amount, status) in the header; primary action top-right; a clear way back.",
       "Properties as aligned label/value rows; activity as a true timeline (a connector is right here because order is real).",
@@ -683,6 +690,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   pricing: {
     job: "Let a visitor pick a plan with confidence.",
+    keep: "Plans side by side as comparable columns at desktop, each price at the same height, the full comparison below.",
     structure: [
       "Plans as columns only if they are comparable; the differences are the content (limits, seats, support), not icons.",
       "One recommended plan marked by position or a word, not a glowing card; billing toggle with the saving stated once.",
@@ -695,6 +703,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   onboarding: {
     job: "Get a new user to the first real outcome fast.",
+    keep: "Steps in order with visible progress, one task per step, and a way to skip or come back.",
     structure: [
       "Ask only what changes the next screen; offer good defaults and a way to skip.",
       "Progress as 'Step 2 of 4' or a short labelled list, not numbered circles; every step does real work.",
@@ -707,6 +716,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   auth: {
     job: "Sign in or sign up without friction or doubt.",
+    keep: "One focused form, the main sign-in method first, alternatives below it, the sign in / sign up switch near the submit.",
     structure: [
       "One column, the provider buttons and email field visible at once; labels above inputs; errors next to the field.",
       "Password managers and paste work; show-password toggle; clear link between sign-in and sign-up.",
@@ -719,6 +729,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   landing: {
     job: "Make a visitor understand what this is, believe it, and try it.",
+    keep: "The headline and the product itself in the first screen, then sections that answer the visitor's next questions.",
     structure: [
       "Headline says what it does for whom in plain words; the product (real UI or a made visual of the idea) appears in the first viewport.",
       "Sections follow the visitor's questions for this product, each with one idea and one visual; vary scale and rhythm.",
@@ -739,6 +750,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   docs: {
     job: "Find the answer and copy the working code.",
+    keep: "A navigation tree, the article with headings and code samples, and an on-page outline.",
     structure: [
       "Left nav by task, content column at a readable measure (60–80ch), on-page TOC on wide screens.",
       "Code blocks with copy and the language; callouts rare and without coloured left stripes.",
@@ -751,6 +763,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   chat: {
     job: "Ask, read the answer, act on it.",
+    keep: "Messages in one column, newest last, with the composer at the bottom.",
     structure: [
       "Composer always reachable; messages at a readable measure; the assistant's answer is the hero, not bubbles.",
       "Context attached visibly (chips the user can remove); actions on the result where the next question appears.",
@@ -763,6 +776,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   search: {
     job: "Type, see relevant results instantly, open one.",
+    keep: "The query on top, results as a list of titles with snippets, filters beside or above them.",
     structure: [
       "Input with focus on open; results grouped by type with the match highlighted; keyboard navigation and shortcuts shown.",
       "Recent and suggested items when empty; 'no results' explains and offers the next step.",
@@ -774,6 +788,7 @@ export const PATTERN_GUIDES: Record<Pattern, PatternGuide> = {
   },
   "empty-state": {
     job: "Explain why it is empty and what to do next.",
+    keep: "The populated layout's frame, with the reason and one action where the content will appear.",
     structure: [
       "Same footprint as the populated state, ideally a faded preview of the real content.",
       "Say the cause (no records, no matches, no access, not set up) and offer one action that fixes it.",

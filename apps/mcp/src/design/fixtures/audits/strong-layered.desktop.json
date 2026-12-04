@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/3",
+  "v": "kesai-audit/4",
   "url": "strong-layered.html",
   "title": "Projects — strong layered",
   "vp": { "w": 1440, "h": 900 },
@@ -183,6 +183,7 @@
     "chartExamples": []
   },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {
