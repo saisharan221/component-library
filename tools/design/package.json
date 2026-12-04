@@ -8,7 +8,10 @@
     "calibrate": "bun run src/calibrate.ts",
     "bench": "bun run src/bench.ts",
     "typecheck": "tsc --noEmit",
-    "demos": "bun run src/demos.ts"
+    "demos": "bun run src/demos.ts",
+    "mcp": "bun run src/mcp.ts",
+    "publish-builds": "bun run src/publish-builds.ts",
+    "judge-set": "bun run src/judge-set.ts"
   },
   "dependencies": {
     "playwright": "^1.56.0",

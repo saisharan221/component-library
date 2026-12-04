@@ -89,7 +89,7 @@ function StepPanel({ step, refs }: { step: StepId; refs: DesignReference[] }) {
   const guide = PATTERN_GUIDES.dashboard;
   const main = refs[0];
   const before = BENCH[0]?.checks.baseline;
-  const after = BENCH[0]?.checks["playbook-refs"];
+  const after = BENCH[0]?.checks.kesai;
 
   switch (step) {
     case "brief":
@@ -177,11 +177,10 @@ function StepPanel({ step, refs }: { step: StepId; refs: DesignReference[] }) {
       return (
         <>
           <Out>
-            {`FIX: ${before?.fail ?? 0} fail, ${before?.warn ?? 0} warn
-✗ accent-stripe   1 accent stripe ("Worth acting on: Priya holds 15 tick…")
-✗ type-scale      9 sizes (11/12/12.5/13/13.5/14/15/19/40px)
-✗ min-text-size   body text 12px
-✗ contrast        27 of 119 text nodes below 4.5:1`}
+            {[
+              `FIX: ${before?.fail ?? 0} fail, ${before?.warn ?? 0} warn`,
+              ...(before?.fails ?? []).map((id) => `✗ ${id}`),
+            ].join("\n")}
           </Out>
           <p className="mt-4 text-base text-fg-muted">The prompt-only dashboard, checked.</p>
         </>
@@ -191,7 +190,7 @@ function StepPanel({ step, refs }: { step: StepId; refs: DesignReference[] }) {
         <>
           <Out>{`PASS: ${after?.fail ?? 0} fail, ${after?.warn ?? 0} warn`}</Out>
           <p className="mt-4 text-base text-fg-muted">
-            The build with the playbook and references, checked the same way.
+            The With Kesai build, checked the same way.
           </p>
         </>
       );

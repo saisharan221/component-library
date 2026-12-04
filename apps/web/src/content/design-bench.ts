@@ -1,17 +1,20 @@
-// The with/without benchmark shown on /design: a snapshot of tools/design/eval/runs/2026-12-03
-// (README.md and results.json there). Re-score with `bun run bench eval/runs/2026-12-03` in
-// tools/design; screenshots in public/media/design are the first 1440×900 viewport of each build.
+// The with/without benchmark shown on /design: a snapshot of tools/design/eval/runs/2026-12-04
+// (README.md, results.json and judge.json there). The prompt-only builds are the 2026-12-03 run's,
+// unchanged; the With Kesai builds were re-run that day with playbook v2 and the combined checker.
+// Re-score with `bun run bench eval/runs/2026-12-04` in tools/design. The builds themselves are
+// served from public/media/design/builds (`bun run publish-builds`); screenshots in
+// public/media/design are their first 1440×900 viewport, the poster while a build loads.
 
-export const BENCH_DATE = "3 Dec 2026";
+export const BENCH_DATE = "4 Dec 2026";
 /** The run's folder in the repository (`https://github.com/<repo>/<path>`). */
-export const BENCH_PATH = "tree/main/tools/design/eval/runs/2026-12-03";
+export const BENCH_PATH = "tree/main/tools/design/eval/runs/2026-12-04";
+const RUN = "2026-12-04";
 
-export type Arm = "baseline" | "playbook" | "playbook-refs";
+export type Arm = "baseline" | "kesai";
 
 export const ARM_LABELS: Record<Arm, string> = {
   baseline: "Prompt only",
-  playbook: "Playbook",
-  "playbook-refs": "Playbook and references",
+  kesai: "With Kesai",
 };
 
 export interface BenchBrief {
@@ -20,12 +23,10 @@ export interface BenchBrief {
   /** What was built, for captions. */
   subject: string;
   prompt: string;
-  /** check fails and warns per arm (all three viewports, light). */
-  checks: Record<Arm, { fail: number; warn: number }>;
-  /** Blind 3-way ranking by one judge, 1 = best. */
-  rank: Record<Arm, number>;
-  /** The arm the judge ranked first: the "after" image. */
-  best: Exclude<Arm, "baseline">;
+  /** check fails and warns per arm (combined checker, all three viewports, light). */
+  checks: Record<Arm, { fail: number; warn: number; fails: string[] }>;
+  /** The blind judge's pick (screenshots, arms hidden behind A/B). */
+  preferred: Arm;
 }
 
 export const BENCH: readonly BenchBrief[] = [
@@ -36,12 +37,14 @@ export const BENCH: readonly BenchBrief[] = [
     prompt:
       "Build the analytics dashboard for a customer-support team lead at a 40-person SaaS company: ticket volume, first-response time, backlog by priority and each agent's workload. Make it not look AI-generated.",
     checks: {
-      baseline: { fail: 4, warn: 8 },
-      playbook: { fail: 1, warn: 2 },
-      "playbook-refs": { fail: 0, warn: 4 },
+      baseline: {
+        fail: 4,
+        warn: 8,
+        fails: ["accent-stripe", "type-scale", "min-text-size", "contrast"],
+      },
+      kesai: { fail: 0, warn: 3, fails: [] },
     },
-    rank: { baseline: 3, playbook: 2, "playbook-refs": 1 },
-    best: "playbook-refs",
+    preferred: "baseline",
   },
   {
     id: "settings",
@@ -50,12 +53,10 @@ export const BENCH: readonly BenchBrief[] = [
     prompt:
       "Build the workspace settings page for a project-management app: general, members, notifications, integrations and a danger zone. Make it not look AI-generated.",
     checks: {
-      baseline: { fail: 2, warn: 3 },
-      playbook: { fail: 0, warn: 2 },
-      "playbook-refs": { fail: 0, warn: 1 },
+      baseline: { fail: 2, warn: 3, fails: ["contrast", "focus"] },
+      kesai: { fail: 0, warn: 3, fails: [] },
     },
-    rank: { baseline: 3, playbook: 1, "playbook-refs": 2 },
-    best: "playbook",
+    preferred: "baseline",
   },
   {
     id: "pricing",
@@ -64,14 +65,24 @@ export const BENCH: readonly BenchBrief[] = [
     prompt:
       "Build the pricing page for an uptime-monitoring developer tool with Free, Team and Business plans. Make it not look AI-generated.",
     checks: {
-      baseline: { fail: 4, warn: 7 },
-      playbook: { fail: 0, warn: 1 },
-      "playbook-refs": { fail: 0, warn: 2 },
+      baseline: {
+        fail: 5,
+        warn: 8,
+        fails: ["type-scale", "contrast", "targets", "tabular-nums", "clipping"],
+      },
+      kesai: { fail: 0, warn: 1, fails: [] },
     },
-    rank: { baseline: 3, playbook: 1, "playbook-refs": 2 },
-    best: "playbook",
+    preferred: "baseline",
   },
 ];
+
+/** The live build, as the agent wrote it (fonts inlined; see publish-builds). */
+export const buildSrc = (brief: BenchBrief["id"], arm: Arm): string =>
+  `/media/design/builds/${RUN}/${arm}/${brief}.html`;
+
+/** A build's phone screenshot (390×844 at 2x), the poster on narrow screens. */
+export const benchShotPhone = (brief: BenchBrief["id"], arm: Arm): string =>
+  `/media/design/${brief}-${arm}-phone.webp`;
 
 /** The first viewport of one build. */
 export const benchShot = (brief: BenchBrief["id"], arm: Arm): string =>
@@ -174,8 +185,8 @@ export const DOGFOOD = {
   ].join("\n"),
   output: [
     "PASS: 0 fail, 3 warn, 42 pass",
-    "! spacing-scale  14.1% of spacing off the 4px grid",
+    "! spacing-scale  14.3% of spacing off the 4px grid",
     "! type-scale     14/15/16px steps (the shared header and footer)",
-    "! targets        59 targets under 44px on phone",
+    "! targets        62 targets under 44px on phone",
   ].join("\n"),
 };

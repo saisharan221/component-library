@@ -1,6 +1,6 @@
 // The finding that started this: three different briefs, prompt only, came back as one look. The
-// three builds overlap like a stack of the same page; the table beside them has every arm's check
-// result and the blind ranking, and the limits are stated next to the numbers they qualify.
+// three builds overlap like a stack of the same page; the table beside them has both arms' check
+// results and the blind judge's pick, and the method and limits sit one click away.
 import { cn, Icon } from "@cc/ui";
 import {
   ARM_LABELS,
@@ -11,8 +11,7 @@ import {
   benchShot,
 } from "../../content/design-bench.ts";
 
-const ARMS: Arm[] = ["baseline", "playbook", "playbook-refs"];
-const RANKS: Record<number, string> = { 1: "first", 2: "second", 3: "third" };
+const ARMS: Arm[] = ["baseline", "kesai"];
 
 export function Benchmark({ githubRepo }: { githubRepo: string }) {
   return (
@@ -28,12 +27,13 @@ export function Benchmark({ githubRepo }: { githubRepo: string }) {
           </h2>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-fg-muted">
             Dashboard, settings and pricing, each asked to <q>not look AI-generated</q>. All three:
-            warm paper, serif display, burnt-orange accent.
+            warm paper, serif display, burnt-orange accent, and failed checks in every one. A blind
+            judge still preferred them to the With Kesai builds.
           </p>
           {/* A table on wide screens; on narrow ones each brief stacks its three results. */}
           <table className="mt-10 w-full text-left text-base">
             <caption className="sr-only">
-              Check results and blind ranking for each brief and arm
+              Check results for each brief and arm, and which one the blind judge preferred
             </caption>
             <thead className="max-md:sr-only">
               <tr className="text-meta text-fg-muted">
@@ -63,11 +63,11 @@ export function Benchmark({ githubRepo }: { githubRepo: string }) {
                     >
                       <span className="md:hidden">{ARM_LABELS[a]}</span>
                       <span>
-                        <span className={cn("block", b.rank[a] === 1 && "font-medium text-fg")}>
+                        <span className={cn("block", b.preferred === a && "font-medium text-fg")}>
                           {b.checks[a].fail} failed
                         </span>
                         <span className="block text-meta max-md:text-right">
-                          {b.checks[a].warn} warned, {RANKS[b.rank[a]] ?? b.rank[a]}
+                          {b.checks[a].warn} warned{b.preferred === a ? ", preferred" : ""}
                         </span>
                       </span>
                     </td>
@@ -87,18 +87,21 @@ export function Benchmark({ githubRepo }: { githubRepo: string }) {
             </summary>
             <div className="mt-3 space-y-3 text-base leading-relaxed text-fg-muted">
               <p>
-                {BENCH_DATE}. Same model for every build, one build per arm, ranked by one judge
-                from the same model family looking at screenshots without knowing the arm.
+                Prompt-only builds from 3 Dec; the With Kesai builds re-run on {BENCH_DATE} with the
+                current playbook and checker. Same model, same briefs, one build per arm; the Kesai
+                agents checked until nothing failed, so their check counts lean their way.
               </p>
               <p>
-                The playbook arms checked their own work, so their check counts lean their way; the
-                blind ranking is the fairer signal. At three briefs, real references didn't clearly
-                beat the playbook alone.{" "}
+                One judge from the same model family compared screenshots labelled A and B without
+                knowing which was which. It picked the prompt-only build each time, for its
+                editorial voice, and named two layout faults in the Kesai builds the checker missed.
+                On 3 Dec a similar judge ranked the Kesai builds first. Three briefs is a small
+                sample.{" "}
                 <a
                   href={`https://github.com/${githubRepo}/${BENCH_PATH}`}
                   className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"
                 >
-                  Builds, prompts and scores
+                  Builds, prompts and verdicts
                 </a>
               </p>
             </div>

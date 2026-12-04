@@ -129,10 +129,16 @@ export function clerkOriginsFromPublishableKey(publishableKey?: string | null): 
   }
 }
 
+/** Where /design's benchmark builds live (public/media/design/builds), framed by that page. */
+export const DESIGN_BUILDS_PATH = "/media/design/builds/";
+
 /** CSP for the marketing/app origin. Preview documents use a separate frame-ancestors policy. */
 export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   const preview = originOf(input.previewOrigin, "https://previews.kesai.dev");
-  const frameSrc = [preview];
+  // Our own benchmark builds on /design, path-scoped: they are framed sandboxed (scripts only, no
+  // same-origin access), so nothing else on this origin can be framed.
+  const self = originOf(input.requestUrl, null);
+  const frameSrc = [preview, ...(self ? [`${self}${DESIGN_BUILDS_PATH}`] : [])];
   const scriptSrc = ["'self'", "'unsafe-inline'"];
   const connectSrc = ["'self'", preview, "https://mcp.kesai.dev"];
   const imgSrc = ["'self'", "data:", "blob:", preview];

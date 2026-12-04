@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support desk - week 48</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f0e8; --card:#faf8f3; --ink:#1d1b17; --ink2:#5e594f; --ink3:#8d877a;
+  --rule:#d9d3c5; --rule2:#e8e3d6;
+  --accent:#c2410c; --accent-soft:#f1d9c9;
+  --good:#3f6b4f; --blue:#2f4b6e; --blue2:#8fa3bd;
+  --p1:#c2410c; --p2:#d98a3d; --p3:#2f4b6e; --p4:#9aa7b8;
+  --serif:"Fraunces",Georgia,serif; --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#16150f;--card:#1d1b15;--ink:#ece7da;--ink2:#a9a393;--ink3:#7a7567;--rule:#34312a;--rule2:#27251f;
+  --accent:#ef7a43;--accent-soft:#3b2417;--good:#7fb392;--blue:#8fb0da;--blue2:#4a5f7d;--p1:#ef7a43;--p2:#d9a05b;--p3:#8fb0da;--p4:#56627a}
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+h1{font:600 clamp(26px,4.4vw,40px)/1.1 var(--serif);letter-spacing:-.01em;margin-top:8px;max-width:21ch}
+h1 em{font-style:italic;color:var(--accent);font-weight:400}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.seg button{font:500 12px var(--mono);padding:8px 14px;background:none;border:0;color:var(--ink);cursor:pointer;border-right:1px solid var(--ink)}
+.seg button:last-child{border:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule)}
+.kpi{padding:20px 20px 20px 0;border-right:1px solid var(--rule);margin-right:20px}
+.kpi:last-child{border:0;margin:0}
+.kpi dt{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.kpi dd{margin:0}
+.big{font:400 clamp(34px,4vw,48px)/1.05 var(--serif);margin-top:8px;font-variant-numeric:lining-nums}
+.big small{font:400 .4em var(--sans);color:var(--ink2);margin-left:3px}
+.delta{font:400 12.5px var(--sans);color:var(--ink2);margin-top:6px}
+.delta b{font:500 12px var(--mono)}
+.bad{color:var(--accent)} .ok{color:var(--good)}
+section{padding:30px 0;border-bottom:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:0 44px}
+h2{font:600 19px var(--serif)}
+.sub{color:var(--ink2);font-size:13.5px;margin:4px 0 16px;max-width:60ch}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--ink2);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.readout{font:400 12px var(--mono);color:var(--ink2);min-height:18px;margin-bottom:4px}
+.readout b{color:var(--ink);font-weight:500}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:400 10.5px var(--mono);fill:var(--ink3)}
+.chart{touch-action:pan-y;cursor:crosshair}
+.bl{list-style:none;padding:0}
+.bl li{padding:13px 0;border-top:1px solid var(--rule2)}
+.bl li:first-child{border-top:0}
+.bl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.bl .nm{font-weight:500}
+.bl .nm span{font:400 12px var(--mono);color:var(--ink3);margin-left:8px}
+.bl .n{font:400 24px var(--serif)}
+.stack{display:flex;height:14px;gap:2px}
+.stack div{height:100%;min-width:2px}
+.ages{display:flex;gap:14px;font:400 11px var(--mono);color:var(--ink3);margin-top:8px;flex-wrap:wrap}
+.ages i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 12px 10px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+.table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule2);vertical-align:middle}
+.table .num{font-family:var(--mono);font-size:13px;text-align:right;white-space:nowrap}
+.table th.num{text-align:right}
+.who{font-weight:500;white-space:nowrap}
+.who span{display:block;font:400 12px var(--sans);color:var(--ink3)}
+.load{display:flex;align-items:center;gap:10px;min-width:170px}
+.track{position:relative;flex:1;height:10px;background:var(--rule2)}
+.track b{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.track.over b{background:var(--accent)}
+.load span{font:500 12px var(--mono);width:44px;text-align:right}
+.note{margin-top:18px;padding:14px 16px;background:var(--accent-soft);border-left:3px solid var(--accent);font-size:14px;max-width:72ch}
+footer{padding-top:20px;color:var(--ink3);font:400 12px var(--mono);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media (max-width:860px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi{padding:16px 12px 16px 0;margin-right:12px;border-bottom:1px solid var(--rule)}
+  .kpi:nth-child(2n){border-right:0;margin-right:0;padding-left:4px}
+  .kpi:nth-last-child(-n+2){border-bottom:0}
+  .grid{grid-template-columns:1fr}
+  .grid>div+div{margin-top:34px}
+}
+@media (max-width:640px){
+  .wrap{padding:20px 16px 48px}
+  .table .hide-s{display:none}
+  .load{min-width:110px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="eyebrow">Support desk / Thu 3 Dec 2026, 09:40</div>
+    <h1 id="headline">Backlog is up, and <em>Priya</em> is carrying too much of it.</h1>
+  </div>
+  <div class="seg" role="group" aria-label="Date range">
+    <button data-r="7" aria-pressed="false">7 days</button>
+    <button data-r="14" aria-pressed="false">14 days</button>
+    <button data-r="30" aria-pressed="true">30 days</button>
+  </div>
+</header>
+
+<dl class="kpis" id="kpis"></dl>
+
+<section>
+  <div class="grid">
+    <div>
+      <h2>Ticket volume</h2>
+      <p class="sub">New tickets against tickets closed. The gap between the two is what lands in the backlog.</p>
+      <div class="legend"><span><i style="background:var(--blue2)"></i>Opened</span><span><i style="background:var(--ink);height:2px;vertical-align:3px"></i>Resolved</span></div>
+      <div class="readout" id="vr">&nbsp;</div>
+      <svg id="vol" class="chart" role="img" aria-label="Daily tickets opened and resolved"></svg>
+    </div>
+    <div>
+      <h2>First response time</h2>
+      <p class="sub">Median and 90th percentile, in minutes. Dashed line is the 45 min target.</p>
+      <div class="legend"><span><i style="background:var(--accent);height:2px;vertical-align:3px"></i>Median</span><span><i style="background:var(--rule);height:6px"></i>P90</span></div>
+      <div class="readout" id="fr">&nbsp;</div>
+      <svg id="frt" class="chart" role="img" aria-label="First response time trend"></svg>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="grid">
+    <div>
+      <h2>Backlog by priority</h2>
+      <p class="sub">Open tickets, split by how long they have been waiting.</p>
+      <ul class="bl" id="bl"></ul>
+      <div class="ages" id="ages"></div>
+    </div>
+    <div>
+      <h2>Where the time goes</h2>
+      <p class="sub">What all 100 open tickets are waiting on.</p>
+      <ul class="bl" id="wait"></ul>
+    </div>
+  </div>
+</section>
+
+<section style="border:0">
+  <h2>Agent workload</h2>
+  <p class="sub">Open tickets per person against their cap of 14. Sorted by load.</p>
+  <table class="table">
+    <thead><tr><th>Agent</th><th>Open now</th><th class="num hide-s">Closed (7d)</th><th class="num">Median FRT</th><th class="num hide-s">CSAT</th></tr></thead>
+    <tbody id="agents"></tbody>
+  </table>
+  <div class="note" id="note"></div>
+</section>
+
+<footer><span>Source: Helpdesk export, refreshed 09:38</span><span>Business hours only, 08:00 to 18:00 CET. Sample data.</span></footer>
+</div>
+
+<script>
+(function(){
+  // seeded noise so the sample data is stable between loads
+  var s=48; function rnd(){s=(s*9301+49297)%233280;return s/233280}
+  var D=[],names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],base=new Date(2026,11,3);
+  for(var i=29;i>=0;i--){
+    var d=new Date(base);d.setDate(base.getDate()-i);
+    var wd=(d.getDay()+6)%7, we=wd>4;
+    var o=Math.round((we?26:84)+rnd()*22-(wd==0?0:0)+(wd==0?12:0));
+    if(i==9)o+=58; // billing outage, 24 Nov
+    var r=Math.round((we?18:80)+rnd()*18-(i<5?6:0)+(i<9&&i>5?10:0));
+    var f=Math.round(34+rnd()*14+(i==9?44:0)+(i<4?10:0)+(we?-6:0));
+    D.push({d:d,o:o,r:r,m:f,p:Math.round(f*(2.2+rnd()*.7))});
+  }
+  var fmt=function(d){return d.getDate()+" "+d.toLocaleString("en",{month:"short"})};
+  var avg=function(a){return a.reduce(function(x,y){return x+y},0)/a.length};
+  var sum=function(a){return a.reduce(function(x,y){return x+y},0)};
+  var range=30;
+
+  function kpis(){
+    var cur=D.slice(-range), prev=range==30?D.slice(0,0):D.slice(-range*2,-range);
+    var vol=sum(cur.map(function(x){return x.o})), fr=Math.round(avg(cur.map(function(x){return x.m}))), res=sum(cur.map(function(x){return x.r}));
+    var pv=prev.length?sum(prev.map(function(x){return x.o})):null, pf=prev.length?Math.round(avg(prev.map(function(x){return x.m}))):null;
+    function dl(n,p,unit,upBad){
+      if(p==null)return '<div class="delta">vs. prior period: <b>n/a</b></div>';
+      var c=Math.round((n-p)/p*100),bad=upBad?c>0:c<0;
+      return '<div class="delta"><b class="'+(bad?'bad':'ok')+'">'+(c>0?'+':'')+c+'%</b> vs. previous '+range+' days</div>';
+    }
+    var html=[
+      ['Tickets opened','<div class="big">'+vol.toLocaleString()+'</div>'+dl(vol,pv,'',true)],
+      ['Median first response','<div class="big">'+fr+'<small>min</small></div><div class="delta">Target 45 min. '+(fr>45?'<b class="bad">'+(fr-45)+' over</b>':'<b class="ok">within</b>')+'</div>'],
+      ['Open backlog','<div class="big">100<small>tickets</small></div><div class="delta"><b class="bad">+14</b> since last Thursday</div>'],
+      ['Resolution rate','<div class="big">'+Math.round(res/vol*100)+'<small>%</small></div><div class="delta">'+res.toLocaleString()+' closed of '+vol.toLocaleString()+' opened</div>']
+    ].map(function(k){return '<div class="kpi"><dt>'+k[0]+'</dt><dd>'+k[1]+'</dd></div>'}).join("");
+    document.getElementById("kpis").innerHTML=html;
+  }
+
+  // generic svg chart helper
+  function setup(id,h){
+    var el=document.getElementById(id), w=Math.max(280,el.parentNode.clientWidth);
+    el.setAttribute("viewBox","0 0 "+w+" "+h); return {el:el,w:w,h:h};
+  }
+  function guide(c,data,xs,ro,label){
+    var g=c.el.querySelector(".g");
+    function move(e){
+      var rc=c.el.getBoundingClientRect(),x=(e.clientX-rc.left)*c.w/rc.width,i=0,b=1e9;
+      xs.forEach(function(v,k){var dd=Math.abs(v-x);if(dd<b){b=dd;i=k}});
+      g.setAttribute("x1",xs[i]);g.setAttribute("x2",xs[i]);g.style.display="";
+      document.getElementById(ro).innerHTML=label(data[i]);
+    }
+    c.el.onpointermove=move;c.el.onpointerdown=move;
+    c.el.onpointerleave=function(){g.style.display="none";document.getElementById(ro).innerHTML=label(data[data.length-1],1)};
+    document.getElementById(ro).innerHTML=label(data[data.length-1],1);
+  }
+  function xlabels(c,data,xs,pad,h){
+    var step=Math.ceil(data.length/(c.w<500?4:7)),o="";
+    data.forEach(function(d,i){if((data.length-1-i)%step==0)o+='<text x="'+xs[i]+'" y="'+(h-4)+'" text-anchor="middle">'+fmt(d.d)+'</text>'});
+    return o;
+  }
+
+  function volume(){
+    var data=D.slice(-range),c=setup("vol",260),L=30,R=6,T=10,B=26,pw=c.w-L-R,ph=c.h-T-B;
+    var max=Math.ceil(Math.max.apply(null,data.map(function(d){return Math.max(d.o,d.r)}))/20)*20;
+    var n=data.length,sl=pw/n,bw=Math.max(2,sl*.68),xs=data.map(function(_,i){return L+sl*i+sl/2});
+    var y=function(v){return T+ph-v/max*ph},o="";
+    for(var t=0;t<=max;t+=max/4){o+='<line x1="'+L+'" x2="'+(c.w-R)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--rule2)"/><text x="'+(L-6)+'" y="'+(y(t)+3.5)+'" text-anchor="end">'+t+'</text>'}
+    data.forEach(function(d,i){
+      var out=d.o>d.r+30;
+      o+='<rect x="'+(xs[i]-bw/2)+'" y="'+y(d.o)+'" width="'+bw+'" height="'+(ph+T-y(d.o))+'" fill="'+(out?'var(--accent)':'var(--blue2)')+'"/>';
+    });
+    o+='<polyline fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" points="'+data.map(function(d,i){return xs[i]+','+y(d.r)}).join(" ")+'"/>';
+    var spike=data.findIndex(function(d){return d.o>130});
+    if(spike>-1){var sx=Math.min(xs[spike],c.w-110);o+='<text x="'+sx+'" y="'+(y(data[spike].o)-6)+'" text-anchor="'+(xs[spike]>c.w-110?'start':'middle')+'" style="fill:var(--accent);font-weight:500">Billing outage</text>'}
+    o+=xlabels(c,data,xs,0,c.h)+'<line class="g" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--ink)" stroke-dasharray="2 3" style="display:none"/>';
+    c.el.innerHTML=o;
+    guide(c,data,xs,"vr",function(d,last){return '<b>'+(last?'Today':fmt(d.d))+'</b> &nbsp; '+d.o+' opened, '+d.r+' resolved ('+(d.o-d.r>0?'+':'')+(d.o-d.r)+' net)'});
+  }
+
+  function frt(){
+    var data=D.slice(-range),c=setup("frt",260),L=30,R=6,T=10,B=26,pw=c.w-L-R,ph=c.h-T-B;
+    var max=Math.ceil(Math.max.apply(null,data.map(function(d){return d.p}))/30)*30;
+    var xs=data.map(function(_,i){return L+pw*i/(data.length-1)}),y=function(v){return T+ph-v/max*ph},o="";
+    for(var t=0;t<=max;t+=max/4){o+='<line x1="'+L+'" x2="'+(c.w-R)+'" y1="'+y(t)+'" y2="'+y(t)+'" stroke="var(--rule2)"/><text x="'+(L-6)+'" y="'+(y(t)+3.5)+'" text-anchor="end">'+Math.round(t)+'</text>'}
+    o+='<polygon fill="var(--rule)" opacity=".55" points="'+data.map(function(d,i){return xs[i]+','+y(d.p)}).join(" ")+' '+xs[xs.length-1]+','+y(0)+' '+xs[0]+','+y(0)+'"/>';
+    o+='<line x1="'+L+'" x2="'+(c.w-R)+'" y1="'+y(45)+'" y2="'+y(45)+'" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="'+(c.w-R)+'" y="'+(y(45)-5)+'" text-anchor="end" style="fill:var(--ink)">target 45</text>';
+    o+='<polyline fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" points="'+data.map(function(d,i){return xs[i]+','+y(d.m)}).join(" ")+'"/>';
+    o+=xlabels(c,data,xs,0,c.h)+'<line class="g" y1="'+T+'" y2="'+(T+ph)+'" stroke="var(--ink)" stroke-dasharray="2 3" style="display:none"/>';
+    c.el.innerHTML=o;
+    guide(c,data,xs,"fr",function(d,last){return '<b>'+(last?'Today':fmt(d.d))+'</b> &nbsp; median '+d.m+' min, P90 '+d.p+' min'});
+  }
+
+  // backlog: [<1d, 1-3d, 3-7d, >7d]
+  var AGE=["Under 1 day","1 to 3 days","3 to 7 days","Over 7 days"],ACOL=["var(--blue2)","var(--blue)","var(--p2)","var(--p1)"];
+  var BL=[["P1 Urgent","4h target",[3,1,0,0]],["P2 High","1 day",[5,9,7,3]],["P3 Normal","3 days",[12,19,11,5]],["P4 Low","7 days",[8,10,7,0]]];
+  var PC=["var(--p1)","var(--p2)","var(--p3)","var(--p4)"];
+  function backlog(){
+    document.getElementById("bl").innerHTML=BL.map(function(b){
+      var t=sum(b[2]);
+      return '<li><div class="row"><div class="nm">'+b[0]+'<span>'+b[1]+'</span></div><div class="n">'+t+'</div></div><div class="stack" role="img" aria-label="'+b[0]+': '+b[2].map(function(v,i){return v+' '+AGE[i]}).join(', ')+'">'+
+      b[2].map(function(v,i){return v?'<div title="'+AGE[i]+': '+v+'" style="flex:'+v+';background:'+ACOL[i]+'"></div>':''}).join("")+'</div></li>'}).join("");
+    document.getElementById("ages").innerHTML=AGE.map(function(a,i){return '<span><i style="background:'+ACOL[i]+'"></i>'+a+'</span>'}).join("");
+    var W=[["Waiting on customer",34],["Waiting on engineering",24],["Needs billing review",19],["Unassigned",8],["In progress",15]],mx=34;
+    document.getElementById("wait").innerHTML=W.map(function(w){
+      return '<li><div class="row"><div class="nm">'+w[0]+'</div><div class="n">'+w[1]+'</div></div><div class="stack"><div style="flex:'+w[1]+';background:'+(w[0]=="Unassigned"?'var(--accent)':'var(--ink)')+'"></div><div style="flex:'+(mx-w[1]+.001)+';background:var(--rule2)"></div></div></li>'}).join("");
+  }
+
+  var AG=[
+    ["Priya Raman","Tier 2, billing",15,41,38,4.6],
+    ["Tomas Eriksen","Tier 1",12,52,29,4.5],
+    ["Dana Okafor","Tier 2, integrations",11,33,41,4.8],
+    ["Marcus Bell","Tier 1",10,47,35,4.3],
+    ["Lena Wójcik","Tier 1",9,44,33,4.7],
+    ["Jo Alvarez","Tier 1, part-time",6,22,52,4.4],
+    ["Sam Whitfield","New, week 3",4,14,71,4.1]
+  ];
+  function agents(){
+    var cap=14;
+    document.getElementById("agents").innerHTML=AG.map(function(a){
+      var over=a[2]>cap;
+      return '<tr><td class="who">'+a[0]+'<span>'+a[1]+'</span></td><td><div class="load"><div class="track'+(over?' over':'')+'"><b style="width:'+Math.min(100,a[2]/cap*100)+'%"></b></div><span'+(over?' class="bad"':'')+'>'+a[2]+'/'+cap+'</span></div></td><td class="num hide-s">'+a[3]+'</td><td class="num'+(a[4]>45?' bad':'')+'">'+a[4]+' min</td><td class="num hide-s">'+a[5].toFixed(1)+'</td></tr>'}).join("");
+    document.getElementById("note").innerHTML='<b>Worth acting on:</b> Priya holds 15 tickets, one over her cap, and 6 of them are billing escalations from the outage. Jo has room for about 8 more. Re-routing the unassigned 8 to Jo and Lena would bring the desk under the 45 minute target by Monday.';
+  }
+
+  function all(){kpis();volume();frt();backlog();agents()}
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.onclick=function(){range=+b.dataset.r;document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});all()}
+  });
+  var t;addEventListener("resize",function(){clearTimeout(t);t=setTimeout(function(){volume();frt()},80)});
+  all();
+})();
+</script>
+</body>
+</html>

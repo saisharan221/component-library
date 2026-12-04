@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickwatch pricing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#fff; --ink:#1b1d1a; --muted:#62665f; --line:#dedcd3;
+  --accent:#0d6b50; --accent-ink:#fff; --hero:#17201c; --hero-ink:#f1f3ee; --hero-muted:#a7b1a9;
+  --r:4px; --r2:6px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#121411;--surface:#1a1d19;--ink:#ecece6;--muted:#a0a59b;--line:#2d312b;--accent:#4cc79f;--accent-ink:#0a1a14;--hero:#222922;--hero-ink:#f1f3ee;--hero-muted:#a7b1a9}
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font:500 16px "IBM Plex Mono",monospace;text-decoration:none;letter-spacing:-.01em;display:inline-flex;align-items:center;min-height:40px}
+nav{display:flex;gap:24px;font-size:16px;align-items:center}
+nav a{text-decoration:none;color:var(--muted);display:inline-flex;align-items:center;min-height:40px;padding:0 4px}
+nav a:not(.btn):hover{color:var(--ink)}
+nav .cur{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:var(--r);font:500 16px "IBM Plex Sans",sans-serif;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.switch button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.fill{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.fill:hover{filter:brightness(1.1)}
+.hero{padding:56px 0 32px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+h1{font:600 40px/1.1 "IBM Plex Sans",sans-serif;letter-spacing:-.02em;max-width:16ch}
+.hero p{color:var(--muted);max-width:44ch;margin-top:12px}
+.switch{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:4px}
+.switch button{font:500 16px "IBM Plex Sans",sans-serif;height:32px;padding:0 16px;border:0;background:transparent;color:var(--muted);border-radius:3px;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.switch small{font-size:14px;margin-left:8px;opacity:.85}
+
+/* one container, three columns; Team is the wide, dark one */
+.plans{display:grid;grid-template-columns:1fr 1.25fr 1fr;border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--surface)}
+.plan{padding:32px;display:flex;flex-direction:column}
+.plan+.plan{border-left:1px solid var(--line)}
+.plan.team{background:var(--hero);color:var(--hero-ink);border-left:0}
+.plan.team+.plan{border-left:0}
+.plan h2{font:600 16px "IBM Plex Sans",sans-serif}
+.sub.rec{margin-top:0}
+.price{margin:16px 0 4px;display:flex;align-items:baseline;gap:8px}
+.price b{font:500 40px/1 "IBM Plex Mono",monospace;letter-spacing:-.03em}
+.price span{color:var(--muted);font-size:14px}
+.team .price span,.team .sub{color:var(--hero-muted)}
+.sub{color:var(--muted);font-size:14px;min-height:24px}
+.interval{margin:24px 0 4px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.team .interval{border-color:#33403a}
+.interval .mono{font-size:16px;font-weight:500}
+.plan ul{list-style:none;padding:0;margin:16px 0 32px;font-size:16px;flex:1}
+.plan li{padding:4px 0}
+.plan li.lead{color:var(--muted);font-size:14px;padding-bottom:8px}
+.team li.lead{color:var(--hero-muted)}
+.plan li.no{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.team .btn{border-color:var(--hero-ink);color:var(--hero-ink)}
+.team .btn.fill{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.note{font-size:14px;color:var(--muted);margin-top:16px}
+
+section{margin-top:80px}
+h3{font:600 24px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:-.01em;margin-bottom:20px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:12px 16px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:600;position:static;border-bottom:1px solid var(--ink)}
+tbody th{font-weight:400;width:34%}
+td.mono{font-size:14px}
+tr.grp th{padding-top:32px;font:600 14px "IBM Plex Sans",sans-serif;color:var(--muted);border-bottom:1px solid var(--ink)}
+td.na{color:var(--muted)}
+.faq{display:grid;grid-template-columns:1fr 1.6fr;gap:48px}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:16px 0;font-weight:500;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 16px/1 "IBM Plex Mono",monospace;color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+details p{padding:0 0 16px;color:var(--muted);max-width:60ch}
+footer{margin-top:96px;border-top:1px solid var(--line);padding:24px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .plans{grid-template-columns:1fr}
+  .plan+.plan{border-left:0;border-top:1px solid var(--line)}
+  .plan.team{order:-1}
+  .hero{grid-template-columns:1fr}
+  .faq{grid-template-columns:1fr;gap:20px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  nav a:not(.btn){display:none}
+  h1{font-size:32px}
+  .plan{padding:24px 16px}
+  table,thead,tbody,tr,th,td{display:block}
+  thead{position:absolute;left:-9999px}
+  tbody th{width:auto;padding:16px 0 4px;border:0;font-weight:500}
+  tr.grp{display:block}
+  tr.grp th{padding-top:32px}
+  td{display:flex;justify-content:space-between;padding:4px 0;border:0}
+  td::before{content:attr(data-p);color:var(--muted)}
+  tr:not(.grp) td:last-child{border-bottom:1px solid var(--line);padding-bottom:16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">tickwatch</a>
+    <nav><a href="#">Docs</a><a href="#">Status API</a><a class="cur" href="#">Pricing</a><a class="btn" href="#">Sign in</a></nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <h1>Pay for check frequency, not seats you never fill.</h1>
+      <p>Every plan runs HTTP, TCP, DNS and TLS-expiry checks from the same probe network. Plans differ in how often, how many, and who gets paged.</p>
+    </div>
+    <div class="switch" role="group" aria-label="Billing period">
+      <button type="button" id="b-m" aria-pressed="true">Monthly</button>
+      <button type="button" id="b-y" aria-pressed="false">Yearly<small>2 months free</small></button>
+    </div>
+  </div>
+
+  <div class="plans">
+    <article class="plan">
+      <h2>Free</h2>
+      <div class="price"><b>$0</b><span>forever</span></div>
+      <p class="sub">One person, side projects</p>
+      <div class="interval"><span>Check every</span><span class="mono">5 min</span></div>
+      <ul>
+        <li>10 monitors</li>
+        <li>1 seat</li>
+        <li>3 probe regions</li>
+        <li>Email alerts</li>
+        <li>1 public status page</li>
+        <li>30 days of history</li>
+        <li class="no">Slack and webhooks</li>
+      </ul>
+      <a class="btn" href="#">Create account</a>
+    </article>
+
+    <article class="plan team">
+      <h2>Team</h2><p class="sub rec">Recommended for most teams</p>
+      <div class="price"><b class="mono" data-m="29" data-y="24">$29</b><span>per month</span></div>
+      <p class="sub" data-m="Billed monthly" data-y="$288 billed yearly">Billed monthly</p>
+      <div class="interval"><span>Check every</span><span class="mono">1 min</span></div>
+      <ul>
+        <li class="lead">Everything in Free, plus:</li>
+        <li>50 monitors</li>
+        <li>5 seats, extra seats $4 each</li>
+        <li>8 probe regions, 2-of-3 confirmation</li>
+        <li>Slack, PagerDuty, Opsgenie, webhooks</li>
+        <li>3 status pages on your own domain</li>
+        <li>90 days of history</li>
+      </ul>
+      <a class="btn fill" href="#">Start 14-day trial</a>
+    </article>
+
+    <article class="plan">
+      <h2>Business</h2>
+      <div class="price"><b class="mono" data-m="99" data-y="82">$99</b><span>per month</span></div>
+      <p class="sub" data-m="Billed monthly" data-y="$984 billed yearly">Billed monthly</p>
+      <div class="interval"><span>Check every</span><span class="mono">15 sec</span></div>
+      <ul>
+        <li class="lead">Everything in Team, plus:</li>
+        <li>300 monitors</li>
+        <li>Unlimited seats</li>
+        <li>SAML SSO and audit log</li>
+        <li>Monthly SLA reports as PDF</li>
+        <li>13 months of history</li>
+        <li>Support reply within 4 hours</li>
+      </ul>
+      <a class="btn" href="#">Talk to us</a>
+    </article>
+  </div>
+  <p class="note">Prices in USD, excluding tax. Sample pricing for this design exercise.</p>
+
+  <section aria-labelledby="cmp">
+    <h3 id="cmp">What changes between plans</h3>
+    <table>
+      <thead><tr><th>Limit</th><th>Free</th><th>Team</th><th>Business</th></tr></thead>
+      <tbody>
+        <tr class="grp"><th colspan="4">Checking</th></tr>
+        <tr><th>Monitors</th><td class="mono" data-p="Free">10</td><td class="mono" data-p="Team">50</td><td class="mono" data-p="Business">300</td></tr>
+        <tr><th>Shortest interval</th><td class="mono" data-p="Free">5 min</td><td class="mono" data-p="Team">1 min</td><td class="mono" data-p="Business">15 sec</td></tr>
+        <tr><th>Probe regions</th><td class="mono" data-p="Free">3</td><td class="mono" data-p="Team">8</td><td class="mono" data-p="Business">8, or your own probe</td></tr>
+        <tr><th>Multi-step API checks</th><td class="na" data-p="Free">Not included</td><td class="mono" data-p="Team">5 steps</td><td class="mono" data-p="Business">20 steps</td></tr>
+        <tr class="grp"><th colspan="4">Alerting</th></tr>
+        <tr><th>Channels</th><td data-p="Free">Email</td><td data-p="Team">Email, Slack, PagerDuty, Opsgenie, webhook</td><td data-p="Business">Same as Team, plus SMS and phone</td></tr>
+        <tr><th>On-call schedules</th><td class="na" data-p="Free">Not included</td><td class="mono" data-p="Team">1</td><td class="mono" data-p="Business">Unlimited</td></tr>
+        <tr class="grp"><th colspan="4">Team and records</th></tr>
+        <tr><th>Seats</th><td class="mono" data-p="Free">1</td><td class="mono" data-p="Team">5, then $4 each</td><td class="mono" data-p="Business">Unlimited</td></tr>
+        <tr><th>Status pages</th><td class="mono" data-p="Free">1 on tickwatch.app</td><td class="mono" data-p="Team">3, custom domain</td><td class="mono" data-p="Business">10, custom domain</td></tr>
+        <tr><th>Check history</th><td class="mono" data-p="Free">30 days</td><td class="mono" data-p="Team">90 days</td><td class="mono" data-p="Business">13 months</td></tr>
+        <tr><th>SSO and audit log</th><td class="na" data-p="Free">Not included</td><td class="na" data-p="Team">Not included</td><td data-p="Business">SAML, 12-month log</td></tr>
+        <tr><th>Support</th><td data-p="Free">Community forum</td><td data-p="Team">Email, next business day</td><td data-p="Business">Email, 4-hour reply</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="faq" aria-labelledby="faq">
+    <h3 id="faq">Questions people ask before paying</h3>
+    <div>
+      <details><summary>What counts as a monitor?</summary><p>One URL, host and port, or DNS record. A check that runs from eight regions is still one monitor.</p></details>
+      <details><summary>Can I go over my monitor limit?</summary><p>No, we pause the newest monitors and email you before that happens. Nothing is billed automatically.</p></details>
+      <details><summary>Do paused monitors count?</summary><p>Yes. Delete a monitor to free the slot; its history stays for the retention period.</p></details>
+      <details><summary>Can I move from yearly to monthly?</summary><p>At renewal. Mid-term changes are prorated if you upgrade and credited to your next invoice if you downgrade.</p></details>
+      <details><summary>Is there a discount for open-source projects?</summary><p>Maintainers of public repositories with at least one release in the past year get Team free. Send the repository link to support.</p></details>
+    </div>
+  </section>
+
+  <footer><span class="mono">tickwatch</span><span>Probes in Frankfurt, Virginia, Singapore, Sao Paulo and four other cities.</span></footer>
+</div>
+<script>
+(function(){
+  var m=document.getElementById('b-m'),y=document.getElementById('b-y');
+  function set(yearly){
+    m.setAttribute('aria-pressed',String(!yearly));y.setAttribute('aria-pressed',String(yearly));
+    document.querySelectorAll('b[data-m]').forEach(function(e){e.textContent='$'+(yearly?e.dataset.y:e.dataset.m)});
+    document.querySelectorAll('p[data-m]').forEach(function(e){e.textContent=yearly?e.dataset.y:e.dataset.m});
+    try{history.replaceState(null,'',yearly?'#yearly':'#monthly')}catch(e){}
+  }
+  m.onclick=function(){set(false)};y.onclick=function(){set(true)};
+  if(location.hash==='#yearly')set(true);
+})();
+</script>
+</body>
+</html>

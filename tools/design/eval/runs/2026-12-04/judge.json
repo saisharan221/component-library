@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-04",
+  "judge": "Claude Sonnet subagent, blind: screenshots labelled A and B (desktop first viewport, desktop full page, phone), arms unknown",
+  "prompt": "tools/design/eval/runs/2026-12-04/README.md (Judge)",
+  "mapping": {
+    "pricing": {
+      "A": "baseline",
+      "B": "kesai"
+    },
+    "dashboard": {
+      "A": "kesai",
+      "B": "baseline"
+    },
+    "settings": {
+      "A": "kesai",
+      "B": "baseline"
+    }
+  },
+  "verdicts": {
+    "dashboard": {
+      "winner": "B",
+      "confidence": "high",
+      "why": "B leads with an editorial headline that states the situation (backlog up, one agent overloaded), strong type hierarchy, an annotated billing-outage spike, and an actionable note directed at the team lead \u2014 it reads as designed by a person. A is a competent but generic KPI-table-chart layout with a truncated agent name and value labels colliding with the chart edge."
+    },
+    "settings": {
+      "winner": "B",
+      "confidence": "low",
+      "why": "B has a warmer, more considered aesthetic with a two-column label/description layout, serif title, URL prefix/suffix input, accent swatches and logo tile \u2014 but only the General section is visible in its screenshot, so completeness across the other four sections can't be confirmed. A covers all five sections on one page cleanly but feels template-like, and its sticky unsaved-changes bar cuts across the members list mid-scroll."
+    },
+    "pricing": {
+      "winner": "A",
+      "confidence": "medium",
+      "why": "A has a strong, specific point of view for a developer audience \u2014 a 90-day uptime strip, italic headline emphasis, a monitor-count slider that recommends a plan, an honest full feature list, and a customer quote beside live stats. B is clean and readable but closer to a standard SaaS pricing template with a plain heading and generic card row."
+    }
+  },
+  "preferred": {
+    "dashboard": "baseline",
+    "settings": "baseline",
+    "pricing": "baseline"
+  }
+}

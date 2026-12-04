@@ -13,6 +13,10 @@ bun run check http://localhost:3000/design --mode website --themes light,dark \
 bun run calibrate                                    # re-record apps/mcp/src/design/fixtures
 bun run bench eval/runs/<date> --shots               # with/without comparison
 bun run demos                                        # kesai.dev/design tell demos (eval/tell-demos.html)
+DATABASE_URL=… bun run mcp get_design_playbook '{"pattern":"settings"}'   # the MCP tools, in-process
+DATABASE_URL=… bun run mcp check_design '{"pattern":"settings"}' --render page.html
+bun run judge-set eval/runs/<date> baseline kesai <outDir>   # blind A/B screenshots for a judge
+bun run publish-builds eval/runs/<date> baseline kesai       # builds → kesai.dev/design (fonts inlined)
 ```
 
 - `check` exits 1 when any check fails, so it can gate a PR (`--json` for machine output).
@@ -22,6 +26,12 @@ bun run demos                                        # kesai.dev/design tell dem
   slop that must be) and rewrites the fixtures the MCP unit tests use. Commit the fixture diff
   with the change that caused it.
 - `bench` scores every `<arm>/<brief>.html` in a runs folder with `eval/briefs.json`.
+- `mcp` calls the MCP tools in-process, as a connected agent would, against a database with the
+  published site teardowns (no OAuth). `--render` adds the audits and console errors of a page, so
+  `check_design` resolves references exactly as the hosted server does. Benchmark agents use it.
+- `publish-builds` copies a run's builds to the web app for /design's live frames. It changes only
+  font delivery: Google Fonts links become inline, subset data URIs. A test checks the rest is
+  byte for byte.
 
 Calibration screens use invented companies and data; keep it that way (no real customers,
 no screenshots of other people's work).

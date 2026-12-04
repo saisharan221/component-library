@@ -1,23 +1,47 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { TELLS } from "@cc/core/design-playbook";
-import { BENCH, benchShot, DEMOS, demoShot, SPECIMENS } from "./design-bench.ts";
+import {
+  BENCH,
+  benchShot,
+  benchShotPhone,
+  buildSrc,
+  DEMOS,
+  demoShot,
+  SPECIMENS,
+} from "./design-bench.ts";
 
 const PUBLIC = join(import.meta.dir, "../../public");
 
 describe("/design content", () => {
-  test("the 'after' image is the arm the blind judge ranked first", () => {
-    for (const b of BENCH) {
-      expect(b.rank[b.best]).toBe(1);
-      expect(b.rank.baseline).toBeGreaterThan(1);
-    }
+  test("the live builds are the agents' files, changed only in how fonts load", () => {
+    const RUN = join(import.meta.dir, "../../../../tools/design/eval/runs/2026-12-04");
+    const fontLinks =
+      /<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/g;
+    const inlined = /<style data-fonts="[^"]*">[\s\S]*?<\/style>\n/;
+    for (const b of BENCH)
+      for (const arm of ["baseline", "kesai"] as const) {
+        const published = readFileSync(join(PUBLIC, buildSrc(b.id, arm)), "utf8");
+        const original = readFileSync(join(RUN, arm, `${b.id}.html`), "utf8");
+        expect(published).not.toContain("fonts.googleapis.com");
+        expect(published.replace(inlined, "")).toBe(original.replace(fontLinks, ""));
+      }
+  });
+
+  test("prompt-only builds are the 3 Dec run's, byte for byte", () => {
+    const runs = join(import.meta.dir, "../../../../tools/design/eval/runs");
+    for (const b of BENCH)
+      expect(readFileSync(join(runs, "2026-12-04/baseline", `${b.id}.html`), "utf8")).toBe(
+        readFileSync(join(runs, "2026-12-03/baseline", `${b.id}.html`), "utf8"),
+      );
   });
 
   test("every screenshot and specimen ships with the page", () => {
     for (const b of BENCH)
-      for (const arm of ["baseline", "playbook", "playbook-refs"] as const)
-        expect(existsSync(join(PUBLIC, benchShot(b.id, arm)))).toBe(true);
+      for (const arm of ["baseline", "kesai"] as const)
+        for (const shot of [benchShot(b.id, arm), benchShotPhone(b.id, arm), buildSrc(b.id, arm)])
+          expect(existsSync(join(PUBLIC, shot))).toBe(true);
     for (const s of Object.values(SPECIMENS)) expect(existsSync(join(PUBLIC, s.src))).toBe(true);
   });
 

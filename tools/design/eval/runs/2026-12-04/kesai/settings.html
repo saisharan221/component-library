@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f5; --surface:#fff; --sunk:#efefec; --text:#1b1c1a; --muted:#62655f; --line:#e4e4df;
+  --accent:#0f6b5c; --accent-ink:#fff; --accent-soft:#dcefe9; --danger:#b42318; --danger-soft:#fdeceb; --warn:#8a5a00; --warn-soft:#fbf1da;
+  --r:6px; --font:"Inter",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#141514; --surface:#1c1e1c; --sunk:#252825; --text:#ececE8; --muted:#a0a49c; --line:#2d302d;
+  --accent:#4fb8a3; --accent-ink:#06211b; --accent-soft:#1c3a34; --danger:#ff8a80; --danger-soft:#3a1f1d; --warn:#e8b75a; --warn-soft:#3a2f17;}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;padding:20px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px;background:var(--bg)}
+.ws{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.mark{width:32px;height:32px;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.ws b{display:block;font-weight:600;line-height:1.2}
+.ws span{font-size:12px;color:var(--muted)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:var(--r);text-decoration:none;color:var(--muted);font-weight:500}
+.nav a:hover{background:var(--sunk);color:var(--text)}
+.nav a[aria-current=true]{background:var(--sunk);color:var(--text)}
+.nav a.d{color:var(--danger)}
+.nav small{font-size:12px;color:var(--muted);font-weight:400}
+.back{margin-top:auto;font-size:12px;color:var(--muted);padding:0 12px}
+/* main */
+main{padding:32px 40px 120px;max-width:920px;width:100%}
+h1{font-size:22px;line-height:1.25;margin:0 0 32px;font-weight:600;letter-spacing:-.01em}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding:32px 0;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0;padding-top:0}
+h2{font-size:14px;font-weight:600;margin:0;line-height:1.4}
+.sh p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:16px;min-width:0}
+.field{display:grid;gap:4px}
+label,.lbl{font-weight:500;font-size:13px}
+.hint{font-size:12px;color:var(--muted)}
+input[type=text],input[type=email],select{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);width:100%;max-width:360px}
+input.short{max-width:200px}
+.slug{display:flex;align-items:center;max-width:360px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.slug span{padding:0 0 0 12px;color:var(--muted);white-space:nowrap}
+.slug input{border:0;background:transparent;max-width:none;padding-left:0;min-width:0}
+.slug:focus-within,input:focus,select:focus{border-color:var(--accent)}
+.slug input:focus{outline:none}
+.pair{display:flex;gap:16px;flex-wrap:wrap}
+.pair .field{flex:1 1 160px;max-width:200px}
+.btn{height:36px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--sunk)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.dg{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.btn.dg:hover{background:var(--danger-soft)}
+.btn[disabled]{opacity:.5;cursor:default}
+/* members */
+.mtools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mtools input{max-width:260px}
+.mt{width:100%;border-collapse:collapse}
+.mt th{text-align:left;font-weight:500;font-size:12px;color:var(--muted);padding:0 12px 8px 0}
+.mt td{padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:middle}
+.mt td:last-child,.mt th:last-child{padding-right:0;text-align:right}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;background:var(--sunk)}
+.who b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.who span{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.mt select{height:32px;width:auto;font-size:13px;padding:0 8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-weight:500}
+.seats{font-size:12px;color:var(--muted)}
+.seats b{color:var(--text);font-weight:500}
+.rm{border:0;background:none;color:var(--muted);cursor:pointer;padding:6px 8px;border-radius:var(--r);font-size:13px}
+.rm:hover{color:var(--danger);background:var(--danger-soft)}
+/* switches */
+.grp{font-size:12px;font-weight:600;color:var(--muted);margin:8px 0 0;text-transform:uppercase;letter-spacing:.04em}
+.grp:first-child{margin-top:0}
+.sw{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.sw input{position:absolute;opacity:0;pointer-events:none}
+.track{flex:none;width:32px;height:20px;border-radius:10px;background:#b8bab3;position:relative;transition:background .15s;margin-top:1px}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked+.track{background:var(--accent)}
+.sw input:checked+.track::after{transform:translateX(12px)}
+.sw input:focus-visible+.track{outline:2px solid var(--accent);outline-offset:2px}
+.sw .t{display:block;font-weight:500;font-size:13px}
+.sw .h{display:block;font-size:12px;color:var(--muted)}
+.digest{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.digest select{width:auto}
+/* integrations */
+.ints{display:flex;flex-direction:column}
+.int{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.int:first-child{border-top:0;padding-top:0}
+.ic{width:32px;height:32px;border-radius:var(--r);display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--sunk);color:var(--muted)}
+.int b{font-weight:500;display:block}
+.int span.s{font-size:12px;color:var(--muted);display:block}
+.int .err{color:var(--danger)}
+/* danger */
+.dz{display:flex;flex-direction:column}
+.dz .r{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:12px 0;border-top:1px solid var(--line)}
+.dz .r:first-child{border-top:0;padding-top:0}
+.dz b{font-weight:500;display:block}
+.dz span{font-size:12px;color:var(--muted)}
+/* save bar */
+.bar{position:fixed;left:232px;right:0;bottom:0;padding:12px 40px;background:var(--surface);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;justify-content:flex-end;transform:translateY(110%);transition:transform .18s}
+.bar.on{transform:none}
+.bar .m{margin-right:auto;color:var(--muted);font-size:13px}
+/* toast + banners */
+.toast{position:fixed;right:24px;top:20px;background:var(--text);color:var(--bg);padding:8px 16px;border-radius:var(--r);font-size:13px;opacity:0;transform:translateY(-8px);transition:.18s;pointer-events:none;z-index:30}
+.toast.on{opacity:1;transform:none}
+.banner{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r);background:var(--danger-soft);color:var(--danger);margin:0 0 24px;font-size:13px;justify-content:space-between}
+.banner button{border:0;background:none;color:inherit;font-weight:600;cursor:pointer;text-decoration:underline}
+.sk{background:linear-gradient(90deg,var(--sunk),var(--line),var(--sunk));background-size:200% 100%;animation:sk 1.2s linear infinite;border-radius:var(--r)}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}.track,.track::after,.bar{transition:none}}
+.noaccess{max-width:440px;padding:48px 0}
+.noaccess h2{font-size:16px;margin-bottom:8px}
+.noaccess p{margin:0 0 16px;color:var(--muted)}
+.ro input,.ro select,.ro .btn,.ro .sw{pointer-events:none;opacity:.6}
+[hidden]{display:none!important}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:10px;padding:24px;background:var(--surface);color:var(--text);width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,12,10,.5)}
+dialog h3{margin:0 0 8px;font-size:16px}
+dialog p{margin:0 0 16px;color:var(--muted)}
+dialog .a{display:flex;gap:8px;justify-content:flex-end;margin-top:24px}
+dialog input{max-width:none}
+/* tablet / phone */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px;overflow:hidden}
+  .ws span,.back,.nav small{display:none}
+  .ws{padding:0}
+  .ws b{display:none}
+  .nav{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1;gap:4px;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .nav a{white-space:nowrap;padding:6px 12px}
+  main{padding:24px 16px 120px}
+  section{grid-template-columns:1fr;gap:16px}
+  .bar{left:0;padding:12px 16px}
+  html{scroll-padding-top:64px}
+}
+@media (max-width:600px){
+  .mt thead{display:none}
+  .mt,.mt tbody,.mt tr,.mt td{display:block;width:100%}
+  .mt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+  .mt td{border:0;padding:0;text-align:left}
+  .mt td:first-child{grid-column:1/-1}
+  .mt td:last-child{text-align:right}
+  .who b,.who span{max-width:calc(100vw - 120px)}
+  .dz .r{flex-direction:column;align-items:flex-start;gap:12px}
+  .int{grid-template-columns:32px minmax(0,1fr)}
+  .int .btn{grid-column:2;justify-self:start}
+  .bar .m{display:none}
+  .bar{justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="app">
+  <aside class="side">
+    <div class="ws"><div class="mark">HP</div><div><b>Harbor &amp; Pine</b><span>Workspace, 14 members</span></div></div>
+    <nav class="nav" id="nav" aria-label="Settings sections">
+      <a href="#general" aria-current="true">General</a>
+      <a href="#members">Members <small>14</small></a>
+      <a href="#notifications">Notifications</a>
+      <a href="#integrations">Integrations <small>3</small></a>
+      <a href="#danger" class="d">Danger zone</a>
+    </nav>
+    <div class="back">Plank 4.12</div>
+  </aside>
+
+  <main id="main">
+    <h1>Workspace settings</h1>
+    <div id="errbanner" class="banner" hidden role="alert"><span>Could not load integrations. Showing the last saved copy.</span><button type="button" id="retry">Retry</button></div>
+
+    <div id="noaccess" class="noaccess" hidden>
+      <h2>You can view, not change</h2>
+      <p>Settings are limited to workspace owners and admins. Your role here is Member.</p>
+      <button class="btn" type="button">Ask Ines Calderón</button>
+    </div>
+
+    <div id="loading" hidden aria-busy="true">
+      <div class="sk" style="height:20px;width:140px;margin-bottom:24px"></div>
+      <div class="sk" style="height:36px;width:360px;margin-bottom:16px"></div>
+      <div class="sk" style="height:36px;width:360px;margin-bottom:16px"></div>
+      <div class="sk" style="height:36px;width:200px;margin-bottom:40px"></div>
+      <div class="sk" style="height:48px;margin-bottom:8px"></div><div class="sk" style="height:48px;margin-bottom:8px"></div><div class="sk" style="height:48px"></div>
+    </div>
+
+    <div id="content">
+    <section id="general">
+      <div class="sh"><h2>General</h2></div>
+      <form class="rows" id="gform" autocomplete="off">
+        <div class="field"><label for="wname">Workspace name</label><input type="text" id="wname" value="Harbor &amp; Pine Studio" data-orig></div>
+        <div class="field"><label for="wslug">URL</label>
+          <div class="slug"><span>plank.app/</span><input type="text" id="wslug" value="harbor-pine" data-orig></div>
+          <div class="hint">Changing it breaks existing links.</div></div>
+        <div class="pair">
+          <div class="field"><label for="tz">Time zone</label>
+            <select id="tz" data-orig><option>Europe/Lisbon</option><option>Europe/London</option><option>America/New_York</option><option>Asia/Singapore</option></select></div>
+          <div class="field"><label for="wk">Week starts</label>
+            <select id="wk" data-orig><option>Monday</option><option>Sunday</option></select></div>
+        </div>
+        <div class="field"><label for="pfx">Issue prefix</label><input type="text" id="pfx" class="short" value="HAP" data-orig maxlength="5">
+          <div class="hint">Tickets read HAP-482.</div></div>
+      </form>
+    </section>
+
+    <section id="members">
+      <div class="sh"><h2>Members</h2></div>
+      <div class="rows">
+        <div class="mtools">
+          <input type="text" id="msearch" placeholder="Filter by name or email" aria-label="Filter members">
+          <div style="display:flex;gap:12px;align-items:center"><span class="seats"><b>14</b> of 20 seats</span><button class="btn p sm" type="button" id="invite">Invite</button></div>
+        </div>
+        <table class="mt">
+          <thead><tr><th>Name</th><th>Role</th><th></th></tr></thead>
+          <tbody id="mbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="notifications">
+      <div class="sh"><h2>Notifications</h2></div>
+      <div class="rows">
+        <div class="grp">Assigned to you</div>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span><span class="t">Assignments</span><span class="h">When someone gives you an issue</span></span></label>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span><span class="t">Mentions</span><span class="h">In comments and descriptions</span></span></label>
+        <label class="sw"><input type="checkbox"><span class="track"></span><span><span class="t">Status changes</span><span class="h">On issues you reported</span></span></label>
+        <div class="grp">Projects</div>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span><span class="t">Sprint start and close</span><span class="h">Sent to every member of the team</span></span></label>
+        <label class="sw"><input type="checkbox"><span class="track"></span><span><span class="t">Overdue issues</span><span class="h">Once a day, 09:00 workspace time</span></span></label>
+        <div class="grp">Delivery</div>
+        <div class="digest"><label for="dg" class="lbl">Email digest</label>
+          <select id="dg"><option>Off</option><option selected>Daily, 08:30</option><option>Weekly, Monday</option></select></div>
+      </div>
+    </section>
+
+    <section id="integrations">
+      <div class="sh"><h2>Integrations</h2></div>
+      <div class="ints" id="ints">
+        <div class="int"><div class="ic">GH</div><div><b>GitHub</b><span class="s">harbor-pine org, 9 repositories</span></div><button class="btn sm" data-i="0">Disconnect</button></div>
+        <div class="int"><div class="ic">SL</div><div><b>Slack</b><span class="s">Posting to #build-log</span></div><button class="btn sm" data-i="1">Disconnect</button></div>
+        <div class="int"><div class="ic">FG</div><div><b>Figma</b><span class="s err">Token expired 2 days ago</span></div><button class="btn sm p" data-i="2">Reconnect</button></div>
+        <div class="int"><div class="ic">GC</div><div><b>Google Calendar</b><span class="s">Sprint dates as events</span></div><button class="btn sm" data-i="3">Connect</button></div>
+      </div>
+    </section>
+
+    <section id="danger">
+      <div class="sh"><h2>Danger zone</h2></div>
+      <div class="dz">
+        <div class="r"><div><b>Transfer ownership</b><span>Ines Calderón stops being the owner.</span></div><button class="btn dg" data-d="transfer">Transfer</button></div>
+        <div class="r"><div><b>Archive workspace</b><span>Read-only for everyone, restorable for 30 days.</span></div><button class="btn dg" data-d="archive">Archive</button></div>
+        <div class="r"><div><b>Delete workspace</b><span>Removes 1,284 issues and 38 projects for good.</span></div><button class="btn dg" data-d="delete">Delete</button></div>
+      </div>
+    </section>
+    </div>
+  </main>
+</div>
+
+<div class="bar" id="bar" role="region" aria-label="Unsaved changes">
+  <span class="m" id="barmsg">Unsaved changes</span>
+  <button class="btn" type="button" id="discard">Discard</button>
+  <button class="btn p" type="button" id="save">Save</button>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dt"></h3><p id="dp"></p>
+  <label for="dc" class="lbl" id="dl"></label>
+  <input type="text" id="dc" autocomplete="off">
+  <div class="a"><button class="btn" type="button" id="dno">Cancel</button><button class="btn dg" type="button" id="dyes" disabled></button></div>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state=new URLSearchParams(location.search).get('state');
+if(state==='loading'){$('#content').hidden=true;$('#loading').hidden=false}
+if(state==='error'){$('#errbanner').hidden=false}
+if(state==='noaccess'){$('#content').hidden=true;$('#noaccess').hidden=false;$('#nav').style.opacity=.5}
+if(state==='saving'){setTimeout(()=>{$('#wname').value='Harbor & Pine Studios';$('#wname').dispatchEvent(new Event('input'));$('#save').click()},50)}
+
+// toast
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
+
+// members
+const people=[
+ ['Ines Calderón','ines@harborpine.studio','Owner'],['Tomasz Wrobel','tomasz.wrobel@harborpine.studio','Admin'],
+ ['Adaeze Okonkwo-Hartmann','adaeze.okonkwo-hartmann@harborpine.studio','Admin'],['Priya Venkataraghavan','priya@harborpine.studio','Member'],
+ ['Jonas Eklund','jonas@harborpine.studio','Member'],['Mei Tanaka','mei@harborpine.studio','Member'],
+ ['Rafael Duarte','rafa@duarte-motion.example','Guest'],['Lucía Ferreyra','lucia@harborpine.studio','Member'],
+ ['dana@brightkiln.example','Invited 3 days ago','Member','pending']];
+const roles=['Admin','Member','Guest'];
+const cols=['#f3d9c5','#d3e6dd','#dcd8f0','#f0e2b8','#cfe0ee'];
+function renderMembers(){
+  const q=$('#msearch').value.toLowerCase();
+  $('#mbody').innerHTML=people.map((p,i)=>({p,i})).filter(({p})=>(p[0]+p[1]).toLowerCase().includes(q)).map(({p,i})=>{
+    const ini=p[3]?'@':p[0].split(' ').map(w=>w[0]).slice(0,2).join('');
+    const role=p[2]==='Owner'?'<span style="padding:0 8px">Owner</span>':`<select data-r="${i}" aria-label="Role for ${p[0]}">${roles.map(r=>`<option${r===p[2]?' selected':''}>${r}</option>`).join('')}</select>`;
+    return `<tr><td><div class="who"><div class="av" style="background:${cols[i%5]};color:#1b1c1a">${ini}</div><div style="min-width:0"><b>${p[0]}</b><span>${p[1]}</span></div></div></td><td>${role}${p[3]?' <span class="tag">Pending</span>':''}</td><td>${p[2]==='Owner'?'':`<button class="rm" data-x="${i}" aria-label="Remove ${p[0]}">Remove</button>`}</td></tr>`}).join('')||'<tr><td colspan="3" style="padding:24px 0;color:var(--muted)">No one matches that filter.</td></tr>';
+}
+renderMembers();
+$('#msearch').addEventListener('input',renderMembers);
+$('#mbody').addEventListener('change',e=>{if(e.target.dataset.r){people[e.target.dataset.r][2]=e.target.value;toast('Role updated')}});
+$('#mbody').addEventListener('click',e=>{const i=e.target.dataset.x;if(i){const n=people[i][0];people.splice(i,1);renderMembers();toast(n+' removed')}});
+$('#invite').onclick=()=>{people.push(['new.teammate@harborpine.studio','Invited just now','Member','pending']);renderMembers();toast('Invite sent')};
+
+// switches and selects save at once
+$$('.sw input,#dg').forEach(el=>el.addEventListener('change',()=>toast('Saved')));
+
+// integrations
+$('#ints').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const row=b.closest('.int'),s=row.querySelector('.s');
+  if(b.textContent==='Disconnect'){b.textContent='Connect';s.textContent='Not connected';s.classList.remove('err');toast('Disconnected')}
+  else{b.textContent='Disconnect';b.classList.remove('p');s.textContent='Connected just now';s.classList.remove('err');toast('Connected')}});
+$('#retry').onclick=()=>{$('#errbanner').hidden=true;toast('Integrations refreshed')};
+
+// general form with sticky save bar
+const fields=$$('[data-orig]');fields.forEach(f=>f.dataset.orig=f.value);
+const dirty=()=>fields.some(f=>f.value!==f.dataset.orig);
+const sync=()=>$('#bar').classList.toggle('on',dirty());
+fields.forEach(f=>f.addEventListener('input',sync));
+$('#discard').onclick=()=>{fields.forEach(f=>f.value=f.dataset.orig);sync()};
+$('#save').onclick=()=>{const b=$('#save');b.disabled=true;b.textContent='Saving';$('#barmsg').textContent='Saving changes';
+  setTimeout(()=>{fields.forEach(f=>f.dataset.orig=f.value);b.disabled=false;b.textContent='Save';$('#barmsg').textContent='Unsaved changes';if(state!=='saving')sync();toast('Workspace saved')},state==='saving'?60000:700)};
+
+// danger dialog
+const D={transfer:['Transfer ownership','You will become an admin. The new owner can remove you.','Type the new owner\'s email','tomasz.wrobel@harborpine.studio','Transfer'],
+ archive:['Archive workspace','Everyone keeps read access. You can restore it for 30 days.','Type the workspace URL','harbor-pine','Archive'],
+ delete:['Delete workspace','This removes 1,284 issues and 38 projects. It cannot be undone.','Type the workspace URL','harbor-pine','Delete']};
+let want='';
+$$('[data-d]').forEach(b=>b.onclick=()=>{const d=D[b.dataset.d];$('#dt').textContent=d[0];$('#dp').textContent=d[1];$('#dl').textContent=d[2];want=d[3];$('#dc').value='';$('#dc').placeholder=d[3];$('#dyes').textContent=d[4];$('#dyes').disabled=true;$('#dlg').showModal()});
+$('#dc').oninput=()=>$('#dyes').disabled=$('#dc').value!==want;
+$('#dno').onclick=()=>$('#dlg').close();
+$('#dyes').onclick=()=>{$('#dlg').close();toast('Confirmed (demo only)')};
+
+// scroll spy
+const links=$$('#nav a'),secs=links.map(a=>$(a.getAttribute('href')));
+function spy(){let c=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<window.innerHeight*.35)c=i});links.forEach((a,i)=>a.setAttribute('aria-current',i===c))}
+addEventListener('scroll',spy,{passive:true});
+</script>
+</body>
+</html>
