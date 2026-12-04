@@ -91,8 +91,32 @@ const dialsSchema = z
   })
   .describe("Style dials you set from the brief.");
 
+const characterSchema = z
+  .object({
+    decision: z
+      .string()
+      .min(8)
+      .max(300)
+      .describe("The one distinctive decision for this screen, from the domain or a reference."),
+    reason: z.string().max(300).optional(),
+    hero: z
+      .string()
+      .max(80)
+      .optional()
+      .describe(
+        "Text of the figure that should be the largest type, if the decision is about scale.",
+      ),
+    accent: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .optional()
+      .describe("#rrggbb the decision relies on, if it is about colour."),
+  })
+  .describe("The Character step: one distinctive decision, checked for being visible.");
+
 const specsSchema = z
   .object({
+    character: characterSchema.optional(),
     typeSizes: z.array(z.number().positive().max(200)).max(8).optional(),
     spacing: z.array(z.number().nonnegative().max(400)).max(8).optional(),
     radius: z.array(z.number().nonnegative().max(100)).max(4).optional(),
@@ -106,7 +130,7 @@ const specsSchema = z
     density: z.enum(["dense", "balanced", "airy"]).optional(),
   })
   .describe(
-    "Only if you changed values from your main reference: committed specs in px (find_references `specs` format). Without them the first reference's measured specs are used.",
+    "`character` (always): your Character decision. Size values only if you changed them from your main reference: committed specs in px (find_references `specs` format); without them the first reference's measured specs are used.",
   );
 
 const selfReportSchema = z

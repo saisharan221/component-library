@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-overlap.html",
   "title": "Release notes — overlap and clipping",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 42.7,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [28, "Release notes"],
+      [17, "Offline map tiles"],
+      [17, "Faster photo upload"],
+      [17, "Shared checklists"],
+      [17, "Tide windows"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -150,6 +157,7 @@
       "main > h1 \"Release notes\" covered by header.top [0,0 390×64] (fixed)",
       "main > div.grid > section.card > h2 \"Offline map tiles\" covered by main > div.grid > section.card > span.new [41,171 44×24]"
     ],
+    "floatingBars": 0,
     "boxes": 1,
     "boxExamples": [
       "main > div.grid > section.card [16,281 358×117] overlaps main > div.grid > section.card [56,374 318×117] by 318×24"
@@ -165,8 +173,12 @@
     ],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

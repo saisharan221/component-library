@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-settings.html",
   "title": "Settings — slop",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 36.7,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [28, "Settings"],
+      [16, "Manage your account settings and preferences."],
+      [16, "Full name"],
+      [16, "Email"],
+      [16, "Company"]
+    ]
   },
   "text": {
     "centered": 117.6,
@@ -175,6 +182,7 @@
     "sampled": 51,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -185,8 +193,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 1, "rhythm": 0, "stragglers": 0 },
   "polish": {

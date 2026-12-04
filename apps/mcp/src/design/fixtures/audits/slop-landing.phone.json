@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-landing.html",
   "title": "FlowAI — slop landing",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 318.4,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [64, "Transform your workflow with AI"],
+      [40, "Everything you need. Nothing you don't."],
+      [40, "Loved by 10,000+ teams"],
+      [40, "Simple, transparent pricing"],
+      [40, "Frequently asked questions"]
+    ]
   },
   "text": {
     "centered": 583.9,
@@ -201,6 +208,7 @@
       "div.hero > h1 \"Transform your workflow with A\" covered by div.blob [-100,200 400×400]",
       "div.hero > p.sub \"The all-in-one platform that h\" covered by div.blob [-100,200 400×400]"
     ],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -211,8 +219,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
   "polish": {

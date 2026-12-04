@@ -8,10 +8,10 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-03.v2";
+export const PLAYBOOK_VERSION = "2026-12-04.v3";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
-export const CHECK_COUNT = 53;
+export const CHECK_COUNT = 55;
 
 export const PATTERNS = [
   "dashboard",
@@ -33,6 +33,7 @@ export const MODES = ["platform", "website"] as const;
 export type Mode = (typeof MODES)[number];
 
 export const PRINCIPLES = [
+  "Correct is not finished. A screen that only avoids the tells reads as anonymous; give it one decision a generic version would never make, from the domain or a reference.",
   "Point of view first. Before building, write who it is for, the one job, and what this product does that a generic one would not. Without that, the model's trend-leaning default fills the gap.",
   "Real references before pixels. Look at shipped product UI for the same pattern, then decide. Agents design far better after seeing top-tier work than from rules alone.",
   "Every visible value needs a reason: what it does to the person, why this value and not the default, what breaks if it is removed. If nothing breaks, remove it.",
@@ -72,12 +73,22 @@ export const WORKFLOW: Step[] = [
       "References used as `site/screen` (as returned) with carry-over and leave-out for each.",
   },
   {
+    id: "character",
+    title: "Character",
+    do: [
+      "Decide ONE thing this screen does that a generic version would not, from the work itself or a reference's mechanism, never decoration: the key figure as the panel (one number far larger than the rest); one jump in scale; the action exactly where the need shows (re-assign beside the overloaded person); a list sorted by what needs attention; one confident colour that means something here.",
+      "Record it as `specs.character` `{ decision, reason, hero?, accent? }` (`hero`: text of the figure that should be the largest type; `accent`: its #hex). check_design warns when it doesn't show.",
+      "Character is not a costume: no tasteful default (warm paper, serif display, italic accent word, mono caps, terracotta), eyebrows, glows or other tells.",
+    ],
+    output: "One decision with its reason, as specs.character.",
+  },
+  {
     id: "specs",
     title: "Commit to specs",
     do: [
       "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (1–3 values), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
       "Each value gets a reason tied to the brief or a reference ('14px body: dense daily table, matches <reference>'). 'Library default' is not a reason; 'the default fits because…' is.",
-      "Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
+      "Keep `specs.character` from the Character step in the block. Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
     ],
     output: "A spec block with a reason per value.",
   },
@@ -122,8 +133,8 @@ export const WORKFLOW: Step[] = [
     id: "check",
     title: "Measure: check_design",
     do: [
-      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (only values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
-      "Run it at scroll top with the page settled (fonts and images loaded, menus in the state you're showing). It measures what screenshots hide: text covered by sticky bars, badges or decoration; cards pulled onto each other; text cut by overflow: hidden; tables that scroll sideways on phones with no visible cue; broken or stretched images; failed requests. Each finding names the element (CSS path), its page rect and the viewport.",
+      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (`character`, plus only the values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
+      "Run it at scroll top with the page settled (fonts and images loaded, menus in the state you're showing). It measures what screenshots hide: text covered by sticky bars, badges or decoration; cards pulled onto each other; text cut by overflow: hidden; truncated names nobody can read in full; chart labels cut by or touching the chart edge; tables that scroll sideways on phones with no visible cue; broken or stretched images; failed requests. Each finding names the element (CSS path), its page rect and the viewport.",
       "No browser? Pass `selfReport` with what you measured from screenshots and code; it is scored at lower confidence.",
     ],
     output: "check_design verdict and findings.",
@@ -799,6 +810,12 @@ export const CALIBRATION: Calibration[] = [
     id: "good-screen",
     case: "A frequently used list with a standard sidebar, clear title, compact table, visible active filters, readable metadata, consistent row actions, an inline recoverable error and a sparing accent.",
     expect: "Keep it. No redesign needed to be 'less generic'. Report what you retained and why.",
+  },
+  {
+    id: "correct-but-anonymous",
+    case: "A settings page with grouped rows, one accent, no tells and every check passing, that could belong to any product: nothing on it comes from what this team actually configures.",
+    expect:
+      "Keep the structure. Add one Character decision from the domain (e.g. the setting people change most sits first with its effect shown inline); don't add decoration.",
   },
   {
     id: "quiet-wrong-priority",

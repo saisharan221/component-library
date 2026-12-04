@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "strong-ops-kpi.html",
   "title": "Dispatch board — legit KPI row",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,8 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 34.4,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [[28, "23"], [28, "57"], [28, "4"], [28, "9"], [20, "Dispatch"]]
   },
   "text": {
     "centered": 0,
@@ -140,6 +141,7 @@
     "sampled": 93,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -150,8 +152,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

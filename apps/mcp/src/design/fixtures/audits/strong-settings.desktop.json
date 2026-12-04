@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "strong-settings.html",
   "title": "Workspace settings — strong",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 35.6,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [24, "Workspace settings"],
+      [17, "General"],
+      [17, "Notifications"],
+      [17, "Delete workspace"],
+      [15, "General"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -157,6 +164,7 @@
     "sampled": 60,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -167,8 +175,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

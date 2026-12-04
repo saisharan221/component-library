@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "strong-landing.html",
   "title": "Tidewater — strong landing",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 172.8,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [48, "Know which invoices will be paid late before they are."],
+      [30, "How the forecast works"],
+      [22, "We stopped finding out about late payers at month end. Now t"],
+      [17, "Tidewater"],
+      [17, "How it works"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -160,6 +167,7 @@
     "sampled": 135,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -170,8 +178,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

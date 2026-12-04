@@ -56,6 +56,63 @@ const base = (over: Audit = {}): string =>
     ...over,
   });
 
+describe("character (playbook v3)", () => {
+  const strong = JSON.parse(audit("strong-table", "desktop")) as Audit;
+  const top = strong.type?.largest?.[0];
+  const find = (specs: CheckInput["specs"]) =>
+    checkDesign({ audits: [base()], specs, verbose: true }).findings.find(
+      (f) => f.id === "character",
+    );
+
+  test("without a decision it is reported missing, not failed", () => {
+    const r = checkDesign({ audits: [base()] });
+    expect(r.missing.join(" ")).toContain("Character:");
+    expect(r.findings.find((f) => f.id === "character")).toBeUndefined();
+  });
+
+  test("a declared hero must be the largest type", () => {
+    expect(top).toBeDefined();
+    const hero = String(top?.[1] ?? "");
+    expect(find({ character: { decision: "The total owed is the page", hero } })?.status).toBe(
+      "pass",
+    );
+    expect(
+      find({ character: { decision: "The total owed is the page", hero: "Not on this page" } })
+        ?.status,
+    ).toBe("warn");
+  });
+
+  test("a declared accent must be in real use", () => {
+    expect(
+      find({ character: { decision: "Overdue rows carry the one magenta", accent: "#d6249f" } })
+        ?.status,
+    ).toBe("warn");
+    expect(
+      find({ character: { decision: "A neutral page", accent: "#777777" } })?.measured,
+    ).toContain("isn't a saturated colour");
+  });
+
+  test("a character-only spec keeps the reference's measured specs as the comparison", () => {
+    const r = checkDesign({
+      audits: [base()],
+      specs: { character: { decision: "Overdue invoices sort first" } },
+      resolvedRefs: [
+        {
+          id: "grafana/dashboard",
+          name: "Grafana Dashboard",
+          url: "https://kesai.dev/sites/grafana",
+          specs: { typeSizes: [40, 41], radius: [30] },
+        },
+      ],
+      references: ["grafana/dashboard"],
+      verbose: true,
+    });
+    const type = r.findings.find((f) => f.id === "spec-type");
+    expect(type?.measured).toContain("vs Grafana Dashboard");
+    expect(type?.status).toBe("warn");
+  });
+});
+
 describe("calibration: strong screens are not flagged", () => {
   for (const name of Object.keys(calibration).filter((n) => n.startsWith("strong"))) {
     test(name, () => {
@@ -131,6 +188,7 @@ describe("check_design rules", () => {
       states: PATTERN_GUIDES.table.states,
       references: ["Stripe invoices list"],
       decisions: ["a → b → c", "d → e → f", "g → h → i"],
+      specs: { character: { decision: "Overdue invoices sort first with the amount at risk" } },
       exceptions: ["targets: phone layout is read-only for this release"],
     });
     expect(r.missing).toEqual([]);
@@ -397,7 +455,8 @@ describe("playbook content", () => {
   test("default view stays compact and points at find_references with a fallback", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
-      expect(text.length).toBeLessThan(13_000);
+      // ~3.6K tokens: v3 added the Character step; keep new text in sections, not the default view.
+      expect(text.length).toBeLessThan(14_500);
       expect(text).toContain(`find_references({ pattern: "${PATTERN_GUIDES[p].refs.pattern ?? p}"`);
       expect(text).toContain("get_site");
       expect(text).toContain("https://mcp.test/design/audit.js");

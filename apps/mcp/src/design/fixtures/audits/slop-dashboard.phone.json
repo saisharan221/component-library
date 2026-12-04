@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-dashboard.html",
   "title": "Dashboard — slop",
   "vp": { "w": 390, "h": 844 },
@@ -35,7 +35,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 46.2,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [30, "Welcome back, John Doe 👋"],
+      [28, "$48,294"],
+      [28, "2,847"],
+      [28, "1,429"],
+      [28, "3.24%"]
+    ]
   },
   "text": {
     "centered": 79.3,
@@ -206,6 +213,7 @@
     "sampled": 53,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -216,8 +224,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

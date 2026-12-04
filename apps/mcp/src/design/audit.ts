@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/2";
+export const AUDIT_VERSION = "kesai-audit/3";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/2";
+  const VERSION = "kesai-audit/3";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -507,7 +507,7 @@ const SOURCE = String.raw`(() => {
 
   // 1) Text covered by something else: sample points on each text line with elementFromPoint,
   // scrolling in half-viewport steps. Pointer-events are forced on so decorative overlays count.
-  const occl = new Map(), occlEx = [];
+  const occl = new Map(), occlEx = [], floatingBars = new Set();
   let sampled = 0;
   const shown = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
   const textEls = visible.filter((el) => directText(el).length >= 2 && shown(el) && visRect(el) && !pinned(el) && !layered(el)).slice(0, 1500);
@@ -550,7 +550,14 @@ const SOURCE = String.raw`(() => {
             let op = 1; for (let n = o; n && n.nodeType === 1; n = n.parentElement) op *= px(st(n).opacity);
             if (op < 0.3) continue; // a faint wash, text still reads
             const pin = pinned(o);
-            if (pin) { const pr = pin.getBoundingClientRect(), mid = (pr.top + pr.bottom) / 2; if (!((i === 0 && mid < H / 2) || (i === steps.length - 1 && mid >= H / 2))) continue; }
+            if (pin) {
+              const pr = pin.getBoundingClientRect(), mid = (pr.top + pr.bottom) / 2;
+              // A bar anchored to a viewport edge only hides what can never scroll out from under it
+              // (first or last screen); a bar floating mid-screen covers whatever passes under it.
+              const anchored = pr.top <= 8 || pr.bottom >= H - 8 || pr.height >= H * 0.6;
+              if (anchored && !((i === 0 && mid < H / 2) || (i === steps.length - 1 && mid >= H / 2))) continue;
+              if (!anchored) floatingBars.add(pin);
+            }
             let host = el; while (host && !paints(host)) host = host.parentElement;
             if (host && circle(host) && circle(o)) continue; // stacked avatars
             hit++; by = o;
@@ -701,7 +708,45 @@ const SOURCE = String.raw`(() => {
     ex2(scrollEx, at(el) + " hides " + Math.round(hidden) + " of " + el.scrollWidth + "px (" + Math.round((hidden / el.scrollWidth) * 100) + "%) with no scroll cue" + (cell ? "; cut at the edge: " + JSON.stringify(clip(cell.innerText, 24)) : ""));
   }
 
-  // 6) Page overflow source, images, failed requests.
+  // 6) Truncated text with no way to read it: ellipsis or line-clamp that actually cuts, with no
+  // title, aria-label, tooltip or link to the full value. In a row's first column (the name that
+  // identifies the row) it fails; elsewhere it warns.
+  let truncated = 0, truncatedIdentity = 0; const truncEx = [];
+  const CELL = "td,th,[role=cell],[role=gridcell],[role=rowheader]";
+  for (const el of visible) {
+    const s = st(el);
+    const ellipsis = s.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1;
+    const clamp = s.webkitLineClamp && s.webkitLineClamp !== "none" && el.scrollHeight > el.clientHeight + 1;
+    if ((!ellipsis && !clamp) || !clip(el.textContent, 2) || !shown(el)) continue;
+    const row = el.closest("tr,[role=row],li,[role=listitem],[role=option]");
+    let full = !!el.querySelector("[title],a[href]");
+    for (let n = el; n && n.nodeType === 1 && !full; n = n.parentElement) {
+      if (n.getAttribute("title") || n.getAttribute("aria-label") || n.getAttribute("aria-describedby") || n.hasAttribute("data-tip") || n.hasAttribute("data-tooltip") || (n.tagName === "A" && n.getAttribute("href"))) full = true;
+      if (n === row || n === document.body) break;
+    }
+    if (full) continue;
+    truncated++;
+    const cell = el.closest(CELL), first = row && row.querySelector(CELL);
+    const identity = !!row && (!cell || cell === first);
+    if (identity) truncatedIdentity++;
+    ex2(truncEx, at(el) + " " + JSON.stringify(clip(el.textContent, 40)) + " truncated" + (identity ? " in the row's first column" : "") + ", no title or tooltip");
+  }
+  // Chart labels: SVG text cut by the chart's bounds (fails) or within 2px of its edge (warns).
+  let chartCut = 0, chartEdge = 0; const chartEx = [];
+  for (const t of document.querySelectorAll("svg text")) {
+    if (!clip(t.textContent, 1)) continue;
+    const r = t.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const svg = t.ownerSVGElement; if (!svg) continue;
+    const sr = svg.getBoundingClientRect(), v = visRect(t);
+    if (!v || r.width - v.width > 1 || r.height - v.height > 1) { chartCut++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " cut by the chart edge"); continue; }
+    const gap = Math.min(r.left - sr.left, sr.right - r.right, r.top - sr.top, sr.bottom - r.bottom);
+    if (gap < 2 && st(svg).overflow !== "visible") { chartEdge++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " " + Math.max(0, Math.round(gap * 10) / 10) + "px from the chart edge"); }
+  }
+  // The largest type on the page and what it says, for checking a committed hero figure.
+  const largest = visible.filter((el) => directText(el) && shown(el)).map((el) => [r1(px(st(el).fontSize)), clip(directText(el), 60)]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+
+  // 7) Page overflow source, images, failed requests.
   const overXEx = [];
   if (root.scrollWidth > W + 1) {
     for (const el of visible) {
@@ -780,7 +825,7 @@ const SOURCE = String.raw`(() => {
     vp: { w: W, h: H }, page: { h: pageH }, theme: lum(bodyBg) < 0.18 ? "dark" : "light",
     elements: all.length, truncated: all.length > MAX, textChars,
     type: { sizes: top(sizes, 16), weights: top(weights, 6), families: top(fams, 5), bodyPx: (top(sizes, 1)[0] || [null])[0], h1Px: h1 && rects.has(h1) ? r1(px(st(h1).fontSize)) : null,
-      small: per(smallChars, textChars), smallExamples: smallEx, upper: per(upperChars, textChars), mono: per(monoChars, textChars), serifHeadings: per(serifHead, headChars), italicDisplay, tightBody, tightLeading, twoTone, accentWord, h1Share, titleCase: per(titleCase, titleCands) },
+      small: per(smallChars, textChars), smallExamples: smallEx, upper: per(upperChars, textChars), mono: per(monoChars, textChars), serifHeadings: per(serifHead, headChars), italicDisplay, tightBody, tightLeading, twoTone, accentWord, h1Share, titleCase: per(titleCase, titleCands), largest },
     text: { centered: per(centered, textChars), flush, slogans, arrowLinks, heroPill: pillText, eyebrows, eyebrowExamples: eyebrowEx, indices, subStacks, subExamples: subEx, echoes, paragraphs, longLines, ...copy },
     color: { families: famRows.slice(0, 10) },
     gradients: { n: gradN, area: per(gradArea, pageArea), text: gradText, purple: gradPurple, families: Array.from(gradFams) },
@@ -799,8 +844,9 @@ const SOURCE = String.raw`(() => {
     fold: { buttons: foldBtns.slice(0, 8).map(label).filter(Boolean), filled: filled.length, headings: firstFold.filter((el) => /^H[1-3]$/.test(el.tagName)).slice(0, 4).map((el) => clip(el.innerText, 60)), firstControlY, summaryCardsH: Math.round(summaryH), gradientShare: per(gradFold, W * H) },
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
     layout: { overflowX: root.scrollWidth > W + 1, overflowXBy: Math.max(0, root.scrollWidth - W), overflowXExamples: overXEx, overflowText, overflowTextExamples: overTextEx, flushCards, brokenImages, brokenImageExamples: brokenEx, distorted, distortedExamples: distortEx, cropped, croppedExamples: cropEx, crushed, crushedExamples: crushedEx },
-    overlap: { sampled, text: occl.size, textExamples: occlEx, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
-    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx },
+    overlap: { sampled, text: occl.size, textExamples: occlEx, floatingBars: floatingBars.size, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
+    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartExamples: chartEx },
+    truncation: { n: truncated, identity: truncatedIdentity, examples: truncEx },
     resources: { failed: failedRes.length, examples: resEx },
     headings: { skipped, rhythm, stragglers },
     polish: { justified, cramped, bounce, wideTrack, halos, blobShapes },

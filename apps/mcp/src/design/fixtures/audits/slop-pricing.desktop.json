@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-pricing.html",
   "title": "Pricing — benchmark misses",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 48.9,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [48, "$0"],
+      [48, "$30"],
+      [48, "$120"],
+      [40, "Pay for how often we check"],
+      [24, "Compare plans"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -151,6 +158,7 @@
     "sampled": 138,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 2,
@@ -164,8 +172,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

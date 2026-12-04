@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "strong-table.html",
   "title": "Invoices — strong table",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 33.2,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [20, "Invoices"],
+      [14, "1,204"],
+      [14, "Export"],
+      [14, "New invoice"],
+      [14, "Overdue"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -142,6 +149,7 @@
     "sampled": 100,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -152,8 +160,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 1,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

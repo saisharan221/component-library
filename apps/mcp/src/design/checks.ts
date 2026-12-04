@@ -42,6 +42,8 @@ export interface AuditReport {
     accentWord: number;
     h1Share: number;
     titleCase: number;
+    /** The five largest text sizes on the page with their text (audit v3). */
+    largest: [number, string][];
   };
   text: {
     centered: number;
@@ -158,6 +160,8 @@ export interface AuditReport {
     sampled: number;
     text: number;
     textExamples: string[];
+    /** Fixed/sticky bars not anchored to a viewport edge that covered text (audit v3). */
+    floatingBars: number;
     boxes: number;
     boxExamples: string[];
     seams: number;
@@ -170,7 +174,13 @@ export interface AuditReport {
     scrollNoCue: number;
     scrollCued: number;
     scrollExamples: string[];
+    /** SVG chart labels cut by the chart's bounds / within 2px of its edge (audit v3). */
+    chartCut: number;
+    chartEdge: number;
+    chartExamples: string[];
   };
+  /** Ellipsis / line-clamp that cuts text with no title, tooltip or link to it (audit v3). */
+  truncation: { n: number; identity: number; examples: string[] };
   resources: { failed: number; examples: string[] };
   headings: { skipped: number; rhythm: number; stragglers: number };
   polish: {
@@ -220,7 +230,19 @@ export type ConsoleEntry =
   | string
   | { type?: string; level?: string; text?: string; message?: string; url?: string };
 
+/** The one distinctive decision for this screen (playbook v3, Character step). */
+export interface CharacterSpec {
+  /** What it is, in a sentence: from the domain or a reference's mechanism, not decoration. */
+  decision: string;
+  reason?: string;
+  /** Text of the figure that should be the largest type, when the decision is about scale. */
+  hero?: string;
+  /** #rrggbb the decision relies on, when it is about colour. */
+  accent?: string;
+}
+
 export interface Specs {
+  character?: CharacterSpec;
   typeSizes?: number[];
   spacing?: number[];
   radius?: number[];
@@ -364,6 +386,41 @@ export function usedSizes(a: Audit): number[] {
     .map(([size]) => size)
     .sort((x, y) => x - y);
 }
+
+/** The audit's colour family for a #rrggbb (same hue bands and thresholds), or null if neutral. */
+export function hexFamily(hex: string): string | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m?.[1]) return null;
+  const n = Number.parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  const d = mx - mn;
+  if (!d) return null;
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  if (d < 0.14 || sat < 0.22 || l < 0.1 || l > 0.93) return null;
+  const bands: [number, string][] = [
+    [15, "red"],
+    [40, "orange"],
+    [65, "yellow"],
+    [90, "lime"],
+    [165, "green"],
+    [200, "teal"],
+    [235, "blue"],
+    [262, "indigo"],
+    [300, "violet"],
+    [345, "pink"],
+    [361, "red"],
+  ];
+  return bands.find(([lim]) => h < lim)?.[1] ?? "red";
+}
+
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9%.]+/g, "");
 
 // ---------------------------------------------------------------------------------------------
 // Checks
@@ -1348,7 +1405,7 @@ export const CHECKS: CheckDef[] = [
     id: "overlap",
     title: "Nothing covers or collides with content",
     measures:
-      "Text covered by another painted element (sampled with elementFromPoint on every text line, scrolling the page; fixed/sticky bars only count where they can never scroll away); cards and controls whose boxes intersect without being nested; joined cards whose shared edges are offset 3–48px. Open menus, dialogs, popovers and tooltips, avatar stacks, rotated compositions, backdrops behind content and faint (<30% opacity) washes are ignored.",
+      "Text covered by another painted element (sampled with elementFromPoint on every text line, scrolling the page; fixed/sticky bars anchored to a viewport edge only count where they can never scroll away, bars pinned mid-screen always count); cards and controls whose boxes intersect without being nested; joined cards whose shared edges are offset 3–48px. Open menus, dialogs, popovers and tooltips, avatar stacks, rotated compositions, backdrops behind content and faint (<30% opacity) washes are ignored.",
     fix: "Give every block its own space: no negative margins or absolute offsets that push one block onto another.",
     run(a) {
       const o = a.overlap;
@@ -1358,6 +1415,9 @@ export const CHECKS: CheckDef[] = [
       const seams = o.seams ?? 0;
       if (!text && !boxes && !seams) return pass(`${o.sampled ?? 0} text points clear`);
       const fixes = [
+        o.floatingBars
+          ? "A bar pinned mid-screen covers whatever scrolls under it: anchor it to the top or bottom edge and reserve its space, or let it scroll with the content."
+          : "",
         text
           ? "Covered text: reserve the space a fixed/sticky bar takes (padding-top or scroll-padding-top equal to its height; bottom padding for a bottom bar), and move badges or decoration beside the text instead of on it (or behind it with z-index)."
           : "",
@@ -1371,7 +1431,9 @@ export const CHECKS: CheckDef[] = [
       return {
         status: "fail",
         measured: [
-          text ? `${text} text elements covered by another element` : "",
+          text
+            ? `${text} text elements covered by another element${o.floatingBars ? ` (${o.floatingBars} bar${o.floatingBars > 1 ? "s" : ""} pinned mid-screen)` : ""}`
+            : "",
           boxes ? `${boxes} overlapping card/control pairs` : "",
           seams
             ? `${seams} joined cards with offset edges (one appears to lie on top of the next)`
@@ -1395,11 +1457,24 @@ export const CHECKS: CheckDef[] = [
       if (!c || !isNum(c.text)) return null;
       const text = c.text ?? 0;
       const scroll = c.scrollNoCue ?? 0;
-      if (!text && !scroll)
+      const chart = c.chartCut ?? 0;
+      const edge = c.chartEdge ?? 0;
+      if (!text && !scroll && !chart) {
+        if (edge)
+          return {
+            status: "warn",
+            measured: `${edge} chart labels touch the chart edge`,
+            fix: "Give axis and value labels room: pad the plot area inside the SVG (or let the SVG overflow be visible) so no label sits on the edge.",
+            evidence: strs(c.chartExamples),
+          };
         return pass(c.scrollCued ? `${c.scrollCued} scrollers show a cue` : "nothing cut off");
+      }
       const fixes = [
         text
           ? "Cut text: remove the fixed height/width or overflow: hidden so the box grows with its text; if truncation is the design, use text-overflow: ellipsis (one line) or line-clamp (several) and expose the full text (title, tooltip or a show-more)."
+          : "",
+        chart
+          ? "Cut chart labels: pad the plot area inside the SVG (or set overflow: visible on it) so axis and value labels fit; shorten long labels."
           : "",
         scroll
           ? "Hidden table columns: show that the table scrolls (fade or shadow on the cut edge, e.g. a gradient ::after on a wrapper; a visible 'Scroll for more →' hint; or a sticky first column so the cut column visibly slides), or on phones drop secondary columns / stack each row as a card."
@@ -1409,13 +1484,72 @@ export const CHECKS: CheckDef[] = [
         status: "fail",
         measured: [
           text ? `${text} text elements cut off by their container` : "",
+          chart ? `${chart} chart labels cut by the chart edge` : "",
           scroll ? `${scroll} tables scroll sideways with no visible cue` : "",
         ]
           .filter(Boolean)
           .join("; "),
         fix: fixes.join(" "),
-        evidence: [...strs(c.scrollExamples), ...strs(c.textExamples)],
+        evidence: [...strs(c.scrollExamples), ...strs(c.textExamples), ...strs(c.chartExamples)],
       };
+    },
+  },
+  {
+    id: "truncation",
+    title: "Truncated values can still be read",
+    measures:
+      "Ellipsis or line-clamp that actually cuts text with no title, aria-label, tooltip or link to the full value. Fails in a row's first column (the name that identifies a table or list row); warns elsewhere.",
+    fix: "Give the full value a way out: a title or tooltip on the truncated element, or a link to the record; for names that identify a row, widen that column and truncate secondary columns first.",
+    run(a) {
+      const t = a.truncation;
+      if (!t || !isNum(t.n)) return null;
+      if (!t.n) return pass("no truncated value is unreadable");
+      return {
+        status: (t.identity ?? 0) > 0 ? "fail" : "warn",
+        measured: `${t.n} truncated values with no way to read them${t.identity ? `, ${t.identity} in a row's first column` : ""}`,
+        evidence: strs(t.examples),
+      };
+    },
+  },
+  {
+    id: "character",
+    title: "The committed character decision shows",
+    measures:
+      "specs.character (playbook Character step): a declared `hero` is the largest type on the page; a declared `accent` colour family is in real use. Skipped without specs.character, which is then reported as missing.",
+    fix: "Make the decision visible: put the largest size on the declared figure, or use the declared accent where the decision says. If the screen works better without it, change the decision, don't drop it.",
+    run(a, c) {
+      const ch = c.specs?.character;
+      if (!ch?.decision) return null;
+      const issues: string[] = [];
+      const ok: string[] = [];
+      if (ch.hero) {
+        const largest = (a.type?.largest ?? []).filter(
+          (p): p is [number, string] => Array.isArray(p) && typeof p[0] === "number",
+        );
+        const top = largest[0];
+        if (!top) return null;
+        const hit = largest
+          .filter(([size]) => size >= top[0] - 0.5)
+          .some(([, text]) => squash(String(text)).includes(squash(ch.hero ?? "")));
+        if (hit) ok.push(`"${ch.hero}" is the largest type (${top[0]}px)`);
+        else
+          issues.push(
+            `the largest type (${top[0]}px) is "${top[1]}", not the declared "${ch.hero}"`,
+          );
+      }
+      if (ch.accent) {
+        const fam = hexFamily(ch.accent);
+        const used = (a.color?.families ?? []).some(
+          (row) =>
+            row?.f === fam &&
+            ((row.uses ?? 0) >= 2 || (row.area ?? 0) >= 1 || (row.text ?? 0) >= 5),
+        );
+        if (!fam) issues.push(`the declared accent ${ch.accent} isn't a saturated colour`);
+        else if (used) ok.push(`${fam} (${ch.accent}) is in use`);
+        else issues.push(`the declared accent ${ch.accent} (${fam}) is barely used`);
+      }
+      if (issues.length) return { status: "warn", measured: issues.join("; ") };
+      return pass(ok.join("; ") || `decision recorded: ${ch.decision.slice(0, 80)}`);
     },
   },
   {
@@ -1747,8 +1881,12 @@ export function checkDesign(input: CheckInput): CheckResult {
   const refs = (input.references ?? []).filter(Boolean);
   const resolved = input.resolvedRefs ?? [];
   // Spec drift: the agent's committed specs, or the first named reference's measured ones.
-  const specSource = input.specs ? null : (resolved.find((r) => r.specs) ?? null);
-  const specs = input.specs ?? specSource?.specs ?? undefined;
+  // A character decision alone isn't a committed spec: the reference still sets the comparison.
+  const { character, ...values } = input.specs ?? {};
+  const committed = Object.values(values).some((v) => v !== undefined);
+  const specSource = committed ? null : (resolved.find((r) => r.specs) ?? null);
+  const base = committed ? values : (specSource?.specs ?? undefined);
+  const specs = base || character ? { ...base, ...(character ? { character } : {}) } : undefined;
   const findings: Finding[] = [];
   let skipped = 0;
   for (const def of CHECKS) {
@@ -1876,6 +2014,10 @@ export function checkDesign(input: CheckInput): CheckResult {
   if (input.unknownRefs?.length)
     missing.push(
       `Not find_references results: ${input.unknownRefs.join(", ")}. Pass \`site/screen\` exactly as returned so their measured specs can be compared.`,
+    );
+  if (!input.specs?.character?.decision)
+    missing.push(
+      "Character: one distinctive decision for this screen in specs.character ({ decision, reason, hero?, accent? }); see the playbook's Character step.",
     );
   if ((input.decisions ?? []).length < 3)
     missing.push(

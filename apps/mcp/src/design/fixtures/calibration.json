@@ -94,5 +94,23 @@
     "pattern": "detail",
     "mode": "platform",
     "mustFail": ["overlap", "clipping", "images"]
+  },
+  "strong-truncation": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "strong-pinned": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "slop-truncation": {
+    "pattern": "table",
+    "mode": "platform",
+    "mustFail": ["truncation", "clipping"]
+  },
+  "slop-pinned": {
+    "pattern": "table",
+    "mode": "platform",
+    "mustFail": ["overlap"]
   }
 }

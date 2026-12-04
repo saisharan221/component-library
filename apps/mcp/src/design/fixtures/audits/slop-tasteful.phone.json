@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "slop-tasteful.html",
   "title": "Hearth — second-gen slop",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 1,
     "h1Share": 521.3,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [88, "Software that feels like ."],
+      [88, "home"],
+      [52, "Calm by design."],
+      [18.7, "Intentional"],
+      [18.7, "Quiet"]
+    ]
   },
   "text": {
     "centered": 415.9,
@@ -164,6 +171,7 @@
     "sampled": 78,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -174,8 +182,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
   "polish": {

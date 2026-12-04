@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/3",
   "url": "strong-layered.html",
   "title": "Projects — strong layered",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 31.1,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [20, "Projects"],
+      [14, "Fieldnote"],
+      [14, "New project"],
+      [14, "Twelve active surveys across four regions. Two are waiting o"],
+      [14, "Region: all"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -159,6 +166,7 @@
     "sampled": 117,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -169,8 +177,12 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartExamples": []
   },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {
