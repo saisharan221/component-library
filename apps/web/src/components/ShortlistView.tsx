@@ -187,12 +187,12 @@ function AccountShortlists({ ids }: { ids: string[] }) {
       </Show>
       <Show when="signed-out">
         <p className="mt-2 max-w-xl text-sm text-fg-muted">
-          Your shortlist lives in this browser. Sign in to save named shortlists to your account and
+          Your shortlist lives in this browser. Log in to save named shortlists to your account and
           share them with a public link.
         </p>
         <SignInButton mode="modal">
           <button type="button" className={button("secondary", "md", "mt-5")}>
-            Sign in to save
+            Log in to save
           </button>
         </SignInButton>
       </Show>

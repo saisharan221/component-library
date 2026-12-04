@@ -83,7 +83,7 @@ export async function saveShortlist(
   input: z.output<typeof saveShortlistInput>,
 ): Promise<ShortlistResult<{ id: string; slug: string }>> {
   const userId = await currentUserId();
-  if (!userId) return { ok: false, error: "Sign in to save shortlists to your account." };
+  if (!userId) return { ok: false, error: "Log in to save shortlists to your account." };
   if (await rateLimitExceeded(cfEnv.SUBMIT_RATE_LIMITER, getRequest())) {
     setResponseStatus(429);
     setResponseHeader("Retry-After", String(RATE_LIMIT_WINDOW_SECONDS));
@@ -141,7 +141,7 @@ export async function saveShortlist(
 
 export async function deleteShortlist(id: string): Promise<ShortlistResult<{ id: string }>> {
   const userId = await currentUserId();
-  if (!userId) return { ok: false, error: "Sign in to manage your shortlists." };
+  if (!userId) return { ok: false, error: "Log in to manage your shortlists." };
   if (!isDbConfigured()) return { ok: false, error: "Saving isn't available right now." };
   try {
     const deleted = await withDb((db) =>
