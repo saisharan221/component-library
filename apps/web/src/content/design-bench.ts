@@ -89,7 +89,7 @@ export const benchShot = (brief: BenchBrief["id"], arm: Arm): string =>
   `/media/design/${brief}-${arm}.webp`;
 
 /**
- * Crops keyed by the tell they show, each of something check_design flagged: from the prompt-only
+ * Crops keyed by the tell they show (the "seen in the wild" evidence on /design/tells), each of something check_design flagged: from the prompt-only
  * benchmark builds, or from the calibration screens in tools/design/eval/screens (built to be
  * flagged, with invented companies), which the captions say.
  */
@@ -143,32 +143,6 @@ export const SPECIMENS: Record<
     flagged: "Prompt-only pricing. Flagged: hype-copy (38 em dashes per 1,000 words), dots",
   },
 };
-
-/**
- * Tells with a demo: one small UI fragment drawn as the AI default and as the fix
- * (tools/design/eval/tell-demos.html, rendered by `bun run demos` in tools/design).
- */
-export const DEMOS = [
-  "eyebrow",
-  "subtitle-stack",
-  "sentence-button",
-  "hype-copy",
-  "fake-specificity",
-  "dots",
-  "accent-stripe",
-  "icon-tiles",
-  "bare-delta",
-  "nested-frames",
-  "badge-rainbow",
-  "glow",
-  "type-noise",
-  "tasteful-default",
-] as const;
-
-export const DEMO_SIZE = { width: 1200, height: 472 };
-
-export const demoShot = (tell: string, side: "slop" | "fixed"): string =>
-  `/media/design/demo-${tell}-${side}.webp`;
 
 /**
  * /design checked by its own tool: tools/design's check CLI (the audit script + check_design's

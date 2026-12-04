@@ -7,8 +7,6 @@ import {
   benchShot,
   benchShotPhone,
   buildSrc,
-  DEMOS,
-  demoShot,
   PALETTE_DEMO,
   SPECIMENS,
 } from "./design-bench.ts";
@@ -51,15 +49,6 @@ describe("/design content", () => {
     for (const [tell, s] of Object.entries(SPECIMENS)) {
       expect(ids.has(tell)).toBe(true);
       expect(s.flagged).toMatch(/Flagged: /);
-    }
-  });
-
-  test("every demo is a real tell with both versions rendered", () => {
-    const ids = new Set(TELLS.map((t) => t.id));
-    for (const id of DEMOS) {
-      expect(ids.has(id)).toBe(true);
-      for (const side of ["slop", "fixed"] as const)
-        expect(existsSync(join(PUBLIC, demoShot(id, side)))).toBe(true);
     }
   });
 
