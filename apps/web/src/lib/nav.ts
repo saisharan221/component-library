@@ -47,6 +47,7 @@ const ITEMS = {
     to: "/compare",
     icon: "layers",
     hint: "One component, every library",
+    image: "/media/design/nav-compare.webp",
   },
   components: {
     key: "components",
@@ -68,6 +69,7 @@ const ITEMS = {
     to: "/sites",
     icon: "desktop",
     hint: "Real product UI, taken apart",
+    image: "/media/design/nav-sites.webp",
   },
   design: {
     key: "design",
@@ -131,9 +133,9 @@ export interface NavGroup {
 }
 
 /**
- * The two halves of Kesai: the catalogue people browse, and what their coding agent uses. The
- * header shows the catalogue as plain links (they say what Kesai has) and the agent side as one
- * menu; the drawer and sidebar keep the same two groups, so all three agree.
+ * Kesai's three areas: the catalogue people browse, what their coding agent uses, and reading.
+ * The header shows each as one menu (a real screen on the pages that have one), the drawer and
+ * sidebar keep the same groups, so all three agree.
  */
 export const NAV_GROUPS: readonly NavGroup[] = [
   {

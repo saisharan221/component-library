@@ -29,7 +29,7 @@ const OPEN_DELAY = 90;
 /** Leaving the trigger for the panel crosses a small gap; this keeps the panel open across it. */
 const CLOSE_DELAY = 180;
 
-/** Pill shared by every item in the bar (links and menu triggers), so it reads as one row. */
+/** Pill shared by every item in the bar (menu triggers and links), so it reads as one row. */
 export const barItem =
   "inline-flex h-9 items-center gap-1 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors";
 export const barItemState = (active: boolean) =>
@@ -265,18 +265,21 @@ function RowList({
   );
 }
 
-/** The Agents group's content: the pages with a screen as cards, then the MCP row. */
-export function AgentsGroup({
+/** A group's content: the pages with a real screen as cards, then the rest as rows. Browse and
+ *  Agents use it in the header menus and the drawer alike. */
+export function CardGroup({
+  group,
   isActive,
   onPick,
 }: {
+  group: NavGroup;
   isActive: (item: NavItem) => boolean;
   onPick?: () => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
       <ul className="grid grid-cols-2 gap-1">
-        {AGENTS.items
+        {group.items
           .filter((item) => item.image)
           .map((item) => (
             <li key={item.key} className="flex">
@@ -285,7 +288,7 @@ export function AgentsGroup({
           ))}
       </ul>
       <RowList
-        items={AGENTS.items.filter((item) => !item.image)}
+        items={group.items.filter((item) => !item.image)}
         isActive={isActive}
         onPick={onPick}
       />
@@ -336,13 +339,13 @@ export function ResourcesGroup({
   );
 }
 
-type MenuKey = Exclude<NavGroup["key"], "browse">;
-const MENUS: readonly NavGroup[] = [AGENTS, RESOURCES];
+type MenuKey = NavGroup["key"];
+const MENUS: readonly NavGroup[] = [BROWSE, AGENTS, RESOURCES];
 
 export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
   const pathname = usePathname();
   const hash = useLocationHash();
-  const ids = shortlist.use();
+  const _ids = shortlist.use();
   const [open, setOpen] = useState<MenuKey | null>(null);
   const root = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -399,21 +402,6 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
         if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(null);
       }}
     >
-      {BROWSE.items.map((item) => {
-        const active = isActive(item);
-        return (
-          <NavLink
-            key={item.key}
-            item={item}
-            active={active}
-            ids={ids}
-            className={cn(barItem, barItemState(active))}
-          >
-            {item.label}
-          </NavLink>
-        );
-      })}
-
       {MENUS.map((group) => {
         const key = group.key as MenuKey;
         const expanded = open === key;
@@ -475,21 +463,21 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
             <div
               id={`menu-${key}`}
               hidden={!expanded}
-              className="absolute top-full left-1/2 z-50 -translate-x-1/2 pt-2"
+              className="absolute top-full left-0 z-50 pt-2"
             >
               <div
                 className={cn(
                   "rounded-card bg-bg-raised p-2 shadow-pop animate-[pop-in_0.16s_var(--ease-out)]",
                   // Cards need two columns; post titles need room; a menu of rows stays as wide as its rows.
-                  key === "agents" || (posts && hasCovers(posts))
+                  key !== "resources" || (posts && hasCovers(posts))
                     ? "w-136"
                     : posts && posts.length > 0
                       ? "w-96"
                       : "w-80",
                 )}
               >
-                {key === "agents" ? (
-                  <AgentsGroup isActive={isActive} onPick={close} />
+                {key !== "resources" ? (
+                  <CardGroup group={group} isActive={isActive} onPick={close} />
                 ) : (
                   <ResourcesGroup cmsEnabled={cmsEnabled} isActive={isActive} onPick={close} />
                 )}

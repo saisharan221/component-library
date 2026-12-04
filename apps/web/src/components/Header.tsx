@@ -18,12 +18,11 @@ import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
 import {
-  AgentsGroup,
   barItem,
   barItemState,
+  CardGroup,
   loadLatestPosts,
   NavMenus,
-  NavRow,
   ResourcesGroup,
 } from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
@@ -265,29 +264,18 @@ export function MobileMenu({
                 >
                   {group.label}
                 </h2>
-                {group.key === "agents" ? (
-                  <AgentsGroup
-                    isActive={(item) => isActiveItem(item, pathname, hash)}
-                    onPick={close}
-                  />
-                ) : group.key === "resources" ? (
+                {group.key === "resources" ? (
                   <ResourcesGroup
                     cmsEnabled={cmsEnabled}
                     isActive={(item) => isActiveItem(item, pathname, hash)}
                     onPick={close}
                   />
                 ) : (
-                  <ul>
-                    {group.items.map((item) => (
-                      <li key={item.key}>
-                        <NavRow
-                          item={item}
-                          active={isActiveItem(item, pathname, hash)}
-                          onClick={close}
-                        />
-                      </li>
-                    ))}
-                  </ul>
+                  <CardGroup
+                    group={group}
+                    isActive={(item) => isActiveItem(item, pathname, hash)}
+                    onPick={close}
+                  />
                 )}
               </section>
             ))}
@@ -359,7 +347,7 @@ export function Header({
         <NavMenus cmsEnabled={cmsEnabled} />
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <SearchPill className="hidden w-44 xl:flex" label="Search" />
+          <SearchPill className="hidden w-60 xl:flex" label="Search components" />
           <button
             type="button"
             onClick={openCommandMenu}
@@ -388,13 +376,7 @@ export function Header({
           </Link>
           {clerkEnabled && (
             <span className="ml-1 flex items-center max-lg:hidden">
-              {/* Below xl the bar can't fit both; Sign in's dialog offers sign-up. */}
-              <span className="flex xl:hidden">
-                <AuthControls clerkEnabled={clerkEnabled} compact />
-              </span>
-              <span className="flex max-xl:hidden">
-                <AuthControls clerkEnabled={clerkEnabled} />
-              </span>
+              <AuthControls clerkEnabled={clerkEnabled} />
             </span>
           )}
           <MobileMenu clerkEnabled={clerkEnabled} cmsEnabled={cmsEnabled} className="lg:hidden" />
