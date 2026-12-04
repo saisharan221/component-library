@@ -510,7 +510,7 @@ describe("playbook content", () => {
     expect(AUDIT_SCRIPT).toContain(`"${AUDIT_VERSION}"`);
     expect(AUDIT_SCRIPT).not.toContain("__name");
     // Served from auditUrl; the inline copy is only a fallback. Overlap/clipping sampling grew it.
-    // v3.4 added chart spill and entity marks.
-    expect(AUDIT_SCRIPT.length).toBeLessThan(63_000);
+    // v3.4 added chart spill and entity marks, v3.5 label collisions, explainers, same marks.
+    expect(AUDIT_SCRIPT.length).toBeLessThan(65_000);
   });
 });

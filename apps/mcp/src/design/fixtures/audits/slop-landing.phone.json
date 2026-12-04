@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "slop-landing.html",
   "title": "FlowAI — slop landing",
   "vp": { "w": 390, "h": 844 },
@@ -50,6 +50,12 @@
     "subStacks": 1,
     "subExamples": ["h3 \"Pro\""],
     "echoes": 0,
+    "explainers": 5,
+    "explainerExamples": [
+      "h2 \"Everything you need. Nothing you don\"",
+      "h3 \"Lightning fast\"",
+      "h3 \"Secure by default\""
+    ],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [
@@ -226,9 +232,11 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": []
   },
-  "entities": { "unmarked": 0, "examples": [] },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

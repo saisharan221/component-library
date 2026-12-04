@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "slop-pinned.html",
   "title": "Harbor Pine workspace: members",
   "vp": { "w": 1440, "h": 900 },
@@ -46,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -174,10 +176,14 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": []
   },
   "entities": {
     "unmarked": 1,
+    "same": 0,
+    "colours": 0,
     "examples": ["ul \"Priya Raman Owner Jonas Eklund Admin\" 18 rows"]
   },
   "truncation": { "n": 0, "identity": 0, "examples": [] },

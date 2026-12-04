@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "strong-identity-chart.html",
   "title": "Quillmark accounts at risk",
   "vp": { "w": 390, "h": 844 },
@@ -46,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -178,9 +180,11 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": []
   },
-  "entities": { "unmarked": 0, "examples": [] },
+  "entities": { "unmarked": 0, "same": 0, "colours": 5, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

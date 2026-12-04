@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/6";
+export const AUDIT_VERSION = "kesai-audit/7";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/6";
+  const VERSION = "kesai-audit/7";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -164,7 +164,7 @@ const SOURCE = String.raw`(() => {
   worst.sort((a, b) => a.r - b.r);
 
   // Heading blocks: subtitle stacks and echoes ---------------------------------------------------
-  let subStacks = 0, echoes = 0, twoTone = 0, accentWord = 0; const subEx = [];
+  let subStacks = 0, echoes = 0, twoTone = 0, accentWord = 0, explainers = 0; const subEx = [], explEx = [];
   for (const h of visible.filter((el) => /^H[1-3]$/.test(el.tagName))) {
     const hw = new Set(words(h.innerText).filter((w) => w.length > 3));
     let subs = 0;
@@ -172,6 +172,7 @@ const SOURCE = String.raw`(() => {
       if (!rects.has(sib) || sib.matches("button,a[href],input,table,ul,ol,img,svg,canvas,figure") || sib.querySelector("button,a[href],input,table,ul,ol,img,svg,canvas")) break;
       const tw = words(sib.innerText);
       if (!tw.length || tw.length > 60) break;
+      if (!subs && h.tagName !== "H1" && tw.length >= 5 && tw.length <= 30 && Array.from(sib.children).every((c) => st(c).display.startsWith("inline"))) { explainers++; ex(explEx, h); }
       subs++;
       if (hw.size >= 2 && tw.filter((w) => hw.has(w)).length / hw.size >= 0.6) { echoes++; ex(subEx, h); }
     }
@@ -749,6 +750,24 @@ const SOURCE = String.raw`(() => {
     const gap = Math.min(r.left - sr.left, sr.right - r.right, r.top - sr.top, sr.bottom - r.bottom);
     if (gap < 2 && st(svg).overflow !== "visible") { chartEdge++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " " + Math.max(0, Math.round(gap * 10) / 10) + "px from the chart edge"); }
   }
+  // Chart labels that collide: two labels overlapping, or a label sitting on a plotted data line.
+  let chartCollide = 0, chartOnLine = 0;
+  for (const svg of document.querySelectorAll("svg")) {
+    const ts = Array.from(svg.querySelectorAll("text")).filter((t) => clip(t.textContent, 1)).map((t) => [t, t.getBoundingClientRect()]).filter(([, r]) => r.width > 2);
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      const a = ts[i][1], b = ts[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 2 && h > 2) { chartCollide++; ex2(chartEx, at(svg) + " labels " + JSON.stringify(clip(ts[i][0].textContent, 16)) + " and " + JSON.stringify(clip(ts[j][0].textContent, 16)) + " overlap"); }
+    }
+    const lines = Array.from(svg.querySelectorAll("path,polyline")).filter((l) => l.isPointInStroke && st(l).stroke !== "none" && px(st(l).strokeWidth) >= 1);
+    if (!lines.length) continue;
+    const pt = svg.createSVGPoint();
+    for (const [t] of ts) {
+      let b; try { b = t.getBBox(); } catch { continue; }
+      let hit = false;
+      for (let x = 1; x < 5 && !hit; x++) for (let y = 1; y < 3 && !hit; y++) { pt.x = b.x + b.width * x / 5; pt.y = b.y + b.height * y / 3; hit = lines.some((l) => l.isPointInStroke(pt)); }
+      if (hit) { chartOnLine++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " sits on a plotted line"); }
+    }
+  }
   // Chart graphics (bars, axes, labels) drawn past their card: an SVG or canvas wider than the
   // box that holds it. Measured on what shows: SVG shapes clipped to the SVG unless it overflows.
   let chartSpill = 0;
@@ -769,6 +788,10 @@ const SOURCE = String.raw`(() => {
   }
   // Lists of entities (customers, channels, apps, people) with no visual mark on any row.
   const ENT = /customer|client|compan|account|integration|\bapps?\b|channel|member|agent|assignee|people|vendor|merchant|supplier/i;
+  const isBadge = (k) => { const b = rects.get(k); return b && b.width >= 16 && b.width <= 48 && Math.abs(b.width - b.height) <= 2 && rgba(st(k).backgroundColor) && /^[A-Z0-9]{1,3}$/.test(clip(k.innerText, 4)); };
+  // Initials badges anywhere: 6+ in only 1-2 colours read as placeholders, not marks.
+  const allBadges = visible.filter(isBadge), badgeCols = new Set(allBadges.map((k) => st(k).backgroundColor));
+  const sameMarks = allBadges.length >= 6 && badgeCols.size <= 2 ? allBadges.length : 0;
   let unmarked = 0; const unmarkedEx = [];
   for (const box of visible.filter((el) => el.matches("table,ul,ol,[role=list],[role=table],[role=grid]"))) {
     const rows = Array.from(box.querySelectorAll("tbody > tr, :scope > li, [role=row], [role=listitem]")).filter((r) => rects.has(r) && !r.querySelector("th"));
@@ -776,8 +799,7 @@ const SOURCE = String.raw`(() => {
     let h = box, head = "";
     for (let i = 0; i < 4 && h && !head; i++, h = h.parentElement) { const x = h.querySelector("h1,h2,h3,h4,caption,thead"); head = x ? x.innerText : ""; }
     if (!ENT.test((box.getAttribute("aria-label") || "") + " " + head)) continue;
-    const mark = (r) => r.querySelector("img,svg,canvas,[role=img]") || Array.from(r.querySelectorAll("*")).some((k) => { const b = rects.get(k); return b && b.width >= 16 && b.width <= 48 && Math.abs(b.width - b.height) <= 2 && rgba(st(k).backgroundColor) && clip(k.innerText, 4).length <= 3; });
-    if (!rows.some(mark)) { unmarked++; ex(unmarkedEx, desc(box) + " " + rows.length + " rows"); }
+    if (!rows.some((r) => r.querySelector("img,svg,canvas,[role=img]") || Array.from(r.querySelectorAll("*")).some(isBadge))) { unmarked++; ex(unmarkedEx, desc(box) + " " + rows.length + " rows"); }
   }
   // Price figures (a currency amount at ≥22px, or a large number next to a currency sign), with
   // their page position and size, for checking that pricing plans sit side by side.
@@ -889,7 +911,7 @@ const SOURCE = String.raw`(() => {
     elements: all.length, truncated: all.length > MAX, textChars,
     type: { sizes: top(sizes, 16), weights: top(weights, 6), families: top(fams, 5), bodyPx: (top(sizes, 1)[0] || [null])[0], h1Px: h1 && rects.has(h1) ? r1(px(st(h1).fontSize)) : null,
       small: per(smallChars, textChars), smallExamples: smallEx, upper: per(upperChars, textChars), mono: per(monoChars, textChars), serifHeadings: per(serifHead, headChars), italicDisplay, tightBody, tightLeading, twoTone, accentWord, h1Share, titleCase: per(titleCase, titleCands), largest },
-    text: { centered: per(centered, textChars), flush, slogans, arrowLinks, heroPill: pillText, eyebrows, eyebrowExamples: eyebrowEx, indices, subStacks, subExamples: subEx, echoes, paragraphs, longLines, ...copy },
+    text: { centered: per(centered, textChars), flush, slogans, arrowLinks, heroPill: pillText, eyebrows, eyebrowExamples: eyebrowEx, indices, subStacks, subExamples: subEx, echoes, explainers, explainerExamples: explEx, paragraphs, longLines, ...copy },
     color: { families: famRows.slice(0, 10) },
     gradients: { n: gradN, area: per(gradArea, pageArea), text: gradText, purple: gradPurple, families: Array.from(gradFams) },
     effects: { borderShadow, hardShadows, loops, shadows, distinctShadows: shadowSet.size, glows, glass, textGlow, blobs, patternBg, infinite, entrance, revealHidden, slowTransitions: slowT },
@@ -909,8 +931,8 @@ const SOURCE = String.raw`(() => {
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
     layout: { overflowX: root.scrollWidth > W + 1, overflowXBy: Math.max(0, root.scrollWidth - W), overflowXExamples: overXEx, overflowText, overflowTextExamples: overTextEx, flushCards, brokenImages, brokenImageExamples: brokenEx, distorted, distortedExamples: distortEx, cropped, croppedExamples: cropEx, crushed, crushedExamples: crushedEx },
     overlap: { sampled, text: occl.size, textExamples: occlEx, floatingBars: floatingBars.size, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
-    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartSpill, chartExamples: chartEx },
-    entities: { unmarked, examples: unmarkedEx },
+    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartSpill, chartCollide, chartOnLine, chartExamples: chartEx },
+    entities: { unmarked, same: sameMarks, colours: badgeCols.size, examples: unmarkedEx },
     truncation: { n: truncated, identity: truncatedIdentity, examples: truncEx },
     prices,
     resources: { failed: failedRes.length, examples: resEx },

@@ -54,6 +54,9 @@ export interface AuditReport {
     eyebrows: number;
     eyebrowExamples: string[];
     indices: number;
+    /** Section headings (h2/h3) with a one-sentence explainer under them. */
+    explainers?: number;
+    explainerExamples?: string[];
     subStacks: number;
     subExamples: string[];
     echoes: number;
@@ -189,10 +192,13 @@ export interface AuditReport {
     chartEdge: number;
     /** Charts (SVG/canvas) drawn past the card that holds them. */
     chartSpill?: number;
+    /** Chart labels overlapping each other; chart labels sitting on a plotted data line. */
+    chartCollide?: number;
+    chartOnLine?: number;
     chartExamples: string[];
   };
   /** Lists of entities (customers, channels, apps, people) with no visual mark on any row. */
-  entities?: { unmarked: number; examples: string[] };
+  entities?: { unmarked: number; same?: number; colours?: number; examples: string[] };
   /** Price figures: [left, page top, font px, text] (audit v4). */
   prices: [number, number, number, string][];
   /** Ellipsis / line-clamp that cuts text with no title, tooltip or link to it (audit v3). */
@@ -605,6 +611,23 @@ export const CHECKS: CheckDef[] = [
           measured: `${n} eyebrow${n > 1 ? "s" : ""}${ex ? ` (${ex})` : ""}`,
         };
       return pass(`${n} eyebrows`);
+    },
+  },
+  {
+    id: "explainers",
+    title: "Sections don't explain themselves",
+    measures:
+      "App screens (platform mode): section headings (h2/h3) followed by a one-sentence explainer (5+ words). 2 or more warn.",
+    fix: "Delete the explainer lines; let the heading, column headers and one legend carry the meaning. Keep a line only where it adds a fact the screen doesn't show (a target, a cut-off), and say it in the UI itself (a column, a marker), not under the title.",
+    run(a, c) {
+      const n = a.text?.explainers;
+      if (!isNum(n) || c.mode !== "platform") return null;
+      return n >= 2
+        ? {
+            status: "warn",
+            measured: `${n} section headings with an explainer sentence (${list((a.text?.explainerExamples ?? []) as string[])})`,
+          }
+        : pass(`${n} explainer lines`);
     },
   },
   {
@@ -1556,7 +1579,7 @@ export const CHECKS: CheckDef[] = [
     id: "clipping",
     title: "Nothing is cut off",
     measures:
-      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; charts (SVG/canvas bars, axes, labels) drawn >2px past their card; tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
+      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; charts (SVG/canvas bars, axes, labels) drawn >2px past their card; chart labels overlapping each other (fails) or sitting on a plotted line (warns); tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
     fix: "Show all content, or make the cut deliberate and visible.",
     run(a) {
       const c = a.clip;
@@ -1566,12 +1589,19 @@ export const CHECKS: CheckDef[] = [
       const chart = c.chartCut ?? 0;
       const edge = c.chartEdge ?? 0;
       const spill = c.chartSpill ?? 0;
-      if (!text && !scroll && !chart && !spill) {
-        if (edge)
+      const collide = c.chartCollide ?? 0;
+      const onLine = c.chartOnLine ?? 0;
+      if (!text && !scroll && !chart && !spill && !collide) {
+        if (edge || onLine)
           return {
             status: "warn",
-            measured: `${edge} chart labels touch the chart edge`,
-            fix: "Give axis and value labels room: pad the plot area inside the SVG (or let the SVG overflow be visible) so no label sits on the edge.",
+            measured: [
+              edge ? `${edge} chart labels touch the chart edge` : "",
+              onLine ? `${onLine} chart labels sit on a plotted line` : "",
+            ]
+              .filter(Boolean)
+              .join("; "),
+            fix: "Give labels room: pad the plot area inside the SVG so no label sits on its edge, and move labels off the data line (above the end point, or into the legend).",
             evidence: strs(c.chartExamples),
           };
         return pass(c.scrollCued ? `${c.scrollCued} scrollers show a cue` : "nothing cut off");
@@ -1582,6 +1612,9 @@ export const CHECKS: CheckDef[] = [
           : "",
         chart
           ? "Cut chart labels: pad the plot area inside the SVG (or set overflow: visible on it) so axis and value labels fit; shorten long labels."
+          : "",
+        collide
+          ? "Overlapping chart labels: show fewer ticks (every other date, or first and last), or rotate or abbreviate them, so no two labels share space at any width."
           : "",
         spill
           ? "Chart drawn past its card: size the SVG/canvas to the card's content box (clientWidth includes padding; subtract it, or use width: 100% with a viewBox) and redraw on resize."
@@ -1596,6 +1629,7 @@ export const CHECKS: CheckDef[] = [
           text ? `${text} text elements cut off by their container` : "",
           chart ? `${chart} chart labels cut by the chart edge` : "",
           spill ? `${spill} charts drawn past their card` : "",
+          collide ? `${collide} chart labels overlap each other` : "",
           scroll ? `${scroll} tables scroll sideways with no visible cue` : "",
         ]
           .filter(Boolean)
@@ -1609,15 +1643,23 @@ export const CHECKS: CheckDef[] = [
     id: "entity-marks",
     title: "Entities show their marks",
     measures:
-      "Tables and lists of 4+ rows whose heading, label or header names entities (customers, companies, channels, integrations, apps, members, agents, vendors) where no row has a visual mark: an image, inline SVG, or a 16–48px initials badge.",
+      "Tables and lists of 4+ rows whose heading, label or header names entities (customers, companies, channels, integrations, apps, members, agents, vendors) where no row has a visual mark (an image, inline SVG, or a 16–48px initials badge), or 6+ initials badges on the page in only 1–2 colours.",
     fix: "Show the real-world mark next to each entity, as product UIs do: a simple monogram or mark for (fictional) companies, a plain inline-SVG icon for channels and integrations (email, chat, Slack, GitHub), avatars or initials for people. Inline SVG or data URIs only; never a real company's brand presented as your customer.",
     run(a) {
       const e = a.entities;
       if (!e || !isNum(e.unmarked)) return null;
-      return e.unmarked
+      const same = e.same ?? 0;
+      return e.unmarked || same
         ? {
             status: "warn",
-            measured: `${e.unmarked} list(s) of entities with no visual marks`,
+            measured: [
+              e.unmarked ? `${e.unmarked} list(s) of entities with no visual marks` : "",
+              same
+                ? `${same} initials badges in only ${e.colours ?? 1} colour(s): they read as placeholders`
+                : "",
+            ]
+              .filter(Boolean)
+              .join("; "),
             evidence: strs(e.examples),
           }
         : pass("entity lists carry marks");

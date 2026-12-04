@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "slop-chart-spill.html",
   "title": "Quillmark accounts at risk (chart spill)",
   "vp": { "w": 1440, "h": 900 },
@@ -46,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -178,11 +180,13 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 1,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": [
       "div#chart > svg [856,140 411×180] drawn 19px past its card main > section:nth-of-type(2) [835,90 413×248]"
     ]
   },
-  "entities": { "unmarked": 0, "examples": [] },
+  "entities": { "unmarked": 0, "same": 0, "colours": 5, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

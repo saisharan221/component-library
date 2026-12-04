@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "slop-settings.html",
   "title": "Settings — slop",
   "vp": { "w": 390, "h": 844 },
@@ -46,6 +46,8 @@
     "subStacks": 1,
     "subExamples": ["h1 \"Settings\"", "h3 \"Full name Verified\""],
     "echoes": 1,
+    "explainers": 3,
+    "explainerExamples": ["h3 \"Full name Verified\"", "h3 \"Email Primary\"", "h3 \"Role Beta\""],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -205,9 +207,11 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": []
   },
-  "entities": { "unmarked": 0, "examples": [] },
+  "entities": { "unmarked": 0, "same": 0, "colours": 1, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [],
   "resources": { "failed": 0, "examples": [] },

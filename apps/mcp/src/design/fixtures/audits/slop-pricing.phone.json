@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/6",
+  "v": "kesai-audit/7",
   "url": "slop-pricing.html",
   "title": "Pricing — benchmark misses",
   "vp": { "w": 390, "h": 844 },
@@ -46,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 1,
     "longLines": 0,
     "hype": [],
@@ -183,9 +185,11 @@
     "chartCut": 0,
     "chartEdge": 0,
     "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
     "chartExamples": []
   },
-  "entities": { "unmarked": 0, "examples": [] },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
   "truncation": { "n": 0, "identity": 0, "examples": [] },
   "prices": [
     [49, 667, 48, "Free $0 Create a"],

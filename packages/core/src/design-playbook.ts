@@ -8,10 +8,10 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-04.v3.4";
+export const PLAYBOOK_VERSION = "2026-12-04.v3.5";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
-export const CHECK_COUNT = 58;
+export const CHECK_COUNT = 59;
 
 export const PATTERNS = [
   "dashboard",
@@ -94,8 +94,9 @@ export const WORKFLOW: Step[] = [
     id: "composition",
     title: "Composition and identity",
     do: [
-      "Study how your references arrange the screen and the inside of each component (what leads, how things group, actions beside the object they act on, alignment), not only their specs. Default skeleton (title + filters, KPI row, table left, chart right) and default placement (label top-left, number under it, badge beside, button far right) are tells unless a reference justifies them. Record 2–3 placement decisions in `specs.composition` `[{ decision, from }]`.",
-      "Give entities their marks: monograms for (fictional) companies, simple inline-SVG icons for channels and integrations, avatars or initials for people, the product's own logo and favicon. Inline SVG or data URIs only; never a real brand as your customer.",
+      "Arrange the screen and each component the way a reference does (what leads, grouping, actions beside their object). The job's surface leads; break the default skeleton (title + filters, KPI row, table left, chart right) and default card anatomy (label, number, delta pill, button far right) in at least one major placement. Record 2–3 decisions in `specs.composition` `[{ decision, from }]`.",
+      "Do less: cut what doesn't serve the job (explainers under headings, repeated deltas, demo/state switchers in the product's controls); let spacing and empty space group things, not more cards.",
+      "Entities get distinct marks: varied monograms for (fictional) companies, inline-SVG icons for channels, avatars for people, the product's logo and favicon. Inline SVG or data URIs; never a real brand as your customer.",
     ],
     output: "2–3 placement decisions with their references, as specs.composition.",
   },
@@ -529,7 +530,7 @@ export const TELLS: Tell[] = [
     instead:
       "Lead with the job (the queue, the table, the thing that needs action); summaries small and in context; arrange the screen and each component the way a reference does, actions beside their object.",
     scope: "universal",
-    checks: ["dashboard-template", "summary-above-work", "entity-marks"],
+    checks: ["dashboard-template", "summary-above-work", "entity-marks", "explainers"],
   },
   {
     id: "thin-empty",
@@ -584,10 +585,10 @@ export const TELLS: Tell[] = [
     group: "type-colour",
     name: "Second-generation 'tasteful AI' default",
     looks:
-      "Serif display + nature photography + beige/soft neutrals + editorial index numbers + grain; or Inter + default icon set + default component colours with no decision behind them.",
+      "Serif display + nature photography + beige/soft neutrals + editorial index numbers + grain; the 'calm' sage, teal or terracotta palette on pale grey-green; or Inter + default icon set + default component colours with no decision behind them.",
     why: "Swapping one house style for another is still a default. It converges across products.",
     instead:
-      "Let the brief, dials and chosen references drive the look; record why each font and colour fits this product.",
+      "Let the brief, dials and chosen references drive the look, colour included (a hue the product could own, not the mood's stock palette); record why each font and colour fits this product.",
     scope: "context",
     unless: "The brief and references chose it, with a reason in the specs.",
     checks: ["tasteful-default", "default-kit"],

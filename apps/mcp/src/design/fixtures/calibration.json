@@ -180,5 +180,20 @@
     "pattern": "dashboard",
     "mode": "platform",
     "mustWarn": ["entity-marks"]
+  },
+  "slop-chart-collide": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustFail": ["clipping"]
+  },
+  "slop-explainers": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["explainers"]
+  },
+  "slop-marks-same": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["entity-marks"]
   }
 }
