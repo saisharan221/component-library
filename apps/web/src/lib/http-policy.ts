@@ -243,6 +243,11 @@ export function cacheControlForPath(pathname: string): string | null {
     path === "/api/health" ||
     path === "/shortlist" ||
     path === "/submit" ||
+    path === "/agent/claim" ||
+    path === "/api/agent/auth" ||
+    path === "/api/agent/claim" ||
+    path === "/oauth/token" ||
+    path === "/oauth/revoke" ||
     // Search result pages are per-query and noindex; never cache them at the edge.
     path === "/search"
   ) {

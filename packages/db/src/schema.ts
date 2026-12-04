@@ -178,6 +178,63 @@ export const submissions = appSchema.table("submissions", {
   createdAt: createdAt(),
 });
 
+/**
+ * Auth.md autonomous agent registrations (`POST /api/agent/auth`).
+ * All secret handles (`identity_assertion`, `claim_token`, `claim_attempt_token`, `user_code`)
+ * are stored only as SHA-256 hex digests — never in plaintext.
+ */
+export const agentRegistrations = appSchema.table(
+  "agent_registrations",
+  {
+    /** Public opaque registration identifier (`reg_<hex>`). */
+    id: text("id").primaryKey(),
+    registrationType: text("registration_type").notNull().default("anonymous"),
+    agentName: text("agent_name"),
+    scopes: text("scopes").array().notNull().default(["mcp:read"]),
+    assertionHash: text("assertion_hash").notNull().unique(),
+    assertionExpiresAt: timestamp("assertion_expires_at", { withTimezone: true }).notNull(),
+    claimTokenHash: text("claim_token_hash").unique(),
+    claimExpiresAt: timestamp("claim_expires_at", { withTimezone: true }),
+    claimAttemptTokenHash: text("claim_attempt_token_hash").unique(),
+    claimUserCodeHash: text("claim_user_code_hash"),
+    claimAttemptExpiresAt: timestamp("claim_attempt_expires_at", { withTimezone: true }),
+    claimAttemptFailures: integer("claim_attempt_failures").notNull().default(0),
+    claimTargetEmail: text("claim_target_email"),
+    claimedByClerkUserId: text("claimed_by_clerk_user_id"),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    claimRedeemedAt: timestamp("claim_redeemed_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("agent_registrations_claimed_user_idx").on(t.claimedByClerkUserId)],
+);
+
+/**
+ * Bearer access tokens (`ksm_...`) minted for registered agents and verified by `kesai-mcp`.
+ * Only the SHA-256 hex digest is persisted; revocation sets `revoked_at`.
+ */
+export const agentTokens = appSchema.table(
+  "agent_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    registrationId: text("registration_id")
+      .notNull()
+      .references(() => agentRegistrations.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    tokenPrefix: text("token_prefix").notNull(),
+    scopes: text("scopes").array().notNull().default(["mcp:read"]),
+    isPreClaim: boolean("is_pre_claim").notNull().default(true),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("agent_tokens_registration_idx").on(t.registrationId),
+    index("agent_tokens_expires_idx").on(t.expiresAt),
+  ],
+);
+
 export type Library = typeof libraries.$inferSelect;
 export type NewLibrary = typeof libraries.$inferInsert;
 export type Item = typeof items.$inferSelect;
@@ -192,5 +249,9 @@ export type ShortlistItem = typeof shortlistItems.$inferSelect;
 export type NewShortlistItem = typeof shortlistItems.$inferInsert;
 export type Submission = typeof submissions.$inferSelect;
 export type NewSubmission = typeof submissions.$inferInsert;
+export type AgentRegistration = typeof agentRegistrations.$inferSelect;
+export type NewAgentRegistration = typeof agentRegistrations.$inferInsert;
+export type AgentToken = typeof agentTokens.$inferSelect;
+export type NewAgentToken = typeof agentTokens.$inferInsert;
 
 export * from "./sites-schema.ts";
