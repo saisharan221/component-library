@@ -5,6 +5,7 @@ import {
   createMiddleware,
   createStart,
 } from "@tanstack/react-start";
+import { AGENT_AUTH_PATHS, handleAgentAuth } from "./lib/agent-auth.ts";
 import { handleAgentDiscovery } from "./lib/agent-discovery.ts";
 import {
   buildEdgeCacheKey,
@@ -71,6 +72,28 @@ const edgeMiddleware = createMiddleware({ type: "request" }).server(
       });
       applySecurity(response, request);
       return response;
+    }
+
+    const normalizedPath =
+      pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+    if (AGENT_AUTH_PATHS.has(normalizedPath)) {
+      const [{ createDbAgentAuthStore }, { env: cfEnv }, { rateLimitExceeded }] = await Promise.all(
+        [
+          import("./lib/agent-auth.server.ts"),
+          import("cloudflare:workers"),
+          import("./lib/rate-limit.ts"),
+        ],
+      );
+      const authRes = await handleAgentAuth(request, normalizedPath, {
+        siteUrl: site.SITE_URL,
+        store: createDbAgentAuthStore(),
+        isWriteRateLimited: (req) => rateLimitExceeded(cfEnv.SUBMIT_RATE_LIMITER, req),
+        isTokenRateLimited: (req) => rateLimitExceeded(cfEnv.SEARCH_RATE_LIMITER, req),
+      });
+      if (authRes) {
+        applySecurity(authRes, request);
+        return authRes;
+      }
     }
 
     const edgeStore = isRequestEdgeCacheable(request, pathname) ? resolveEdgeCacheStore() : null;

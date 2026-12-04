@@ -29,6 +29,20 @@
       "when": 1796322802669,
       "tag": "0003_screen_references",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796392348676,
+      "tag": "0004_agent_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796392350077,
+      "tag": "0005_agent_auth_grants",
+      "breakpoints": true
     }
   ]
 }

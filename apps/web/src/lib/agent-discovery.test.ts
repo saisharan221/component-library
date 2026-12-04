@@ -258,7 +258,35 @@ describe("agent-discovery endpoints", () => {
     expect(postRes?.status).toBe(405);
   });
 
-  it("serves OAuth Protected Resource, OAuth/OIDC discovery, and /auth.md when Clerk is configured", async () => {
+  it("serves Poppy manifest at /.well-known/poppy.json with matching issuer binding", async () => {
+    const poppyRes = await handleAgentDiscovery(
+      new Request("https://kesai.dev/.well-known/poppy.json", {
+        headers: { Accept: "application/json" },
+      }),
+      "/.well-known/poppy.json",
+      { site: SITE },
+    );
+    expect(poppyRes?.status).toBe(200);
+    expect(poppyRes?.headers.get("content-type")).toContain("application/json");
+    expect(poppyRes?.headers.get("access-control-allow-origin")).toBe("*");
+    const poppy = (await poppyRes?.json()) as {
+      protocol_version: string;
+      organization: { name: string; domain: string };
+      auth: { issuer: string };
+      apis: Array<{ type: string; url: string; description: string }>;
+      web: Record<string, unknown>;
+    };
+    expect(poppy.protocol_version).toBe("0.1");
+    expect(poppy.organization).toEqual({ name: "Kesai", domain: "kesai.dev" });
+    expect(poppy.auth.issuer).toBe("https://kesai.dev");
+    expect(poppy.apis.length).toBeGreaterThanOrEqual(2);
+    expect(poppy.apis.some((a) => a.type === "mcp" && a.url === "https://mcp.kesai.dev/mcp")).toBe(
+      true,
+    );
+    expect(poppy.web).toEqual({});
+  });
+
+  it("serves Auth.md OAuth Protected Resource, Authorization Server with agent_auth + poppy_domains, and /auth.md", async () => {
     const prmRes = await handleAgentDiscovery(
       new Request("https://kesai.dev/.well-known/oauth-protected-resource"),
       "/.well-known/oauth-protected-resource",
@@ -268,10 +296,12 @@ describe("agent-discovery endpoints", () => {
     const prm = (await prmRes?.json()) as {
       resource: string;
       authorization_servers: string[];
+      scopes_supported: string[];
       bearer_methods_supported: string[];
     };
     expect(prm.resource).toBe("https://kesai.dev");
-    expect(prm.authorization_servers).toEqual(["https://clerk.kesai.dev"]);
+    expect(prm.authorization_servers).toEqual(["https://kesai.dev"]);
+    expect(prm.scopes_supported).toContain("mcp:read");
     expect(prm.bearer_methods_supported).toContain("header");
 
     for (const path of [
@@ -284,12 +314,30 @@ describe("agent-discovery endpoints", () => {
       expect(asRes?.status).toBe(200);
       const asBody = (await asRes?.json()) as {
         issuer: string;
-        authorization_endpoint: string;
+        poppy_domains: string[];
         token_endpoint: string;
+        revocation_endpoint: string;
         jwks_uri: string;
+        agent_auth: {
+          skill: string;
+          register_uri: string;
+          claim_uri: string;
+          revocation_uri: string;
+          identity_types_supported: string[];
+          anonymous: { credential_types_supported: string[] };
+        };
       };
-      expect(asBody.issuer).toBe("https://clerk.kesai.dev");
+      expect(asBody.issuer).toBe("https://kesai.dev");
+      expect(asBody.poppy_domains).toContain("kesai.dev");
+      expect(asBody.token_endpoint).toBe("https://kesai.dev/oauth/token");
+      expect(asBody.revocation_endpoint).toBe("https://kesai.dev/oauth/revoke");
       expect(asBody.jwks_uri).toBe("https://clerk.kesai.dev/.well-known/jwks.json");
+      expect(asBody.agent_auth.skill).toBe("https://kesai.dev/auth.md");
+      expect(asBody.agent_auth.register_uri).toBe("https://kesai.dev/api/agent/auth");
+      expect(asBody.agent_auth.claim_uri).toBe("https://kesai.dev/api/agent/claim");
+      expect(asBody.agent_auth.revocation_uri).toBe("https://kesai.dev/oauth/revoke");
+      expect(asBody.agent_auth.identity_types_supported).toContain("anonymous");
+      expect(asBody.agent_auth.anonymous.credential_types_supported).toContain("bearer_token");
     }
 
     const authMdRes = await handleAgentDiscovery(
@@ -301,6 +349,9 @@ describe("agent-discovery endpoints", () => {
     expect(authMdRes?.headers.get("content-type")).toContain("text/markdown");
     const authMd = (await authMdRes?.text()) ?? "";
     expect(authMd).toContain("# Kesai auth.md");
+    expect(authMd).toContain("https://kesai.dev/api/agent/auth");
+    expect(authMd).toContain("https://kesai.dev/oauth/token");
+    expect(authMd).toContain("https://kesai.dev/oauth/revoke");
     expect(authMd).toContain("https://mcp.kesai.dev/.well-known/oauth-protected-resource");
   });
 });

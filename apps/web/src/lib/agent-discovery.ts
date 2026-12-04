@@ -348,9 +348,9 @@ export function buildMcpServerCard(site: AgentDiscoverySite) {
       ? {
           required: true,
           type: "oauth2",
-          authorizationServers: [issuer],
+          authorizationServers: [issuer, base],
           protectedResourceMetadata: `${mcpOrigin}/.well-known/oauth-protected-resource`,
-          scopes: ["openid", "profile", "email"],
+          scopes: ["openid", "profile", "email", "mcp:read"],
           documentationUrl: `${base}/auth.md`,
         }
       : { required: false },
@@ -483,14 +483,43 @@ export function buildArdCatalog(site: AgentDiscoverySite) {
   };
 }
 
+export function buildPoppyManifest(site: AgentDiscoverySite) {
+  const base = normalizeSiteUrl(site.siteUrl);
+  const domain = hostOf(base).replace(/^www\./, "");
+  return {
+    protocol_version: "0.1",
+    organization: {
+      name: site.siteName,
+      domain,
+    },
+    auth: {
+      issuer: base,
+    },
+    apis: [
+      {
+        type: "mcp",
+        url: site.mcpUrl,
+        description:
+          "Streamable HTTP MCP server for comparing measured open-source UI components, site teardowns, and design playbooks.",
+      },
+      {
+        type: "openapi",
+        url: `${base}/openapi.json`,
+        description: "Read-only catalog search, health, and agent discovery HTTP API.",
+      },
+    ],
+    web: {},
+  };
+}
+
 export function buildOAuthProtectedResource(site: AgentDiscoverySite) {
   const base = normalizeSiteUrl(site.siteUrl);
-  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
-  if (!issuer) return null;
+  const scopes = site.clerkIssuer ? ["mcp:read", "openid", "profile", "email"] : ["mcp:read"];
   return {
     resource: base,
-    authorization_servers: [issuer],
-    scopes_supported: ["openid", "profile", "email"],
+    resource_name: site.siteName,
+    authorization_servers: [base],
+    scopes_supported: scopes,
     bearer_methods_supported: ["header"],
     resource_documentation: `${base}/auth.md`,
   };
@@ -498,29 +527,44 @@ export function buildOAuthProtectedResource(site: AgentDiscoverySite) {
 
 export function buildOAuthAuthorizationServer(site: AgentDiscoverySite) {
   const base = normalizeSiteUrl(site.siteUrl);
-  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || null;
-  if (!issuer) return null;
+  const domain = hostOf(base).replace(/^www\./, "");
+  const clerk = site.clerkIssuer?.replace(/\/+$/, "") || null;
   return {
-    issuer,
-    authorization_endpoint: `${issuer}/oauth/authorize`,
-    token_endpoint: `${issuer}/oauth/token`,
-    revocation_endpoint: `${issuer}/oauth/token/revoke`,
-    userinfo_endpoint: `${issuer}/oauth/userinfo`,
-    jwks_uri: `${issuer}/.well-known/jwks.json`,
-    response_types_supported: ["code"],
-    grant_types_supported: ["authorization_code", "refresh_token"],
-    token_endpoint_auth_methods_supported: ["client_secret_basic", "client_secret_post", "none"],
-    scopes_supported: ["openid", "profile", "email"],
-    code_challenge_methods_supported: ["S256"],
+    issuer: base,
+    poppy_domains: [domain],
+    protected_resources: [base, site.mcpUrl],
+    ...(clerk
+      ? {
+          authorization_endpoint: `${clerk}/oauth/authorize`,
+          userinfo_endpoint: `${clerk}/oauth/userinfo`,
+          jwks_uri: `${clerk}/.well-known/jwks.json`,
+        }
+      : {}),
+    token_endpoint: `${base}/oauth/token`,
+    revocation_endpoint: `${base}/oauth/revoke`,
+    response_types_supported: clerk ? ["code"] : [],
+    grant_types_supported: clerk
+      ? [
+          "urn:ietf:params:oauth:grant-type:jwt-bearer",
+          "urn:workos:agent-auth:grant-type:claim",
+          "authorization_code",
+          "refresh_token",
+        ]
+      : ["urn:ietf:params:oauth:grant-type:jwt-bearer", "urn:workos:agent-auth:grant-type:claim"],
+    token_endpoint_auth_methods_supported: ["none"],
+    scopes_supported: clerk ? ["mcp:read", "openid", "profile", "email"] : ["mcp:read"],
+    ...(clerk ? { code_challenge_methods_supported: ["S256"] } : {}),
     service_documentation: `${base}/auth.md`,
     agent_auth: {
-      skill: `${base}${SKILL_PATH}`,
-      register_uri: `${issuer}/oauth/register`,
-      identity_types_supported: ["oauth2"],
-      oauth2: {
-        authorization_endpoint: `${issuer}/oauth/authorize`,
-        token_endpoint: `${issuer}/oauth/token`,
-        scopes_supported: ["openid", "profile", "email"],
+      skill: `${base}/auth.md`,
+      register_uri: `${base}/api/agent/auth`,
+      identity_endpoint: `${base}/api/agent/auth`,
+      claim_uri: `${base}/api/agent/claim`,
+      claim_endpoint: `${base}/api/agent/claim`,
+      revocation_uri: `${base}/oauth/revoke`,
+      identity_types_supported: ["anonymous"],
+      anonymous: {
+        credential_types_supported: ["bearer_token"],
       },
     },
   };
@@ -528,42 +572,93 @@ export function buildOAuthAuthorizationServer(site: AgentDiscoverySite) {
 
 export function buildAuthMarkdown(site: AgentDiscoverySite): string {
   const base = normalizeSiteUrl(site.siteUrl);
-  const issuer = site.clerkIssuer?.replace(/\/+$/, "") || `${base}`;
+  const clerk = site.clerkIssuer?.replace(/\/+$/, "") || null;
   const mcpOrigin = new URL(site.mcpUrl).origin;
   return [
     `# ${site.siteName} auth.md`,
     "",
-    `Authentication and registration guide for humans and AI agents connecting to ${site.siteName} (${base}) and the hosted ${site.siteName} MCP server (\`${site.mcpUrl}\`).`,
+    `You are an agent or developer connecting to ${site.siteName} (${base}) and the hosted ${site.siteName} MCP server (\`${site.mcpUrl}\`).`,
     "",
     "## Access Model",
     "",
     `- **Public web catalog (${base}):** Free to browse and search with no account required.`,
-    `- **Remote MCP server (${site.mcpUrl}):** Generally available to any signed-up ${site.siteName} account via OAuth 2.1 Bearer authentication (free Clerk sign-up).`,
+    `- **Remote MCP server (${site.mcpUrl}):** Supports **autonomous agent sign-up** via Auth.md (\`POST ${base}/api/agent/auth\`, scope \`mcp:read\`) as well as interactive **OAuth 2.1** sign-in for human IDE clients.`,
     "",
-    "## OAuth 2.1 Discovery",
+    "## Step 1 — Discover",
     "",
-    `- **Protected Resource Metadata (RFC 9728):** ${mcpOrigin}/.well-known/oauth-protected-resource`,
-    `- **Web Protected Resource Metadata:** ${base}/.well-known/oauth-protected-resource`,
-    `- **Authorization Server Metadata (RFC 8414):** ${issuer}/.well-known/oauth-authorization-server`,
-    `- **OpenID Connect Discovery:** ${issuer}/.well-known/openid-configuration`,
-    `- **JWKS URI:** ${issuer}/.well-known/jwks.json`,
-    `- **Supported scopes:** \`openid\`, \`profile\`, \`email\``,
-    `- **PKCE:** \`S256\` required`,
+    `- **Protected Resource Metadata (Web):** \`${base}/.well-known/oauth-protected-resource\``,
+    `- **Protected Resource Metadata (MCP):** \`${mcpOrigin}/.well-known/oauth-protected-resource\``,
+    `- **Authorization Server Metadata (Auth.md + Poppy):** \`${base}/.well-known/oauth-authorization-server\``,
+    `- **Personal Agent Protocol (Poppy):** \`${base}/.well-known/poppy.json\``,
+    ...(clerk
+      ? [
+          `- **Interactive OAuth 2.1 / OIDC Issuer (Clerk):** \`${clerk}/.well-known/oauth-authorization-server\``,
+        ]
+      : []),
     "",
-    "## Connecting an MCP Client",
+    "## Step 2 — Autonomous Agent Registration (`anonymous`)",
     "",
-    `Unauthenticated requests to \`POST ${site.mcpUrl}\` return \`HTTP 401\` with a \`WWW-Authenticate\` header pointing to \`/.well-known/oauth-protected-resource\`. MCP clients that support OAuth 2.1 (Claude Code, Cursor, VS Code, Codex) automatically open your browser to sign up or sign in with Clerk and attach the resulting \`Authorization: Bearer <token>\` header.`,
+    "Headless and autonomous agents without a browser can register directly and receive a revocable Bearer token (`ksm_...`) scoped to `mcp:read` (24-hour TTL, refreshable via `identity_assertion`).",
     "",
-    "```bash",
-    `claude mcp add --transport http kesai ${site.mcpUrl}`,
+    "```http",
+    `POST ${base}/api/agent/auth`,
+    "Content-Type: application/json",
+    "",
+    '{ "type": "anonymous", "agent_name": "my-agent" }',
     "```",
     "",
-    "## Credential Usage",
+    "Response (`200 OK`, `Cache-Control: no-store`):",
     "",
-    `- Send \`Authorization: Bearer <access_token>\` on \`POST ${site.mcpUrl}\` requests.`,
-    `- Both Clerk OAuth 2.1 access tokens and RS256 Clerk JWTs issued by \`${issuer}\` are accepted.`,
-    `- Never log, commit, or share access tokens; revoke tokens at \`${issuer}/oauth/token/revoke\`.`,
+    "- `registration_id`: public identifier (`reg_...`)",
+    `- \`access_token\`: immediate Bearer token (\`ksm_...\`) usable on \`POST ${site.mcpUrl}\``,
+    `- \`identity_assertion\`: service-issued assertion (\`ksa_...\`) for refreshing access tokens at \`POST ${base}/oauth/token\``,
+    "- `claim_url` + `claim_token` (`ksc_...`): optional human claim ceremony to bind this registration to a Kesai account",
     "",
+    "## Step 3 — Exchange / Refresh an Assertion (RFC 7523)",
+    "",
+    "```http",
+    `POST ${base}/oauth/token`,
+    "Content-Type: application/x-www-form-urlencoded",
+    "",
+    `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=<ksa_...>&resource=${encodeURIComponent(site.mcpUrl)}`,
+    "```",
+    "",
+    "## Step 4 — Optional Human Claim Ceremony",
+    "",
+    "To transfer ownership of an anonymous agent registration to a human Kesai user (upgrading token lifetime from 24 hours to 7 days and assertion lifetime to 30 days):",
+    "",
+    `1. Initiate a claim attempt: \`POST ${base}/api/agent/claim\` with \`{"claim_token": "<ksc_...>"}\`.`,
+    "2. Surface the returned `claim_attempt.verification_uri` and 6-digit `claim_attempt.user_code` to the user. The user signs in on Kesai and enters the code.",
+    `3. Poll \`POST ${base}/oauth/token\` with \`grant_type=urn:workos:agent-auth:grant-type:claim&claim_token=<ksc_...>\` every \`interval\` seconds. Expect \`authorization_pending\` until confirmed, then a post-claim \`access_token\` and rotated \`identity_assertion\` (pre-claim tokens are revoked).`,
+    "",
+    "## Step 5 — Call the MCP Server",
+    "",
+    `- Send \`Authorization: Bearer <access_token>\` on \`POST ${site.mcpUrl}\` with \`Accept: application/json, text/event-stream\`.`,
+    `- Both autonomous agent tokens (\`ksm_...\`) and interactive Clerk OAuth 2.1 tokens are accepted.`,
+    "",
+    "## Step 6 — Revoke Credentials (RFC 7009)",
+    "",
+    "Never log, commit, or share access tokens or assertions. Revoke a single access token (`ksm_...`) or an entire registration (`ksa_...`) at:",
+    "",
+    "```http",
+    `POST ${base}/oauth/revoke`,
+    "Content-Type: application/x-www-form-urlencoded",
+    "",
+    "token=<ksm_... or ksa_...>",
+    "```",
+    "",
+    ...(clerk
+      ? [
+          "## Interactive IDE / MCP Clients (Clerk OAuth 2.1)",
+          "",
+          `MCP clients with browser OAuth support (Claude Code, Cursor, VS Code, Codex) automatically discover \`${mcpOrigin}/.well-known/oauth-protected-resource\`, open Clerk sign-in/sign-up with PKCE (\`S256\`), and attach the resulting Bearer token:`,
+          "",
+          "```bash",
+          `claude mcp add --transport http kesai ${site.mcpUrl}`,
+          "```",
+          "",
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -699,7 +794,8 @@ export function buildMarkdownForPage(pathname: string, site: AgentDiscoverySite)
     `- MCP Server Card (SEP-1649): ${base}/.well-known/mcp/server-card.json`,
     `- Agent Skills Index (v0.2.0): ${base}/.well-known/agent-skills/index.json`,
     `- ARD Capability Manifest: ${base}/.well-known/ai-catalog.json`,
-    `- Auth guide (OAuth 2.1): ${base}/auth.md`,
+    `- Personal Agent Protocol (Poppy): ${base}/.well-known/poppy.json`,
+    `- Auth.md (autonomous agent sign-up + OAuth 2.1): ${base}/auth.md`,
     `- Search for Agents: ${base}/.well-known/search?q={query}`,
     `- llms.txt: ${base}/llms.txt`,
     "",
@@ -844,6 +940,7 @@ export async function handleAgentDiscovery(
     path === "/.well-known/agent-skills/index.json" ||
     path === SKILL_PATH ||
     path === "/.well-known/ai-catalog.json" ||
+    path === "/.well-known/poppy.json" ||
     path === "/.well-known/oauth-protected-resource" ||
     path === "/.well-known/oauth-authorization-server" ||
     path === "/.well-known/openid-configuration" ||
@@ -891,9 +988,15 @@ export async function handleAgentDiscovery(
         "application/json; charset=utf-8",
       );
     }
+    if (path === "/.well-known/poppy.json") {
+      return respondBody(
+        method,
+        JSON.stringify(buildPoppyManifest(site), null, 2),
+        "application/json; charset=utf-8",
+      );
+    }
     if (path === "/.well-known/oauth-protected-resource") {
       const prm = buildOAuthProtectedResource(site);
-      if (!prm) return null;
       return respondBody(method, JSON.stringify(prm, null, 2), "application/json; charset=utf-8");
     }
     if (
@@ -901,7 +1004,6 @@ export async function handleAgentDiscovery(
       path === "/.well-known/openid-configuration"
     ) {
       const asMeta = buildOAuthAuthorizationServer(site);
-      if (!asMeta) return null;
       return respondBody(
         method,
         JSON.stringify(asMeta, null, 2),
