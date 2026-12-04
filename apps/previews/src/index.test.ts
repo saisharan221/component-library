@@ -42,6 +42,9 @@ describe("preview edge", () => {
     expect(response.headers.get("content-security-policy")).toBe(PREVIEW_HTML_CSP);
     expect(PREVIEW_HTML_CSP).toContain(FRAME_ANCESTORS);
     expect(PREVIEW_HTML_CSP).toContain("form-action 'none'");
+    expect(PREVIEW_HTML_CSP).toContain("object-src 'none'");
+    expect(PREVIEW_HTML_CSP).toContain("base-uri 'none'");
+    expect(PREVIEW_HTML_CSP).toContain("connect-src 'self'");
     expect(response.headers.get("cache-control")).toBe("public, max-age=300");
     expect(response.headers.get("x-frame-options")).toBeNull();
   });

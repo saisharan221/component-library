@@ -57,14 +57,19 @@ describe("security headers", () => {
       clerkPublishableKey: customKey,
     });
     expect(csp).toContain("script-src 'self' 'unsafe-inline' https://clerk.example.com");
+    expect(csp).not.toContain("https://*.clerk.accounts.dev");
     expect(csp).toContain("https://*.clerk.com");
     expect(csp).toContain("https://*.protect.clerk.com:*");
     expect(csp).toContain("font-src 'self' data:");
     expect(csp).toContain(
-      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com",
+      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.com https://challenges.cloudflare.com",
     );
     expect(csp).toContain("https://challenges.cloudflare.com");
     expect(csp).toContain("https://clerk-telemetry.com");
+
+    // Without a custom Clerk domain, fall back to Clerk's shared dev wildcard.
+    const devCsp = contentSecurityPolicy({ ...prod, clerkEnabled: true });
+    expect(devCsp).toContain("https://*.clerk.accounts.dev");
   });
 
   it("allows WordPress.com and Gravatar images only when a CMS is configured", () => {
@@ -119,14 +124,28 @@ describe("security headers", () => {
     expect(directive("frame-src")).toContain("https://www.googletagmanager.com");
   });
 
-  it("skips HSTS and CSP off the production host", () => {
-    const headers = securityHeaders({
+  it("sets HSTS and CSP on self-hosted HTTPS hosts and skips localhost", () => {
+    const selfHosted = securityHeaders({
+      ...prod,
+      requestUrl: "https://ui.example.com/compare/dialog",
+    });
+    expect(selfHosted["strict-transport-security"]).toBe("max-age=31536000; includeSubDomains");
+    expect(selfHosted["content-security-policy"]).toContain("default-src 'self'");
+
+    const local = securityHeaders({
       ...prod,
       requestUrl: "http://localhost:3000/",
     });
-    expect(headers["x-content-type-options"]).toBe("nosniff");
-    expect(headers["strict-transport-security"]).toBeUndefined();
-    expect(headers["content-security-policy"]).toBeUndefined();
+    expect(local["x-content-type-options"]).toBe("nosniff");
+    expect(local["strict-transport-security"]).toBeUndefined();
+    expect(local["content-security-policy"]).toBeUndefined();
+
+    const localHttps = securityHeaders({
+      ...prod,
+      requestUrl: "https://localhost:3000/",
+    });
+    expect(localHttps["strict-transport-security"]).toBeUndefined();
+    expect(localHttps["content-security-policy"]).toBeUndefined();
   });
 });
 

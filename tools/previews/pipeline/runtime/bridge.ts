@@ -89,6 +89,26 @@ function clippedBottom(el: Element, bottom: number): number {
   return bottom;
 }
 
+const ALLOWED_PARENT_ORIGINS = new Set([
+  "https://kesai.dev",
+  "https://www.kesai.dev",
+  "http://localhost:3000",
+]);
+
+function parentOrigin(): string {
+  try {
+    if (document.referrer) {
+      const origin = new URL(document.referrer).origin;
+      if (ALLOWED_PARENT_ORIGINS.has(origin) || origin === window.location.origin) {
+        return origin;
+      }
+    }
+  } catch {
+    // Ignore malformed referrer; fall back to canonical Kesai origin.
+  }
+  return "https://kesai.dev";
+}
+
 // Report the real content height (portals included) so the compare tile can fit it.
 let lastHeight = 0;
 let pending = false;
@@ -116,7 +136,7 @@ function reportHeight() {
     const height = Math.ceil(bottom + window.scrollY);
     if (Math.abs(height - lastHeight) > 2) {
       lastHeight = height;
-      window.parent.postMessage({ type: "cmp:height", height }, "*");
+      window.parent.postMessage({ type: "cmp:height", height }, parentOrigin());
     }
   });
 }
@@ -140,7 +160,7 @@ export function startBridge() {
   document.addEventListener("animationend", reportHeight, true);
   document.fonts?.ready.then(() => {
     reportHeight();
-    window.parent.postMessage({ type: "cmp:ready" }, "*");
+    window.parent.postMessage({ type: "cmp:ready" }, parentOrigin());
   });
 
   window.addEventListener("message", (event) => {

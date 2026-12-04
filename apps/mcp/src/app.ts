@@ -129,6 +129,7 @@ export function createApp(options: AppOptions = {}) {
     c.header("X-Content-Type-Options", "nosniff");
     c.header("Referrer-Policy", "no-referrer");
     c.header("X-Frame-Options", "DENY");
+    c.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
   });
 
   // Public discovery and health endpoints may be fetched from any origin.
