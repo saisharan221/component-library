@@ -2,124 +2,39 @@
 // `/compare` to `/libraries` never changes the chrome: logo + labelled nav on the left, search,
 // Submit, theme and account on the right, and a full-width drawer below `lg`. A 2px progress bar
 // pinned to the top of the viewport acknowledges every route transition.
-import { cn, Icon, type IconName, iconButton, kbd } from "@cc/ui";
+import { cn, Icon, iconButton, kbd } from "@cc/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import {
+  BLOG,
+  isActiveItem,
+  isActivePath,
+  NAV_GROUPS,
+  type NavItem,
+  SHORTLIST,
+  SUBMIT,
+} from "../lib/nav.ts";
 import { shortlist, shortlistSearch } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { openCommandMenu } from "./CommandMenu.tsx";
 import { Logo } from "./Logo.tsx";
+import { AgentsGroup, barItem, barItemState, NavMenus, NavRow } from "./NavMenus.tsx";
 import { ShortlistButton } from "./ShortlistButton.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-type NavKey =
-  | "compare"
-  | "components"
-  | "libraries"
-  | "sites"
-  | "design"
-  | "mcp"
-  | "blog"
-  | "shortlist"
-  | "submit";
-
-interface NavItem {
-  key: NavKey;
-  label: string;
-  to:
-    | "/compare"
-    | "/components"
-    | "/libraries"
-    | "/sites"
-    | "/design"
-    | "/"
-    | "/blog"
-    | "/shortlist"
-    | "/submit";
-  hash?: string;
-  icon: IconName;
-  /** One line of context, shown in the mobile drawer. */
-  hint: string;
-}
-
-/** Primary navigation, in display order. */
-export const MAIN_NAV: readonly NavItem[] = [
-  {
-    key: "compare",
-    label: "Compare",
-    to: "/compare",
-    icon: "layers",
-    hint: "One component, every library",
-  },
-  {
-    key: "components",
-    label: "Components",
-    to: "/components",
-    icon: "grid",
-    hint: "Browse by component type",
-  },
-  {
-    key: "libraries",
-    label: "Libraries",
-    to: "/libraries",
-    icon: "book",
-    hint: "The full library directory",
-  },
-  {
-    key: "sites",
-    label: "Sites",
-    to: "/sites",
-    icon: "desktop",
-    hint: "Real product UI, taken apart",
-  },
-  {
-    key: "design",
-    label: "Design",
-    to: "/design",
-    icon: "eye",
-    hint: "A design workflow for your agent",
-  },
-  {
-    key: "mcp",
-    label: "MCP",
-    to: "/",
-    hash: "mcp",
-    icon: "terminal",
-    hint: "Connect Kesai to your AI agent",
-  },
-  {
-    key: "blog",
-    label: "Blog",
-    to: "/blog",
-    icon: "list",
-    hint: "Engineering & UI guides",
-  },
-  {
-    key: "shortlist",
-    label: "Shortlist",
-    to: "/shortlist",
-    icon: "star",
-    hint: "Components you starred",
-  },
-];
-
-/** Main nav for this deployment: the Blog link only appears when a CMS is configured. */
-export function mainNav(cmsEnabled: boolean): readonly NavItem[] {
-  return cmsEnabled ? MAIN_NAV : MAIN_NAV.filter((item) => item.key !== "blog");
-}
-
-export const SUBMIT: NavItem = {
-  key: "submit",
-  label: "Submit",
-  to: "/submit",
-  icon: "arrowUpRight",
-  hint: "Add, claim or opt out a library",
-};
-
-export function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
+export {
+  AGENTS,
+  BLOG,
+  BROWSE,
+  isActiveItem,
+  isActivePath,
+  mainNav,
+  NAV_GROUPS,
+  type NavGroup,
+  type NavItem,
+  SHORTLIST,
+  SUBMIT,
+} from "../lib/nav.ts";
 
 export function usePathname(): string {
   return useRouterState({ select: (s) => s.location.pathname });
@@ -127,11 +42,6 @@ export function usePathname(): string {
 
 export function useLocationHash(): string {
   return useRouterState({ select: (s) => s.location.hash });
-}
-
-export function isActiveItem(item: NavItem, pathname: string, hash: string): boolean {
-  if (item.hash) return pathname === item.to && hash === item.hash;
-  return isActivePath(pathname, item.to);
 }
 
 /** Link props for a nav item: the shortlist carries its ids so the page is shareable. */
@@ -154,6 +64,9 @@ export function NavLink({
     <Link
       to={item.to}
       hash={item.hash}
+      // The router marks links current on its own prefix match; match it to isActiveItem so the
+      // design page is not also "current" on /design/tells, nor home on /#mcp.
+      activeOptions={{ exact: Boolean(item.exact || item.hash), includeHash: Boolean(item.hash) }}
       search={item.key === "shortlist" ? shortlistSearch(ids) : undefined}
       aria-current={active ? "page" : undefined}
       className={className}
@@ -285,8 +198,8 @@ export function MobileMenu({
 
   // Close whenever the route changes.
   useEffect(() => {
-    if (pathname) setOpen(false);
-  }, [pathname]);
+    if (pathname || hash) setOpen(false);
+  }, [pathname, hash]);
 
   useEffect(() => {
     if (!open) return;
@@ -312,6 +225,8 @@ export function MobileMenu({
     };
   }, [open]);
 
+  const more: NavItem[] = [...(cmsEnabled ? [BLOG] : []), SHORTLIST, SUBMIT];
+
   return (
     <div ref={root} className={className}>
       <button
@@ -331,77 +246,83 @@ export function MobileMenu({
           id="mobile-menu"
           className="fixed inset-x-0 top-14 z-[60] h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-line/60 bg-bg animate-[fade-in_0.15s_ease]"
         >
-          <div className="frame flex flex-col gap-6 py-5">
-            <button
-              type="button"
-              onClick={() => {
-                close();
-                openCommandMenu();
-              }}
-              className="flex h-11 w-full items-center gap-3 rounded-full border border-line/60 bg-surface px-4 text-sm text-fg-subtle transition-colors hover:bg-surface-2"
-            >
-              <Icon name="search" size={16} />
-              Search components &amp; libraries
-            </button>
+          <nav aria-label="Mobile" className="frame flex flex-col gap-6 py-5">
+            {NAV_GROUPS.map((group) => (
+              <section key={group.key} aria-labelledby={`drawer-${group.key}`}>
+                <h2
+                  id={`drawer-${group.key}`}
+                  className="px-3 pb-1.5 text-sm font-medium text-fg-muted"
+                >
+                  {group.label}
+                </h2>
+                {group.key === "agents" ? (
+                  <AgentsGroup
+                    isActive={(item) => isActiveItem(item, pathname, hash)}
+                    onPick={close}
+                  />
+                ) : (
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item.key}>
+                        <NavRow
+                          item={item}
+                          active={isActiveItem(item, pathname, hash)}
+                          onClick={close}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
 
-            <nav aria-label="Mobile" className="flex flex-col gap-0.5">
-              {[...mainNav(cmsEnabled), SUBMIT].map((item) => {
+            <ul className="border-t border-line/60 pt-4">
+              {more.map((item) => {
                 const active = isActiveItem(item, pathname, hash);
                 return (
-                  <NavLink
-                    key={item.key}
-                    item={item}
-                    active={active}
-                    ids={ids}
-                    onClick={close}
-                    className={cn(
-                      "flex items-center gap-3.5 rounded-tile px-3 py-2.5 transition-colors",
-                      active
-                        ? "bg-surface text-fg"
-                        : "text-fg-muted hover:bg-surface hover:text-fg",
-                    )}
-                  >
-                    <span
+                  <li key={item.key}>
+                    <NavLink
+                      item={item}
+                      active={active}
+                      ids={ids}
+                      onClick={close}
                       className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-item",
-                        active ? "bg-surface-2 text-fg" : "bg-surface text-fg-muted",
+                        "flex h-11 items-center gap-3 rounded-item px-3 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-surface-2 text-fg"
+                          : "text-fg-muted hover:bg-surface-2 hover:text-fg",
                       )}
                     >
-                      <Icon name={item.icon} size={16} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2 text-ui font-medium text-fg">
-                        {item.label}
-                        {item.key === "shortlist" && <CountPill n={ids.length} />}
-                      </span>
-                      <span className="block truncate text-xs text-fg-subtle">{item.hint}</span>
-                    </span>
-                    <Icon name="chevronRight" size={16} className="shrink-0 text-fg-subtle" />
-                  </NavLink>
+                      <Icon name={item.icon} size={16} className="shrink-0 text-fg-subtle" />
+                      <span className="flex-1">{item.label}</span>
+                      {item.key === "shortlist" && <CountPill n={ids.length} />}
+                    </NavLink>
+                  </li>
                 );
               })}
-            </nav>
+              <li>
+                <Link
+                  to="/about/methodology"
+                  onClick={close}
+                  className="flex h-11 items-center gap-3 rounded-item px-3 text-sm font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                >
+                  <Icon name="flask" size={16} className="shrink-0 text-fg-subtle" />
+                  Methodology
+                </Link>
+              </li>
+            </ul>
 
-            <div className="flex flex-col gap-2 border-t border-line/60 pt-5">
-              <Link
-                to="/about/methodology"
-                onClick={close}
-                className="rounded-item px-3 py-2 text-sm text-fg-muted transition-colors hover:text-fg"
-              >
-                Methodology
-              </Link>
-              <div className="flex items-center justify-between rounded-item bg-surface py-1 pr-1 pl-3 text-sm text-fg-muted">
-                Theme
-                <ThemeToggle />
-              </div>
-              {clerkEnabled && (
-                <div className="flex items-center justify-between gap-2 px-3 py-1 text-sm text-fg-muted">
-                  Account
-                  <AuthControls clerkEnabled={clerkEnabled} />
-                </div>
-              )}
+            <div className="flex items-center justify-between gap-2 border-t border-line/60 pt-4 pl-3 text-sm text-fg-muted">
+              Theme
+              <ThemeToggle />
             </div>
-          </div>
+            {clerkEnabled && (
+              <div className="-mt-4 flex items-center justify-between gap-2 pl-3 text-sm text-fg-muted">
+                Account
+                <AuthControls clerkEnabled={clerkEnabled} />
+              </div>
+            )}
+          </nav>
         </div>
       )}
     </div>
@@ -419,8 +340,8 @@ export function Header({
 }) {
   const pathname = usePathname();
   const hash = useLocationHash();
-  const ids = shortlist.use();
   const submitActive = isActivePath(pathname, SUBMIT.to);
+  const blogActive = isActiveItem(BLOG, pathname, hash);
   return (
     <header
       className={cn(
@@ -428,32 +349,23 @@ export function Header({
         className,
       )}
     >
-      <div className="frame flex h-14 items-center gap-3 lg:h-[var(--header-h)] lg:gap-6">
+      <div className="frame flex h-14 items-center gap-3 lg:h-[var(--header-h)] lg:gap-5">
         <Logo className="shrink-0" />
 
-        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
-          {mainNav(cmsEnabled).map((item) => {
-            const active = isActiveItem(item, pathname, hash);
-            return (
-              <NavLink
-                key={item.key}
-                item={item}
-                active={active}
-                ids={ids}
-                className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors",
-                  active ? "bg-surface text-fg" : "text-fg-muted hover:bg-surface/60 hover:text-fg",
-                )}
-              >
-                {item.label}
-                {item.key === "shortlist" && <CountPill n={ids.length} />}
-              </NavLink>
-            );
-          })}
-        </nav>
+        <NavMenus>
+          {cmsEnabled && (
+            <Link
+              to={BLOG.to}
+              aria-current={blogActive ? "page" : undefined}
+              className={cn(barItem, barItemState(blogActive))}
+            >
+              {BLOG.label}
+            </Link>
+          )}
+        </NavMenus>
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-          <SearchPill className="hidden w-80 xl:flex" />
+          <SearchPill className="hidden w-64 xl:flex" label="Search components" />
           <button
             type="button"
             onClick={openCommandMenu}
@@ -463,18 +375,13 @@ export function Header({
           >
             <Icon name="search" size={18} />
           </button>
-          <span className="lg:hidden">
-            <ShortlistButton />
-          </span>
+          <ShortlistButton />
           <Link
             to={SUBMIT.to}
             aria-current={submitActive ? "page" : undefined}
-            className={cn(
-              "hidden h-9 items-center rounded-full px-3 text-sm font-medium transition-colors lg:inline-flex",
-              submitActive ? "bg-surface text-fg" : "text-fg-muted hover:text-fg",
-            )}
+            className={cn(barItem, barItemState(submitActive), "max-lg:hidden")}
           >
-            Submit
+            {SUBMIT.label}
           </Link>
           <span className="max-lg:hidden">
             <ThemeToggle />

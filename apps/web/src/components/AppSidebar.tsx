@@ -8,30 +8,21 @@ import { useEffect, useRef } from "react";
 import type { CatalogNavType } from "../lib/catalog.server.ts";
 import { openConsentManager } from "../lib/consent.ts";
 import type { LibraryFacets } from "../lib/library-filters.ts";
+import { AGENTS, BLOG, BROWSE, isActiveItem, type NavItem, SHORTLIST, SUBMIT } from "../lib/nav.ts";
 import { site } from "../lib/site.ts";
 import { shortlist } from "../lib/store.ts";
 import { AuthControls } from "./AuthControls.tsx";
 import { LibraryFilters, sideRow, sideRowState, TypeList } from "./CatalogSidebar.tsx";
-import {
-  CountPill,
-  isActiveItem,
-  MAIN_NAV,
-  NavLink,
-  SearchPill,
-  SUBMIT,
-  useLocationHash,
-  usePathname,
-} from "./Header.tsx";
+import { CountPill, NavLink, SearchPill, useLocationHash, usePathname } from "./Header.tsx";
 import { Logo } from "./Logo.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-// Blog is editorial, so it sits with the secondary links at the bottom, not with the sections.
-const SECTIONS = MAIN_NAV.filter((item) => item.key !== "mcp" && item.key !== "blog");
-const MCP = MAIN_NAV.find((item) => item.key === "mcp");
-const BLOG = MAIN_NAV.find((item) => item.key === "blog");
+// The catalogue sections (plus the shortlist built from them) stay on top; the agent pages, the
+// blog and Submit sit with the secondary links at the bottom, in the header's group order.
+const SECTIONS: readonly NavItem[] = [...BROWSE.items, SHORTLIST];
 
 const FOOT: { label: string; to: "/about/methodology"; icon: IconName }[] = [
-  { label: "Methodology", to: "/about/methodology", icon: "eye" },
+  { label: "Methodology", to: "/about/methodology", icon: "flask" },
 ];
 
 export function AppSidebar({
@@ -121,32 +112,22 @@ export function AppSidebar({
 
       <div className="shrink-0 border-t border-line/60 px-3 py-3">
         <ul>
-          {MCP && (
-            <li>
-              <NavLink
-                item={MCP}
-                active={false}
-                ids={ids}
-                className={cn(sideRow, sideRowState(false))}
-              >
-                <Icon name={MCP.icon} size={16} className="shrink-0 opacity-80" />
-                Connect MCP
-              </NavLink>
-            </li>
-          )}
-          {cmsEnabled && BLOG && (
-            <li>
-              <NavLink
-                item={BLOG}
-                active={false}
-                ids={ids}
-                className={cn(sideRow, sideRowState(false))}
-              >
-                <Icon name={BLOG.icon} size={16} className="shrink-0 opacity-80" />
-                {BLOG.label}
-              </NavLink>
-            </li>
-          )}
+          {[...AGENTS.items, ...(cmsEnabled ? [BLOG] : [])].map((item) => {
+            const active = isActiveItem(item, pathname, hash);
+            return (
+              <li key={item.key}>
+                <NavLink
+                  item={item}
+                  active={active}
+                  ids={ids}
+                  className={cn(sideRow, sideRowState(active))}
+                >
+                  <Icon name={item.icon} size={16} className="shrink-0 opacity-80" />
+                  {item.label}
+                </NavLink>
+              </li>
+            );
+          })}
           <li>
             <NavLink
               item={SUBMIT}
