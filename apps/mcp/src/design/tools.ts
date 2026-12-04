@@ -26,7 +26,7 @@ export const DEFAULT_AUDIT_URL = `https://mcp.kesai.dev${AUDIT_PATH}`;
 
 /** Connect-time instruction line for UI work (covers find_references too). */
 export const DESIGN_INSTRUCTIONS =
-  "Before building or changing UI (a screen, page or layout), call get_design_playbook with its pattern and follow it: find_references for real shipped screens (study the mechanisms; never copy their screenshots, logos or brand), specs from them with a reason per value, real components, every state, then check_design on the rendered page until it passes.";
+  'Before building or changing UI (a screen, page or layout), call get_design_playbook with its pattern and follow it: find_references for real shipped screens (study the mechanisms; never copy their screenshots, logos or brand), specs from them with a reason per value, real components, every state, then check_design on the rendered page until it passes. If the user names a style direction ("sharp, dense, technical", "soft, very rounded, calm"), pass it as `direction`.';
 
 /** Find the find_references records an agent named (`site/screen`, or a site slug). */
 export async function resolveReferences(
@@ -119,7 +119,7 @@ const shapeSchema = z
     style: z
       .enum(["sharp", "middle", "round"])
       .describe(
-        "The one shape style for every control and container: sharp (0–2px), middle (a deliberate 3–11px), round (pill actions, soft ≥12px containers).",
+        "The one shape style for every control and container: sharp (0–2px), middle (a crisp, visibly rounded middle), round (pill actions, soft ≥12px containers).",
       ),
     radii: z
       .array(z.number().nonnegative().max(100))
@@ -127,6 +127,13 @@ const shapeSchema = z
       .optional()
       .describe(
         "The radii the style uses (px, pills aside), largest first, e.g. outer and nested.",
+      ),
+    from: z
+      .string()
+      .max(160)
+      .optional()
+      .describe(
+        "Where the style comes from: a reference (`site/screen`), the user's direction or a product trait. Not density.",
       ),
     reason: z.string().max(300).optional(),
   })
@@ -217,6 +224,13 @@ export function registerDesignTools(
         pattern: patternSchema.optional(),
         mode: modeSchema.optional(),
         section: z.enum(SECTIONS).default("start").describe("Which part to return."),
+        direction: z
+          .string()
+          .max(120)
+          .optional()
+          .describe(
+            "The user's style direction, if they gave one, e.g. `sharp, dense, technical`, `soft, very rounded, calm` or free text. Omit it to pick from the brief and references.",
+          ),
       },
       annotations: { title: "Get design playbook", ...READ_ONLY, openWorldHint: false },
     },
@@ -226,6 +240,7 @@ export function registerDesignTools(
         mode: args.mode,
         section: args.section,
         auditUrl,
+        direction: args.direction,
       });
       return {
         content: [{ type: "text", text }],
@@ -236,6 +251,7 @@ export function registerDesignTools(
           mode: args.mode ?? (args.pattern ? PATTERN_GUIDES[args.pattern].refs.mode : null),
           auditUrl,
           auditVersion: AUDIT_VERSION,
+          direction: args.direction ?? null,
         },
       };
     },
@@ -384,6 +400,11 @@ export function registerDesignTools(
           .optional()
           .describe(`One of: ${PATTERNS.join(", ")}.`),
         mode: z.string().max(10).optional().describe("`platform` or `website`."),
+        direction: z
+          .string()
+          .max(120)
+          .optional()
+          .describe("Style direction, e.g. `soft, very rounded, calm`. Optional."),
       },
     },
     (args) => {
@@ -391,7 +412,12 @@ export function registerDesignTools(
         ? args.pattern
         : undefined;
       const mode = args.mode === "website" || args.mode === "platform" ? args.mode : undefined;
-      const call = JSON.stringify({ ...(pattern ? { pattern } : {}), ...(mode ? { mode } : {}) });
+      const direction = args.direction?.trim() || undefined;
+      const call = JSON.stringify({
+        ...(pattern ? { pattern } : {}),
+        ...(mode ? { mode } : {}),
+        ...(direction ? { direction } : {}),
+      });
       const text = [
         `Build this UI so it doesn't look generated: ${args.brief}`,
         "",

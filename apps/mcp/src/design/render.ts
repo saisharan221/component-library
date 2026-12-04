@@ -36,6 +36,8 @@ export interface PlaybookArgs {
   mode?: Mode;
   section?: Section;
   auditUrl: string;
+  /** The user's style direction ("soft, very rounded, calm"), when they gave one. */
+  direction?: string;
 }
 
 const tellLine = (t: Tell) =>
@@ -139,6 +141,7 @@ export function renderPlaybook(args: PlaybookArgs): string {
     ].join("\n");
 
   const full = section === "full";
+  const direction = args.direction?.replace(/\s+/g, " ").trim().slice(0, 120);
   const relevant = args.pattern
     ? PATTERN_GUIDES[args.pattern].avoid
         .map((id) => TELLS.find((t) => t.id === id))
@@ -148,6 +151,7 @@ export function renderPlaybook(args: PlaybookArgs): string {
   return [
     head,
     "Follow every step in order; don't skip references, states or the check. Steps 1–3 come before any UI code.",
+    direction ? directionBlock(direction) : null,
     block(
       "Principles",
       PRINCIPLES.map((p) => `- ${p}`),
@@ -177,8 +181,17 @@ export function renderPlaybook(args: PlaybookArgs): string {
     full
       ? checksSection()
       : 'What each check measures: `section: "checks"`. Judgment cases: `section: "calibration"`.',
-  ].join("\n\n");
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
+
+/** The user's direction decides the style; references and the rules still apply. */
+const directionBlock = (d: string) =>
+  [
+    "## Direction (from the user)",
+    `"${d}". Commit to it cohesively across shape, type, density and colour: it sets the dials and \`specs.shape\` (with \`from\`: the direction). References still supply mechanisms, and every anti-slop rule still applies.`,
+  ].join("\n");
 
 const tellShort = (t: Tell) =>
   `- \`${t.id}\` ${t.name}: ${t.instead}${t.unless ? ` (OK when: ${t.unless})` : ""}`;

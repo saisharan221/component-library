@@ -8,7 +8,7 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-04.v3.2";
+export const PLAYBOOK_VERSION = "2026-12-04.v3.3";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
 export const CHECK_COUNT = 57;
@@ -86,9 +86,9 @@ export const WORKFLOW: Step[] = [
     id: "shape",
     title: "Shape",
     do: [
-      "Pick ONE shape style from the brief and references for every control and container: very rounded (pill actions, soft cards), sharp (0–2px) or a deliberate middle. Never mix two (pill buttons on square cards); the tell is 4–6px on everything by default. Nested corners shrink to stay concentric. Record `specs.shape` `{ style: 'sharp' | 'middle' | 'round', radii?, reason }`.",
+      "A user's `direction` decides; else derive ONE shape from the product's character and a named reference, not density (kesai.dev is dense and round): very rounded, sharp (0–2px) or a crisp middle, recognisable at normal size. Avoid both safe defaults (4–6px or square on everything); never mix two. Record `specs.shape` `{ style, radii?, from, reason }`.",
     ],
-    output: "One shape style with its reason, as specs.shape.",
+    output: "One shape style and its source, as specs.shape.",
   },
   {
     id: "specs",
@@ -177,8 +177,7 @@ export const DIALS: Dial[] = [
     id: "density",
     values: ["dense", "balanced", "airy"],
     guide: {
-      dense:
-        "Daily tools, tables, ops. Body 13–14px, rows 32–36px, spacing steps 4/8/12/16, small radius.",
+      dense: "Daily tools, tables, ops. Body 13–14px, rows 32–36px, spacing steps 4/8/12/16.",
       balanced: "Most product screens. Body 14–15px, rows 40–44px, spacing 4/8/12/16/24/32.",
       airy: "Occasional visits, websites, onboarding. Body 16–18px, generous section spacing (64–128px on websites).",
     },
@@ -207,9 +206,9 @@ export const DIALS: Dial[] = [
     id: "shape",
     values: ["sharp", "soft", "round"],
     guide: {
-      sharp: "Radius 0–4px. Technical, editorial, dense data.",
-      soft: "Radius 6–10px. Most product UI.",
-      round: "Radius 12–20px on large surfaces only; controls stay smaller. Consumer, playful.",
+      sharp: "0–2px everywhere: crisp, engineered; not picked for density.",
+      soft: "A crisp, visibly rounded middle (e.g. 8–10px); never 4–6px by default.",
+      round: "Pill actions, soft 16–24px containers; fits dense tools too.",
     },
   },
 ];

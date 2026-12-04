@@ -258,6 +258,8 @@ export interface ShapeSpec {
   style: "sharp" | "middle" | "round";
   /** The radii the style uses, px (pills aside), largest first; checked by spec-radius. */
   radii?: number[];
+  /** Where the style comes from: a named reference (`site/screen`), the user's direction or a product trait. */
+  from?: string;
   reason?: string;
 }
 
@@ -1072,7 +1074,7 @@ export const CHECKS: CheckDef[] = [
     id: "shape-system",
     title: "One shape style, chosen and applied throughout",
     measures:
-      "Controls (buttons, fields, tabs) and containers (cards, panels; not full-width bars) by family: sharp (≤2px), middle (3–11px), round (pill or ≥12px). Warns on the timid default (≥85% of 8+ rounded surfaces at 3–8px, unless specs.shape declares the middle style), on mixed families (2+ sharp and 2+ round, each ≥15%), on a declared specs.shape.style the page doesn't show, and on 2+ children in a parent's corner whose radius isn't concentric (inner > outer − inset + 4px).",
+      "Controls (buttons, fields, tabs) and containers (cards, panels; not full-width bars) by family: sharp (≤2px), middle (3–11px), round (pill or ≥12px). Warns on the two safe defaults unless specs.shape declares that style with `from` and a reason: timid (≥85% of 8+ rounded surfaces at 3–8px) and square (≥85% of 8+ controls/containers at ≤3px); on mixed families (2+ sharp and 2+ round, each ≥15%), on a declared specs.shape.style the page doesn't show, and on 2+ children in a parent's corner whose radius isn't concentric (inner > outer − inset + 4px).",
     fix: "Commit to ONE shape style from the brief and references (very rounded: pill actions, soft cards; sharp: 0–2px everywhere; or a deliberate middle) and apply it to every control and container. Don't mix families (pill buttons on square cards, rounded fields beside a square table). Nested corners may shrink to stay concentric (inner ≈ outer − padding) inside the same style. Record it as specs.shape.",
     run(a, c) {
       const r0 = a.shape?.roles;
@@ -1091,16 +1093,29 @@ export const CHECKS: CheckDef[] = [
       const list = (ps: Pair[], p: number) =>
         [...ps.map(([r, n]) => `${r}px×${n}`), ...(p ? [`pill×${p}`] : [])].join(", ") || "none";
       const roles = `controls ${list(controls, ctlPills)}; containers ${list(containers, boxPills)}`;
-      const declared = c.specs?.shape?.style;
+      const sh = c.specs?.shape;
+      const declared = sh?.style;
+      // A default is fine when it is a decision: declared, with where it comes from and why.
+      const deliberate = (style: string) =>
+        declared === style && (sh?.reason?.trim().length ?? 0) >= 12 && !!sh?.from?.trim();
       const issues: string[] = [];
       const evidence: string[] = [];
       // The timid default: (nearly) every rounded surface slightly rounded, no decision behind it.
       const rounded = ((a.shape?.radius ?? []) as Pair[]).filter(([r]) => r > 0);
       const roundedN = sum(rounded) + (a.shape?.pills ?? 0);
       const timidN = sum(rounded.filter(([r]) => r >= 3 && r <= 8));
-      if (roundedN >= 8 && timidN >= 0.85 * roundedN && declared !== "middle") {
+      if (roundedN >= 8 && timidN >= 0.85 * roundedN && !deliberate("middle")) {
         issues.push(
-          `${timidN} of ${roundedN} rounded surfaces at a timid 3–8px with no declared style`,
+          `${timidN} of ${roundedN} rounded surfaces at a timid 3–8px with no product-specific reason`,
+        );
+        evidence.push(roles);
+      }
+      // The other safe default: square (≤3px) on everything because it can't be wrong.
+      const roleN = total;
+      const squareN = sum(roleRadii.filter(([r]) => r <= 3));
+      if (roleN >= 8 && squareN >= 0.85 * roleN && !deliberate("sharp")) {
+        issues.push(
+          `${squareN} of ${roleN} controls/containers square (≤3px) with no product-specific reason`,
         );
         evidence.push(roles);
       }
@@ -2143,7 +2158,7 @@ export function checkDesign(input: CheckInput): CheckResult {
     );
   if (!input.specs?.shape?.style)
     missing.push(
-      "Shape: the design's one shape style in specs.shape ({ style: sharp | middle | round, radii?, reason }); see the playbook's Shape step.",
+      "Shape: the design's one shape style in specs.shape ({ style: sharp | middle | round, radii?, from, reason }); see the playbook's Shape step.",
     );
   if ((input.decisions ?? []).length < 3)
     missing.push(

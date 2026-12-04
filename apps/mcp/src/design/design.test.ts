@@ -460,6 +460,22 @@ describe("playbook content", () => {
     expect(CALIBRATION.some((c) => c.id === "good-screen" && /Keep it/.test(c.expect))).toBe(true);
   });
 
+  test("a user's direction decides the style, cohesively", () => {
+    const text = renderPlaybook({
+      pattern: "dashboard",
+      auditUrl: "https://mcp.test/design/audit.js",
+      direction: "soft, very rounded,\n calm",
+    });
+    expect(text).toContain("## Direction (from the user)");
+    expect(text).toContain('"soft, very rounded, calm"');
+    expect(text).toContain("shape, type, density and colour");
+    const none = renderPlaybook({
+      pattern: "dashboard",
+      auditUrl: "https://mcp.test/design/audit.js",
+    });
+    expect(none).not.toContain("## Direction");
+  });
+
   test("default view stays compact and points at find_references with a fallback", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
