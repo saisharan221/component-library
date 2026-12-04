@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernhill projects (mixed)</title>
+<!-- Must flag: two shape families mixed. Pill buttons and filters on square panels, cards, tiles and a square field. Invented data. -->
+<style>
+  :root { --bg:#f6f6f3; --fg:#17191c; --muted:#4d535b; --line:#dcdfe3; --accent:#1f5bc4; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  header { display:flex; align-items:center; gap:16px; padding:12px 40px; border-bottom:1px solid var(--line); background:#fff; }
+  header .brand { font-weight:700; margin-right:auto; }
+  input { font:inherit; min-height:44px; padding:0 14px; border:1px solid var(--line); border-radius:0px; background:#fff; color:var(--fg); width:280px; }
+  .btn { font:inherit; font-weight:600; min-height:44px; padding:0 20px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--fg); cursor:pointer; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  main { max-width:1160px; margin:0 auto; padding:32px 40px 80px; }
+  h1 { font-size:32px; line-height:1.2; margin:0 0 8px; font-weight:650; }
+  .lede { color:var(--muted); margin:0 0 24px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 20px; }
+  .chip { font:inherit; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--fg); cursor:pointer; }
+  .chip[aria-pressed=true] { background:#e7eefb; border-color:#b9cbef; color:#14306a; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:0px; padding:24px; }
+  .grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; }
+  .card { background:#f3f4f1; border-radius:0px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .card h2 { font-size:18px; margin:0; font-weight:650; }
+  .meta { color:var(--muted); font-size:14px; margin:0; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tile { background:#fff; border-radius:0px; padding:8px 12px; }
+  .tile b { display:block; font-size:16px; font-variant-numeric:tabular-nums; }
+  .tile span { font-size:14px; color:var(--muted); }
+  .card .btn { align-self:flex-start; }
+  @media (max-width: 760px) { header { flex-wrap:wrap; padding:12px 16px; } input { width:100%; } main { padding:24px 16px 64px; } .grid { grid-template-columns:1fr; } .panel { padding:16px; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">Fernhill</span>
+  <label for="q" class="meta">Search</label>
+  <input id="q" type="search" placeholder="Project or client">
+  <button class="btn primary" type="button">New project</button>
+</header>
+<main>
+  <h1>Projects</h1>
+  <p class="lede">Four active projects across two studios. Budgets update nightly.</p>
+  <div class="filters" role="group" aria-label="Filter projects">
+    <button class="chip" type="button" aria-pressed="true">All</button>
+    <button class="chip" type="button" aria-pressed="false">Over budget</button>
+    <button class="chip" type="button" aria-pressed="false">Due this month</button>
+  </div>
+  <section class="panel" aria-label="Active projects">
+    <div class="grid">
+      <article class="card"><h2>Harbour library signage, Northgate</h2>        <div class="tiles"><div class="tile"><b>62%</b><span>Budget used</span></div><div class="tile"><b>14</b><span>Open tasks</span></div></div>
+        <button class="btn" type="button">Open</button></article>
+      <article class="card"><h2>Orchard Lane brand refresh, Westbank</h2>        <div class="tiles"><div class="tile"><b>91%</b><span>Budget used</span></div><div class="tile"><b>6</b><span>Open tasks</span></div></div>
+        <button class="btn" type="button">Open</button></article>
+      <article class="card"><h2>Tidewater annual report, Northgate</h2>        <div class="tiles"><div class="tile"><b>23%</b><span>Budget used</span></div><div class="tile"><b>31</b><span>Open tasks</span></div></div>
+        <button class="btn" type="button">Open</button></article>
+      <article class="card"><h2>Kestrel Hall wayfinding, Westbank</h2>
+        <div class="tiles"><div class="tile"><b>48%</b><span>Budget used</span></div><div class="tile"><b>9</b><span>Open tasks</span></div></div>
+        <button class="btn" type="button">Open</button></article>
+    </div>
+  </section>
+</main>
+</body>
+</html>

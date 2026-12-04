@@ -17,6 +17,7 @@ type NavKey =
   | "components"
   | "libraries"
   | "sites"
+  | "design"
   | "mcp"
   | "blog"
   | "shortlist"
@@ -30,6 +31,7 @@ interface NavItem {
     | "/components"
     | "/libraries"
     | "/sites"
+    | "/design"
     | "/"
     | "/blog"
     | "/shortlist"
@@ -69,6 +71,13 @@ export const MAIN_NAV: readonly NavItem[] = [
     to: "/sites",
     icon: "desktop",
     hint: "Real product UI, taken apart",
+  },
+  {
+    key: "design",
+    label: "Design",
+    to: "/design",
+    icon: "eye",
+    hint: "A design workflow for your agent",
   },
   {
     key: "mcp",

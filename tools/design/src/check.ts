@@ -3,6 +3,7 @@
 //                 [--themes light,dark] [--viewports desktop,phone] [--json] [--shots dir]
 //                 [--state empty --state error] [--ref "Stripe invoices"] [--decision "a → b → c"]
 //                 [--exception "card-row: reason"] [--primary "New invoice"]
+//                 [--theme-key cc:theme]   (theme chosen from localStorage instead of the OS setting)
 // Exit code 1 when any check fails, so it can gate a PR.
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -28,6 +29,8 @@ const { values, positionals } = parseArgs({
     primary: { type: "string" },
     json: { type: "boolean", default: false },
     shots: { type: "string" },
+    "theme-key": { type: "string" },
+    "full-page": { type: "boolean", default: false },
   },
 });
 
@@ -41,6 +44,8 @@ const caps = await capture(target, {
   themes: values.themes?.split(",") as Theme[],
   screenshotDir: values.shots,
   name: "check",
+  themeKey: values["theme-key"],
+  fullPage: values["full-page"],
 });
 const input: CheckInput = {
   audits: caps.map((c) => c.audit),

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "strong-ops-kpi.html",
   "title": "Dispatch board — legit KPI row",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,8 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 34.4,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [[28, "23"], [28, "57"], [28, "4"], [28, "9"], [20, "Dispatch"]]
   },
   "text": {
     "centered": 0,
@@ -39,6 +40,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -64,7 +67,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 12, "pills": 1, "radius": [[8, 6], [6, 5]], "topRadiusShare": 545.5 },
+  "shape": {
+    "surfaces": 12,
+    "pills": 1,
+    "radius": [[8, 6], [6, 5]],
+    "topRadiusShare": 545.5,
+    "roles": { "controls": [[6, 5]], "containers": [[8, 4]], "ctl": [5, 0], "box": [4, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[16, 33], [12, 14], [14, 8], [8, 5], [6, 4], [20, 3], [2, 2]],
     "distinct": 7,
@@ -140,6 +151,7 @@
     "sampled": 93,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -150,8 +162,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

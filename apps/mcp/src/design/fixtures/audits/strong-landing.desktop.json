@@ -1,17 +1,17 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "strong-landing.html",
   "title": "Tidewater — strong landing",
   "vp": { "w": 1440, "h": 900 },
   "page": { "h": 1251 },
   "theme": "light",
-  "elements": 53,
+  "elements": 57,
   "truncated": false,
-  "textChars": 1020,
+  "textChars": 1028,
   "type": {
-    "sizes": [[17, 595], [14, 191], [22, 119], [48, 54], [16, 39], [30, 22]],
-    "weights": [[400, 760], [700, 123], [650, 76], [600, 61]],
-    "families": [["Söhne", 1020]],
+    "sizes": [[17, 595], [14, 191], [22, 119], [48, 54], [16, 39], [30, 22], [12, 8]],
+    "weights": [[400, 760], [700, 123], [650, 76], [600, 69]],
+    "families": [["Söhne", 1028]],
     "bodyPx": 17,
     "h1Px": 48,
     "small": 0,
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 172.8,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [48, "Know which invoices will be paid late before they are."],
+      [30, "How the forecast works"],
+      [22, "We stopped finding out about late payers at month end. Now t"],
+      [17, "Tidewater"],
+      [17, "How it works"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 2,
     "longLines": 0,
     "hype": [],
@@ -48,7 +57,7 @@
   },
   "color": {
     "families": [
-      { "f": "orange", "uses": 2, "area": 0, "text": 32.4 },
+      { "f": "orange", "uses": 2, "area": 0, "text": 32.1 },
       { "f": "teal", "uses": 2, "area": 7.8, "text": 0 }
     ]
   },
@@ -69,7 +78,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 3, "pills": 0, "radius": [[8, 2], [10, 1]], "topRadiusShare": 666.7 },
+  "shape": {
+    "surfaces": 7,
+    "pills": 0,
+    "radius": [[6, 4], [8, 2], [10, 1]],
+    "topRadiusShare": 571.4,
+    "roles": { "controls": [[8, 2]], "containers": [[10, 1]], "ctl": [2, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [8, 40],
@@ -92,7 +109,7 @@
     "nested": 0,
     "nestedData": 0,
     "examples": [],
-    "cardedShare": 105.3,
+    "cardedShare": 110,
     "fieldCards": 0
   },
   "marks": {
@@ -118,7 +135,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 2, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 4, "tabular": 4, "mixedCols": 0 },
-  "contrast": { "checked": 36, "fails": 0, "greyOnTint": 2, "worst": [] },
+  "contrast": { "checked": 40, "fails": 0, "greyOnTint": 2, "worst": [] },
   "targets": { "n": 5, "under24": 0, "under44": 0, "examples": [] },
   "focus": { "tested": 5, "none": 0, "fv": true, "examples": [] },
   "fold": {
@@ -157,9 +174,10 @@
     "crushedExamples": []
   },
   "overlap": {
-    "sampled": 135,
+    "sampled": 147,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -170,8 +188,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 1, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

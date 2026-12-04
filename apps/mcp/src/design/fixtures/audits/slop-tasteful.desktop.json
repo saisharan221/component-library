@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-tasteful.html",
   "title": "Hearth — second-gen slop",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 1,
     "h1Share": 195.6,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [88, "Software that feels like ."],
+      [88, "home"],
+      [52, "Calm by design."],
+      [18.7, "Intentional"],
+      [18.7, "Quiet"]
+    ]
   },
   "text": {
     "centered": 415.9,
@@ -39,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 1,
+    "explainerExamples": ["h3 \"Human\""],
     "paragraphs": 0,
     "longLines": 0,
     "hype": ["not just"],
@@ -64,7 +73,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 5, "pills": 0, "radius": [[4, 3], [2, 2]], "topRadiusShare": 600 },
+  "shape": {
+    "surfaces": 5,
+    "pills": 0,
+    "radius": [[4, 3], [2, 2]],
+    "topRadiusShare": 600,
+    "roles": { "controls": [[2, 2]], "containers": [[4, 3]], "ctl": [2, 0], "box": [3, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [28, 12],
@@ -162,6 +179,7 @@
     "sampled": 63,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -172,8 +190,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
   "polish": {

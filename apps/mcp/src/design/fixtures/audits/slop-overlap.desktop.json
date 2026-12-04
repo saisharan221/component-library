@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-overlap.html",
   "title": "Release notes — overlap and clipping",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 40,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [28, "Release notes"],
+      [17, "Offline map tiles"],
+      [17, "Faster photo upload"],
+      [17, "Shared checklists"],
+      [17, "Tide windows"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,12 @@
     "subStacks": 0,
     "subExamples": ["h2 \"Tide windows\"", "h2 \"Export to council format\""],
     "echoes": 2,
+    "explainers": 4,
+    "explainerExamples": [
+      "h2 \"Offline map tiles\"",
+      "h2 \"Faster photo upload\"",
+      "h2 \"Shared checklists\""
+    ],
     "paragraphs": 2,
     "longLines": 0,
     "hype": [],
@@ -68,7 +81,10 @@
     "surfaces": 9,
     "pills": 0,
     "radius": [[8, 6], [0, 1], [4, 1], [6, 1]],
-    "topRadiusShare": 666.7
+    "topRadiusShare": 666.7,
+    "roles": { "controls": [[6, 1]], "containers": [[8, 6]], "ctl": [1, 0], "box": [6, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[20, 24], [24, 5], [6, 5], [16, 3], [8, 3], [2, 2], [14, 2], [48, 1]],
@@ -150,6 +166,7 @@
       "main > h1 \"Release notes\" covered by header.top [0,0 1440×64] (fixed)",
       "main > div.grid > section.card > h2 \"Offline map tiles\" covered by main > div.grid > section.card > span.new [289,152 44×24]"
     ],
+    "floatingBars": 0,
     "boxes": 1,
     "boxExamples": [
       "main > div.grid > section.card [264,129 448×117] overlaps main > div.grid > section.card [304,222 408×136] by 408×24"
@@ -165,8 +182,17 @@
     ],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

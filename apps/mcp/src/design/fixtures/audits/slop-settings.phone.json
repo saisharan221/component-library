@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-settings.html",
   "title": "Settings — slop",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 39.1,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [28, "Settings"],
+      [16, "Manage your account settings and preferences."],
+      [16, "Full name"],
+      [16, "Email"],
+      [16, "Company"]
+    ]
   },
   "text": {
     "centered": 117.6,
@@ -39,6 +46,8 @@
     "subStacks": 1,
     "subExamples": ["h1 \"Settings\"", "h3 \"Full name Verified\""],
     "echoes": 1,
+    "explainers": 3,
+    "explainerExamples": ["h3 \"Full name Verified\"", "h3 \"Email Primary\"", "h3 \"Role Beta\""],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -76,7 +85,15 @@
     "surfaces": 17,
     "pills": 7,
     "radius": [[16, 4], [12, 4], [0, 1], [10, 1]],
-    "topRadiusShare": 400
+    "topRadiusShare": 400,
+    "roles": {
+      "controls": [[12, 4], [10, 1]],
+      "containers": [[16, 4], [0, 1]],
+      "ctl": [5, 0],
+      "box": [5, 0]
+    },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[10, 18], [20, 16], [16, 8], [2, 8], [8, 8], [12, 8], [4, 6], [24, 1]],
@@ -175,6 +192,7 @@
     "sampled": 63,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -185,8 +203,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 1, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 1, "rhythm": 0, "stragglers": 0 },
   "polish": {

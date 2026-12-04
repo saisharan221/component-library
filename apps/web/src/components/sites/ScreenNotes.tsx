@@ -21,7 +21,7 @@ const SWATCHES: { key: keyof NonNullable<ScreenSpecs["palette"]>; label: string 
   { key: "accent", label: "Accent" },
 ];
 
-function Palette({ palette }: { palette: NonNullable<ScreenSpecs["palette"]> }) {
+export function Palette({ palette }: { palette: NonNullable<ScreenSpecs["palette"]> }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {SWATCHES.map(({ key, label }) => {

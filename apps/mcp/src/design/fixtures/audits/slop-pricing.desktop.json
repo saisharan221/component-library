@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-pricing.html",
   "title": "Pricing — benchmark misses",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 48.9,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [48, "$0"],
+      [48, "$30"],
+      [48, "$120"],
+      [40, "Pay for how often we check"],
+      [24, "Compare plans"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 1,
     "longLines": 0,
     "hype": [],
@@ -64,7 +73,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 6, "pills": 0, "radius": [[6, 3], [8, 2], [0, 1]], "topRadiusShare": 500 },
+  "shape": {
+    "surfaces": 6,
+    "pills": 0,
+    "radius": [[6, 3], [8, 2], [0, 1]],
+    "topRadiusShare": 500,
+    "roles": { "controls": [[6, 3]], "containers": [[8, 2], [0, 1]], "ctl": [3, 0], "box": [3, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [12, 49],
@@ -151,6 +168,7 @@
     "sampled": 138,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 2,
@@ -164,8 +182,21 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [
+    [209, 249, 48, "Free $0 Create a"],
+    [534, 249, 48, "Team $30 Start 1"],
+    [955, 249, 48, "Business $120 St"]
+  ],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

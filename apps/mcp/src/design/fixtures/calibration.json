@@ -1,7 +1,14 @@
 {
   "strong-table": {
     "pattern": "table",
-    "mode": "platform"
+    "mode": "platform",
+    "specs": {
+      "shape": {
+        "style": "middle",
+        "reason": "A dense back-office table: 6px controls and an 8px frame, the reference product's own radii, chosen to stay quiet next to data.",
+        "from": "the reference back-office table's measured radii"
+      }
+    }
   },
   "strong-settings": {
     "pattern": "settings",
@@ -14,12 +21,23 @@
   "strong-ops-kpi": {
     "pattern": "dashboard",
     "mode": "platform",
-    "exceptions": ["card-row: four live counters are the job of this screen"]
+    "exceptions": ["card-row: four live counters are the job of this screen"],
+    "specs": {
+      "shape": {
+        "style": "middle",
+        "reason": "An ops console after its reference: 6px controls, 8px panels, deliberately understated so the figures lead.",
+        "from": "the reference ops console's measured radii"
+      }
+    }
   },
   "strong-dark-detail": {
     "pattern": "detail",
     "mode": "platform",
     "theme": "dark"
+  },
+  "strong-docs": {
+    "pattern": "docs",
+    "mode": "website"
   },
   "slop-dashboard": {
     "pattern": "dashboard",
@@ -90,5 +108,92 @@
     "pattern": "detail",
     "mode": "platform",
     "mustFail": ["overlap", "clipping", "images"]
+  },
+  "strong-truncation": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "strong-pinned": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "slop-truncation": {
+    "pattern": "table",
+    "mode": "platform",
+    "mustFail": ["truncation", "clipping"]
+  },
+  "slop-pinned": {
+    "pattern": "table",
+    "mode": "platform",
+    "mustFail": ["overlap"]
+  },
+  "strong-pricing-columns": {
+    "pattern": "pricing",
+    "mode": "website"
+  },
+  "slop-pricing-rows": {
+    "pattern": "pricing",
+    "mode": "website",
+    "mustFail": ["pricing-layout"]
+  },
+  "strong-radius-round": {
+    "pattern": "dashboard",
+    "mode": "platform"
+  },
+  "strong-radius-sharp": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "specs": {
+      "shape": {
+        "style": "sharp",
+        "radii": [2],
+        "from": "the studio's print-shop identity: ruled grids, square crops",
+        "reason": "A design studio's project board drawn like its printed work: hard edges, no softening."
+      }
+    }
+  },
+  "slop-radius-timid": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["shape-system"]
+  },
+  "slop-radius-mixed": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["shape-system"]
+  },
+  "slop-radius-square": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["shape-system"]
+  },
+  "strong-identity-chart": {
+    "pattern": "dashboard",
+    "mode": "platform"
+  },
+  "slop-chart-spill": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustFail": ["clipping"]
+  },
+  "slop-entities-unmarked": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["entity-marks"]
+  },
+  "slop-chart-collide": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustFail": ["clipping"]
+  },
+  "slop-explainers": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["explainers"]
+  },
+  "slop-marks-same": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["entity-marks"]
   }
 }

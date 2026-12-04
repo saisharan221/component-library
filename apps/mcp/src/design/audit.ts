@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/2";
+export const AUDIT_VERSION = "kesai-audit/7";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/2";
+  const VERSION = "kesai-audit/7";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -80,12 +80,17 @@ const SOURCE = String.raw`(() => {
 
   // Visible elements -----------------------------------------------------------------------------
   const skipTag = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|META|LINK|BR|WBR|IMG|VIDEO|CANVAS|IFRAME|PICTURE|SOURCE|OPTION)$/;
+  const QUOTED = "code,pre,samp,kbd,q";
   const visible = [], rects = new Map();
   let revealHidden = 0;
   for (const el of all.slice(0, MAX)) {
     if (skipTag.test(el.tagName) || el instanceof SVGElement) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
+    // Visually hidden (sr-only: a skip link, a table caption): read by assistive tech, not seen.
+    if (r.width <= 1 && r.height <= 1) continue;
+    // Inside a closed <details> (but not its summary): laid out by Chrome, never shown.
+    if (el.closest("details:not([open]) > :not(summary)")) continue;
     const s = st(el);
     if (s.visibility === "hidden") continue;
     if (px(s.opacity) < 0.05) { if (r.width >= 100 && r.height >= 30 && clip(el.textContent, 40).length > 10 && !el.closest("[aria-hidden=true],[hidden],dialog:not([open])")) revealHidden++; continue; }
@@ -130,7 +135,7 @@ const SOURCE = String.raw`(() => {
       if (kicker) { eyebrows++; ex(eyebrowEx, el); }
     }
     if (/^0\d(\s|$|\s*[\/.—–-])/.test(t) && n <= 40) indices++;
-    sepDots += Math.max(0, (t.match(/[·•∙]/g) || []).length - (/^[·•∙]/.test(t) ? 1 : 0));
+    if (!el.closest(QUOTED)) sepDots += Math.max(0, (t.match(/[·•∙]/g) || []).length - (/^[·•∙]/.test(t) ? 1 : 0));
     if (deltaRe.test(t) && f && !rgba(s.backgroundColor) && !(el.parentElement && rgba(st(el.parentElement).backgroundColor) && rects.get(el.parentElement).height <= 32)) { bareDeltas++; ex(deltaEx, el); }
     if (emojiRe.test(t) && el.closest("h1,h2,h3,h4,h5,h6,button,a,label,th,summary,legend,nav,[role=button],[role=tab]")) { emoji++; ex(emojiEx, el); }
     if (el.tagName === "P" && words(t).length >= 20) paragraphs++;
@@ -159,7 +164,7 @@ const SOURCE = String.raw`(() => {
   worst.sort((a, b) => a.r - b.r);
 
   // Heading blocks: subtitle stacks and echoes ---------------------------------------------------
-  let subStacks = 0, echoes = 0, twoTone = 0, accentWord = 0; const subEx = [];
+  let subStacks = 0, echoes = 0, twoTone = 0, accentWord = 0, explainers = 0; const subEx = [], explEx = [];
   for (const h of visible.filter((el) => /^H[1-3]$/.test(el.tagName))) {
     const hw = new Set(words(h.innerText).filter((w) => w.length > 3));
     let subs = 0;
@@ -167,6 +172,7 @@ const SOURCE = String.raw`(() => {
       if (!rects.has(sib) || sib.matches("button,a[href],input,table,ul,ol,img,svg,canvas,figure") || sib.querySelector("button,a[href],input,table,ul,ol,img,svg,canvas")) break;
       const tw = words(sib.innerText);
       if (!tw.length || tw.length > 60) break;
+      if (!subs && h.tagName !== "H1" && tw.length >= 5 && tw.length <= 30 && Array.from(sib.children).every((c) => st(c).display.startsWith("inline"))) { explainers++; ex(explEx, h); }
       subs++;
       if (hw.size >= 2 && tw.filter((w) => hw.has(w)).length / hw.size >= 0.6) { echoes++; ex(subEx, h); }
     }
@@ -183,6 +189,7 @@ const SOURCE = String.raw`(() => {
   let infinite = 0, entrance = 0, slowT = 0, statusDots = 0, bareDots = 0, stripes = 0, hairlines = 0, iconTiles = 0, steppers = 0, badges = 0, rowBadges = 0, hypePills = 0, bulletIcons = 0;
   const badgeFams = new Set(), dotEx = [], stripeEx = [], tileEx = [], badgeEx = [];
   const frames = new Set();
+  const shapeEls = new Map();
   const HYPE = /^(new|beta|alpha|pro|hot|soon|coming soon|preview|v\d[\w.]*|ai|✨.*)$/i;
   for (const el of visible) {
     const s = st(el), r = rects.get(el), area = r.width * r.height;
@@ -203,7 +210,12 @@ const SOURCE = String.raw`(() => {
     const surface = !!(bg || allSides || ring || s.boxShadow !== "none");
     if (surface && r.width >= 24 && r.height >= 16) {
       surfaces++;
-      if (rad >= Math.min(r.width, r.height) / 2 - 1) pills++; else bump(radii, Math.round(rad));
+      const pill = rad >= Math.min(r.width, r.height) / 2 - 1;
+      if (pill) pills++; else bump(radii, Math.round(rad));
+      // Role (full-width bars are structure, not shapes)
+      const ctl = el.matches("a,button,input,select,textarea,[role=button],[role=tab]") && r.height <= 56 && r.width <= 420;
+      const role = r.width >= 0.9 * W ? "" : ctl ? "control" : r.width >= 120 && r.height >= 48 ? "container" : "";
+      shapeEls.set(el, [Math.round(rad), pill, role]);
     }
     const dataEl = el.matches("table,[role=table],[role=grid],ul,ol,[role=list]");
     if ((allSides || ring || (s.boxShadow !== "none" && bg)) && r.width >= 160 && r.height >= (dataEl ? 36 : 64) && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(el.tagName)) frames.add(el);
@@ -323,7 +335,10 @@ const SOURCE = String.raw`(() => {
   let maxWords = 0, unnamed = 0, pairs = 0; const long = [];
   const label = (b) => clip(b.getAttribute("aria-label") || b.innerText || b.value || b.title, 60);
   for (const b of btns) {
-    const l = label(b), vis = clip(b.innerText || b.value, 80);
+    // Key hints (⌘ K) aren't words of the label.
+    let shown = b.innerText || b.value || "";
+    for (const k of b.querySelectorAll("kbd")) shown = shown.replace(k.innerText, " ");
+    const l = label(b), vis = clip(shown, 80);
     if (!l) { unnamed++; continue; }
     const n = vis ? vis.split(" ").length : 0;
     maxWords = Math.max(maxWords, n);
@@ -366,7 +381,14 @@ const SOURCE = String.raw`(() => {
   }
 
   // Copy ----------------------------------------------------------------------------------------
-  const text = (document.body ? document.body.innerText : "").slice(0, 200000);
+  // The page's own voice: quoted or literal text (q, code, samp, kbd, pre) is left out, so a page
+  // that quotes examples of generated copy isn't scored as writing it.
+  let text = (document.body ? document.body.innerText : "").slice(0, 200000);
+  for (const q of document.querySelectorAll(QUOTED)) {
+    if (q.parentElement && q.parentElement.closest(QUOTED)) continue;
+    const qt = q.innerText;
+    if (qt) text = text.replace(qt, " ");
+  }
   const low = text.toLowerCase();
   const HYPEW = ["unlock", "supercharge", "seamless", "effortless", "elevate", "revolutioniz", "game-changer", "game changer", "all-in-one", "next-level", "streamline", "empower", "cutting-edge", "harness the power", "to the next level", "blazing fast", "lightning fast", "transform your", "robust", "delve", "world-class", "reimagin", "in today's", "fast-paced", "not just", "look no further", "say goodbye to"];
   const FAKE = ["lorem ipsum", "john doe", "jane doe", "acme", "your company", "company name", "$xx", "xx%", "welcome back", "trusted by", "loved by", "join thousands", "10,000+", "10k+", "99.9%"];
@@ -390,7 +412,7 @@ const SOURCE = String.raw`(() => {
   const has = (re) => re.test(low);
   const logoStrip = visible.some((p) => { const k = Array.from(p.children).filter((c) => rects.has(c) || c.tagName === "IMG" || c.tagName === "svg"); return k.length >= 5 && k.every((c) => c.tagName === "IMG" || c.tagName === "svg" || c.querySelector("img,svg")) && k.every((c) => !clip(c.innerText, 2)); });
   const firstFold = visible.filter(inFold);
-  const heroPill = firstFold.some((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); });
+  const pillEl = firstFold.find((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); }), heroPill = !!pillEl;
   const landing = [
     heroPill, btns.filter(inFold).length >= 2, logoStrip, grids.some((g) => g.kind === "feature"),
     has(/most popular|per month|\/mo\b/), !!document.querySelector("details,summary") || heads.some((h) => /faq|frequently asked/.test(h)),
@@ -492,7 +514,7 @@ const SOURCE = String.raw`(() => {
 
   // 1) Text covered by something else: sample points on each text line with elementFromPoint,
   // scrolling in half-viewport steps. Pointer-events are forced on so decorative overlays count.
-  const occl = new Map(), occlEx = [];
+  const occl = new Map(), occlEx = [], floatingBars = new Set();
   let sampled = 0;
   const shown = (el) => !el.checkVisibility || el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
   const textEls = visible.filter((el) => directText(el).length >= 2 && shown(el) && visRect(el) && !pinned(el) && !layered(el)).slice(0, 1500);
@@ -535,7 +557,14 @@ const SOURCE = String.raw`(() => {
             let op = 1; for (let n = o; n && n.nodeType === 1; n = n.parentElement) op *= px(st(n).opacity);
             if (op < 0.3) continue; // a faint wash, text still reads
             const pin = pinned(o);
-            if (pin) { const pr = pin.getBoundingClientRect(), mid = (pr.top + pr.bottom) / 2; if (!((i === 0 && mid < H / 2) || (i === steps.length - 1 && mid >= H / 2))) continue; }
+            if (pin) {
+              const pr = pin.getBoundingClientRect(), mid = (pr.top + pr.bottom) / 2;
+              // A bar anchored to a viewport edge only hides what can never scroll out from under it
+              // (first or last screen); a bar floating mid-screen covers whatever passes under it.
+              const anchored = pr.top <= 8 || pr.bottom >= H - 8 || pr.height >= H * 0.6;
+              if (anchored && !((i === 0 && mid < H / 2) || (i === steps.length - 1 && mid >= H / 2))) continue;
+              if (!anchored) floatingBars.add(pin);
+            }
             let host = el; while (host && !paints(host)) host = host.parentElement;
             if (host && circle(host) && circle(o)) continue; // stacked avatars
             hit++; by = o;
@@ -686,7 +715,111 @@ const SOURCE = String.raw`(() => {
     ex2(scrollEx, at(el) + " hides " + Math.round(hidden) + " of " + el.scrollWidth + "px (" + Math.round((hidden / el.scrollWidth) * 100) + "%) with no scroll cue" + (cell ? "; cut at the edge: " + JSON.stringify(clip(cell.innerText, 24)) : ""));
   }
 
-  // 6) Page overflow source, images, failed requests.
+  // 6) Truncated text with no way to read it: ellipsis or line-clamp that actually cuts, with no
+  // title, aria-label, tooltip or link to the full value. In a row's first column (the name that
+  // identifies the row) it fails; elsewhere it warns.
+  let truncated = 0, truncatedIdentity = 0; const truncEx = [];
+  const CELL = "td,th,[role=cell],[role=gridcell],[role=rowheader]";
+  for (const el of visible) {
+    const s = st(el);
+    const ellipsis = s.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1;
+    const clamp = s.webkitLineClamp && s.webkitLineClamp !== "none" && el.scrollHeight > el.clientHeight + 1;
+    if ((!ellipsis && !clamp) || !clip(el.textContent, 2) || !shown(el)) continue;
+    const row = el.closest("tr,[role=row],li,[role=listitem],[role=option]");
+    let full = !!el.querySelector("[title],a[href]");
+    for (let n = el; n && n.nodeType === 1 && !full; n = n.parentElement) {
+      if (n.getAttribute("title") || n.getAttribute("aria-label") || n.getAttribute("aria-describedby") || n.hasAttribute("data-tip") || n.hasAttribute("data-tooltip") || (n.tagName === "A" && n.getAttribute("href"))) full = true;
+      if (n === row || n === document.body) break;
+    }
+    if (full) continue;
+    truncated++;
+    const cell = el.closest(CELL), first = row && row.querySelector(CELL);
+    const identity = !!row && (!cell || cell === first);
+    if (identity) truncatedIdentity++;
+    ex2(truncEx, at(el) + " " + JSON.stringify(clip(el.textContent, 40)) + " truncated" + (identity ? " in the row's first column" : "") + ", no title or tooltip");
+  }
+  // Chart labels: SVG text cut by the chart's bounds (fails) or within 2px of its edge (warns).
+  let chartCut = 0, chartEdge = 0; const chartEx = [];
+  for (const t of document.querySelectorAll("svg text")) {
+    if (!clip(t.textContent, 1)) continue;
+    const r = t.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const svg = t.ownerSVGElement; if (!svg) continue;
+    const sr = svg.getBoundingClientRect(), v = visRect(t);
+    if (!v || r.width - v.width > 1 || r.height - v.height > 1) { chartCut++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " cut by the chart edge"); continue; }
+    const gap = Math.min(r.left - sr.left, sr.right - r.right, r.top - sr.top, sr.bottom - r.bottom);
+    if (gap < 2 && st(svg).overflow !== "visible") { chartEdge++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " " + Math.max(0, Math.round(gap * 10) / 10) + "px from the chart edge"); }
+  }
+  // Chart labels that collide: two labels overlapping, or a label sitting on a plotted data line.
+  let chartCollide = 0, chartOnLine = 0;
+  for (const svg of document.querySelectorAll("svg")) {
+    const ts = Array.from(svg.querySelectorAll("text")).filter((t) => clip(t.textContent, 1)).map((t) => [t, t.getBoundingClientRect()]).filter(([, r]) => r.width > 2);
+    for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
+      const a = ts[i][1], b = ts[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      if (w > 2 && h > 2) { chartCollide++; ex2(chartEx, at(svg) + " labels " + JSON.stringify(clip(ts[i][0].textContent, 16)) + " and " + JSON.stringify(clip(ts[j][0].textContent, 16)) + " overlap"); }
+    }
+    const lines = Array.from(svg.querySelectorAll("path,polyline")).filter((l) => l.isPointInStroke && st(l).stroke !== "none" && px(st(l).strokeWidth) >= 1);
+    if (!lines.length) continue;
+    const pt = svg.createSVGPoint();
+    for (const [t] of ts) {
+      let b; try { b = t.getBBox(); } catch { continue; }
+      let hit = false;
+      for (let x = 1; x < 5 && !hit; x++) for (let y = 1; y < 3 && !hit; y++) { pt.x = b.x + b.width * x / 5; pt.y = b.y + b.height * y / 3; hit = lines.some((l) => l.isPointInStroke(pt)); }
+      if (hit) { chartOnLine++; ex2(chartEx, at(svg) + " label " + JSON.stringify(clip(t.textContent, 20)) + " sits on a plotted line"); }
+    }
+  }
+  // Chart graphics (bars, axes, labels) drawn past their card: an SVG or canvas wider than the
+  // box that holds it. Measured on what shows: SVG shapes clipped to the SVG unless it overflows.
+  let chartSpill = 0;
+  for (const g of document.querySelectorAll("svg,canvas")) {
+    const gr = g.getBoundingClientRect();
+    if (gr.width < 40 || gr.height < 24 || g.parentElement.closest("svg")) continue;
+    let p = g.parentElement;
+    while (p && !(shapeEls.has(p) && rects.get(p).width < 0.98 * W)) p = p.parentElement;
+    if (!p) continue;
+    const pr = rects.get(p), open = st(g).overflow === "visible";
+    let l = 1e9, r = -1e9;
+    for (const k of g.tagName === "CANVAS" ? [g] : g.querySelectorAll("rect,line,path,circle,polyline,polygon,text")) {
+      const b = k.getBoundingClientRect();
+      if (b.width || b.height) { l = Math.min(l, open ? b.left : Math.max(b.left, gr.left)); r = Math.max(r, open ? b.right : Math.min(b.right, gr.right)); }
+    }
+    const d = Math.max(r - pr.right, pr.left - l);
+    if (d > 2) { chartSpill++; ex2(chartEx, at(g) + " drawn " + Math.round(d) + "px past its card " + at(p)); }
+  }
+  // Lists of entities (customers, channels, apps, people) with no visual mark on any row.
+  const ENT = /customer|client|compan|account|integration|\bapps?\b|channel|member|agent|assignee|people|vendor|merchant|supplier/i;
+  const isBadge = (k) => { const b = rects.get(k); return b && b.width >= 16 && b.width <= 48 && Math.abs(b.width - b.height) <= 2 && rgba(st(k).backgroundColor) && /^[A-Z0-9]{1,3}$/.test(clip(k.innerText, 4)); };
+  // Initials badges anywhere: 6+ in only 1-2 colours read as placeholders, not marks.
+  const allBadges = visible.filter(isBadge), badgeCols = new Set(allBadges.map((k) => st(k).backgroundColor));
+  const sameMarks = allBadges.length >= 6 && badgeCols.size <= 2 ? allBadges.length : 0;
+  let unmarked = 0; const unmarkedEx = [];
+  for (const box of visible.filter((el) => el.matches("table,ul,ol,[role=list],[role=table],[role=grid]"))) {
+    const rows = Array.from(box.querySelectorAll("tbody > tr, :scope > li, [role=row], [role=listitem]")).filter((r) => rects.has(r) && !r.querySelector("th"));
+    if (rows.length < 4) continue;
+    let h = box, head = "";
+    for (let i = 0; i < 4 && h && !head; i++, h = h.parentElement) { const x = h.querySelector("h1,h2,h3,h4,caption,thead"); head = x ? x.innerText : ""; }
+    if (!ENT.test((box.getAttribute("aria-label") || "") + " " + head)) continue;
+    if (!rows.some((r) => r.querySelector("img,svg,canvas,[role=img]") || Array.from(r.querySelectorAll("*")).some(isBadge))) { unmarked++; ex(unmarkedEx, desc(box) + " " + rows.length + " rows"); }
+  }
+  // Price figures (a currency amount at ≥22px, or a large number next to a currency sign), with
+  // their page position and size, for checking that pricing plans sit side by side.
+  const prices = [];
+  const PRICE = /^[$€£¥]\s?\d[\d,.]*$/, NUMBER = /^\d[\d,.]*$/;
+  for (const el of visible) {
+    const t = clip(directText(el), 16);
+    if (!t || prices.length >= 12) continue;
+    const size = px(st(el).fontSize);
+    if (size < 22 || !shown(el)) continue;
+    const ctx = clip(el.parentElement && el.parentElement.innerText, 24);
+    if (!PRICE.test(t) && !(NUMBER.test(t) && /[$€£¥]\s?\d/.test(ctx))) continue;
+    const r = rects.get(el);
+    prices.push([Math.round(r.left), Math.round(r.top + scrollY), r1(size), clip(ctx || t, 16)]);
+  }
+
+  // The largest type on the page and what it says, for checking a committed hero figure.
+  const largest = visible.filter((el) => directText(el) && shown(el)).map((el) => [r1(px(st(el).fontSize)), clip(directText(el), 60)]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+
+  // 7) Page overflow source, images, failed requests.
   const overXEx = [];
   if (root.scrollWidth > W + 1) {
     for (const el of visible) {
@@ -725,6 +858,18 @@ const SOURCE = String.raw`(() => {
     .map((f) => ({ f, uses: famUse.get(f) || 0, area: per(famArea.get(f) || 0, pageArea), text: per(famText.get(f) || 0, textChars) }))
     .sort((a, b) => b.uses - a.uses);
   const radiusTop = top(radii, 8);
+  // Radius by role; children in a parent's tight corner with a non-concentric radius.
+  const roleR = { control: new Map(), container: new Map() }, roleN = { control: [0, 0], container: [0, 0] }, cornerEx = [];
+  let offCorner = 0;
+  for (const [el, [rad, pill, role]] of shapeEls) {
+    if (role) { roleN[role][0]++; if (pill) roleN[role][1]++; else bump(roleR[role], rad); }
+    let p = el.parentElement;
+    while (p && !shapeEls.has(p)) p = p.parentElement;
+    if (!p || pill || rad < 2) continue;
+    const [prad, ppill] = shapeEls.get(p), r = rects.get(el), pr = rects.get(p);
+    const d = Math.min(r.left - pr.left, pr.right - r.right, r.top - pr.top, pr.bottom - r.bottom);
+    if (!ppill && d >= 0 && d <= prad / 2 && rad > prad - d + 4) { offCorner++; ex(cornerEx, desc(el) + " " + rad + "px in " + prad + "px"); }
+  }
   // Headings: level skips, rhythm, stragglers; polish details -------------------------------------
   let skipped = 0, rhythm = 0, stragglers = 0, prevLevel = 0;
   for (const h of visible.filter((el) => /^H[1-6]$/.test(el.tagName))) {
@@ -759,18 +904,19 @@ const SOURCE = String.raw`(() => {
 
   const h1 = document.querySelector("h1");
   const h1Share = h1 && rects.has(h1) ? per(rects.get(h1).height, H) : 0;
-  const pillText = firstFold.filter((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); }).map((el) => clip(el.innerText, 40))[0] || null;
+  const pillText = pillEl ? clip(pillEl.innerText, 40) : null;
   return JSON.stringify({
     v: VERSION, url: location.href.slice(0, 160), title: document.title.slice(0, 80),
     vp: { w: W, h: H }, page: { h: pageH }, theme: lum(bodyBg) < 0.18 ? "dark" : "light",
     elements: all.length, truncated: all.length > MAX, textChars,
     type: { sizes: top(sizes, 16), weights: top(weights, 6), families: top(fams, 5), bodyPx: (top(sizes, 1)[0] || [null])[0], h1Px: h1 && rects.has(h1) ? r1(px(st(h1).fontSize)) : null,
-      small: per(smallChars, textChars), smallExamples: smallEx, upper: per(upperChars, textChars), mono: per(monoChars, textChars), serifHeadings: per(serifHead, headChars), italicDisplay, tightBody, tightLeading, twoTone, accentWord, h1Share, titleCase: per(titleCase, titleCands) },
-    text: { centered: per(centered, textChars), flush, slogans, arrowLinks, heroPill: pillText, eyebrows, eyebrowExamples: eyebrowEx, indices, subStacks, subExamples: subEx, echoes, paragraphs, longLines, ...copy },
+      small: per(smallChars, textChars), smallExamples: smallEx, upper: per(upperChars, textChars), mono: per(monoChars, textChars), serifHeadings: per(serifHead, headChars), italicDisplay, tightBody, tightLeading, twoTone, accentWord, h1Share, titleCase: per(titleCase, titleCands), largest },
+    text: { centered: per(centered, textChars), flush, slogans, arrowLinks, heroPill: pillText, eyebrows, eyebrowExamples: eyebrowEx, indices, subStacks, subExamples: subEx, echoes, explainers, explainerExamples: explEx, paragraphs, longLines, ...copy },
     color: { families: famRows.slice(0, 10) },
     gradients: { n: gradN, area: per(gradArea, pageArea), text: gradText, purple: gradPurple, families: Array.from(gradFams) },
     effects: { borderShadow, hardShadows, loops, shadows, distinctShadows: shadowSet.size, glows, glass, textGlow, blobs, patternBg, infinite, entrance, revealHidden, slowTransitions: slowT },
-    shape: { surfaces, pills, radius: radiusTop, topRadiusShare: surfaces ? per(radiusTop.length ? radiusTop[0][1] : 0, surfaces - pills) : 0 },
+    shape: { surfaces, pills, radius: radiusTop, topRadiusShare: surfaces ? per(radiusTop.length ? radiusTop[0][1] : 0, surfaces - pills) : 0,
+      roles: { controls: top(roleR.control, 5), containers: top(roleR.container, 5), ctl: roleN.control, box: roleN.container }, offCorner, cornerEx },
     spacing: { values: top(spacing, 14), distinct: spacing.size, off4: per(Array.from(spacing.entries()).filter(([v]) => v > 2 && v % 4 !== 0).reduce((a, [, c]) => a + c, 0), sumSp) },
     frames: { n: frames.size, nested, nestedData, examples: nestedEx, cardedShare: per(cardedArea, Math.max(mr.width * Math.max(mr.height, H), 1)), fieldCards },
     marks: { sepDots, statusDots, bareDots, dotExamples: dotEx, stripes, stripeExamples: stripeEx, hairlines, iconTiles, tileExamples: tileEx, bulletIcons, steppers, bareDeltas, deltaExamples: deltaEx, emoji, emojiExamples: emojiEx, sparkles },
@@ -784,8 +930,11 @@ const SOURCE = String.raw`(() => {
     fold: { buttons: foldBtns.slice(0, 8).map(label).filter(Boolean), filled: filled.length, headings: firstFold.filter((el) => /^H[1-3]$/.test(el.tagName)).slice(0, 4).map((el) => clip(el.innerText, 60)), firstControlY, summaryCardsH: Math.round(summaryH), gradientShare: per(gradFold, W * H) },
     style: { warmNeutralBg: warmNeutral, bigImages, lucide: svgs.filter((g) => /lucide/.test(cls(g))).length, svgIcons: svgs.length, landingTemplate: landing, dashboardTemplate: dashboard },
     layout: { overflowX: root.scrollWidth > W + 1, overflowXBy: Math.max(0, root.scrollWidth - W), overflowXExamples: overXEx, overflowText, overflowTextExamples: overTextEx, flushCards, brokenImages, brokenImageExamples: brokenEx, distorted, distortedExamples: distortEx, cropped, croppedExamples: cropEx, crushed, crushedExamples: crushedEx },
-    overlap: { sampled, text: occl.size, textExamples: occlEx, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
-    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx },
+    overlap: { sampled, text: occl.size, textExamples: occlEx, floatingBars: floatingBars.size, boxes: collisions, boxExamples: collEx, seams, seamExamples: seamEx },
+    clip: { text: cutText.size, textExamples: cutEx, scrollNoCue, scrollCued, scrollExamples: scrollEx, chartCut, chartEdge, chartSpill, chartCollide, chartOnLine, chartExamples: chartEx },
+    entities: { unmarked, same: sameMarks, colours: badgeCols.size, examples: unmarkedEx },
+    truncation: { n: truncated, identity: truncatedIdentity, examples: truncEx },
+    prices,
     resources: { failed: failedRes.length, examples: resEx },
     headings: { skipped, rhythm, stragglers },
     polish: { justified, cramped, bounce, wideTrack, halos, blobShapes },

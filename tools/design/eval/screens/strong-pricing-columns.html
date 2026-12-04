@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beaconry pricing</title>
+<!-- Near miss, must pass: three plans side by side in one frame, prices at the same height; the
+     featured plan is marked by a tint and a label, not by a different layout. Invented data. -->
+<style>
+  :root { --bg:#fafaf8; --fg:#16181b; --muted:#4e545c; --line:#dfe2e6; --accent:#1d5fd1; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.55 ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  header { display:flex; align-items:center; gap:24px; padding:16px 48px; }
+  header a { color:var(--fg); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  header .brand { font-weight:700; margin-right:auto; }
+  main { max-width:1100px; margin:0 auto; padding:48px 48px 96px; }
+  h1 { font-size:44px; line-height:1.1; margin:0 0 12px; font-weight:650; max-width:20ch; }
+  .lede { color:var(--muted); margin:0 0 48px; max-width:56ch; }
+  .plans { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .plan { padding:32px; display:flex; flex-direction:column; gap:12px; }
+  .plan + .plan { border-left:1px solid var(--line); }
+  .plan.team { background:#f1f5fd; color:#13203a; }
+  .team ul, .team .price small { color:#2c3b55; }
+  .plan h2 { font-size:20px; margin:0; font-weight:650; }
+  .label { color:var(--accent); font-size:15px; font-weight:600; min-height:24px; }
+  .price { font-size:40px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .price small { font-size:17px; color:var(--muted); font-weight:400; }
+  ul { margin:0; padding-left:20px; color:var(--muted); }
+  .cta { margin-top:auto; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border-radius:8px; border:1px solid var(--line); color:var(--fg); text-decoration:none; font-weight:600; }
+  .team .cta { background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (max-width: 860px) { header { padding:12px 20px; } main { padding:32px 20px 64px; } h1 { font-size:34px; } .plans { grid-template-columns:1fr; } .plan + .plan { border-left:0; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header><a class="brand" href="#">Beaconry</a><a href="#">Docs</a><a href="#">Sign in</a></header>
+<main>
+  <h1>Pay for how often we check</h1>
+  <p class="lede">Every plan checks from 12 regions. Plans differ by check interval, monitors and how long history is kept.</p>
+  <div class="plans">
+    <section class="plan"><h2>Free</h2><div class="label"></div><div class="price">$0 <small>per month</small></div><ul><li>Checks every 5 minutes</li><li>10 monitors</li><li>7 days of history</li></ul><a class="cta" href="#">Start free</a></section>
+    <section class="plan team"><h2>Team</h2><div class="label">Most teams pick this</div><div class="price">$29 <small>per month</small></div><ul><li>Checks every minute</li><li>100 monitors</li><li>90 days of history</li></ul><a class="cta" href="#">Start trial</a></section>
+    <section class="plan"><h2>Business</h2><div class="label"></div><div class="price">$99 <small>per month</small></div><ul><li>Checks every 15 seconds</li><li>500 monitors</li><li>One year of history</li></ul><a class="cta" href="#">Talk to us</a></section>
+  </div>
+</main>
+</body>
+</html>

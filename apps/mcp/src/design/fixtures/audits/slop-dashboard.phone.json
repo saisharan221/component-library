@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-dashboard.html",
   "title": "Dashboard — slop",
   "vp": { "w": 390, "h": 844 },
@@ -35,7 +35,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 46.2,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [30, "Welcome back, John Doe 👋"],
+      [28, "$48,294"],
+      [28, "2,847"],
+      [28, "1,429"],
+      [28, "3.24%"]
+    ]
   },
   "text": {
     "centered": 79.3,
@@ -53,6 +60,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 1,
+    "explainerExamples": ["h2 \"Recent activity\""],
     "paragraphs": 0,
     "longLines": 0,
     "hype": ["unlock", "supercharge", "seamless"],
@@ -95,7 +104,10 @@
     "surfaces": 15,
     "pills": 2,
     "radius": [[16, 5], [12, 5], [0, 1], [20, 1], [8, 1]],
-    "topRadiusShare": 384.6
+    "topRadiusShare": 384.6,
+    "roles": { "controls": [], "containers": [[16, 2], [0, 1]], "ctl": [2, 2], "box": [3, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [
@@ -206,6 +218,7 @@
     "sampled": 53,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -216,8 +229,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [[293, 313, 28, "REVENUE $48,294 "]],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

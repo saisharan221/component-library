@@ -3,6 +3,14 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import {
+  CALIBRATION,
+  CHECK_COUNT,
+  PATTERN_GUIDES,
+  PATTERNS,
+  PLAYBOOK_VERSION,
+  TELLS,
+} from "@cc/core/design-playbook";
 import { AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
 import {
   type Audit,
@@ -12,7 +20,6 @@ import {
   consoleErrors,
   renderCheckResult,
 } from "./checks.ts";
-import { CALIBRATION, PATTERN_GUIDES, PATTERNS, PLAYBOOK_VERSION, TELLS } from "./content.ts";
 import { renderPlaybook, SECTIONS } from "./render.ts";
 
 const FIX = join(import.meta.dir, "fixtures");
@@ -24,6 +31,7 @@ const calibration = JSON.parse(readFileSync(join(FIX, "calibration.json"), "utf8
     mustFail?: string[];
     mustWarn?: string[];
     exceptions?: string[];
+    specs?: CheckInput["specs"];
   }
 >;
 const audit = (name: string, vp: "desktop" | "phone") =>
@@ -36,6 +44,7 @@ const run = (name: string, extra: Partial<CheckInput> = {}) => {
     pattern: c.pattern,
     mode: c.mode,
     exceptions: c.exceptions,
+    specs: c.specs,
     ...extra,
   });
 };
@@ -48,6 +57,63 @@ const base = (over: Audit = {}): string =>
     ...JSON.parse(audit("strong-table", "desktop")),
     ...over,
   });
+
+describe("character (playbook v3)", () => {
+  const strong = JSON.parse(audit("strong-table", "desktop")) as Audit;
+  const top = strong.type?.largest?.[0];
+  const find = (specs: CheckInput["specs"]) =>
+    checkDesign({ audits: [base()], specs, verbose: true }).findings.find(
+      (f) => f.id === "character",
+    );
+
+  test("without a decision it is reported missing, not failed", () => {
+    const r = checkDesign({ audits: [base()] });
+    expect(r.missing.join(" ")).toContain("Character:");
+    expect(r.findings.find((f) => f.id === "character")).toBeUndefined();
+  });
+
+  test("a declared hero must be the largest type", () => {
+    expect(top).toBeDefined();
+    const hero = String(top?.[1] ?? "");
+    expect(find({ character: { decision: "The total owed is the page", hero } })?.status).toBe(
+      "pass",
+    );
+    expect(
+      find({ character: { decision: "The total owed is the page", hero: "Not on this page" } })
+        ?.status,
+    ).toBe("warn");
+  });
+
+  test("a declared accent must be in real use", () => {
+    expect(
+      find({ character: { decision: "Overdue rows carry the one magenta", accent: "#d6249f" } })
+        ?.status,
+    ).toBe("warn");
+    expect(
+      find({ character: { decision: "A neutral page", accent: "#777777" } })?.measured,
+    ).toContain("isn't a saturated colour");
+  });
+
+  test("a character-only spec keeps the reference's measured specs as the comparison", () => {
+    const r = checkDesign({
+      audits: [base()],
+      specs: { character: { decision: "Overdue invoices sort first" } },
+      resolvedRefs: [
+        {
+          id: "grafana/dashboard",
+          name: "Grafana Dashboard",
+          url: "https://kesai.dev/sites/grafana",
+          specs: { typeSizes: [40, 41], radius: [30] },
+        },
+      ],
+      references: ["grafana/dashboard"],
+      verbose: true,
+    });
+    const type = r.findings.find((f) => f.id === "spec-type");
+    expect(type?.measured).toContain("vs Grafana Dashboard");
+    expect(type?.status).toBe("warn");
+  });
+});
 
 describe("calibration: strong screens are not flagged", () => {
   for (const name of Object.keys(calibration).filter((n) => n.startsWith("strong"))) {
@@ -79,8 +145,11 @@ describe("calibration: known slop is flagged", () => {
       const flagged = [...fails, ...ids(r, "warn")];
       for (const id of calibration[name]?.mustFail ?? []) expect(fails).toContain(id);
       for (const id of calibration[name]?.mustWarn ?? []) expect(flagged).toContain(id);
-      expect(r.verdict).toBe("fix");
-      expect(r.summary.exitCode).toBe(1);
+      // Warn-only tells (no mustFail) only need their warnings; the rest must block.
+      if (calibration[name]?.mustFail) {
+        expect(r.verdict).toBe("fix");
+        expect(r.summary.exitCode).toBe(1);
+      }
     });
   }
 });
@@ -124,6 +193,14 @@ describe("check_design rules", () => {
       states: PATTERN_GUIDES.table.states,
       references: ["Stripe invoices list"],
       decisions: ["a → b → c", "d → e → f", "g → h → i"],
+      specs: {
+        character: { decision: "Overdue invoices sort first with the amount at risk" },
+        shape: { style: "middle", reason: "quiet next to dense figures" },
+        composition: [
+          { decision: "Remind sits on each overdue invoice's row", from: "stripe/invoices" },
+          { decision: "The amount at risk leads, above the list it sums", from: "stripe/invoices" },
+        ],
+      },
       exceptions: ["targets: phone layout is read-only for this release"],
     });
     expect(r.missing).toEqual([]);
@@ -379,16 +456,35 @@ describe("playbook content", () => {
       for (const id of PATTERN_GUIDES[p].avoid) expect(TELLS.map((t) => t.id)).toContain(id);
     expect(new Set(TELLS.map((t) => t.id)).size).toBe(TELLS.length);
     expect(new Set(CHECK_IDS).size).toBe(CHECK_IDS.length);
+    // kesai.dev/design states this number.
+    expect(CHECK_IDS.length).toBe(CHECK_COUNT);
   });
 
   test("calibration includes good screens that must not change", () => {
     expect(CALIBRATION.some((c) => c.id === "good-screen" && /Keep it/.test(c.expect))).toBe(true);
   });
 
+  test("a user's direction decides the style, cohesively", () => {
+    const text = renderPlaybook({
+      pattern: "dashboard",
+      auditUrl: "https://mcp.test/design/audit.js",
+      direction: "soft, very rounded,\n calm",
+    });
+    expect(text).toContain("## Direction (from the user)");
+    expect(text).toContain('"soft, very rounded, calm"');
+    expect(text).toContain("shape, type, density and colour");
+    const none = renderPlaybook({
+      pattern: "dashboard",
+      auditUrl: "https://mcp.test/design/audit.js",
+    });
+    expect(none).not.toContain("## Direction");
+  });
+
   test("default view stays compact and points at find_references with a fallback", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
-      expect(text.length).toBeLessThan(13_000);
+      // ~4K tokens: v3 added Character, v3.2 Shape, v3.4 Composition; keep new text in sections, not the default view.
+      expect(text.length).toBeLessThan(16_000);
       expect(text).toContain(`find_references({ pattern: "${PATTERN_GUIDES[p].refs.pattern ?? p}"`);
       expect(text).toContain("get_site");
       expect(text).toContain("https://mcp.test/design/audit.js");
@@ -414,6 +510,7 @@ describe("playbook content", () => {
     expect(AUDIT_SCRIPT).toContain(`"${AUDIT_VERSION}"`);
     expect(AUDIT_SCRIPT).not.toContain("__name");
     // Served from auditUrl; the inline copy is only a fallback. Overlap/clipping sampling grew it.
-    expect(AUDIT_SCRIPT.length).toBeLessThan(60_000);
+    // v3.4 added chart spill and entity marks, v3.5 label collisions, explainers, same marks.
+    expect(AUDIT_SCRIPT.length).toBeLessThan(65_000);
   });
 });

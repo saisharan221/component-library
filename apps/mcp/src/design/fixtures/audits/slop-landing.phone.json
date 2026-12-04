@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-landing.html",
   "title": "FlowAI — slop landing",
   "vp": { "w": 390, "h": 844 },
@@ -7,16 +7,16 @@
   "theme": "dark",
   "elements": 68,
   "truncated": false,
-  "textChars": 725,
+  "textChars": 721,
   "type": {
-    "sizes": [[16, 224], [20, 218], [40, 114], [18.7, 72], [13, 36], [64, 31], [12, 30]],
-    "weights": [[400, 468], [700, 225], [600, 32]],
-    "families": [["Inter", 725]],
+    "sizes": [[16, 220], [20, 218], [40, 114], [18.7, 72], [13, 36], [64, 31], [12, 30]],
+    "weights": [[400, 464], [700, 225], [600, 32]],
+    "families": [["Inter", 721]],
     "bodyPx": 16,
     "h1Px": 64,
     "small": 0,
     "smallExamples": [],
-    "upper": 41.4,
+    "upper": 41.6,
     "mono": 0,
     "serifHeadings": 0,
     "italicDisplay": 0,
@@ -25,10 +25,17 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 318.4,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [64, "Transform your workflow with AI"],
+      [40, "Everything you need. Nothing you don't."],
+      [40, "Loved by 10,000+ teams"],
+      [40, "Simple, transparent pricing"],
+      [40, "Frequently asked questions"]
+    ]
   },
   "text": {
-    "centered": 580.7,
+    "centered": 583.9,
     "flush": 2,
     "slogans": 1,
     "arrowLinks": 0,
@@ -43,6 +50,12 @@
     "subStacks": 1,
     "subExamples": ["h3 \"Pro\""],
     "echoes": 0,
+    "explainers": 5,
+    "explainerExamples": [
+      "h2 \"Everything you need. Nothing you don\"",
+      "h3 \"Lightning fast\"",
+      "h3 \"Secure by default\""
+    ],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [
@@ -64,7 +77,7 @@
   },
   "color": {
     "families": [
-      { "f": "indigo", "uses": 17, "area": 186.7, "text": 41.4 },
+      { "f": "indigo", "uses": 17, "area": 186.7, "text": 41.6 },
       { "f": "violet", "uses": 2, "area": 101.1, "text": 0 },
       { "f": "blue", "uses": 2, "area": 20.9, "text": 0 },
       { "f": "pink", "uses": 1, "area": 19, "text": 0 }
@@ -97,13 +110,16 @@
     "surfaces": 14,
     "pills": 4,
     "radius": [[20, 6], [14, 3], [50, 1]],
-    "topRadiusShare": 600
+    "topRadiusShare": 600,
+    "roles": { "controls": [], "containers": [[20, 5]], "ctl": [3, 3], "box": [5, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [
       [28, 24],
       [40, 20],
-      [16, 16],
+      [16, 14],
       [24, 12],
       [19, 12],
       [80, 10],
@@ -114,7 +130,7 @@
       [6, 2]
     ],
     "distinct": 11,
-    "off4": 184.9
+    "off4": 188
   },
   "frames": {
     "n": 1,
@@ -151,7 +167,7 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 2 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
-  "contrast": { "checked": 27, "fails": 0, "greyOnTint": 0, "worst": [] },
+  "contrast": { "checked": 26, "fails": 0, "greyOnTint": 0, "worst": [] },
   "targets": {
     "n": 4,
     "under24": 1,
@@ -201,6 +217,7 @@
       "div.hero > h1 \"Transform your workflow with A\" covered by div.blob [-100,200 400×400]",
       "div.hero > p.sub \"The all-in-one platform that h\" covered by div.blob [-100,200 400×400]"
     ],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -211,8 +228,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 1, "stragglers": 0 },
   "polish": {

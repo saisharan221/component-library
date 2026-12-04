@@ -121,6 +121,16 @@ const QUICK_NAV: Hit[] = [
     keywords: "teardown real products grafana gitlab plausible built with",
   },
   {
+    id: "nav:design",
+    group: "nav",
+    title: "Design workflow",
+    sub: "References, tells and check_design for your agent",
+    url: "/design",
+    icon: "eye",
+    badge: "MCP",
+    keywords: "ai slop generated design playbook check_design tells references not ai looking",
+  },
+  {
     id: "nav:mcp",
     group: "nav",
     title: "Connect MCP (OAuth 2.1)",

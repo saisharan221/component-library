@@ -13,7 +13,8 @@
       "!**/.tanstack",
       "!**/.wrangler",
       "!**/routeTree.gen.ts",
-      "!**/drizzle"
+      "!**/drizzle",
+      "!apps/web/public/media/design/builds"
     ]
   },
   "formatter": {

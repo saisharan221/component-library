@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Larchwood style guide: words to avoid</title>
+<style>
+  :root { --bg:#fbfbf9; --fg:#17181a; --muted:#4f535a; --line:#dfe1e4; --accent:#1f5fbf; color-scheme: light; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 ui-sans-serif, system-ui, sans-serif; color:var(--fg); background:var(--bg); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .sr-only:focus { position:static; width:auto; height:auto; margin:0; clip:auto; }
+  header { display:flex; align-items:center; gap:24px; padding:16px 48px; border-bottom:1px solid var(--line); }
+  header .brand { font-weight:700; margin-right:auto; color:var(--fg); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .search { display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:0 12px 0 16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--muted); font:inherit; font-size:15px; }
+  kbd { font:12px/1 ui-monospace, monospace; padding:4px 6px; border-radius:4px; background:#eef0f2; color:var(--muted); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  main { max-width:760px; padding:56px 48px 96px; }
+  h1 { font-size:40px; line-height:1.1; margin:0 0 16px; font-weight:650; }
+  .lede { color:var(--muted); margin:0 0 48px; max-width:60ch; }
+  h2 { font-size:24px; line-height:1.25; margin:48px 0 16px; font-weight:650; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:12px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; font-size:15px; }
+  samp, q { font-family:inherit; color:var(--muted); }
+  p { max-width:64ch; }
+  @media (max-width: 760px) { header { padding:12px 20px; } main { padding:32px 20px 64px; } h1 { font-size:32px; } }
+</style>
+</head>
+<body>
+  <a class="sr-only" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="#">Larchwood docs</a>
+    <button class="search" type="button" aria-label="Search the docs">Search <kbd>⌘</kbd><kbd>K</kbd></button>
+  </header>
+  <main id="main">
+    <h1>Writing for Larchwood</h1>
+    <p class="lede">How release notes and help pages read. The rewrites below come from last quarter's drafts.</p>
+
+    <h2>Swap vague claims for the change</h2>
+    <table>
+      <caption class="sr-only">Phrases from drafts and what we wrote instead</caption>
+      <thead><tr><th scope="col">Draft said</th><th scope="col">We wrote</th></tr></thead>
+      <tbody>
+        <tr><td><q>Unlock seamless, effortless syncing that will supercharge your workflow.</q></td><td>Edits sync between laptops within five seconds.</td></tr>
+        <tr><td><q>Trusted by 10,000+ teams. Welcome back, John Doe!</q></td><td>Remove invented numbers and placeholder names.</td></tr>
+        <tr><td><samp>Not just a calendar — it's a robust, cutting-edge planning hub.</samp></td><td>Shared calendars now show who accepted.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Keep the reader's next step obvious</h2>
+    <details>
+      <summary style="min-height:44px;cursor:pointer">Where the examples came from</summary>
+      <a href="#" style="display:inline-block">Drafts archive</a>
+    </details>
+
+    <p>End a help page with the one action it was about, named in two or three words, such as Export CSV or Invite member. Put the explanation in the paragraph, not the button.</p>
+  </main>
+</body>
+</html>

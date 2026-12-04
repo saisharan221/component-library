@@ -11,7 +11,9 @@ import { Logo } from "./Logo.tsx";
 import { Switchboard } from "./Switchboard.tsx";
 import { ThemeToggle } from "./ThemeToggle.tsx";
 
-const linkClass = "text-ui text-fg-muted transition-colors duration-200 hover:text-fg";
+// inline-flex + min-h-6: a 24px hit area (WCAG 2.2 target size) without changing the rhythm.
+const linkClass =
+  "inline-flex min-h-6 items-center text-ui text-fg-muted transition-colors duration-200 hover:text-fg";
 
 function Column({
   title,
@@ -25,7 +27,7 @@ function Column({
   return (
     <nav aria-label={title}>
       <h2 className="meta-label mb-5">{title}</h2>
-      <ul className="space-y-3.5">
+      <ul className="space-y-3">
         {children}
         {more && <li>{more}</li>}
       </ul>
@@ -37,7 +39,7 @@ function MoreLink({ to, children }: { to: "/compare" | "/libraries"; children: R
   return (
     <Link
       to={to}
-      className="group inline-flex items-center gap-1.5 text-ui font-medium text-accent-ink transition-colors hover:text-fg"
+      className="group inline-flex min-h-6 items-center gap-1.5 text-ui font-medium text-accent-ink transition-colors hover:text-fg"
     >
       {children}
       <Icon
@@ -156,6 +158,11 @@ export function Footer({ data = EMPTY, className }: { data?: ChromeData; classNa
             <li>
               <Link to="/" hash="mcp" className={linkClass}>
                 Connect MCP
+              </Link>
+            </li>
+            <li>
+              <Link to="/design" className={linkClass}>
+                Design workflow
               </Link>
             </li>
             <li>

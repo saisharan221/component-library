@@ -2,8 +2,13 @@
 // No I/O, no clock: the same input always gives the same findings, so it is unit-testable and
 // cheap enough to run on every call inside the Worker.
 
+import {
+  type Mode,
+  PATTERN_GUIDES,
+  type Pattern,
+  PLAYBOOK_VERSION,
+} from "@cc/core/design-playbook";
 import { AUDIT_VERSION } from "./audit.ts";
-import { type Mode, PATTERN_GUIDES, type Pattern, PLAYBOOK_VERSION } from "./content.ts";
 
 // ---------------------------------------------------------------------------------------------
 // Inputs
@@ -37,6 +42,8 @@ export interface AuditReport {
     accentWord: number;
     h1Share: number;
     titleCase: number;
+    /** The five largest text sizes on the page with their text (audit v3). */
+    largest: [number, string][];
   };
   text: {
     centered: number;
@@ -47,6 +54,9 @@ export interface AuditReport {
     eyebrows: number;
     eyebrowExamples: string[];
     indices: number;
+    /** Section headings (h2/h3) with a one-sentence explainer under them. */
+    explainers?: number;
+    explainerExamples?: string[];
     subStacks: number;
     subExamples: string[];
     echoes: number;
@@ -75,7 +85,17 @@ export interface AuditReport {
     revealHidden: number;
     slowTransitions: number;
   };
-  shape: { surfaces: number; pills: number; radius: Pair[]; topRadiusShare: number };
+  shape: {
+    surfaces: number;
+    pills: number;
+    radius: Pair[];
+    topRadiusShare: number;
+    /** Radii of controls and containers; ctl/box: [count, pills]. */
+    roles?: { controls: Pair[]; containers: Pair[]; ctl: Pair; box: Pair };
+    /** Children in a parent's tight corner whose radius isn't concentric. */
+    offCorner?: number;
+    cornerEx?: string[];
+  };
   spacing: { values: Pair[]; distinct: number; off4: number };
   frames: {
     n: number;
@@ -153,6 +173,8 @@ export interface AuditReport {
     sampled: number;
     text: number;
     textExamples: string[];
+    /** Fixed/sticky bars not anchored to a viewport edge that covered text (audit v3). */
+    floatingBars: number;
     boxes: number;
     boxExamples: string[];
     seams: number;
@@ -165,7 +187,22 @@ export interface AuditReport {
     scrollNoCue: number;
     scrollCued: number;
     scrollExamples: string[];
+    /** SVG chart labels cut by the chart's bounds / within 2px of its edge (audit v3). */
+    chartCut: number;
+    chartEdge: number;
+    /** Charts (SVG/canvas) drawn past the card that holds them. */
+    chartSpill?: number;
+    /** Chart labels overlapping each other; chart labels sitting on a plotted data line. */
+    chartCollide?: number;
+    chartOnLine?: number;
+    chartExamples: string[];
   };
+  /** Lists of entities (customers, channels, apps, people) with no visual mark on any row. */
+  entities?: { unmarked: number; same?: number; colours?: number; examples: string[] };
+  /** Price figures: [left, page top, font px, text] (audit v4). */
+  prices: [number, number, number, string][];
+  /** Ellipsis / line-clamp that cuts text with no title, tooltip or link to it (audit v3). */
+  truncation: { n: number; identity: number; examples: string[] };
   resources: { failed: number; examples: string[] };
   headings: { skipped: number; rhythm: number; stragglers: number };
   polish: {
@@ -215,7 +252,37 @@ export type ConsoleEntry =
   | string
   | { type?: string; level?: string; text?: string; message?: string; url?: string };
 
+/** The one distinctive decision for this screen (playbook v3, Character step). */
+export interface CharacterSpec {
+  /** What it is, in a sentence: from the domain or a reference's mechanism, not decoration. */
+  decision: string;
+  reason?: string;
+  /** Text of the figure that should be the largest type, when the decision is about scale. */
+  hero?: string;
+  /** #rrggbb the decision relies on, when it is about colour. */
+  accent?: string;
+}
+
+/** The design's one shape style (playbook v3.2, Shape step). */
+export interface ShapeSpec {
+  style: "sharp" | "middle" | "round";
+  /** The radii the style uses, px (pills aside), largest first; checked by spec-radius. */
+  radii?: number[];
+  /** Where the style comes from: a named reference (`site/screen`), the user's direction or a product trait. */
+  from?: string;
+  reason?: string;
+}
+
+/** One placement decision and the reference it comes from (playbook v3.4, Composition step). */
+export interface CompositionDecision {
+  decision: string;
+  from?: string;
+}
+
 export interface Specs {
+  character?: CharacterSpec;
+  shape?: ShapeSpec;
+  composition?: CompositionDecision[];
   typeSizes?: number[];
   spacing?: number[];
   radius?: number[];
@@ -359,6 +426,41 @@ export function usedSizes(a: Audit): number[] {
     .map(([size]) => size)
     .sort((x, y) => x - y);
 }
+
+/** The audit's colour family for a #rrggbb (same hue bands and thresholds), or null if neutral. */
+export function hexFamily(hex: string): string | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m?.[1]) return null;
+  const n = Number.parseInt(m[1], 16);
+  const r = ((n >> 16) & 255) / 255;
+  const g = ((n >> 8) & 255) / 255;
+  const b = (n & 255) / 255;
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const l = (mx + mn) / 2;
+  const d = mx - mn;
+  if (!d) return null;
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  if (d < 0.14 || sat < 0.22 || l < 0.1 || l > 0.93) return null;
+  const bands: [number, string][] = [
+    [15, "red"],
+    [40, "orange"],
+    [65, "yellow"],
+    [90, "lime"],
+    [165, "green"],
+    [200, "teal"],
+    [235, "blue"],
+    [262, "indigo"],
+    [300, "violet"],
+    [345, "pink"],
+    [361, "red"],
+  ];
+  return bands.find(([lim]) => h < lim)?.[1] ?? "red";
+}
+
+const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9%.]+/g, "");
 
 // ---------------------------------------------------------------------------------------------
 // Checks
@@ -509,6 +611,23 @@ export const CHECKS: CheckDef[] = [
           measured: `${n} eyebrow${n > 1 ? "s" : ""}${ex ? ` (${ex})` : ""}`,
         };
       return pass(`${n} eyebrows`);
+    },
+  },
+  {
+    id: "explainers",
+    title: "Sections don't explain themselves",
+    measures:
+      "App screens (platform mode): section headings (h2/h3) followed by a one-sentence explainer (5+ words). 2 or more warn.",
+    fix: "Delete the explainer lines; let the heading, column headers and one legend carry the meaning. Keep a line only where it adds a fact the screen doesn't show (a target, a cut-off), and say it in the UI itself (a column, a marker), not under the title.",
+    run(a, c) {
+      const n = a.text?.explainers;
+      if (!isNum(n) || c.mode !== "platform") return null;
+      return n >= 2
+        ? {
+            status: "warn",
+            measured: `${n} section headings with an explainer sentence (${list((a.text?.explainerExamples ?? []) as string[])})`,
+          }
+        : pass(`${n} explainer lines`);
     },
   },
   {
@@ -986,6 +1105,78 @@ export const CHECKS: CheckDef[] = [
     },
   },
   {
+    id: "shape-system",
+    title: "One shape style, chosen and applied throughout",
+    measures:
+      "Controls (buttons, fields, tabs) and containers (cards, panels; not full-width bars) by family: sharp (≤2px), middle (3–11px), round (pill or ≥12px). Warns on the two safe defaults unless specs.shape declares that style with `from` and a reason: timid (≥85% of 8+ rounded surfaces at 3–8px) and square (≥85% of 8+ controls/containers at ≤3px); on mixed families (2+ sharp and 2+ round, each ≥15%), on a declared specs.shape.style the page doesn't show, and on 2+ children in a parent's corner whose radius isn't concentric (inner > outer − inset + 4px).",
+    fix: "Commit to ONE shape style from the brief and references (very rounded: pill actions, soft cards; sharp: 0–2px everywhere; or a deliberate middle) and apply it to every control and container. Don't mix families (pill buttons on square cards, rounded fields beside a square table). Nested corners may shrink to stay concentric (inner ≈ outer − padding) inside the same style. Record it as specs.shape.",
+    run(a, c) {
+      const r0 = a.shape?.roles;
+      if (!r0) return null;
+      const controls = (r0.controls ?? []) as Pair[];
+      const containers = (r0.containers ?? []) as Pair[];
+      const ctlPills = r0.ctl?.[1] ?? 0;
+      const boxPills = r0.box?.[1] ?? 0;
+      const pills = ctlPills + boxPills;
+      const sum = (ps: Pair[]) => ps.reduce((n, [, k]) => n + k, 0);
+      const roleRadii = [...controls, ...containers];
+      const sharp = sum(roleRadii.filter(([r]) => r <= 2));
+      const round = sum(roleRadii.filter(([r]) => r >= 12)) + pills;
+      const middle = sum(roleRadii.filter(([r]) => r > 2 && r < 12));
+      const total = sharp + round + middle;
+      const list = (ps: Pair[], p: number) =>
+        [...ps.map(([r, n]) => `${r}px×${n}`), ...(p ? [`pill×${p}`] : [])].join(", ") || "none";
+      const roles = `controls ${list(controls, ctlPills)}; containers ${list(containers, boxPills)}`;
+      const sh = c.specs?.shape;
+      const declared = sh?.style;
+      // A default is fine when it is a decision: declared, with where it comes from and why.
+      const deliberate = (style: string) =>
+        declared === style && (sh?.reason?.trim().length ?? 0) >= 12 && !!sh?.from?.trim();
+      const issues: string[] = [];
+      const evidence: string[] = [];
+      // The timid default: (nearly) every rounded surface slightly rounded, no decision behind it.
+      const rounded = ((a.shape?.radius ?? []) as Pair[]).filter(([r]) => r > 0);
+      const roundedN = sum(rounded) + (a.shape?.pills ?? 0);
+      const timidN = sum(rounded.filter(([r]) => r >= 3 && r <= 8));
+      if (roundedN >= 8 && timidN >= 0.85 * roundedN && !deliberate("middle")) {
+        issues.push(
+          `${timidN} of ${roundedN} rounded surfaces at a timid 3–8px with no product-specific reason`,
+        );
+        evidence.push(roles);
+      }
+      // The other safe default: square (≤3px) on everything because it can't be wrong.
+      const roleN = total;
+      const squareN = sum(roleRadii.filter(([r]) => r <= 3));
+      if (roleN >= 8 && squareN >= 0.85 * roleN && !deliberate("sharp")) {
+        issues.push(
+          `${squareN} of ${roleN} controls/containers square (≤3px) with no product-specific reason`,
+        );
+        evidence.push(roles);
+      }
+      if (sharp >= 2 && round >= 2 && Math.min(sharp, round) >= 0.15 * total) {
+        issues.push(`mixed shape families: ${sharp} sharp and ${round} round controls/containers`);
+        evidence.push(roles);
+      }
+      if (declared && total >= 4) {
+        const fam = { sharp, middle, round }[declared];
+        if (fam < 0.6 * total)
+          issues.push(
+            `declared ${declared} style, but only ${fam} of ${total} controls/containers are ${declared}`,
+          );
+      }
+      const offCorner = a.shape?.offCorner ?? 0;
+      if (offCorner >= 2) {
+        issues.push(`${offCorner} corner-nested surfaces not concentric`);
+        evidence.push(...((a.shape?.cornerEx ?? []) as string[]));
+      }
+      if (issues.length)
+        return { status: "warn", measured: issues.join("; "), evidence: [...new Set(evidence)] };
+      const style =
+        round >= sharp && round >= middle ? "round" : sharp >= middle ? "sharp" : "middle";
+      return pass(`one ${declared ?? style} shape style (${roles})`);
+    },
+  },
+  {
     id: "spacing-scale",
     title: "Spacing has a scale and a rhythm",
     measures: "Distinct padding/margin/gap values; share not on a 4px grid.",
@@ -1343,7 +1534,7 @@ export const CHECKS: CheckDef[] = [
     id: "overlap",
     title: "Nothing covers or collides with content",
     measures:
-      "Text covered by another painted element (sampled with elementFromPoint on every text line, scrolling the page; fixed/sticky bars only count where they can never scroll away); cards and controls whose boxes intersect without being nested; joined cards whose shared edges are offset 3–48px. Open menus, dialogs, popovers and tooltips, avatar stacks, rotated compositions, backdrops behind content and faint (<30% opacity) washes are ignored.",
+      "Text covered by another painted element (sampled with elementFromPoint on every text line, scrolling the page; fixed/sticky bars anchored to a viewport edge only count where they can never scroll away, bars pinned mid-screen always count); cards and controls whose boxes intersect without being nested; joined cards whose shared edges are offset 3–48px. Open menus, dialogs, popovers and tooltips, avatar stacks, rotated compositions, backdrops behind content and faint (<30% opacity) washes are ignored.",
     fix: "Give every block its own space: no negative margins or absolute offsets that push one block onto another.",
     run(a) {
       const o = a.overlap;
@@ -1353,6 +1544,9 @@ export const CHECKS: CheckDef[] = [
       const seams = o.seams ?? 0;
       if (!text && !boxes && !seams) return pass(`${o.sampled ?? 0} text points clear`);
       const fixes = [
+        o.floatingBars
+          ? "A bar pinned mid-screen covers whatever scrolls under it: anchor it to the top or bottom edge and reserve its space, or let it scroll with the content."
+          : "",
         text
           ? "Covered text: reserve the space a fixed/sticky bar takes (padding-top or scroll-padding-top equal to its height; bottom padding for a bottom bar), and move badges or decoration beside the text instead of on it (or behind it with z-index)."
           : "",
@@ -1366,7 +1560,9 @@ export const CHECKS: CheckDef[] = [
       return {
         status: "fail",
         measured: [
-          text ? `${text} text elements covered by another element` : "",
+          text
+            ? `${text} text elements covered by another element${o.floatingBars ? ` (${o.floatingBars} bar${o.floatingBars > 1 ? "s" : ""} pinned mid-screen)` : ""}`
+            : "",
           boxes ? `${boxes} overlapping card/control pairs` : "",
           seams
             ? `${seams} joined cards with offset edges (one appears to lie on top of the next)`
@@ -1383,18 +1579,45 @@ export const CHECKS: CheckDef[] = [
     id: "clipping",
     title: "Nothing is cut off",
     measures:
-      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
+      "Text cut by an overflow: hidden/clip box (partly cut lines, or some lines hidden) without ellipsis, line-clamp, a fade or a show-more control; charts (SVG/canvas bars, axes, labels) drawn >2px past their card; chart labels overlapping each other (fails) or sitting on a plotted line (warns); tables in a sideways scroller with no visible cue (no scrollbar, edge fade/shadow or 'scroll' hint) hiding ≥16px.",
     fix: "Show all content, or make the cut deliberate and visible.",
     run(a) {
       const c = a.clip;
       if (!c || !isNum(c.text)) return null;
       const text = c.text ?? 0;
       const scroll = c.scrollNoCue ?? 0;
-      if (!text && !scroll)
+      const chart = c.chartCut ?? 0;
+      const edge = c.chartEdge ?? 0;
+      const spill = c.chartSpill ?? 0;
+      const collide = c.chartCollide ?? 0;
+      const onLine = c.chartOnLine ?? 0;
+      if (!text && !scroll && !chart && !spill && !collide) {
+        if (edge || onLine)
+          return {
+            status: "warn",
+            measured: [
+              edge ? `${edge} chart labels touch the chart edge` : "",
+              onLine ? `${onLine} chart labels sit on a plotted line` : "",
+            ]
+              .filter(Boolean)
+              .join("; "),
+            fix: "Give labels room: pad the plot area inside the SVG so no label sits on its edge, and move labels off the data line (above the end point, or into the legend).",
+            evidence: strs(c.chartExamples),
+          };
         return pass(c.scrollCued ? `${c.scrollCued} scrollers show a cue` : "nothing cut off");
+      }
       const fixes = [
         text
           ? "Cut text: remove the fixed height/width or overflow: hidden so the box grows with its text; if truncation is the design, use text-overflow: ellipsis (one line) or line-clamp (several) and expose the full text (title, tooltip or a show-more)."
+          : "",
+        chart
+          ? "Cut chart labels: pad the plot area inside the SVG (or set overflow: visible on it) so axis and value labels fit; shorten long labels."
+          : "",
+        collide
+          ? "Overlapping chart labels: show fewer ticks (every other date, or first and last), or rotate or abbreviate them, so no two labels share space at any width."
+          : "",
+        spill
+          ? "Chart drawn past its card: size the SVG/canvas to the card's content box (clientWidth includes padding; subtract it, or use width: 100% with a viewBox) and redraw on resize."
           : "",
         scroll
           ? "Hidden table columns: show that the table scrolls (fade or shadow on the cut edge, e.g. a gradient ::after on a wrapper; a visible 'Scroll for more →' hint; or a sticky first column so the cut column visibly slides), or on phones drop secondary columns / stack each row as a card."
@@ -1404,13 +1627,133 @@ export const CHECKS: CheckDef[] = [
         status: "fail",
         measured: [
           text ? `${text} text elements cut off by their container` : "",
+          chart ? `${chart} chart labels cut by the chart edge` : "",
+          spill ? `${spill} charts drawn past their card` : "",
+          collide ? `${collide} chart labels overlap each other` : "",
           scroll ? `${scroll} tables scroll sideways with no visible cue` : "",
         ]
           .filter(Boolean)
           .join("; "),
         fix: fixes.join(" "),
-        evidence: [...strs(c.scrollExamples), ...strs(c.textExamples)],
+        evidence: [...strs(c.scrollExamples), ...strs(c.textExamples), ...strs(c.chartExamples)],
       };
+    },
+  },
+  {
+    id: "entity-marks",
+    title: "Entities show their marks",
+    measures:
+      "Tables and lists of 4+ rows whose heading, label or header names entities (customers, companies, channels, integrations, apps, members, agents, vendors) where no row has a visual mark (an image, inline SVG, or a 16–48px initials badge), or 6+ initials badges on the page in only 1–2 colours.",
+    fix: "Show the real-world mark next to each entity, as product UIs do: a simple monogram or mark for (fictional) companies, a plain inline-SVG icon for channels and integrations (email, chat, Slack, GitHub), avatars or initials for people. Inline SVG or data URIs only; never a real company's brand presented as your customer.",
+    run(a) {
+      const e = a.entities;
+      if (!e || !isNum(e.unmarked)) return null;
+      const same = e.same ?? 0;
+      return e.unmarked || same
+        ? {
+            status: "warn",
+            measured: [
+              e.unmarked ? `${e.unmarked} list(s) of entities with no visual marks` : "",
+              same
+                ? `${same} initials badges in only ${e.colours ?? 1} colour(s): they read as placeholders`
+                : "",
+            ]
+              .filter(Boolean)
+              .join("; "),
+            evidence: strs(e.examples),
+          }
+        : pass("entity lists carry marks");
+    },
+  },
+  {
+    id: "pricing-layout",
+    title: "Plans sit side by side",
+    measures:
+      "Pricing pages at desktop width: the plan prices (currency figures at ≥22px) sit in one row, at the same height (±12px). Plans stacked as rows (every price in one column, over 200px apart vertically) fail; prices side by side at different heights warn.",
+    fix: "Keep the structure people compare plans in: plans as columns side by side, the price at the same height in each, the full comparison below. Put your Character decision inside that layout.",
+    run(a, c) {
+      if (c.pattern !== "pricing" || (a.vp?.w ?? 0) < 1100) return null;
+      const all = (a.prices ?? []).filter(
+        (p): p is [number, number, number, string] => Array.isArray(p) && isNum(p[2]),
+      );
+      // Every currency figure at ≥22px is a plan price candidate; a featured plan may be larger.
+      const plans = all;
+      if (plans.length < 2) return null;
+      const tops = plans.map((p) => p[1]);
+      const lefts = plans.map((p) => p[0]);
+      const spreadY = Math.max(...tops) - Math.min(...tops);
+      const spreadX = Math.max(...lefts) - Math.min(...lefts);
+      if (spreadY <= 12)
+        return pass(`${plans.length} plan prices side by side, aligned within ${spreadY}px`);
+      if (spreadX < 120 && spreadY > 200)
+        return {
+          status: "fail",
+          measured: `${plans.length} plan prices stacked in one column (${spreadY}px apart vertically): plans laid out as rows`,
+          evidence: plans.map((p) => `${p[3]} at x=${p[0]}, y=${p[1]}`),
+        };
+      return {
+        status: "warn",
+        measured: `${plans.length} plan prices side by side but ${spreadY}px apart vertically`,
+        evidence: plans.map((p) => `${p[3]} at x=${p[0]}, y=${p[1]}`),
+      };
+    },
+  },
+  {
+    id: "truncation",
+    title: "Truncated values can still be read",
+    measures:
+      "Ellipsis or line-clamp that actually cuts text with no title, aria-label, tooltip or link to the full value. Fails in a row's first column (the name that identifies a table or list row); warns elsewhere.",
+    fix: "Give the full value a way out: a title or tooltip on the truncated element, or a link to the record; for names that identify a row, widen that column and truncate secondary columns first.",
+    run(a) {
+      const t = a.truncation;
+      if (!t || !isNum(t.n)) return null;
+      if (!t.n) return pass("no truncated value is unreadable");
+      return {
+        status: (t.identity ?? 0) > 0 ? "fail" : "warn",
+        measured: `${t.n} truncated values with no way to read them${t.identity ? `, ${t.identity} in a row's first column` : ""}`,
+        evidence: strs(t.examples),
+      };
+    },
+  },
+  {
+    id: "character",
+    title: "The committed character decision shows",
+    measures:
+      "specs.character (playbook Character step): a declared `hero` is the largest type on the page; a declared `accent` colour family is in real use. Skipped without specs.character, which is then reported as missing.",
+    fix: "Make the decision visible: put the largest size on the declared figure, or use the declared accent where the decision says. If the screen works better without it, change the decision, don't drop it.",
+    run(a, c) {
+      const ch = c.specs?.character;
+      if (!ch?.decision) return null;
+      const issues: string[] = [];
+      const ok: string[] = [];
+      if (ch.hero) {
+        const largest = (a.type?.largest ?? []).filter(
+          (p): p is [number, string] => Array.isArray(p) && typeof p[0] === "number",
+        );
+        const top = largest[0];
+        if (!top) return null;
+        const hit = largest
+          .filter(([size]) => size >= top[0] - 0.5)
+          .some(([, text]) => squash(String(text)).includes(squash(ch.hero ?? "")));
+        if (hit) ok.push(`"${ch.hero}" is the largest type (${top[0]}px)`);
+        else
+          issues.push(
+            `the largest type (${top[0]}px) is "${top[1]}", not the declared "${ch.hero}"`,
+          );
+      }
+      if (ch.accent) {
+        const fam = hexFamily(ch.accent);
+        const used = (a.color?.families ?? []).some(
+          (row) =>
+            row?.f === fam &&
+            ((row.uses ?? 0) >= 2 || (row.area ?? 0) >= 1 || (row.text ?? 0) >= 5),
+        );
+        if (!fam) issues.push(`the declared accent ${ch.accent} isn't a saturated colour`);
+        else if (used) ok.push(`${fam} (${ch.accent}) is in use`);
+        else issues.push(`the declared accent ${ch.accent} (${fam}) is barely used`);
+      }
+      if (issues.length) return { status: "warn", measured: issues.join("; ") };
+      return pass(ok.join("; ") || `decision recorded: ${ch.decision.slice(0, 80)}`);
     },
   },
   {
@@ -1742,8 +2085,22 @@ export function checkDesign(input: CheckInput): CheckResult {
   const refs = (input.references ?? []).filter(Boolean);
   const resolved = input.resolvedRefs ?? [];
   // Spec drift: the agent's committed specs, or the first named reference's measured ones.
-  const specSource = input.specs ? null : (resolved.find((r) => r.specs) ?? null);
-  const specs = input.specs ?? specSource?.specs ?? undefined;
+  // A character decision alone isn't a committed spec: the reference still sets the comparison.
+  // So is a shape style alone, but its radii replace the reference's in the radius comparison.
+  const { character, shape, composition, ...values } = input.specs ?? {};
+  const committed = Object.values(values).some((v) => v !== undefined);
+  const specSource = committed ? null : (resolved.find((r) => r.specs) ?? null);
+  const base = committed ? values : (specSource?.specs ?? undefined);
+  const specs =
+    base || character || shape || composition
+      ? {
+          ...base,
+          ...(shape?.radii?.length && !values.radius ? { radius: shape.radii } : {}),
+          ...(character ? { character } : {}),
+          ...(shape ? { shape } : {}),
+          ...(composition ? { composition } : {}),
+        }
+      : undefined;
   const findings: Finding[] = [];
   let skipped = 0;
   for (const def of CHECKS) {
@@ -1871,6 +2228,18 @@ export function checkDesign(input: CheckInput): CheckResult {
   if (input.unknownRefs?.length)
     missing.push(
       `Not find_references results: ${input.unknownRefs.join(", ")}. Pass \`site/screen\` exactly as returned so their measured specs can be compared.`,
+    );
+  if (!input.specs?.character?.decision)
+    missing.push(
+      "Character: one distinctive decision for this screen in specs.character ({ decision, reason, hero?, accent? }); see the playbook's Character step.",
+    );
+  if (!input.specs?.shape?.style)
+    missing.push(
+      "Shape: the design's one shape style in specs.shape ({ style: sharp | middle | round, radii?, from, reason }); see the playbook's Shape step.",
+    );
+  if ((input.specs?.composition ?? []).filter((d) => d?.decision).length < 2)
+    missing.push(
+      "Composition: 2–3 placement decisions with their references in specs.composition ([{ decision, from }]); see the playbook's Composition step.",
     );
   if ((input.decisions ?? []).length < 3)
     missing.push(

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "strong-layered.html",
   "title": "Projects — strong layered",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 33.2,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [20, "Projects"],
+      [14, "Fieldnote"],
+      [14, "New project"],
+      [14, "Twelve active surveys across four regions. Two are waiting o"],
+      [14, "Region: all"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -73,7 +82,10 @@
     "surfaces": 20,
     "pills": 9,
     "radius": [[6, 7], [8, 3], [0, 1]],
-    "topRadiusShare": 636.4
+    "topRadiusShare": 636.4,
+    "roles": { "controls": [[6, 7]], "containers": [[8, 1]], "ctl": [7, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[12, 62], [8, 11], [4, 7], [16, 6], [24, 4], [20, 3]],
@@ -159,6 +171,7 @@
     "sampled": 67,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -169,8 +182,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 1,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 3, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

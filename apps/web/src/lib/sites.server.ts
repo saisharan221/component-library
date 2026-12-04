@@ -9,6 +9,7 @@ import {
   type PartBox,
   type PartCrop,
   type PartMatch,
+  type ScreenPattern,
   type ScreenSpecs,
   type SiteLogo,
   siteCategoryLabel,
@@ -419,6 +420,78 @@ export function getSitePage(slug: string): Promise<SitePage | null> {
       };
     }),
   );
+}
+
+/** An approved reference screen, as `find_references` serves it to agents (for /design). */
+export interface DesignReference {
+  /** `site/screen`: the id agents pass to `check_design({ references })`. */
+  id: string;
+  site: { slug: string; name: string; logo: LogoView | null };
+  title: string;
+  image: string;
+  imageDark: string | null;
+  width: number;
+  height: number;
+  why: string[];
+  specs: ScreenSpecs | null;
+  mode: string | null;
+  density: string | null;
+  sourceUrl: string;
+  capturedAt: string;
+}
+
+/**
+ * Approved reference screens for each pattern, one per product, screens whose main pattern is the
+ * requested one first (the same records `find_references` serves). Empty without a database.
+ */
+export function getDesignReferences(
+  patterns: readonly ScreenPattern[],
+  perPattern = 3,
+): Promise<{ byPattern: Record<string, DesignReference[]>; total: number }> {
+  const empty = {
+    byPattern: Object.fromEntries(patterns.map((p) => [p, [] as DesignReference[]])),
+    total: 0,
+  };
+  return safe("getDesignReferences", empty, async (db) => {
+    const rows = await db
+      .select({ screen: siteScreens, site: sites })
+      .from(siteScreens)
+      .innerJoin(sites, eq(siteScreens.siteSlug, sites.slug))
+      .where(and(eq(siteScreens.referenceStatus, "approved"), eq(sites.archived, false)))
+      .orderBy(asc(sites.position), asc(sites.name), asc(siteScreens.position));
+    const out: Record<string, DesignReference[]> = {};
+    for (const pattern of patterns) {
+      const hits = rows
+        .filter(
+          (r) => (r.screen.patterns ?? []).includes(pattern) && previewAsset(r.screen.imageLight),
+        )
+        .sort(
+          (a, b) =>
+            Number((b.screen.patterns ?? [])[0] === pattern) -
+            Number((a.screen.patterns ?? [])[0] === pattern),
+        );
+      const seen = new Set<string>();
+      out[pattern] = hits
+        .filter((r) => !seen.has(r.site.slug) && seen.add(r.site.slug))
+        .slice(0, perPattern)
+        .map(({ screen: s, site }) => ({
+          id: `${site.slug}/${s.slug}`,
+          site: { slug: site.slug, name: site.name, logo: logoOf(site.logo) },
+          title: s.title,
+          image: previewAsset(s.imageLight),
+          imageDark: previewAsset(s.imageDark) || null,
+          width: s.width,
+          height: s.height,
+          why: s.why ?? [],
+          specs: s.specs ?? null,
+          mode: s.mode ?? null,
+          density: s.density ?? null,
+          sourceUrl: s.sourceUrl,
+          capturedAt: s.capturedAt.toISOString(),
+        }));
+    }
+    return { byPattern: out, total: rows.length };
+  });
 }
 
 /** Approved parts of one component type, for the "Seen in" strip on /compare/$type. */

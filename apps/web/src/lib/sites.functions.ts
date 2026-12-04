@@ -3,7 +3,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isDbConfigured } from "./db.server.ts";
-import { getSeenIn, getSitePage, listSites } from "./sites.server.ts";
+import { serverEnv } from "./env.server.ts";
+import { getDesignReferences, getSeenIn, getSitePage, listSites } from "./sites.server.ts";
 
 const slug = z
   .string()
@@ -36,3 +37,11 @@ export const fetchSeenIn = createServerFn({ method: "GET" })
     }),
   )
   .handler(({ data }) => getSeenIn(data.type));
+
+/** Reference screens shown on /design, by the patterns its examples use. */
+export const DESIGN_PATTERNS = ["dashboard", "settings", "pricing"] as const;
+
+export const fetchDesignPage = createServerFn({ method: "GET" }).handler(async () => ({
+  ...(await getDesignReferences(DESIGN_PATTERNS)),
+  githubRepo: serverEnv().GITHUB_REPO,
+}));

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "strong-settings.html",
   "title": "Workspace settings — strong",
   "vp": { "w": 1440, "h": 900 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 35.6,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [24, "Workspace settings"],
+      [17, "General"],
+      [17, "Notifications"],
+      [17, "Delete workspace"],
+      [15, "General"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,8 @@
     "subStacks": 0,
     "subExamples": [],
     "echoes": 0,
+    "explainers": 0,
+    "explainerExamples": [],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -69,7 +78,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 5, "pills": 0, "radius": [[6, 4], [0, 1]], "topRadiusShare": 800 },
+  "shape": {
+    "surfaces": 5,
+    "pills": 0,
+    "radius": [[6, 4], [0, 1]],
+    "topRadiusShare": 800,
+    "roles": { "controls": [[6, 4]], "containers": [[0, 1]], "ctl": [4, 0], "box": [1, 0] },
+    "offCorner": 1,
+    "cornerEx": ["button.primary \"Save changes\" 6px in 0px"]
+  },
   "spacing": {
     "values": [
       [6, 19],
@@ -157,6 +174,7 @@
     "sampled": 60,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -167,8 +185,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

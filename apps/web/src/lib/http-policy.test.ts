@@ -42,6 +42,7 @@ describe("security headers", () => {
     expect(headers["x-frame-options"]).toBe("DENY");
     expect(headers["permissions-policy"]).toContain("camera=()");
     expect(headers["content-security-policy"]).toContain("frame-src https://previews.kesai.dev");
+    expect(headers["content-security-policy"]).toContain("https://kesai.dev/media/design/builds/");
     expect(headers["content-security-policy"]).not.toContain("clerk");
   });
 
@@ -62,7 +63,7 @@ describe("security headers", () => {
     expect(csp).toContain("https://*.protect.clerk.com:*");
     expect(csp).toContain("font-src 'self' data:");
     expect(csp).toContain(
-      "frame-src https://previews.kesai.dev https://clerk.example.com https://accounts.example.com https://*.clerk.com https://challenges.cloudflare.com",
+      "frame-src https://previews.kesai.dev https://kesai.dev/media/design/builds/ https://clerk.example.com https://accounts.example.com https://*.clerk.com https://challenges.cloudflare.com",
     );
     expect(csp).toContain("https://challenges.cloudflare.com");
     expect(csp).toContain("https://clerk-telemetry.com");
@@ -84,7 +85,9 @@ describe("security headers", () => {
     );
     // Images only: scripts, frames and connections stay locked down.
     expect(csp).toContain("script-src 'self' 'unsafe-inline';");
-    expect(csp).toContain("frame-src https://previews.kesai.dev;");
+    expect(csp).toContain(
+      "frame-src https://previews.kesai.dev https://kesai.dev/media/design/builds/;",
+    );
   });
 
   it("adds a custom-domain CMS origin to img-src and ignores invalid ones", () => {

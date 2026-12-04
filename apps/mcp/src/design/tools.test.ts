@@ -2,11 +2,11 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { PLAYBOOK_VERSION } from "@cc/core/design-playbook";
 import { createApp } from "../app.ts";
 import { createMemorySites, type MemorySitesData } from "../sites.ts";
 import { fakeFetch, fixtureCatalog, TEST_ENV } from "../testing.ts";
 import { AUDIT_PATH, AUDIT_SCRIPT, AUDIT_VERSION } from "./audit.ts";
-import { PLAYBOOK_VERSION } from "./content.ts";
 
 const ACCEPT = "application/json, text/event-stream";
 const fixture = (name: string) =>

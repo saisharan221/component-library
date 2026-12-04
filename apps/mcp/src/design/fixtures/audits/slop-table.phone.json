@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/2",
+  "v": "kesai-audit/7",
   "url": "slop-table.html",
   "title": "Customers — slop table",
   "vp": { "w": 390, "h": 844 },
@@ -25,7 +25,14 @@
     "twoTone": 0,
     "accentWord": 0,
     "h1Share": 0,
-    "titleCase": 0
+    "titleCase": 0,
+    "largest": [
+      [20, "Customers"],
+      [13, "Manage your customers and view their details."],
+      [13, "Acme Corp"],
+      [13, "$12,400"],
+      [13, "48"]
+    ]
   },
   "text": {
     "centered": 0,
@@ -39,6 +46,8 @@
     "subStacks": 1,
     "subExamples": ["h2 \"Customers\""],
     "echoes": 0,
+    "explainers": 1,
+    "explainerExamples": ["h2 \"Customers\""],
     "paragraphs": 0,
     "longLines": 0,
     "hype": [],
@@ -73,7 +82,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 7, "pills": 5, "radius": [[14, 1], [10, 1]], "topRadiusShare": 500 },
+  "shape": {
+    "surfaces": 7,
+    "pills": 5,
+    "radius": [[14, 1], [10, 1]],
+    "topRadiusShare": 500,
+    "roles": { "controls": [], "containers": [[14, 1]], "ctl": [0, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[12, 144], [2, 11], [10, 10], [24, 4], [4, 1], [16, 1]],
     "distinct": 6,
@@ -172,6 +189,7 @@
     "sampled": 114,
     "text": 0,
     "textExamples": [],
+    "floatingBars": 0,
     "boxes": 0,
     "boxExamples": [],
     "seams": 0,
@@ -182,8 +200,17 @@
     "textExamples": [],
     "scrollNoCue": 0,
     "scrollCued": 0,
-    "scrollExamples": []
+    "scrollExamples": [],
+    "chartCut": 0,
+    "chartEdge": 0,
+    "chartSpill": 0,
+    "chartCollide": 0,
+    "chartOnLine": 0,
+    "chartExamples": []
   },
+  "entities": { "unmarked": 0, "same": 0, "colours": 0, "examples": [] },
+  "truncation": { "n": 0, "identity": 0, "examples": [] },
+  "prices": [],
   "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {

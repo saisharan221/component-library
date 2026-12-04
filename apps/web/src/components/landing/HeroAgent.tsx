@@ -1,8 +1,9 @@
 // Hero MCP bar: "Kesai works inside your AI agent", said with the agents' own icons and the exact
 // line to paste. One frame, one row on desktop: pick an agent on the left, its command (or Cursor's
 // one-click install) on the right, Copy at the end. The full setup for every client lives in #mcp.
+// Also the install bar on /design, with its own lead and link.
 import { button, cn, Icon } from "@cc/ui";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { HERO_CLIENTS, mcpClients } from "../../lib/mcp-clients.ts";
 import { site } from "../../lib/site.ts";
 import { ClientMark } from "./ClientMark.tsx";
@@ -12,7 +13,29 @@ type HeroClient = (typeof HERO_CLIENTS)[number];
 
 const clients = mcpClients(site.MCP_URL);
 
-export function HeroAgent() {
+export interface HeroAgentProps {
+  /** The bold lead above the bar. */
+  title?: string;
+  /** The quiet line after it. */
+  note?: string;
+  /** The link under the bar; null hides it. */
+  more?: { href: string; label: string } | null;
+  /** Rise in with the landing hero (needs the landing stylesheet). */
+  reveal?: boolean;
+  /** Frost the bar, for when it sits over moving imagery (the landing hero's wall). */
+  frosted?: boolean;
+  className?: string;
+}
+
+export function HeroAgent({
+  title = "Give your agent taste.",
+  note = "Kesai MCP, free, no API key.",
+  more = { href: "#mcp", label: "See what your agent gets back" },
+  reveal = true,
+  frosted = true,
+  className = "mt-9",
+}: HeroAgentProps = {}) {
+  const uid = useId();
   const [active, setActive] = useState<HeroClient>("claude-code");
   const { copied, copy, reset } = useCopied();
   const client = clients[active];
@@ -22,12 +45,21 @@ export function HeroAgent() {
   };
 
   return (
-    <div className="mt-9 w-full max-w-full sm:w-[42rem]" data-reveal="" data-reveal-delay="0.72">
+    <div
+      className={cn("w-full max-w-full sm:w-[42rem]", className)}
+      data-reveal={reveal ? "" : undefined}
+      data-reveal-delay={reveal ? "0.72" : undefined}
+    >
       <p className="mb-2.5 flex items-center gap-2 text-meta text-fg-muted">
-        <span className="font-medium text-fg">Give your agent taste.</span>
-        <span>Kesai MCP, free, no API key.</span>
+        <span className="font-medium text-fg">{title}</span>
+        <span>{note}</span>
       </p>
-      <div className="flex flex-col gap-1.5 rounded-tile bg-surface/90 p-1.5 shadow-tile backdrop-blur-md sm:flex-row sm:items-center">
+      <div
+        className={cn(
+          "flex flex-col gap-1.5 rounded-tile p-1.5 shadow-tile sm:flex-row sm:items-center",
+          frosted ? "bg-surface/90 backdrop-blur-md" : "bg-surface",
+        )}
+      >
         <div
           role="tablist"
           aria-label="Add Kesai to"
@@ -41,9 +73,10 @@ export function HeroAgent() {
                 key={id}
                 type="button"
                 role="tab"
-                id={`hero-agent-${id}`}
+                id={`${uid}-${id}`}
+                data-tab={id}
                 aria-selected={selected}
-                aria-controls="hero-agent-panel"
+                aria-controls={`${uid}-panel`}
                 aria-label={clients[id].name}
                 title={clients[id].name}
                 tabIndex={selected ? 0 : -1}
@@ -61,9 +94,9 @@ export function HeroAgent() {
           })}
         </div>
         <div
-          id="hero-agent-panel"
+          id={`${uid}-panel`}
           role="tabpanel"
-          aria-labelledby={`hero-agent-${active}`}
+          aria-labelledby={`${uid}-${active}`}
           className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-item bg-stage py-1.5 pr-1.5 pl-3.5"
         >
           {active === "cursor" && client.install ? (
@@ -99,17 +132,19 @@ export function HeroAgent() {
           )}
         </div>
       </div>
-      <a
-        href="#mcp"
-        className="group mt-2.5 inline-flex items-center gap-1 text-meta text-fg-subtle transition-colors hover:text-fg"
-      >
-        See what your agent gets back
-        <Icon
-          name="arrowRight"
-          size={12}
-          className="transition-transform duration-200 group-hover:translate-x-0.5"
-        />
-      </a>
+      {more && (
+        <a
+          href={more.href}
+          className="group mt-2.5 inline-flex items-center gap-1 text-meta text-fg-subtle transition-colors hover:text-fg"
+        >
+          {more.label}
+          <Icon
+            name="arrowRight"
+            size={12}
+            className="transition-transform duration-200 group-hover:translate-x-0.5"
+          />
+        </a>
+      )}
     </div>
   );
 }
