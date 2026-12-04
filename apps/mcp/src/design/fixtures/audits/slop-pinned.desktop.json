@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-pinned.html",
   "title": "Harbor Pine workspace: members",
   "vp": { "w": 1440, "h": 900 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 4, "pills": 0, "radius": [[6, 2], [8, 1], [0, 1]], "topRadiusShare": 500 },
+  "shape": {
+    "surfaces": 4,
+    "pills": 0,
+    "radius": [[6, 2], [8, 1], [0, 1]],
+    "topRadiusShare": 500,
+    "roles": { "controls": [[6, 2]], "containers": [[8, 1]], "ctl": [2, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[16, 76], [14, 36], [32, 4], [12, 2], [40, 1], [80, 1], [24, 1]],
     "distinct": 7,

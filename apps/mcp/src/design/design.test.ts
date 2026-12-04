@@ -31,6 +31,7 @@ const calibration = JSON.parse(readFileSync(join(FIX, "calibration.json"), "utf8
     mustFail?: string[];
     mustWarn?: string[];
     exceptions?: string[];
+    specs?: CheckInput["specs"];
   }
 >;
 const audit = (name: string, vp: "desktop" | "phone") =>
@@ -43,6 +44,7 @@ const run = (name: string, extra: Partial<CheckInput> = {}) => {
     pattern: c.pattern,
     mode: c.mode,
     exceptions: c.exceptions,
+    specs: c.specs,
     ...extra,
   });
 };
@@ -143,8 +145,11 @@ describe("calibration: known slop is flagged", () => {
       const flagged = [...fails, ...ids(r, "warn")];
       for (const id of calibration[name]?.mustFail ?? []) expect(fails).toContain(id);
       for (const id of calibration[name]?.mustWarn ?? []) expect(flagged).toContain(id);
-      expect(r.verdict).toBe("fix");
-      expect(r.summary.exitCode).toBe(1);
+      // Warn-only tells (no mustFail) only need their warnings; the rest must block.
+      if (calibration[name]?.mustFail) {
+        expect(r.verdict).toBe("fix");
+        expect(r.summary.exitCode).toBe(1);
+      }
     });
   }
 });
@@ -188,7 +193,10 @@ describe("check_design rules", () => {
       states: PATTERN_GUIDES.table.states,
       references: ["Stripe invoices list"],
       decisions: ["a → b → c", "d → e → f", "g → h → i"],
-      specs: { character: { decision: "Overdue invoices sort first with the amount at risk" } },
+      specs: {
+        character: { decision: "Overdue invoices sort first with the amount at risk" },
+        shape: { style: "middle", reason: "quiet next to dense figures" },
+      },
       exceptions: ["targets: phone layout is read-only for this release"],
     });
     expect(r.missing).toEqual([]);
@@ -455,8 +463,8 @@ describe("playbook content", () => {
   test("default view stays compact and points at find_references with a fallback", () => {
     for (const p of PATTERNS) {
       const text = renderPlaybook({ pattern: p, auditUrl: "https://mcp.test/design/audit.js" });
-      // ~3.6K tokens: v3 added the Character step; keep new text in sections, not the default view.
-      expect(text.length).toBeLessThan(14_500);
+      // ~3.7K tokens: v3 added the Character step, v3.2 the Shape step; keep new text in sections, not the default view.
+      expect(text.length).toBeLessThan(15_000);
       expect(text).toContain(`find_references({ pattern: "${PATTERN_GUIDES[p].refs.pattern ?? p}"`);
       expect(text).toContain("get_site");
       expect(text).toContain("https://mcp.test/design/audit.js");

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-dark-detail.html",
   "title": "Payment detail — strong dark",
   "vp": { "w": 390, "h": 844 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 2, "pills": 0, "radius": [[6, 2]], "topRadiusShare": 1000 },
+  "shape": {
+    "surfaces": 2,
+    "pills": 0,
+    "radius": [[6, 2]],
+    "topRadiusShare": 1000,
+    "roles": { "controls": [[6, 2]], "containers": [], "ctl": [2, 0], "box": [0, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[16, 9], [12, 4], [14, 4], [20, 4], [40, 2], [8, 1], [24, 1], [10, 1]],
     "distinct": 8,

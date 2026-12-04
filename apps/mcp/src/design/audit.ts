@@ -7,10 +7,10 @@
 // template literals, no `${`. Bump AUDIT_VERSION whenever the output shape changes; checks.ts
 // reads the same shape (AuditReport).
 
-export const AUDIT_VERSION = "kesai-audit/4";
+export const AUDIT_VERSION = "kesai-audit/5";
 
 const SOURCE = String.raw`(() => {
-  const VERSION = "kesai-audit/4";
+  const VERSION = "kesai-audit/5";
   const W = innerWidth, H = innerHeight;
   const root = document.documentElement;
   const pageW = Math.max(root.scrollWidth, W), pageH = Math.max(root.scrollHeight, H);
@@ -188,6 +188,7 @@ const SOURCE = String.raw`(() => {
   let infinite = 0, entrance = 0, slowT = 0, statusDots = 0, bareDots = 0, stripes = 0, hairlines = 0, iconTiles = 0, steppers = 0, badges = 0, rowBadges = 0, hypePills = 0, bulletIcons = 0;
   const badgeFams = new Set(), dotEx = [], stripeEx = [], tileEx = [], badgeEx = [];
   const frames = new Set();
+  const shapeEls = new Map();
   const HYPE = /^(new|beta|alpha|pro|hot|soon|coming soon|preview|v\d[\w.]*|ai|✨.*)$/i;
   for (const el of visible) {
     const s = st(el), r = rects.get(el), area = r.width * r.height;
@@ -208,7 +209,12 @@ const SOURCE = String.raw`(() => {
     const surface = !!(bg || allSides || ring || s.boxShadow !== "none");
     if (surface && r.width >= 24 && r.height >= 16) {
       surfaces++;
-      if (rad >= Math.min(r.width, r.height) / 2 - 1) pills++; else bump(radii, Math.round(rad));
+      const pill = rad >= Math.min(r.width, r.height) / 2 - 1;
+      if (pill) pills++; else bump(radii, Math.round(rad));
+      // Role (full-width bars are structure, not shapes)
+      const ctl = el.matches("a,button,input,select,textarea,[role=button],[role=tab]") && r.height <= 56 && r.width <= 420;
+      const role = r.width >= 0.9 * W ? "" : ctl ? "control" : r.width >= 120 && r.height >= 48 ? "container" : "";
+      shapeEls.set(el, [Math.round(rad), pill, role]);
     }
     const dataEl = el.matches("table,[role=table],[role=grid],ul,ol,[role=list]");
     if ((allSides || ring || (s.boxShadow !== "none" && bg)) && r.width >= 160 && r.height >= (dataEl ? 36 : 64) && !/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(el.tagName)) frames.add(el);
@@ -405,7 +411,7 @@ const SOURCE = String.raw`(() => {
   const has = (re) => re.test(low);
   const logoStrip = visible.some((p) => { const k = Array.from(p.children).filter((c) => rects.has(c) || c.tagName === "IMG" || c.tagName === "svg"); return k.length >= 5 && k.every((c) => c.tagName === "IMG" || c.tagName === "svg" || c.querySelector("img,svg")) && k.every((c) => !clip(c.innerText, 2)); });
   const firstFold = visible.filter(inFold);
-  const heroPill = firstFold.some((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); });
+  const pillEl = firstFold.find((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); }), heroPill = !!pillEl;
   const landing = [
     heroPill, btns.filter(inFold).length >= 2, logoStrip, grids.some((g) => g.kind === "feature"),
     has(/most popular|per month|\/mo\b/), !!document.querySelector("details,summary") || heads.some((h) => /faq|frequently asked/.test(h)),
@@ -800,6 +806,18 @@ const SOURCE = String.raw`(() => {
     .map((f) => ({ f, uses: famUse.get(f) || 0, area: per(famArea.get(f) || 0, pageArea), text: per(famText.get(f) || 0, textChars) }))
     .sort((a, b) => b.uses - a.uses);
   const radiusTop = top(radii, 8);
+  // Radius by role; children in a parent's tight corner with a non-concentric radius.
+  const roleR = { control: new Map(), container: new Map() }, roleN = { control: [0, 0], container: [0, 0] }, cornerEx = [];
+  let offCorner = 0;
+  for (const [el, [rad, pill, role]] of shapeEls) {
+    if (role) { roleN[role][0]++; if (pill) roleN[role][1]++; else bump(roleR[role], rad); }
+    let p = el.parentElement;
+    while (p && !shapeEls.has(p)) p = p.parentElement;
+    if (!p || pill || rad < 2) continue;
+    const [prad, ppill] = shapeEls.get(p), r = rects.get(el), pr = rects.get(p);
+    const d = Math.min(r.left - pr.left, pr.right - r.right, r.top - pr.top, pr.bottom - r.bottom);
+    if (!ppill && d >= 0 && d <= prad / 2 && rad > prad - d + 4) { offCorner++; ex(cornerEx, desc(el) + " " + rad + "px in " + prad + "px"); }
+  }
   // Headings: level skips, rhythm, stragglers; polish details -------------------------------------
   let skipped = 0, rhythm = 0, stragglers = 0, prevLevel = 0;
   for (const h of visible.filter((el) => /^H[1-6]$/.test(el.tagName))) {
@@ -834,7 +852,7 @@ const SOURCE = String.raw`(() => {
 
   const h1 = document.querySelector("h1");
   const h1Share = h1 && rects.has(h1) ? per(rects.get(h1).height, H) : 0;
-  const pillText = firstFold.filter((el) => { const r = rects.get(el), s = st(el); return r.height <= 34 && px(s.borderTopLeftRadius) >= r.height / 2 - 1 && (rgba(s.backgroundColor) || px(s.borderTopWidth) >= 1) && clip(el.innerText, 80).length > 6 && !el.matches("button,a,[role=button],input"); }).map((el) => clip(el.innerText, 40))[0] || null;
+  const pillText = pillEl ? clip(pillEl.innerText, 40) : null;
   return JSON.stringify({
     v: VERSION, url: location.href.slice(0, 160), title: document.title.slice(0, 80),
     vp: { w: W, h: H }, page: { h: pageH }, theme: lum(bodyBg) < 0.18 ? "dark" : "light",
@@ -845,7 +863,8 @@ const SOURCE = String.raw`(() => {
     color: { families: famRows.slice(0, 10) },
     gradients: { n: gradN, area: per(gradArea, pageArea), text: gradText, purple: gradPurple, families: Array.from(gradFams) },
     effects: { borderShadow, hardShadows, loops, shadows, distinctShadows: shadowSet.size, glows, glass, textGlow, blobs, patternBg, infinite, entrance, revealHidden, slowTransitions: slowT },
-    shape: { surfaces, pills, radius: radiusTop, topRadiusShare: surfaces ? per(radiusTop.length ? radiusTop[0][1] : 0, surfaces - pills) : 0 },
+    shape: { surfaces, pills, radius: radiusTop, topRadiusShare: surfaces ? per(radiusTop.length ? radiusTop[0][1] : 0, surfaces - pills) : 0,
+      roles: { controls: top(roleR.control, 5), containers: top(roleR.container, 5), ctl: roleN.control, box: roleN.container }, offCorner, cornerEx },
     spacing: { values: top(spacing, 14), distinct: spacing.size, off4: per(Array.from(spacing.entries()).filter(([v]) => v > 2 && v % 4 !== 0).reduce((a, [, c]) => a + c, 0), sumSp) },
     frames: { n: frames.size, nested, nestedData, examples: nestedEx, cardedShare: per(cardedArea, Math.max(mr.width * Math.max(mr.height, H), 1)), fieldCards },
     marks: { sepDots, statusDots, bareDots, dotExamples: dotEx, stripes, stripeExamples: stripeEx, hairlines, iconTiles, tileExamples: tileEx, bulletIcons, steppers, bareDeltas, deltaExamples: deltaEx, emoji, emojiExamples: emojiEx, sparkles },

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-overlap.html",
   "title": "Release notes — overlap and clipping",
   "vp": { "w": 390, "h": 844 },
@@ -75,7 +75,10 @@
     "surfaces": 9,
     "pills": 0,
     "radius": [[8, 6], [0, 1], [4, 1], [6, 1]],
-    "topRadiusShare": 666.7
+    "topRadiusShare": 666.7,
+    "roles": { "controls": [[6, 1]], "containers": [[8, 1]], "ctl": [1, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[20, 24], [6, 5], [16, 4], [24, 3], [8, 3], [2, 2], [14, 2], [12, 1], [40, 1]],

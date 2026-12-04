@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-pricing.html",
   "title": "Pricing — benchmark misses",
   "vp": { "w": 1440, "h": 900 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 6, "pills": 0, "radius": [[6, 3], [8, 2], [0, 1]], "topRadiusShare": 500 },
+  "shape": {
+    "surfaces": 6,
+    "pills": 0,
+    "radius": [[6, 3], [8, 2], [0, 1]],
+    "topRadiusShare": 500,
+    "roles": { "controls": [[6, 3]], "containers": [[8, 2], [0, 1]], "ctl": [3, 0], "box": [3, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [12, 49],

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-dashboard.html",
   "title": "Dashboard — slop",
   "vp": { "w": 390, "h": 844 },
@@ -102,7 +102,10 @@
     "surfaces": 15,
     "pills": 2,
     "radius": [[16, 5], [12, 5], [0, 1], [20, 1], [8, 1]],
-    "topRadiusShare": 384.6
+    "topRadiusShare": 384.6,
+    "roles": { "controls": [], "containers": [[16, 2], [0, 1]], "ctl": [2, 2], "box": [3, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [

@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-settings.html",
   "title": "Settings — slop",
   "vp": { "w": 1440, "h": 900 },
@@ -83,7 +83,10 @@
     "surfaces": 17,
     "pills": 7,
     "radius": [[16, 4], [12, 4], [0, 1], [10, 1]],
-    "topRadiusShare": 400
+    "topRadiusShare": 400,
+    "roles": { "controls": [[10, 1]], "containers": [[16, 4]], "ctl": [1, 0], "box": [4, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[10, 18], [20, 16], [16, 8], [2, 8], [8, 8], [12, 8], [4, 6], [24, 1]],

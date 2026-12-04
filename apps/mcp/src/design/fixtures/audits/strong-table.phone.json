@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-table.html",
   "title": "Invoices — strong table",
   "vp": { "w": 390, "h": 844 },
@@ -77,7 +77,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 9, "pills": 0, "radius": [[6, 8], [8, 1]], "topRadiusShare": 888.9 },
+  "shape": {
+    "surfaces": 9,
+    "pills": 0,
+    "radius": [[6, 8], [8, 1]],
+    "topRadiusShare": 888.9,
+    "roles": { "controls": [[6, 7]], "containers": [], "ctl": [7, 0], "box": [0, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": { "values": [[12, 114], [16, 5], [8, 4], [10, 2]], "distinct": 4, "off4": 16 },
   "frames": {
     "n": 1,

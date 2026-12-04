@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-truncation.html",
   "title": "Larkspur support: agent workload (readable)",
   "vp": { "w": 390, "h": 844 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 2, "pills": 0, "radius": [[8, 2]], "topRadiusShare": 1000 },
+  "shape": {
+    "surfaces": 2,
+    "pills": 0,
+    "radius": [[8, 2]],
+    "topRadiusShare": 1000,
+    "roles": { "controls": [], "containers": [], "ctl": [0, 0], "box": [0, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[16, 46], [12, 41], [24, 2], [64, 1], [40, 1]],
     "distinct": 5,

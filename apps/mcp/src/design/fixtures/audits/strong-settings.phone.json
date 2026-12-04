@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-settings.html",
   "title": "Workspace settings — strong",
   "vp": { "w": 390, "h": 844 },
@@ -76,7 +76,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 5, "pills": 0, "radius": [[6, 4], [0, 1]], "topRadiusShare": 800 },
+  "shape": {
+    "surfaces": 5,
+    "pills": 0,
+    "radius": [[6, 4], [0, 1]],
+    "topRadiusShare": 800,
+    "roles": { "controls": [[6, 2]], "containers": [], "ctl": [2, 0], "box": [0, 0] },
+    "offCorner": 1,
+    "cornerEx": ["button.primary \"Save changes\" 6px in 0px"]
+  },
   "spacing": {
     "values": [
       [12, 14],

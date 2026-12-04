@@ -82,7 +82,17 @@ export interface AuditReport {
     revealHidden: number;
     slowTransitions: number;
   };
-  shape: { surfaces: number; pills: number; radius: Pair[]; topRadiusShare: number };
+  shape: {
+    surfaces: number;
+    pills: number;
+    radius: Pair[];
+    topRadiusShare: number;
+    /** Radii of controls and containers; ctl/box: [count, pills]. */
+    roles?: { controls: Pair[]; containers: Pair[]; ctl: Pair; box: Pair };
+    /** Children in a parent's tight corner whose radius isn't concentric. */
+    offCorner?: number;
+    cornerEx?: string[];
+  };
   spacing: { values: Pair[]; distinct: number; off4: number };
   frames: {
     n: number;
@@ -243,8 +253,17 @@ export interface CharacterSpec {
   accent?: string;
 }
 
+/** The design's one shape style (playbook v3.2, Shape step). */
+export interface ShapeSpec {
+  style: "sharp" | "middle" | "round";
+  /** The radii the style uses, px (pills aside), largest first; checked by spec-radius. */
+  radii?: number[];
+  reason?: string;
+}
+
 export interface Specs {
   character?: CharacterSpec;
+  shape?: ShapeSpec;
   typeSizes?: number[];
   spacing?: number[];
   radius?: number[];
@@ -1047,6 +1066,65 @@ export const CHECKS: CheckDef[] = [
       if (hard >= 3 && c.dials.expression !== "expressive")
         return { status: "warn", measured: `${hard} hard offset shadows (neo-brutalist default)` };
       return pass(`${distinct} radii`);
+    },
+  },
+  {
+    id: "shape-system",
+    title: "One shape style, chosen and applied throughout",
+    measures:
+      "Controls (buttons, fields, tabs) and containers (cards, panels; not full-width bars) by family: sharp (≤2px), middle (3–11px), round (pill or ≥12px). Warns on the timid default (≥85% of 8+ rounded surfaces at 3–8px, unless specs.shape declares the middle style), on mixed families (2+ sharp and 2+ round, each ≥15%), on a declared specs.shape.style the page doesn't show, and on 2+ children in a parent's corner whose radius isn't concentric (inner > outer − inset + 4px).",
+    fix: "Commit to ONE shape style from the brief and references (very rounded: pill actions, soft cards; sharp: 0–2px everywhere; or a deliberate middle) and apply it to every control and container. Don't mix families (pill buttons on square cards, rounded fields beside a square table). Nested corners may shrink to stay concentric (inner ≈ outer − padding) inside the same style. Record it as specs.shape.",
+    run(a, c) {
+      const r0 = a.shape?.roles;
+      if (!r0) return null;
+      const controls = (r0.controls ?? []) as Pair[];
+      const containers = (r0.containers ?? []) as Pair[];
+      const ctlPills = r0.ctl?.[1] ?? 0;
+      const boxPills = r0.box?.[1] ?? 0;
+      const pills = ctlPills + boxPills;
+      const sum = (ps: Pair[]) => ps.reduce((n, [, k]) => n + k, 0);
+      const roleRadii = [...controls, ...containers];
+      const sharp = sum(roleRadii.filter(([r]) => r <= 2));
+      const round = sum(roleRadii.filter(([r]) => r >= 12)) + pills;
+      const middle = sum(roleRadii.filter(([r]) => r > 2 && r < 12));
+      const total = sharp + round + middle;
+      const list = (ps: Pair[], p: number) =>
+        [...ps.map(([r, n]) => `${r}px×${n}`), ...(p ? [`pill×${p}`] : [])].join(", ") || "none";
+      const roles = `controls ${list(controls, ctlPills)}; containers ${list(containers, boxPills)}`;
+      const declared = c.specs?.shape?.style;
+      const issues: string[] = [];
+      const evidence: string[] = [];
+      // The timid default: (nearly) every rounded surface slightly rounded, no decision behind it.
+      const rounded = ((a.shape?.radius ?? []) as Pair[]).filter(([r]) => r > 0);
+      const roundedN = sum(rounded) + (a.shape?.pills ?? 0);
+      const timidN = sum(rounded.filter(([r]) => r >= 3 && r <= 8));
+      if (roundedN >= 8 && timidN >= 0.85 * roundedN && declared !== "middle") {
+        issues.push(
+          `${timidN} of ${roundedN} rounded surfaces at a timid 3–8px with no declared style`,
+        );
+        evidence.push(roles);
+      }
+      if (sharp >= 2 && round >= 2 && Math.min(sharp, round) >= 0.15 * total) {
+        issues.push(`mixed shape families: ${sharp} sharp and ${round} round controls/containers`);
+        evidence.push(roles);
+      }
+      if (declared && total >= 4) {
+        const fam = { sharp, middle, round }[declared];
+        if (fam < 0.6 * total)
+          issues.push(
+            `declared ${declared} style, but only ${fam} of ${total} controls/containers are ${declared}`,
+          );
+      }
+      const offCorner = a.shape?.offCorner ?? 0;
+      if (offCorner >= 2) {
+        issues.push(`${offCorner} corner-nested surfaces not concentric`);
+        evidence.push(...((a.shape?.cornerEx ?? []) as string[]));
+      }
+      if (issues.length)
+        return { status: "warn", measured: issues.join("; "), evidence: [...new Set(evidence)] };
+      const style =
+        round >= sharp && round >= middle ? "round" : sharp >= middle ? "sharp" : "middle";
+      return pass(`one ${declared ?? style} shape style (${roles})`);
     },
   },
   {
@@ -1917,11 +1995,20 @@ export function checkDesign(input: CheckInput): CheckResult {
   const resolved = input.resolvedRefs ?? [];
   // Spec drift: the agent's committed specs, or the first named reference's measured ones.
   // A character decision alone isn't a committed spec: the reference still sets the comparison.
-  const { character, ...values } = input.specs ?? {};
+  // So is a shape style alone, but its radii replace the reference's in the radius comparison.
+  const { character, shape, ...values } = input.specs ?? {};
   const committed = Object.values(values).some((v) => v !== undefined);
   const specSource = committed ? null : (resolved.find((r) => r.specs) ?? null);
   const base = committed ? values : (specSource?.specs ?? undefined);
-  const specs = base || character ? { ...base, ...(character ? { character } : {}) } : undefined;
+  const specs =
+    base || character || shape
+      ? {
+          ...base,
+          ...(shape?.radii?.length && !values.radius ? { radius: shape.radii } : {}),
+          ...(character ? { character } : {}),
+          ...(shape ? { shape } : {}),
+        }
+      : undefined;
   const findings: Finding[] = [];
   let skipped = 0;
   for (const def of CHECKS) {
@@ -2053,6 +2140,10 @@ export function checkDesign(input: CheckInput): CheckResult {
   if (!input.specs?.character?.decision)
     missing.push(
       "Character: one distinctive decision for this screen in specs.character ({ decision, reason, hero?, accent? }); see the playbook's Character step.",
+    );
+  if (!input.specs?.shape?.style)
+    missing.push(
+      "Shape: the design's one shape style in specs.shape ({ style: sharp | middle | round, radii?, reason }); see the playbook's Shape step.",
     );
   if ((input.decisions ?? []).length < 3)
     missing.push(

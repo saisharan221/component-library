@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-layered.html",
   "title": "Projects — strong layered",
   "vp": { "w": 390, "h": 844 },
@@ -80,7 +80,10 @@
     "surfaces": 20,
     "pills": 9,
     "radius": [[6, 7], [8, 3], [0, 1]],
-    "topRadiusShare": 636.4
+    "topRadiusShare": 636.4,
+    "roles": { "controls": [[6, 7]], "containers": [[8, 1]], "ctl": [7, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
   },
   "spacing": {
     "values": [[12, 62], [8, 11], [4, 7], [16, 6], [24, 4], [20, 3]],

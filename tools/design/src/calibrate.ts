@@ -17,6 +17,7 @@ const cases = JSON.parse(readFileSync(resolve(fixtures, "calibration.json"), "ut
     mustFail?: string[];
     mustWarn?: string[];
     exceptions?: string[];
+    specs?: Record<string, unknown>;
   }
 >;
 mkdirSync(resolve(fixtures, "audits"), { recursive: true });
@@ -41,6 +42,7 @@ for (const [name, c] of Object.entries(cases)) {
     pattern: c.pattern as never,
     mode: c.mode as never,
     exceptions: c.exceptions,
+    specs: c.specs as never,
   });
   const fails = r.findings.filter((f) => f.status === "fail").map((f) => f.id);
   const warns = r.findings.filter((f) => f.status === "warn").map((f) => f.id);

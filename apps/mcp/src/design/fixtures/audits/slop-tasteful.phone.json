@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-tasteful.html",
   "title": "Hearth — second-gen slop",
   "vp": { "w": 390, "h": 844 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 5, "pills": 0, "radius": [[4, 3], [2, 2]], "topRadiusShare": 600 },
+  "shape": {
+    "surfaces": 5,
+    "pills": 0,
+    "radius": [[4, 3], [2, 2]],
+    "topRadiusShare": 600,
+    "roles": { "controls": [[2, 2]], "containers": [[4, 1]], "ctl": [2, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [28, 12],

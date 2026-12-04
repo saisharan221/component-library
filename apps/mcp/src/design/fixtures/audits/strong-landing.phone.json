@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-landing.html",
   "title": "Tidewater — strong landing",
   "vp": { "w": 390, "h": 844 },
@@ -76,7 +76,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 3, "pills": 0, "radius": [[8, 2], [10, 1]], "topRadiusShare": 666.7 },
+  "shape": {
+    "surfaces": 3,
+    "pills": 0,
+    "radius": [[8, 2], [10, 1]],
+    "topRadiusShare": 666.7,
+    "roles": { "controls": [[8, 2]], "containers": [[10, 1]], "ctl": [2, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [8, 40],

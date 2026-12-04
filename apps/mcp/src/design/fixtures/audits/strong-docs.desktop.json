@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "strong-docs.html",
   "title": "Larchwood style guide: words to avoid",
   "vp": { "w": 1440, "h": 900 },
@@ -71,7 +71,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 1, "pills": 0, "radius": [[8, 1]], "topRadiusShare": 1000 },
+  "shape": {
+    "surfaces": 1,
+    "pills": 0,
+    "radius": [[8, 1]],
+    "topRadiusShare": 1000,
+    "roles": { "controls": [[8, 1]], "containers": [], "ctl": [1, 0], "box": [0, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [
       [12, 19],

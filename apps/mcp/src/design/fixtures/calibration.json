@@ -1,7 +1,13 @@
 {
   "strong-table": {
     "pattern": "table",
-    "mode": "platform"
+    "mode": "platform",
+    "specs": {
+      "shape": {
+        "style": "middle",
+        "reason": "A dense back-office table: 6px controls and an 8px frame, the reference product's own radii, chosen to stay quiet next to data."
+      }
+    }
   },
   "strong-settings": {
     "pattern": "settings",
@@ -14,7 +20,13 @@
   "strong-ops-kpi": {
     "pattern": "dashboard",
     "mode": "platform",
-    "exceptions": ["card-row: four live counters are the job of this screen"]
+    "exceptions": ["card-row: four live counters are the job of this screen"],
+    "specs": {
+      "shape": {
+        "style": "middle",
+        "reason": "An ops console after its reference: 6px controls, 8px panels, deliberately understated so the figures lead."
+      }
+    }
   },
   "strong-dark-detail": {
     "pattern": "detail",
@@ -121,5 +133,23 @@
     "pattern": "pricing",
     "mode": "website",
     "mustFail": ["pricing-layout"]
+  },
+  "strong-radius-round": {
+    "pattern": "dashboard",
+    "mode": "platform"
+  },
+  "strong-radius-sharp": {
+    "pattern": "dashboard",
+    "mode": "platform"
+  },
+  "slop-radius-timid": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["shape-system"]
+  },
+  "slop-radius-mixed": {
+    "pattern": "dashboard",
+    "mode": "platform",
+    "mustWarn": ["shape-system"]
   }
 }

@@ -8,10 +8,10 @@
 //   CONTEXT_RULES the same element is right or wrong depending on the screen
 //   DIALS         style choices the agent sets from the brief, never defaults
 
-export const PLAYBOOK_VERSION = "2026-12-04.v3.1";
+export const PLAYBOOK_VERSION = "2026-12-04.v3.2";
 
 /** How many checks `check_design` runs (apps/mcp checks.ts; a test keeps the two equal). */
-export const CHECK_COUNT = 56;
+export const CHECK_COUNT = 57;
 
 export const PATTERNS = [
   "dashboard",
@@ -83,12 +83,20 @@ export const WORKFLOW: Step[] = [
     output: "One decision with its reason, as specs.character.",
   },
   {
+    id: "shape",
+    title: "Shape",
+    do: [
+      "Pick ONE shape style from the brief and references for every control and container: very rounded (pill actions, soft cards), sharp (0–2px) or a deliberate middle. Never mix two (pill buttons on square cards); the tell is 4–6px on everything by default. Nested corners shrink to stay concentric. Record `specs.shape` `{ style: 'sharp' | 'middle' | 'round', radii?, reason }`.",
+    ],
+    output: "One shape style with its reason, as specs.shape.",
+  },
+  {
     id: "specs",
     title: "Commit to specs",
     do: [
-      "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (1–3 values), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
+      "Write the spec before code, starting from your main reference's measured `specs`: type sizes (usually 4–6), spacing steps, radius (from the Shape step), accent count (usually 1, plus status colours), fonts, density, and a component per part (each reference lists matched installable components).",
       "Each value gets a reason tied to the brief or a reference ('14px body: dense daily table, matches <reference>'). 'Library default' is not a reason; 'the default fits because…' is.",
-      "Keep `specs.character` from the Character step in the block. Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
+      "Keep `specs.character` and `specs.shape` from the Character and Shape steps in the block. Pass `references` (their `site/screen` ids) to `check_design`; it compares the rendered page with your committed `specs` (drift fails), or with the first reference's measured type, spacing, radius and accents when you send none (drift warns; its font is never a target).",
     ],
     output: "A spec block with a reason per value.",
   },
@@ -133,7 +141,7 @@ export const WORKFLOW: Step[] = [
     id: "check",
     title: "Measure: check_design",
     do: [
-      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (`character`, plus only the values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
+      "Run the audit script on each rendered viewport/theme (load it from `auditUrl`, or `get_design_playbook({ section: 'audit' })` for the inline copy) and pass the JSON strings to `check_design` with your pattern, mode, dials, references (`site/screen`), specs (`character`, `shape`, plus only the values you changed from the reference), states, decisions and the console errors you captured while rendering (`console`).",
       "Run it at scroll top with the page settled (fonts and images loaded, menus in the state you're showing). It measures what screenshots hide: text covered by sticky bars, badges or decoration; cards pulled onto each other; text cut by overflow: hidden; truncated names nobody can read in full; chart labels cut by or touching the chart edge; tables that scroll sideways on phones with no visible cue; broken or stretched images; failed requests. Each finding names the element (CSS path), its page rect and the viewport.",
       "No browser? Pass `selfReport` with what you measured from screenshots and code; it is scored at lower confidence.",
     ],
@@ -483,12 +491,12 @@ export const TELLS: Tell[] = [
     group: "effects",
     name: "Uniform treatment on everything",
     looks:
-      "Same large radius + shadow + border on every element; one spacing value everywhere; everything centred at one max-width.",
-    why: "No rhythm, no hierarchy: the default kit applied wholesale.",
+      "Same shadow + border on every element; the same timid 4–6px radius on everything, or pill buttons on square cards; one spacing value everywhere; everything centred at one max-width.",
+    why: "No rhythm, no decision: the default kit applied wholesale, or two kits stitched together.",
     instead:
-      "A small spacing scale used with intent (tight inside groups, loose between), radius by element size.",
+      "A small spacing scale used with intent (tight inside groups, loose between); one chosen shape style (very rounded, sharp, or a deliberate middle) applied to everything.",
     scope: "universal",
-    checks: ["uniform-shape", "spacing-scale"],
+    checks: ["uniform-shape", "shape-system", "spacing-scale"],
   },
   // Layout templates
   {

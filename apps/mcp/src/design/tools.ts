@@ -114,9 +114,28 @@ const characterSchema = z
   })
   .describe("The Character step: one distinctive decision, checked for being visible.");
 
+const shapeSchema = z
+  .object({
+    style: z
+      .enum(["sharp", "middle", "round"])
+      .describe(
+        "The one shape style for every control and container: sharp (0–2px), middle (a deliberate 3–11px), round (pill actions, soft ≥12px containers).",
+      ),
+    radii: z
+      .array(z.number().nonnegative().max(100))
+      .max(4)
+      .optional()
+      .describe(
+        "The radii the style uses (px, pills aside), largest first, e.g. outer and nested.",
+      ),
+    reason: z.string().max(300).optional(),
+  })
+  .describe("The Shape step: one shape style, applied throughout, never mixed.");
+
 const specsSchema = z
   .object({
     character: characterSchema.optional(),
+    shape: shapeSchema.optional(),
     typeSizes: z.array(z.number().positive().max(200)).max(8).optional(),
     spacing: z.array(z.number().nonnegative().max(400)).max(8).optional(),
     radius: z.array(z.number().nonnegative().max(100)).max(4).optional(),
@@ -130,7 +149,7 @@ const specsSchema = z
     density: z.enum(["dense", "balanced", "airy"]).optional(),
   })
   .describe(
-    "`character` (always): your Character decision. Size values only if you changed them from your main reference: committed specs in px (find_references `specs` format); without them the first reference's measured specs are used.",
+    "`character` and `shape` (always): your Character decision and shape style. Size values only if you changed them from your main reference: committed specs in px (find_references `specs` format); without them the first reference's measured specs are used.",
   );
 
 const selfReportSchema = z

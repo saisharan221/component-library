@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/4",
+  "v": "kesai-audit/5",
   "url": "slop-table.html",
   "title": "Customers — slop table",
   "vp": { "w": 390, "h": 844 },
@@ -80,7 +80,15 @@
     "revealHidden": 0,
     "slowTransitions": 0
   },
-  "shape": { "surfaces": 7, "pills": 5, "radius": [[14, 1], [10, 1]], "topRadiusShare": 500 },
+  "shape": {
+    "surfaces": 7,
+    "pills": 5,
+    "radius": [[14, 1], [10, 1]],
+    "topRadiusShare": 500,
+    "roles": { "controls": [], "containers": [[14, 1]], "ctl": [0, 0], "box": [1, 0] },
+    "offCorner": 0,
+    "cornerEx": []
+  },
   "spacing": {
     "values": [[12, 144], [2, 11], [10, 10], [24, 4], [4, 1], [16, 1]],
     "distinct": 6,
