@@ -5,8 +5,8 @@ import { cn } from "@cc/ui";
 import { type CSSProperties, useState } from "react";
 
 export interface BeforeAfterProps {
-  before: { src: string; label: string };
-  after: { src: string; label: string };
+  before: { src: string; label: string; alt?: string };
+  after: { src: string; label: string; alt?: string };
   width: number;
   height: number;
   /** Names the slider for assistive tech ("Compare dashboard builds"). */
@@ -31,14 +31,15 @@ export function BeforeAfter({
     <div
       className={cn(
         // On phones the frame crops to the top-left 4:3 of both builds, so they stay legible.
-        "group relative isolate aspect-[4/3] overflow-hidden rounded-tile bg-stage sm:aspect-[var(--ratio)]",
+        "group relative isolate overflow-hidden rounded-tile bg-stage",
+        "aspect-[4/3] sm:aspect-[var(--ratio)]",
         className,
       )}
       style={{ "--ratio": `${width} / ${height}`, "--pos": `${pos}%` } as CSSProperties}
     >
       <img
         src={after.src}
-        alt={`${after.label}: the build`}
+        alt={after.alt ?? `${after.label}: the build`}
         width={width}
         height={height}
         loading={eager ? "eager" : "lazy"}
@@ -48,7 +49,7 @@ export function BeforeAfter({
       />
       <img
         src={before.src}
-        alt={`${before.label}: the build`}
+        alt={before.alt ?? `${before.label}: the build`}
         width={width}
         height={height}
         loading={eager ? "eager" : "lazy"}

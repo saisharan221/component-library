@@ -3,7 +3,7 @@
 // beside it smaller, so the section reads as "study this, and these differ" rather than a row of
 // equal cards. Each links to its full teardown on /sites.
 import { patternLabel } from "@cc/core/sites";
-import { chip, Icon } from "@cc/ui";
+import { chip, cn, Icon } from "@cc/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { DesignReference } from "../../lib/sites.server.ts";
@@ -44,15 +44,14 @@ export function References({
   const [main, ...rest] = refs;
 
   return (
-    <section className="frame py-16 md:py-24" aria-labelledby="refs-title">
+    <section className="frame py-20 md:py-28" aria-labelledby="refs-title">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <h2 id="refs-title" className="section-title max-w-[16ch] text-fg">
-          References from shipped products, measured
+          References from shipped products
         </h2>
-        <p className="max-w-xl text-lg leading-relaxed text-fg-muted">
-          {total > 0 ? `${total} screens so far` : "Screens"}, including Grafana, Plausible and
-          Stripe. Each has reviewed notes on why it works, and the type, spacing and radius read off
-          the live page. The agent gets them by pattern and checks its build against them.
+        <p className="max-w-md text-lg leading-relaxed text-fg-muted">
+          {total > 0 ? `${total} screens` : "Screens"} with notes on why they work and specs
+          measured from the page.
         </p>
       </div>
 
@@ -97,8 +96,14 @@ export function References({
                 <TeardownLink r={main} />
               </div>
               <ul className="mt-3 grid max-w-2xl grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2 lg:max-w-none">
-                {main.why.slice(0, 4).map((note) => (
-                  <li key={note} className="text-base leading-relaxed text-fg-muted">
+                {main.why.slice(0, 4).map((note, i) => (
+                  <li
+                    key={note}
+                    className={cn(
+                      "text-base leading-relaxed text-fg-muted",
+                      i > 1 && "max-sm:hidden",
+                    )}
+                  >
                     {note}
                   </li>
                 ))}
@@ -141,9 +146,8 @@ export function References({
           </div>
 
           <p className="mt-10 max-w-xl text-meta leading-relaxed text-fg-muted">
-            Captured from public pages ({captureDate(main.capturedAt)} for {main.site.name}) and
-            credited to their products. Agents are told to study how a screen works, never to ship
-            its screenshots, logos or brand.{" "}
+            Captured {captureDate(main.capturedAt)} from public pages, credited to each product.
+            Agents study how a screen works, never ship its screenshots or brand.{" "}
             <Link
               to="/sites"
               className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"

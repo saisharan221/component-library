@@ -7,16 +7,16 @@
   "theme": "dark",
   "elements": 68,
   "truncated": false,
-  "textChars": 725,
+  "textChars": 721,
   "type": {
-    "sizes": [[16, 224], [20, 218], [40, 114], [18.7, 72], [13, 36], [64, 31], [12, 30]],
-    "weights": [[400, 468], [700, 225], [600, 32]],
-    "families": [["Inter", 725]],
+    "sizes": [[16, 220], [20, 218], [40, 114], [18.7, 72], [13, 36], [64, 31], [12, 30]],
+    "weights": [[400, 464], [700, 225], [600, 32]],
+    "families": [["Inter", 721]],
     "bodyPx": 16,
     "h1Px": 64,
     "small": 0,
     "smallExamples": [],
-    "upper": 41.4,
+    "upper": 41.6,
     "mono": 0,
     "serifHeadings": 0,
     "italicDisplay": 0,
@@ -28,7 +28,7 @@
     "titleCase": 0
   },
   "text": {
-    "centered": 580.7,
+    "centered": 583.9,
     "flush": 0,
     "slogans": 1,
     "arrowLinks": 0,
@@ -64,7 +64,7 @@
   },
   "color": {
     "families": [
-      { "f": "indigo", "uses": 17, "area": 227.5, "text": 41.4 },
+      { "f": "indigo", "uses": 17, "area": 227.5, "text": 41.6 },
       { "f": "violet", "uses": 2, "area": 48.8, "text": 0 },
       { "f": "blue", "uses": 2, "area": 13, "text": 0 },
       { "f": "pink", "uses": 1, "area": 12.1, "text": 0 }
@@ -103,7 +103,7 @@
     "values": [
       [28, 24],
       [40, 20],
-      [16, 16],
+      [16, 14],
       [24, 12],
       [19, 12],
       [80, 10],
@@ -114,7 +114,7 @@
       [6, 2]
     ],
     "distinct": 11,
-    "off4": 184.9
+    "off4": 188
   },
   "frames": {
     "n": 6,
@@ -154,7 +154,7 @@
   "deadBand": { "share": 0.31, "px": 68 },
   "buttons": { "n": 2, "maxWords": 2, "long": [], "unnamed": 0, "genericCtas": 2 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
-  "contrast": { "checked": 27, "fails": 0, "greyOnTint": 0, "worst": [] },
+  "contrast": { "checked": 26, "fails": 0, "greyOnTint": 0, "worst": [] },
   "targets": {
     "n": 4,
     "under24": 1,

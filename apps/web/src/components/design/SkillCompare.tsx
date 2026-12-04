@@ -37,15 +37,14 @@ export function SkillCompare({ total }: { total: number }) {
     ],
   ];
   return (
-    <section className="frame py-16 md:py-24" aria-labelledby="compare-title">
+    <section className="frame py-20 md:py-28" aria-labelledby="compare-title">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <h2 id="compare-title" className="section-title max-w-[16ch] text-fg">
           Use it with your design skill
         </h2>
-        <p className="max-w-xl text-lg leading-relaxed text-fg-muted">
-          Anthropic's frontend-design, Impeccable and taste-skill put good rules in the agent's
-          context. Kesai is a server the agent calls, so it brings what a rules file can't hold:
-          real screens, their measurements and a browser check. Run both.
+        <p className="max-w-md text-lg leading-relaxed text-fg-muted">
+          Skills like frontend-design, Impeccable and taste-skill are rules in context. Kesai adds
+          the data and the check. Run both.
         </p>
       </div>
       {/* A table on wide screens; on narrow ones each row stacks, labelled. */}

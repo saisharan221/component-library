@@ -1,17 +1,17 @@
 {
-  "v": "kesai-audit/1",
+  "v": "kesai-audit/2",
   "url": "strong-docs.html",
   "title": "Larchwood style guide: words to avoid",
   "vp": { "w": 390, "h": 844 },
-  "page": { "h": 1096 },
+  "page": { "h": 1156 },
   "theme": "light",
-  "elements": 31,
+  "elements": 34,
   "truncated": false,
-  "textChars": 703,
+  "textChars": 731,
   "type": {
-    "sizes": [[17, 589], [24, 67], [15, 24], [32, 21], [12, 2]],
-    "weights": [[400, 583], [650, 88], [600, 18], [700, 14]],
-    "families": [["ui-sans-serif", 701], ["ui-monospace", 2]],
+    "sizes": [[17, 617], [24, 67], [15, 24], [32, 21], [12, 2]],
+    "weights": [[400, 611], [650, 88], [600, 18], [700, 14]],
+    "families": [["ui-sans-serif", 729], ["ui-monospace", 2]],
     "bodyPx": 17,
     "h1Px": 32,
     "small": 0,
@@ -44,7 +44,7 @@
     "hype": [],
     "fake": [],
     "emDash": 0,
-    "words": 102
+    "words": 107
   },
   "color": { "families": [] },
   "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
@@ -113,9 +113,9 @@
   "deadBand": { "share": 0, "px": 0 },
   "buttons": { "n": 1, "maxWords": 1, "long": [], "unnamed": 0, "genericCtas": 0 },
   "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
-  "contrast": { "checked": 17, "fails": 0, "greyOnTint": 0, "worst": [] },
-  "targets": { "n": 2, "under24": 0, "under44": 0, "examples": [] },
-  "focus": { "tested": 2, "none": 0, "fv": true, "examples": [] },
+  "contrast": { "checked": 18, "fails": 0, "greyOnTint": 0, "worst": [] },
+  "targets": { "n": 3, "under24": 0, "under44": 0, "examples": [] },
+  "focus": { "tested": 3, "none": 0, "fv": true, "examples": [] },
   "fold": {
     "buttons": ["Search the docs"],
     "filled": 1,
@@ -124,7 +124,7 @@
       "Swap vague claims for the change",
       "Keep the reader's next step obvious"
     ],
-    "firstControlY": 1096,
+    "firstControlY": 905,
     "summaryCardsH": 0,
     "gradientShare": 0
   },
@@ -133,17 +133,42 @@
     "bigImages": 0,
     "lucide": 0,
     "svgIcons": 0,
-    "landingTemplate": 0,
+    "landingTemplate": 1,
     "dashboardTemplate": 0
   },
   "layout": {
     "overflowX": false,
+    "overflowXBy": 0,
+    "overflowXExamples": [],
     "overflowText": 0,
+    "overflowTextExamples": [],
     "flushCards": 0,
     "brokenImages": 0,
+    "brokenImageExamples": [],
+    "distorted": 0,
+    "distortedExamples": [],
+    "cropped": 0,
+    "croppedExamples": [],
     "crushed": 0,
     "crushedExamples": []
   },
+  "overlap": {
+    "sampled": 114,
+    "text": 0,
+    "textExamples": [],
+    "boxes": 0,
+    "boxExamples": [],
+    "seams": 0,
+    "seamExamples": []
+  },
+  "clip": {
+    "text": 0,
+    "textExamples": [],
+    "scrollNoCue": 0,
+    "scrollCued": 0,
+    "scrollExamples": []
+  },
+  "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
   "polish": {
     "justified": 0,

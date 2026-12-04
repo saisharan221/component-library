@@ -12,6 +12,7 @@ bun run check http://localhost:3000/design --mode website --themes light,dark \
   --theme-key cc:theme --viewports desktop,768x1024,phone   # theme from localStorage, any WxH
 bun run calibrate                                    # re-record apps/mcp/src/design/fixtures
 bun run bench eval/runs/<date> --shots               # with/without comparison
+bun run demos                                        # kesai.dev/design tell demos (eval/tell-demos.html)
 ```
 
 - `check` exits 1 when any check fails, so it can gate a PR (`--json` for machine output).

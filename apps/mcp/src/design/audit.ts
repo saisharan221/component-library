@@ -89,6 +89,8 @@ const SOURCE = String.raw`(() => {
     if (r.width < 1 || r.height < 1) continue;
     // Visually hidden (sr-only: a skip link, a table caption): read by assistive tech, not seen.
     if (r.width <= 1 && r.height <= 1) continue;
+    // Inside a closed <details> (but not its summary): laid out by Chrome, never shown.
+    if (el.closest("details:not([open]) > :not(summary)")) continue;
     const s = st(el);
     if (s.visibility === "hidden") continue;
     if (px(s.opacity) < 0.05) { if (r.width >= 100 && r.height >= 30 && clip(el.textContent, 40).length > 10 && !el.closest("[aria-hidden=true],[hidden],dialog:not([open])")) revealHidden++; continue; }

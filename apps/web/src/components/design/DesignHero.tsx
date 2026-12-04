@@ -1,6 +1,6 @@
-// /design hero: what it is and how to add it on the left, the result on the right of the fold: the
-// same brief built twice by the same model, prompt only against Kesai's workflow, in one frame you
-// drag across. The brief tabs switch between the three benchmark briefs.
+// /design hero: what it is and the one line to add it, then the proof straight away: the same brief
+// built twice by the same model, prompt only against Kesai's workflow, in one frame you drag across.
+// The brief tabs switch between the three benchmark briefs; the line under it is the result in numbers.
 import { button, chip, Icon } from "@cc/ui";
 import { useState } from "react";
 import { ARM_LABELS, BENCH, type BenchBrief, benchShot } from "../../content/design-bench.ts";
@@ -20,7 +20,7 @@ export function DesignHero({ checkCount }: { checkCount: number }) {
   const after = brief.checks[brief.best];
 
   return (
-    <section className="frame pt-12 pb-16 md:pt-20 md:pb-24" aria-labelledby="design-title">
+    <section className="frame pt-12 pb-20 md:pt-20 md:pb-28" aria-labelledby="design-title">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <h1
           id="design-title"
@@ -29,10 +29,9 @@ export function DesignHero({ checkCount }: { checkCount: number }) {
           Design from real products, not the model's defaults
         </h1>
         <div>
-          <p className="max-w-xl text-lg leading-relaxed text-fg-muted lg:pt-3">
-            Kesai's MCP gives Claude Code, Cursor and Codex a design workflow: shipped product
-            screens to study, components that match them, and {checkCount} checks on the rendered
-            page. One connection, free.
+          <p className="max-w-lg text-lg leading-relaxed text-fg-muted lg:pt-3">
+            An MCP for Claude Code, Cursor and Codex: real product references, matching components
+            and {checkCount} checks on the rendered page. Free.
           </p>
           <HeroAgent
             title="Add it to your agent."
@@ -112,18 +111,18 @@ export function DesignHero({ checkCount }: { checkCount: number }) {
             );
           })}
         </div>
-        <p className="max-w-xl text-base leading-relaxed text-fg-muted md:text-right">
-          The same model built {brief.subject} twice. Prompt only: {before.fail} checks failed. With
-          Kesai's {ARM_LABELS[brief.best].toLowerCase()}:{" "}
-          {after.fail === 0 ? "none failed" : `${after.fail} failed`}, and a blind judge ranked it
-          first.{" "}
-          <a
-            href="#benchmark"
-            className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"
-          >
-            How we ran it
-          </a>
-        </p>
+        <dl className="flex flex-wrap gap-x-10 gap-y-3 text-base md:justify-end">
+          <div>
+            <dt className="text-meta text-fg-muted">Prompt only</dt>
+            <dd className="text-fg tabular-nums">{before.fail} checks failed</dd>
+          </div>
+          <div>
+            <dt className="text-meta text-fg-muted">With Kesai</dt>
+            <dd className="text-fg tabular-nums">
+              {after.fail === 0 ? "None failed" : `${after.fail} failed`}, ranked first
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
   );

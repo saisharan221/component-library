@@ -43,8 +43,8 @@ function DesignPage() {
       <DesignHero checkCount={CHECK_COUNT} />
       <Benchmark githubRepo={githubRepo} />
       <Workflow refs={byPattern.dashboard ?? []} />
-      <References byPattern={byPattern} total={total} />
       <Tells />
+      <References byPattern={byPattern} total={total} />
       <SkillCompare total={total} />
       <Closing githubRepo={githubRepo} />
     </>

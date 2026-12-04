@@ -134,6 +134,32 @@ export const SPECIMENS: Record<
 };
 
 /**
+ * Tells with a demo: one small UI fragment drawn as the AI default and as the fix
+ * (tools/design/eval/tell-demos.html, rendered by `bun run demos` in tools/design).
+ */
+export const DEMOS = [
+  "eyebrow",
+  "subtitle-stack",
+  "sentence-button",
+  "hype-copy",
+  "fake-specificity",
+  "dots",
+  "accent-stripe",
+  "icon-tiles",
+  "bare-delta",
+  "nested-frames",
+  "badge-rainbow",
+  "glow",
+  "type-noise",
+  "tasteful-default",
+] as const;
+
+export const DEMO_SIZE = { width: 1200, height: 472 };
+
+export const demoShot = (tell: string, side: "slop" | "fixed"): string =>
+  `/media/design/demo-${tell}-${side}.webp`;
+
+/**
  * /design checked by its own tool: tools/design's check CLI (the audit script + check_design's
  * scoring) against the local build, three widths × two themes. Re-run it when the page changes.
  */
@@ -147,8 +173,9 @@ export const DOGFOOD = {
     "  --viewports desktop,768x1024,phone",
   ].join("\n"),
   output: [
-    "PASS: 0 fail, 2 warn, 43 pass",
-    "! spacing-scale  11.5% of spacing off the 4px grid",
-    "! targets        56 targets under 44px on phone",
+    "PASS: 0 fail, 3 warn, 42 pass",
+    "! spacing-scale  14.1% of spacing off the 4px grid",
+    "! type-scale     14/15/16px steps (the shared header and footer)",
+    "! targets        59 targets under 44px on phone",
   ].join("\n"),
 };
