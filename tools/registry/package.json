@@ -15,7 +15,7 @@
     "@cc/config": "workspace:*",
     "@cc/core": "workspace:*",
     "@cc/db": "workspace:*",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@cc/tsconfig": "workspace:*",

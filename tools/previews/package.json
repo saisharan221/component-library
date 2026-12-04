@@ -19,7 +19,7 @@
     "@cc/core": "workspace:*",
     "@cc/db": "workspace:*",
     "playwright": "^1.56.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@cc/tsconfig": "workspace:*",
