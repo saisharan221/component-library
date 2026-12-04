@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 180" fill="none" role="img" aria-label="Kesai — Compare open-source UI components side by side">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="880" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8faff"/>
+      <stop offset="55%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5ff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#4e75ff" stop-opacity="0.14"/>
+      <stop offset="65%" stop-color="#3559e6" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171d30"/>
+      <stop offset="100%" stop-color="#0b0e17"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x1="35" y1="13" x2="52" y2="51" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6d90ff"/>
+      <stop offset="100%" stop-color="#3559e6"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#0f172a" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="878.5" height="178.5" rx="18" fill="url(#bg)" stroke="#0f172a" stroke-opacity="0.10" stroke-width="1.5"/>
+  <rect x="1.5" y="1.5" width="877" height="177" rx="17" fill="url(#grid)"/>
+  <rect x="1.5" y="1.5" width="877" height="177" rx="17" fill="url(#glow)"/>
+
+  <!-- Centered logo mark + wordmark -->
+  <g transform="translate(324, 34)">
+    <rect x="1" y="1" width="60" height="60" rx="15" fill="url(#markBg)" stroke="#0f172a" stroke-opacity="0.14" stroke-width="1.5"/>
+    <rect x="12.5" y="13.5" width="16" height="35" rx="8" fill="#f4f5f8"/>
+    <rect x="33.5" y="13.5" width="16" height="35" rx="8" fill="url(#cobalt)"/>
+    <text x="80" y="46" fill="#0d111d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2">Kesai</text>
+  </g>
+
+  <text x="440" y="132" text-anchor="middle" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16.5" font-weight="400" letter-spacing="-0.1">
+    Compare open-source UI components side by side — live, measured, and credited.
+  </text>
+</svg>

@@ -84,13 +84,20 @@ export function canonicalRedirectUrl(requestUrl: string): string | null {
   return url.toString();
 }
 
-function isKesaiHttps(requestUrl: string): boolean {
+function isPublicHttps(requestUrl: string): boolean {
   try {
     const url = new URL(requestUrl);
-    return (
-      url.protocol === "https:" &&
-      (url.hostname === APEX_HOST || url.hostname.endsWith(`.${APEX_HOST}`))
-    );
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "[::1]" ||
+      host.endsWith(".localhost")
+    ) {
+      return false;
+    }
+    return true;
   } catch {
     return false;
   }
@@ -145,21 +152,23 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
   const fontSrc = ["'self'"];
   if (input.clerkEnabled) {
     const customClerkOrigins = clerkOriginsFromPublishableKey(input.clerkPublishableKey);
+    // Only allow Clerk's shared dev domain wildcard when no custom Clerk domain is configured.
+    const clerkDevWildcard = customClerkOrigins.length ? [] : ["https://*.clerk.accounts.dev"];
     frameSrc.push(
       ...customClerkOrigins,
-      "https://*.clerk.accounts.dev",
+      ...clerkDevWildcard,
       "https://*.clerk.com",
       "https://challenges.cloudflare.com",
     );
     scriptSrc.push(
       ...customClerkOrigins,
-      "https://*.clerk.accounts.dev",
+      ...clerkDevWildcard,
       "https://*.clerk.com",
       "https://challenges.cloudflare.com",
     );
     connectSrc.push(
       ...customClerkOrigins,
-      "https://*.clerk.accounts.dev",
+      ...clerkDevWildcard,
       "https://*.clerk.com",
       "https://*.protect.clerk.com:*",
       "https://clerk-telemetry.com",
@@ -209,9 +218,9 @@ export function contentSecurityPolicy(input: SecurityHeaderInput): string {
 }
 
 /**
- * Security headers for a kesai.dev response.
- * HSTS and CSP are sent only on `https://*.kesai.dev` so local `vite dev` is not pinned to HTTPS
- * or blocked by a policy that forbids the dev server's websocket.
+ * Security headers for a Kesai response.
+ * HSTS and CSP are sent on all public HTTPS hosts (including self-hosted HTTPS deployments),
+ * while skipping localhost so local `vite dev` is not pinned to HTTPS or blocked from HMR.
  */
 export function securityHeaders(input: SecurityHeaderInput): Record<string, string> {
   const headers: Record<string, string> = {
@@ -220,7 +229,7 @@ export function securityHeaders(input: SecurityHeaderInput): Record<string, stri
     "x-frame-options": "DENY",
     "permissions-policy": PERMISSIONS_POLICY,
   };
-  if (isKesaiHttps(input.requestUrl)) {
+  if (isPublicHttps(input.requestUrl)) {
     headers["strict-transport-security"] = HSTS;
     headers["content-security-policy"] = contentSecurityPolicy(input);
   }

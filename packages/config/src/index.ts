@@ -26,10 +26,7 @@ export const publicConfigSchema = z.object({
   /** Optional Google Tag Manager container ID (e.g. `GTM-NWZZDJWQ`). */
   GTM_ID: optionalGtmId,
   CMS_ORIGIN: optionalUrl,
-  GITHUB_REPO: z.preprocess(
-    emptyToUndefined,
-    z.string().min(1).default("saisharan221/component-library"),
-  ),
+  GITHUB_REPO: z.preprocess(emptyToUndefined, z.string().min(1).default("saisharan221/kesai")),
 });
 
 export const serverEnvSchema = publicConfigSchema.extend({

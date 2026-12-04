@@ -1,0 +1,14 @@
+# Default repository owner
+* @saisharan221
+
+# Security, CI/CD, and release workflows
+/.github/ @saisharan221
+/SECURITY.md @saisharan221
+
+# Database schema and migrations
+/packages/db/ @saisharan221
+
+# Production Workers and preview isolation boundary
+/apps/web/ @saisharan221
+/apps/mcp/ @saisharan221
+/tools/previews/ @saisharan221

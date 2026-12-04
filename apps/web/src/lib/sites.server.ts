@@ -29,8 +29,32 @@ import {
   sites,
 } from "@cc/db";
 import { openThumbPath, previewAsset, toEntry } from "./catalog.server.ts";
-import { withDb } from "./db.server.ts";
+import { isDbConfigured, withDb } from "./db.server.ts";
 import { sitePath } from "./sites.ts";
+import { TtlCache } from "./ttl-cache.ts";
+
+const SITES_TTL_MS = 10 * 60_000;
+const SITES_SITEMAP_TTL_MS = 15 * 60_000;
+
+const sitesGalleryCache = new TtlCache<SitesGallery>({
+  ttlMs: SITES_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.sites.length > 0 || v.parts.length > 0,
+});
+const sitePageCache = new TtlCache<SitePage | null>({
+  ttlMs: SITES_TTL_MS,
+  maxEntries: 32,
+  shouldCache: (v) => v !== null,
+});
+const seenInCache = new TtlCache<SeenInPart[]>({
+  ttlMs: SITES_TTL_MS,
+  maxEntries: 64,
+});
+const sitesSitemapCache = new TtlCache<{ path: string; lastmod: string | null }[]>({
+  ttlMs: SITES_SITEMAP_TTL_MS,
+  maxEntries: 2,
+  shouldCache: (v) => v.length > 0,
+});
 
 // ---------------------------------------------------------------------------------------------
 // Shapes (JSON-serialisable)
@@ -307,89 +331,95 @@ async function gallery(db: Database): Promise<SitesGallery> {
 }
 
 export function listSites(): Promise<SitesGallery> {
-  return safe("listSites", { sites: [], parts: [] }, (db) => gallery(db));
+  if (!isDbConfigured()) return Promise.resolve({ sites: [], parts: [] });
+  return sitesGalleryCache.getOrLoad("gallery", () =>
+    safe("listSites", { sites: [], parts: [] }, (db) => gallery(db)),
+  );
 }
 
 export function getSitePage(slug: string): Promise<SitePage | null> {
-  return safe("getSitePage", null, async (db) => {
-    const [site] = await db
-      .select()
-      .from(sites)
-      .where(and(eq(sites.slug, slug), eq(sites.archived, false)))
-      .limit(1);
-    if (!site) return null;
-    const [screenRows, partRows] = await Promise.all([
-      db
+  if (!isDbConfigured()) return Promise.resolve(null);
+  return sitePageCache.getOrLoad(slug, () =>
+    safe("getSitePage", null, async (db) => {
+      const [site] = await db
         .select()
-        .from(siteScreens)
-        .where(eq(siteScreens.siteSlug, slug))
-        .orderBy(asc(siteScreens.position)),
-      db
-        .select({ part: siteParts, screen: siteScreens.slug, screenPos: siteScreens.position })
-        .from(siteParts)
-        .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
-        .where(and(eq(siteParts.siteSlug, slug), eq(siteParts.status, "approved")))
-        .orderBy(asc(siteScreens.position), asc(siteParts.position)),
-    ]);
-    if (!screenRows.length) return null;
-    const byId = await entries(db, [
-      ...new Set(partRows.flatMap((r) => (r.part.matches ?? []).map((m) => m.id))),
-    ]);
-    const parts: PartView[] = partRows.map(({ part, screen }) => ({
-      key: `${screen}/${part.slug}`,
-      screen,
-      slug: part.slug,
-      label: part.label,
-      type: part.componentType,
-      typeLabel: typeLabel(part.componentType),
-      box: part.box,
-      boxPhone: part.boxPhone ?? null,
-      crop: cropOf(part.crop),
-      builtWith: claimOf(part),
-      notes: part.notes,
-      matches: liveMatches(part.matches ?? [], (id) => byId.has(id)).flatMap((m) => {
-        const e = byId.get(m.id);
-        return e ? [e] : [];
-      }),
-    }));
-    const others = (await gallery(db)).sites;
-    return {
-      site: {
-        slug: site.slug,
-        name: site.name,
-        url: site.url,
-        category: site.category,
-        categoryLabel: siteCategoryLabel(site.category),
-        summary: site.summary,
-        ossAlternativeTo: site.ossAlternativeTo,
-        builtWith: site.builtWith ?? [],
-        captureMethod: site.captureMethod,
-        hero: site.hero,
-        logo: logoOf(site.logo),
-      },
-      screens: screenRows.map((s) => ({
-        slug: s.slug,
-        title: s.title,
-        imageLight: previewAsset(s.imageLight),
-        imageDark: previewAsset(s.imageDark) || null,
-        imagePhone: previewAsset(s.imagePhone) || null,
-        thumb: previewAsset(s.thumb),
-        width: s.width,
-        height: s.height,
-        phoneWidth: s.phoneWidth,
-        phoneHeight: s.phoneHeight,
-        capturedAt: s.capturedAt.toISOString(),
-        sourceUrl: s.sourceUrl,
-        patterns: s.patterns ?? [],
-        mode: s.mode ?? null,
-        density: s.density ?? null,
-        why: s.referenceStatus === "approved" ? (s.why ?? []) : [],
-        specs: s.referenceStatus === "approved" ? (s.specs ?? null) : null,
-      })),
-      parts,
-      more: others.filter((o) => o.slug !== slug),
-    };
-  });
+        .from(sites)
+        .where(and(eq(sites.slug, slug), eq(sites.archived, false)))
+        .limit(1);
+      if (!site) return null;
+      const [screenRows, partRows] = await Promise.all([
+        db
+          .select()
+          .from(siteScreens)
+          .where(eq(siteScreens.siteSlug, slug))
+          .orderBy(asc(siteScreens.position)),
+        db
+          .select({ part: siteParts, screen: siteScreens.slug, screenPos: siteScreens.position })
+          .from(siteParts)
+          .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
+          .where(and(eq(siteParts.siteSlug, slug), eq(siteParts.status, "approved")))
+          .orderBy(asc(siteScreens.position), asc(siteParts.position)),
+      ]);
+      if (!screenRows.length) return null;
+      const byId = await entries(db, [
+        ...new Set(partRows.flatMap((r) => (r.part.matches ?? []).map((m) => m.id))),
+      ]);
+      const parts: PartView[] = partRows.map(({ part, screen }) => ({
+        key: `${screen}/${part.slug}`,
+        screen,
+        slug: part.slug,
+        label: part.label,
+        type: part.componentType,
+        typeLabel: typeLabel(part.componentType),
+        box: part.box,
+        boxPhone: part.boxPhone ?? null,
+        crop: cropOf(part.crop),
+        builtWith: claimOf(part),
+        notes: part.notes,
+        matches: liveMatches(part.matches ?? [], (id) => byId.has(id)).flatMap((m) => {
+          const e = byId.get(m.id);
+          return e ? [e] : [];
+        }),
+      }));
+      const others = (await gallery(db)).sites;
+      return {
+        site: {
+          slug: site.slug,
+          name: site.name,
+          url: site.url,
+          category: site.category,
+          categoryLabel: siteCategoryLabel(site.category),
+          summary: site.summary,
+          ossAlternativeTo: site.ossAlternativeTo,
+          builtWith: site.builtWith ?? [],
+          captureMethod: site.captureMethod,
+          hero: site.hero,
+          logo: logoOf(site.logo),
+        },
+        screens: screenRows.map((s) => ({
+          slug: s.slug,
+          title: s.title,
+          imageLight: previewAsset(s.imageLight),
+          imageDark: previewAsset(s.imageDark) || null,
+          imagePhone: previewAsset(s.imagePhone) || null,
+          thumb: previewAsset(s.thumb),
+          width: s.width,
+          height: s.height,
+          phoneWidth: s.phoneWidth,
+          phoneHeight: s.phoneHeight,
+          capturedAt: s.capturedAt.toISOString(),
+          sourceUrl: s.sourceUrl,
+          patterns: s.patterns ?? [],
+          mode: s.mode ?? null,
+          density: s.density ?? null,
+          why: s.referenceStatus === "approved" ? (s.why ?? []) : [],
+          specs: s.referenceStatus === "approved" ? (s.specs ?? null) : null,
+        })),
+        parts,
+        more: others.filter((o) => o.slug !== slug),
+      };
+    }),
+  );
 }
 
 /** An approved reference screen, as `find_references` serves it to agents (for /design). */
@@ -466,8 +496,11 @@ export function getDesignReferences(
 
 /** Approved parts of one component type, for the "Seen in" strip on /compare/$type. */
 export function getSeenIn(type: string, limit = 8): Promise<SeenInPart[]> {
-  return safe("getSeenIn", [], async (db) =>
-    (await galleryParts(db, type, limit)).map((p) => ({ ...p, url: sitePath(p.site, p.key) })),
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return seenInCache.getOrLoad(`${type}:${limit}`, () =>
+    safe("getSeenIn", [], async (db) =>
+      (await galleryParts(db, type, limit)).map((p) => ({ ...p, url: sitePath(p.site, p.key) })),
+    ),
   );
 }
 
@@ -551,11 +584,14 @@ export function searchSites(term: string, limit = 6): Promise<SiteSearchHit[]> {
 }
 
 export function getSitesSitemapEntries(): Promise<{ path: string; lastmod: string | null }[]> {
-  return safe("getSitesSitemapEntries", [], async (db) => {
-    const rows = await db
-      .select({ slug: sites.slug, updatedAt: sites.updatedAt })
-      .from(sites)
-      .where(eq(sites.archived, false));
-    return rows.map((r) => ({ path: sitePath(r.slug), lastmod: r.updatedAt.toISOString() }));
-  });
+  if (!isDbConfigured()) return Promise.resolve([]);
+  return sitesSitemapCache.getOrLoad("sites-sitemap", () =>
+    safe("getSitesSitemapEntries", [], async (db) => {
+      const rows = await db
+        .select({ slug: sites.slug, updatedAt: sites.updatedAt })
+        .from(sites)
+        .where(eq(sites.archived, false));
+      return rows.map((r) => ({ path: sitePath(r.slug), lastmod: r.updatedAt.toISOString() }));
+    }),
+  );
 }
