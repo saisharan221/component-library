@@ -96,13 +96,14 @@
   {
     "brief": "pricing",
     "arm": "baseline",
-    "fail": 4,
+    "fail": 5,
     "warn": 7,
     "fails": [
       "type-scale",
       "contrast",
       "targets",
-      "tabular-nums"
+      "tabular-nums",
+      "clipping"
     ],
     "warns": [
       "hype-copy",
@@ -117,11 +118,13 @@
   {
     "brief": "pricing",
     "arm": "playbook-refs",
-    "fail": 0,
-    "warn": 2,
-    "fails": [],
+    "fail": 2,
+    "warn": 1,
+    "fails": [
+      "overlap",
+      "clipping"
+    ],
     "warns": [
-      "type-details",
       "targets"
     ]
   }

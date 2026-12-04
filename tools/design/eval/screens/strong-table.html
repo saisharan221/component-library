@@ -26,6 +26,11 @@
   .chip[aria-pressed=true] { background:#e8f0ec; border-color:#bcd3c8; }
   input[type=search] { font:inherit; min-height:32px; padding:0 10px; border:1px solid var(--line); border-radius:6px; width:240px; background:var(--panel); color:var(--fg); }
   .table-wrap { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+  .table-frame { position:relative; }
+  @media (max-width: 1100px) {
+    /* The table scrolls sideways here: fade the cut edge so it reads as "more this way". */
+    .table-frame::after { content:""; position:absolute; top:1px; right:1px; bottom:1px; width:40px; border-radius:0 8px 8px 0; background:linear-gradient(to right, rgba(255,255,255,0), var(--panel)); pointer-events:none; }
+  }
   table { width:100%; border-collapse:collapse; }
   th, td { text-align:left; padding:0 12px; height:40px; border-bottom:1px solid var(--line); white-space:nowrap; }
   th { font-weight:500; color:var(--muted); font-size:13px; }
@@ -61,7 +66,7 @@
       <button class="chip" aria-pressed="false">Due this week</button>
       <button class="chip" aria-pressed="false">EUR</button>
     </div>
-    <div class="table-wrap">
+    <div class="table-frame"><div class="table-wrap">
       <table>
         <thead><tr><th>Number</th><th>Customer</th><th>Status</th><th>Issued</th><th class="num">Amount</th><th class="num">Days late</th></tr></thead>
         <tbody>
@@ -74,7 +79,7 @@
           <tr><td>INV-2265</td><td>Tanaka Precision Tools</td><td class="status-paid">Paid</td><td>25 Sep 2026</td><td class="num">€3,090.00</td><td class="num">0</td></tr>
         </tbody>
       </table>
-    </div>
+    </div></div>
     <footer><span>1–7 of 1,204</span><span class="spacer"></span><button class="secondary">Previous</button><button class="secondary">Next</button></footer>
   </main>
 </div>

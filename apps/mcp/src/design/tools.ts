@@ -128,6 +128,20 @@ const selfReportSchema = z
     numericTabular: z.boolean().optional(),
     primaryActionVisible: z.boolean().optional(),
     contrastFails: z.number().int().min(0).max(1000).optional(),
+    overlaps: z
+      .number()
+      .int()
+      .min(0)
+      .max(100)
+      .optional()
+      .describe("Text or cards covered by / colliding with another element."),
+    clippedText: z
+      .number()
+      .int()
+      .min(0)
+      .max(100)
+      .optional()
+      .describe("Text cut off by its container, or tables scrolling with no visible cue."),
   })
   .describe(
     "Only when no browser can run the audit: what you counted from screenshots/code. Scored at lower confidence.",
@@ -189,7 +203,7 @@ export function registerDesignTools(
     {
       title: "Check rendered design",
       description:
-        "Scores a rendered UI for AI-slop tells, task priority, accessibility basics and drift from your committed specs. Run the playbook's audit script in your browser on each viewport × theme and pass the returned JSON strings in `audits` (or `selfReport` without a browser). Returns verdict fix | incomplete | pass, findings with measured values, fixes, references to look at and component swaps, plus what is still unverified. Input is capped at 64 JSON values in total: send what you have.",
+        "Scores a rendered UI for AI-slop tells, task priority, accessibility basics and drift from your committed specs. Run the playbook's audit script in your browser on each viewport × theme and pass the returned JSON strings in `audits` (or `selfReport` without a browser), plus the page's console errors in `console`. Returns verdict fix | incomplete | pass, findings with measured values, fixes, references to look at and component swaps, plus what is still unverified. Input is capped at 64 JSON values in total: send what you have.",
       inputSchema: {
         audits: z
           .array(z.string().min(2).max(40_000))
@@ -236,6 +250,24 @@ export function registerDesignTools(
           .max(6)
           .optional()
           .describe("Deliberate keeps as `check-id: reason` (reason ≥3 words)."),
+        console: z
+          .array(
+            z.union([
+              z.string().max(500),
+              z.object({
+                type: z.string().max(20).optional(),
+                level: z.string().max(20).optional(),
+                text: z.string().max(500).optional(),
+                message: z.string().max(500).optional(),
+                url: z.string().max(300).optional(),
+              }),
+            ]),
+          )
+          .max(10)
+          .optional()
+          .describe(
+            "Console errors captured while rendering (page.on('console') of type error + page.on('pageerror')), as plain strings (`{ type, text }` also accepted). Up to 10; they count toward the 64-value input cap. Errors fail `console-errors`.",
+          ),
         verbose: z.boolean().default(false).describe("Include passing checks."),
       },
       annotations: { title: "Check rendered design", ...READ_ONLY, openWorldHint: false },

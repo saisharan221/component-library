@@ -76,5 +76,19 @@
       "names",
       "targets"
     ]
+  },
+  "strong-layered": {
+    "pattern": "table",
+    "mode": "platform"
+  },
+  "slop-pricing": {
+    "pattern": "pricing",
+    "mode": "website",
+    "mustFail": ["overlap", "clipping"]
+  },
+  "slop-overlap": {
+    "pattern": "detail",
+    "mode": "platform",
+    "mustFail": ["overlap", "clipping", "images"]
   }
 }

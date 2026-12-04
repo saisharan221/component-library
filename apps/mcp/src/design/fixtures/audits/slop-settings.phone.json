@@ -1,5 +1,5 @@
 {
-  "v": "kesai-audit/1",
+  "v": "kesai-audit/2",
   "url": "slop-settings.html",
   "title": "Settings — slop",
   "vp": { "w": 390, "h": 844 },
@@ -157,12 +157,37 @@
   },
   "layout": {
     "overflowX": false,
+    "overflowXBy": 0,
+    "overflowXExamples": [],
     "overflowText": 0,
+    "overflowTextExamples": [],
     "flushCards": 0,
     "brokenImages": 0,
+    "brokenImageExamples": [],
+    "distorted": 0,
+    "distortedExamples": [],
+    "cropped": 0,
+    "croppedExamples": [],
     "crushed": 0,
     "crushedExamples": []
   },
+  "overlap": {
+    "sampled": 63,
+    "text": 0,
+    "textExamples": [],
+    "boxes": 0,
+    "boxExamples": [],
+    "seams": 0,
+    "seamExamples": []
+  },
+  "clip": {
+    "text": 0,
+    "textExamples": [],
+    "scrollNoCue": 0,
+    "scrollCued": 0,
+    "scrollExamples": []
+  },
+  "resources": { "failed": 0, "examples": [] },
   "headings": { "skipped": 1, "rhythm": 0, "stragglers": 0 },
   "polish": {
     "justified": 0,

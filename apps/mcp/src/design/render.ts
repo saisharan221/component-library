@@ -92,12 +92,15 @@ function auditSection(url: string, inline: boolean): string {
     `Load it from ${url} (plain JS, no dependencies) so it never enters your context:`,
     "```js",
     `const script = await (await fetch("${url}")).text();`,
+    "const consoleErrors = []; // listen before page.goto",
+    "page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));",
+    "page.on('pageerror', (e) => consoleErrors.push(String(e)));",
     "for (const [w, h] of [[1440, 900], [820, 1180], [390, 844]]) for (const scheme of ['light', 'dark']) {",
     "  await page.setViewportSize({ width: w, height: h }); await page.emulateMedia({ colorScheme: scheme });",
     "  audits.push(await page.evaluate(script)); // a JSON string; pass it unchanged",
     "}",
     "```",
-    "Then `check_design({ audits, pattern, mode, dials, specs, references, states, decisions })`. Chrome DevTools MCP or a console work too: evaluate the script as an expression.",
+    "Then `check_design({ audits, console: consoleErrors.slice(0, 10), pattern, mode, dials, specs, references, states, decisions })`. Chrome DevTools MCP or a console work too: evaluate the script as an expression, and copy the console's errors.",
   ];
   if (inline) lines.push("", "Inline copy:", "```js", AUDIT_SCRIPT, "```");
   return lines.join("\n");

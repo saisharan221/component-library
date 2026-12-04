@@ -1,0 +1,180 @@
+{
+  "v": "kesai-audit/2",
+  "url": "slop-overlap.html",
+  "title": "Release notes — overlap and clipping",
+  "vp": { "w": 390, "h": 844 },
+  "page": { "h": 1069 },
+  "theme": "light",
+  "elements": 27,
+  "truncated": false,
+  "textChars": 790,
+  "type": {
+    "sizes": [[15, 685], [17, 89], [28, 13], [13, 3]],
+    "weights": [[400, 643], [600, 105], [500, 33], [700, 9]],
+    "families": [["ui-sans-serif", 790]],
+    "bodyPx": 15,
+    "h1Px": 28,
+    "small": 0,
+    "smallExamples": [],
+    "upper": 0,
+    "mono": 0,
+    "serifHeadings": 0,
+    "italicDisplay": 0,
+    "tightBody": 0,
+    "tightLeading": 0,
+    "twoTone": 0,
+    "accentWord": 0,
+    "h1Share": 42.7,
+    "titleCase": 0
+  },
+  "text": {
+    "centered": 0,
+    "flush": 0,
+    "slogans": 0,
+    "arrowLinks": 0,
+    "heroPill": null,
+    "eyebrows": 0,
+    "eyebrowExamples": [],
+    "indices": 0,
+    "subStacks": 0,
+    "subExamples": ["h2 \"Tide windows\"", "h2 \"Export to council format\""],
+    "echoes": 2,
+    "paragraphs": 2,
+    "longLines": 0,
+    "hype": [],
+    "fake": [],
+    "emDash": 0,
+    "words": 138
+  },
+  "color": { "families": [{ "f": "green", "uses": 2, "area": 13.8, "text": 0 }] },
+  "gradients": { "n": 0, "area": 0, "text": 0, "purple": false, "families": [] },
+  "effects": {
+    "borderShadow": 0,
+    "hardShadows": 0,
+    "loops": 0,
+    "shadows": 0,
+    "distinctShadows": 0,
+    "glows": 0,
+    "glass": 0,
+    "textGlow": 0,
+    "blobs": 0,
+    "patternBg": 0,
+    "infinite": 0,
+    "entrance": 0,
+    "revealHidden": 0,
+    "slowTransitions": 0
+  },
+  "shape": {
+    "surfaces": 9,
+    "pills": 0,
+    "radius": [[8, 6], [0, 1], [4, 1], [6, 1]],
+    "topRadiusShare": 666.7
+  },
+  "spacing": {
+    "values": [[20, 24], [6, 5], [16, 4], [24, 3], [8, 3], [2, 2], [14, 2], [12, 1], [40, 1]],
+    "distinct": 9,
+    "off4": 155.6
+  },
+  "frames": {
+    "n": 6,
+    "nested": 0,
+    "nestedData": 0,
+    "examples": [],
+    "cardedShare": 711.4,
+    "fieldCards": 0
+  },
+  "marks": {
+    "sepDots": 0,
+    "statusDots": 0,
+    "bareDots": 0,
+    "dotExamples": [],
+    "stripes": 0,
+    "stripeExamples": [],
+    "hairlines": 0,
+    "iconTiles": 0,
+    "tileExamples": [],
+    "bulletIcons": 0,
+    "steppers": 0,
+    "bareDeltas": 0,
+    "deltaExamples": [],
+    "emoji": 0,
+    "emojiExamples": [],
+    "sparkles": 0
+  },
+  "badges": { "n": 1, "hues": 1, "inRows": 0, "hype": 1, "examples": ["span.new \"New\""] },
+  "grids": [],
+  "deadBand": { "share": 0, "px": 0 },
+  "buttons": { "n": 1, "maxWords": 3, "long": [], "unnamed": 0, "genericCtas": 0 },
+  "tables": { "numeric": 0, "tabular": 0, "mixedCols": 0 },
+  "contrast": { "checked": 17, "fails": 0, "greyOnTint": 2, "worst": [] },
+  "targets": { "n": 1, "under24": 0, "under44": 1, "examples": [] },
+  "focus": { "tested": 1, "none": 0, "fv": true, "examples": [] },
+  "fold": {
+    "buttons": [],
+    "filled": 0,
+    "headings": ["Release notes", "Offline map tiles", "Faster photo upload", "Shared checklists"],
+    "firstControlY": 972,
+    "summaryCardsH": 0,
+    "gradientShare": 0
+  },
+  "style": {
+    "warmNeutralBg": false,
+    "bigImages": 0,
+    "lucide": 0,
+    "svgIcons": 0,
+    "landingTemplate": 0,
+    "dashboardTemplate": 0
+  },
+  "layout": {
+    "overflowX": false,
+    "overflowXBy": 0,
+    "overflowXExamples": [],
+    "overflowText": 0,
+    "overflowTextExamples": [],
+    "flushCards": 0,
+    "brokenImages": 1,
+    "brokenImageExamples": [
+      "main > div.grid > section.card > img.shot [37,719 316×120] src screens/missing-screenshot.png"
+    ],
+    "distorted": 0,
+    "distortedExamples": [],
+    "cropped": 0,
+    "croppedExamples": [],
+    "crushed": 0,
+    "crushedExamples": []
+  },
+  "overlap": {
+    "sampled": 71,
+    "text": 2,
+    "textExamples": [
+      "main > h1 \"Release notes\" covered by header.top [0,0 390×64] (fixed)",
+      "main > div.grid > section.card > h2 \"Offline map tiles\" covered by main > div.grid > section.card > span.new [41,171 44×24]"
+    ],
+    "boxes": 1,
+    "boxExamples": [
+      "main > div.grid > section.card [16,281 358×117] overlaps main > div.grid > section.card [56,374 318×117] by 318×24"
+    ],
+    "seams": 0,
+    "seamExamples": []
+  },
+  "clip": {
+    "text": 2,
+    "textExamples": [
+      "main > div.grid > section.card > p \"The planner now shows safe acc\" cut by main > div.grid > section.card [16,507 358×96] overflow:hidden, 3 lines hidden",
+      "main > div.grid > section.card > span.label \"Calibration reminders for sens\" cut by main > div.grid > section.card > span.label [37,640 140×23] overflow:hidden, 93px hidden"
+    ],
+    "scrollNoCue": 0,
+    "scrollCued": 0,
+    "scrollExamples": []
+  },
+  "resources": { "failed": 0, "examples": [] },
+  "headings": { "skipped": 0, "rhythm": 0, "stragglers": 0 },
+  "polish": {
+    "justified": 0,
+    "cramped": 0,
+    "bounce": 0,
+    "wideTrack": 0,
+    "halos": 0,
+    "blobShapes": 0
+  }
+}

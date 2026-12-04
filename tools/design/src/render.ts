@@ -17,6 +17,8 @@ export interface Capture {
   viewport: ViewportName;
   theme: Theme;
   audit: string;
+  /** Console errors and uncaught exceptions seen while loading this viewport. */
+  console: string[];
   screenshot?: string;
 }
 
@@ -41,6 +43,11 @@ export async function capture(
     for (const viewport of viewports) {
       for (const theme of themes) {
         const page = await browser.newPage({ viewport: VIEWPORTS[viewport], colorScheme: theme });
+        const errors: string[] = [];
+        page.on("console", (m) => {
+          if (m.type() === "error") errors.push(m.text());
+        });
+        page.on("pageerror", (e) => errors.push(String(e)));
         await page.goto(toUrl(target), { waitUntil: "networkidle" });
         const audit = (await page.evaluate(AUDIT_SCRIPT)) as string;
         let screenshot: string | undefined;
@@ -51,7 +58,7 @@ export async function capture(
           );
           await page.screenshot({ path: screenshot, fullPage: false });
         }
-        out.push({ viewport, theme, audit, screenshot });
+        out.push({ viewport, theme, audit, console: errors, screenshot });
         await page.close();
       }
     }

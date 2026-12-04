@@ -42,6 +42,7 @@ for (const [brief, b] of Object.entries(briefs)) {
     });
     const r = checkDesign({
       audits: caps.map((c) => c.audit),
+      console: [...new Set(caps.flatMap((c) => c.console))].slice(0, 10),
       pattern: b.pattern as never,
       mode: b.mode as never,
     });
