@@ -11,7 +11,8 @@
     "demos": "bun run src/demos.ts",
     "mcp": "bun run src/mcp.ts",
     "publish-builds": "bun run src/publish-builds.ts",
-    "judge-set": "bun run src/judge-set.ts"
+    "judge-set": "bun run src/judge-set.ts",
+    "human-set": "bun run src/human-set.ts"
   },
   "dependencies": {
     "playwright": "^1.56.0",

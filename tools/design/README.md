@@ -16,6 +16,7 @@ bun run demos                                        # kesai.dev/design tell dem
 DATABASE_URL=… bun run mcp get_design_playbook '{"pattern":"settings"}'   # the MCP tools, in-process
 DATABASE_URL=… bun run mcp check_design '{"pattern":"settings"}' --render page.html
 bun run judge-set eval/runs/<date> baseline kesai <outDir>   # blind A/B screenshots for a judge
+bun run human-set eval/runs/<date> baseline kesai <setDir> <keyFile>   # blind set for people; key kept apart
 bun run publish-builds eval/runs/<date> baseline kesai       # builds → kesai.dev/design (fonts inlined)
 ```
 
