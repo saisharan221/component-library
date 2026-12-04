@@ -40,3 +40,26 @@ export const fetchBlogPost = createServerFn({ method: "GET" })
     }),
   )
   .handler(({ data }): Promise<BlogDetailData> => getBlogPost(data.slug));
+
+/** The two newest posts, trimmed to what the header's Resources menu shows. Loaded on intent, not
+ *  on every page, so a slow CMS never delays navigation. */
+export interface LatestPost {
+  slug: string;
+  title: string;
+  readingMinutes: number;
+  image: { url: string; alt: string } | null;
+}
+
+export const fetchLatestPosts = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LatestPost[]> => {
+    const index = await listBlogPosts({ page: 1, perPage: 2 });
+    return index.posts.map((post) => ({
+      slug: post.slug,
+      title: post.title,
+      readingMinutes: post.readingMinutes,
+      image: post.featuredImage
+        ? { url: post.featuredImage.url, alt: post.featuredImage.alt }
+        : null,
+    }));
+  },
+);
