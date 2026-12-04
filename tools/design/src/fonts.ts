@@ -11,8 +11,20 @@ const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
 
+/** Only Google Fonts is ever fetched: stylesheets from fonts.googleapis.com, files from gstatic. */
+function allowed(raw: string, host: "fonts.googleapis.com" | "fonts.gstatic.com"): URL {
+  const u = new URL(raw);
+  if (u.protocol !== "https:" || u.hostname !== host) throw new Error(`Refusing to fetch ${raw}`);
+  if (host === "fonts.googleapis.com" && !u.pathname.startsWith("/css")) {
+    throw new Error(`Not a Google Fonts stylesheet: ${raw}`);
+  }
+  return u;
+}
+
 async function fetchFaces(cssUrl: string, chars: string): Promise<string> {
-  const url = `${cssUrl}&text=${encodeURIComponent(chars)}`;
+  const sheet = allowed(cssUrl, "fonts.googleapis.com");
+  sheet.searchParams.set("text", chars);
+  const url = sheet.toString();
   const css = await (await fetch(url, { headers: { "user-agent": UA } })).text();
   if (!css.includes("@font-face")) throw new Error(`No fonts from ${cssUrl}`);
   const kept: string[] = [];
@@ -20,7 +32,11 @@ async function fetchFaces(cssUrl: string, chars: string): Promise<string> {
     let face = block;
     for (const [, url] of block.matchAll(/url\((https:[^)]+)\)/g)) {
       if (!url) continue;
-      const bytes = Buffer.from(await (await fetch(url)).arrayBuffer());
+      const res = await fetch(allowed(url, "fonts.gstatic.com"));
+      if (!res.ok || !/font|octet-stream/.test(res.headers.get("content-type") ?? "")) {
+        throw new Error(`Not a font: ${url}`);
+      }
+      const bytes = Buffer.from(await res.arrayBuffer());
       face = face.replace(url, `data:font/woff2;base64,${bytes.toString("base64")}`);
     }
     kept.push(face);
