@@ -36,8 +36,6 @@ export interface NavItem {
   icon: IconName;
   /** One line of context, shown in the menus and the mobile drawer. */
   hint: string;
-  /** A real screen from the page, previewed beside the menu's list (16:10, local media). */
-  image?: string;
 }
 
 const ITEMS = {
@@ -47,7 +45,6 @@ const ITEMS = {
     to: "/compare",
     icon: "layers",
     hint: "One component, every library",
-    image: "/media/design/nav-compare.webp",
   },
   components: {
     key: "components",
@@ -55,7 +52,6 @@ const ITEMS = {
     to: "/components",
     icon: "grid",
     hint: "Browse by component type",
-    image: "/media/design/nav-components.webp",
   },
   libraries: {
     key: "libraries",
@@ -63,7 +59,6 @@ const ITEMS = {
     to: "/libraries",
     icon: "book",
     hint: "The full library directory",
-    image: "/media/design/nav-libraries.webp",
   },
   sites: {
     key: "sites",
@@ -71,7 +66,6 @@ const ITEMS = {
     to: "/sites",
     icon: "desktop",
     hint: "Real product UI, taken apart",
-    image: "/media/design/nav-sites.webp",
   },
   design: {
     key: "design",
@@ -80,7 +74,6 @@ const ITEMS = {
     exact: true,
     icon: "eye",
     hint: "Your agent designs from real references",
-    image: "/media/design/nav-design.webp",
   },
   tells: {
     key: "tells",
@@ -88,7 +81,6 @@ const ITEMS = {
     to: "/design/tells",
     icon: "check",
     hint: "30 signs a UI was generated",
-    image: "/media/design/nav-tells.webp",
   },
   mcp: {
     key: "mcp",
@@ -97,7 +89,6 @@ const ITEMS = {
     hash: "mcp",
     icon: "terminal",
     hint: "Connect Kesai to your agent",
-    image: "/media/design/nav-mcp.webp",
   },
   blog: {
     key: "blog",
@@ -137,7 +128,7 @@ export interface NavGroup {
 
 /**
  * Kesai's three areas: the catalogue people browse, what their coding agent uses, and reading.
- * The header shows each as one menu (the pages as a list, a real screen of the hovered one beside
+ * The header shows each as one menu (the pages as a list, a drawn preview of the hovered one beside
  * it), the drawer and sidebar keep the same groups, so all three agree.
  */
 export const NAV_GROUPS: readonly NavGroup[] = [

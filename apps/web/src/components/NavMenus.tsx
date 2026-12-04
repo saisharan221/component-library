@@ -1,7 +1,7 @@
 // The header's main nav: three menus, one per area of Kesai. Browse holds the catalogue (Compare,
 // Components, Libraries, Sites), Agents the design workflow, the tells catalogue and the MCP server,
 // Resources the blog, the methodology and every content hub added later. Each menu lists its pages
-// first, in a left column, and shows a real screen of the hovered or focused page beside the list,
+// first, in a left column, and shows a drawn preview of the hovered or focused page beside the list,
 // smaller than the list, so the visual helps people choose without crowding the navigation.
 // Menus open on click, ↓ or hover (after a short intent delay, so a pointer passing by opens
 // nothing); once one is open, moving to another switches at once. They close on Escape, outside
@@ -23,6 +23,7 @@ import {
 import { shortlist } from "../lib/store.ts";
 import { NavLink, useLocationHash, usePathname } from "./Header.tsx";
 import { ClientMark } from "./landing/ClientMark.tsx";
+import { hasNavVisual, NavVisual } from "./NavVisuals.tsx";
 
 /** Hover must rest this long before a closed menu opens, so a pointer passing by opens nothing. */
 const OPEN_DELAY = 90;
@@ -233,7 +234,7 @@ export function RowList({
   );
 }
 
-/** A menu's content: every page as a row on the left, and a real screen of the hovered or focused
+/** A menu's content: every page as a row on the left, and a drawn preview of the hovered or focused
  *  page on the right. The preview starts on the current page (or the first one) and swaps at once,
  *  with no animation: it answers "what's behind this link" while the pointer is on it. */
 export function PreviewGroup({
@@ -246,7 +247,7 @@ export function PreviewGroup({
   onPick?: () => void;
 }) {
   const ids = shortlist.use();
-  const withImage = group.items.filter((item) => item.image);
+  const withImage = group.items.filter(hasNavVisual);
   const start = withImage.find(isActive) ?? withImage[0];
   const [shown, setShown] = useState(start?.key);
   const preview = withImage.find((item) => item.key === shown) ?? start;
@@ -256,37 +257,23 @@ export function PreviewGroup({
         {group.items.map((item) => (
           <li
             key={item.key}
-            onPointerEnter={() => item.image && setShown(item.key)}
-            onFocus={() => item.image && setShown(item.key)}
+            onPointerEnter={() => hasNavVisual(item) && setShown(item.key)}
+            onFocus={() => hasNavVisual(item) && setShown(item.key)}
           >
-            <NavRow
-              item={item}
-              active={isActive(item)}
-              onClick={onPick}
-              trailing={item.key === "mcp" ? <AgentMarks /> : undefined}
-            />
+            <NavRow item={item} active={isActive(item)} onClick={onPick} />
           </li>
         ))}
       </ul>
-      {preview?.image && (
+      {preview && (
         // A second, larger target for the previewed page; the row is the accessible link.
         <NavLink
           item={preview}
           active={false}
           ids={ids}
           onClick={onPick}
-          className="relative block w-64 shrink-0 self-stretch overflow-hidden rounded-tile bg-surface"
+          className="block w-64 shrink-0 self-stretch rounded-tile bg-surface transition-colors hover:bg-surface-2"
         >
-          <img
-            key={preview.key}
-            src={preview.image}
-            alt=""
-            width={360}
-            height={225}
-            decoding="async"
-            draggable={false}
-            className="absolute inset-0 size-full object-cover object-left-top"
-          />
+          <NavVisual key={preview.key} item={preview} />
           <span className="sr-only">{preview.label}</span>
         </NavLink>
       )}
@@ -477,7 +464,13 @@ export function NavMenus({ cmsEnabled }: { cmsEnabled: boolean }) {
                 )}
               >
                 {key !== "resources" ? (
-                  <PreviewGroup group={group} isActive={isActive} onPick={close} />
+                  <PreviewGroup
+                    // Remount on each open so the preview starts on the current page again.
+                    key={expanded ? "open" : "closed"}
+                    group={group}
+                    isActive={isActive}
+                    onPick={close}
+                  />
                 ) : (
                   <ResourcesGroup cmsEnabled={cmsEnabled} isActive={isActive} onPick={close} />
                 )}
