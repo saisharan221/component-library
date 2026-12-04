@@ -7,6 +7,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Benchmark } from "../components/design/Benchmark.tsx";
 import { Closing } from "../components/design/Closing.tsx";
 import { DesignHero } from "../components/design/DesignHero.tsx";
+import { PaletteDemo } from "../components/design/PaletteDemo.tsx";
 import { References } from "../components/design/References.tsx";
 import { SkillCompare } from "../components/design/SkillCompare.tsx";
 import { Tells } from "../components/design/Tells.tsx";
@@ -42,6 +43,7 @@ function DesignPage() {
     <>
       <DesignHero checkCount={CHECK_COUNT} />
       <Benchmark githubRepo={githubRepo} />
+      <PaletteDemo />
       <Workflow refs={byPattern.dashboard ?? []} />
       <Tells />
       <References byPattern={byPattern} total={total} />

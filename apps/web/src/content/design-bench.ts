@@ -190,3 +190,23 @@ export const DOGFOOD = {
     "! targets        62 targets under 44px on phone",
   ].join("\n"),
 };
+
+/**
+ * One With Kesai build in several palettes: the v3.5 soft dashboard
+ * (tools/design/eval/runs/2026-12-04-v8), recoloured by swapping only its colour tokens. The page
+ * picks the palette and posts it into the sandboxed frame (see LiveBuild's `palette`).
+ */
+export const PALETTE_DEMO = {
+  src: "/media/design/builds/palette/dashboard.html",
+  poster: {
+    desktop: "/media/design/palette-dashboard.webp",
+    phone: "/media/design/palette-dashboard-phone.webp",
+  },
+  palettes: [
+    { id: "tangerine", label: "Tangerine", swatch: "#e2540e" },
+    { id: "ink", label: "Ink", swatch: "#17171a" },
+    { id: "cobalt", label: "Kesai cobalt", swatch: "#3451e0" },
+    { id: "berry", label: "Berry", swatch: "#b5235f" },
+    { id: "periwinkle", label: "Periwinkle", swatch: "#4a5fd0" },
+  ],
+} as const;

@@ -16,11 +16,17 @@ export interface LiveBuildProps {
   title: string;
   /** Visible now (the other version of a toggle is kept mounted but hidden). */
   active: boolean;
+  /**
+   * A palette name for builds that take one (the palette demo): posted into the frame once it
+   * has loaded and on every change. The build accepts only its own palette names, from its parent.
+   */
+  palette?: string;
   className?: string;
 }
 
-export function LiveBuild({ src, poster, title, active, className }: LiveBuildProps) {
+export function LiveBuild({ src, poster, title, active, palette, className }: LiveBuildProps) {
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [width, setWidth] = useState(0);
   const [mount, setMount] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -59,6 +65,12 @@ export function LiveBuild({ src, poster, title, active, className }: LiveBuildPr
     };
   }, [active, mount]);
 
+  // The frame is sandboxed without same-origin access, so the palette goes in as a message.
+  useEffect(() => {
+    if (loaded && palette)
+      frame.current?.contentWindow?.postMessage({ kesaiPalette: palette }, "*");
+  }, [loaded, palette]);
+
   const phone = width > 0 && width < 640;
   const design = phone ? PHONE : DESKTOP;
   const scale = width ? width / design.width : 1;
@@ -89,6 +101,7 @@ export function LiveBuild({ src, poster, title, active, className }: LiveBuildPr
       </picture>
       {mount && width > 0 && (
         <iframe
+          ref={frame}
           src={src}
           title={title}
           sandbox="allow-scripts"

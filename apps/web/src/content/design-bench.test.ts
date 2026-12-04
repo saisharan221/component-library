@@ -9,6 +9,7 @@ import {
   buildSrc,
   DEMOS,
   demoShot,
+  PALETTE_DEMO,
   SPECIMENS,
 } from "./design-bench.ts";
 
@@ -60,5 +61,15 @@ describe("/design content", () => {
       for (const side of ["slop", "fixed"] as const)
         expect(existsSync(join(PUBLIC, demoShot(id, side)))).toBe(true);
     }
+  });
+
+  test("the palette demo ships, loads nothing remote and only takes known palettes from its parent", () => {
+    const html = readFileSync(join(PUBLIC, PALETTE_DEMO.src), "utf8");
+    expect(html).not.toMatch(/(?:src|href)="https?:\/\//);
+    expect(html).not.toContain("fonts.googleapis.com");
+    expect(html).toContain("e.source===parent");
+    for (const p of PALETTE_DEMO.palettes) expect(html).toContain(`"${p.id}":"${p.swatch}"`);
+    for (const f of Object.values(PALETTE_DEMO.poster))
+      expect(existsSync(join(PUBLIC, f))).toBe(true);
   });
 });
