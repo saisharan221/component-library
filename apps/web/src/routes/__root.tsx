@@ -1,7 +1,6 @@
 import { THEME_COLOR } from "@cc/ui";
 import { ClerkProvider } from "@clerk/tanstack-react-start";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
 import { type ReactNode, useEffect } from "react";
 import { AppSidebar } from "../components/AppSidebar.tsx";
 import { CommandMenu } from "../components/CommandMenu.tsx";
@@ -12,9 +11,8 @@ import { isPlatformPath } from "../components/Rail.tsx";
 import { ShortlistTray } from "../components/ShortlistTray.tsx";
 import { THEME_BOOT_SCRIPT } from "../components/ThemeToggle.tsx";
 import { Toaster } from "../components/Toaster.tsx";
-import { fetchCatalogNav, fetchChromeSummary } from "../lib/catalog.functions.ts";
+import { fetchRootShell } from "../lib/catalog.functions.ts";
 import { buildGtmConsentBootScript } from "../lib/consent.ts";
-import { getClerkPublishableKey } from "../lib/env.server.ts";
 import { site } from "../lib/site.ts";
 import { registerWebMcpTools } from "../lib/webmcp.ts";
 import appCss from "../styles/app.css?url";
@@ -37,20 +35,9 @@ const CLERK_COPY = {
   },
 };
 
-const getRootAuth = createServerFn({ method: "GET" }).handler(() => ({
-  clerkPublishableKey: getClerkPublishableKey(),
-}));
-
 export const Route = createRootRoute({
-  staleTime: 5 * 60_000,
-  loader: async () => {
-    const [auth, chrome, nav] = await Promise.all([
-      getRootAuth(),
-      fetchChromeSummary(),
-      fetchCatalogNav(),
-    ]);
-    return { ...auth, chrome, navTypes: nav.types, libraryFacets: nav.libraryFacets };
-  },
+  staleTime: 15 * 60_000,
+  loader: () => fetchRootShell(),
   head: () => {
     const siteUrl = site.SITE_URL.replace(/\/+$/, "");
     return {

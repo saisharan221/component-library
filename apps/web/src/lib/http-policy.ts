@@ -259,6 +259,8 @@ export function cacheControlForPath(pathname: string): string | null {
     path === "/components" ||
     path === "/libraries" ||
     path === "/sites" ||
+    path === "/design" ||
+    path === "/about" ||
     path === "/sitemap.xml" ||
     path === "/llms.txt" ||
     path === "/blog" ||
@@ -268,6 +270,8 @@ export function cacheControlForPath(pathname: string): string | null {
     path.startsWith("/components/") ||
     path.startsWith("/libraries/") ||
     path.startsWith("/sites/") ||
+    path.startsWith("/design/") ||
+    path.startsWith("/about/") ||
     path.startsWith("/c/")
   ) {
     return PUBLIC_CACHE_CONTROL;

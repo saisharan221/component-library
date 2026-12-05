@@ -12,6 +12,7 @@ import {
   isRequestEdgeCacheable,
   matchEdgeCache,
   resolveEdgeCacheStore,
+  shouldSkipClerkMiddleware,
   storeEdgeCache,
 } from "./lib/edge-cache.ts";
 import {
@@ -180,8 +181,24 @@ function applySecurity(response: Response, request: Request) {
   }
 }
 
+// Skip Clerk backend request authentication on purely anonymous GET/HEAD requests to public
+// cacheable pages (saves Worker CPU on bots and signed-out SSR misses). Signed-in visitors,
+// Clerk handshakes, auth routes, and server functions always run `clerkMiddleware()` normally.
+const clerkRequestMiddleware = createMiddleware({ type: "request" }).server(async (ctx) => {
+  if (shouldSkipClerkMiddleware(ctx.request, ctx.pathname)) {
+    return ctx.next();
+  }
+  const inner = clerkMiddleware() as unknown as {
+    options?: { server?: (args: typeof ctx) => Promise<Awaited<ReturnType<typeof ctx.next>>> };
+  };
+  if (typeof inner.options?.server === "function") {
+    return inner.options.server(ctx);
+  }
+  return ctx.next();
+});
+
 export const startInstance = createStart(() => ({
   requestMiddleware: isClerkConfigured()
-    ? [edgeMiddleware, csrfMiddleware, clerkMiddleware()]
+    ? [edgeMiddleware, csrfMiddleware, clerkRequestMiddleware]
     : [edgeMiddleware, csrfMiddleware],
 }));

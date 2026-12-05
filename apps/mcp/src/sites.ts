@@ -151,6 +151,28 @@ function toPart(row: typeof siteParts.$inferSelect, screenSlug: string): PartRec
   };
 }
 
+const MCP_SITES_CACHE_TTL_MS = 30 * 60_000;
+const MCP_SITES_CACHE_MAX = 128;
+const mcpSitesCache = new Map<string, { promise: Promise<unknown>; expiresAt: number }>();
+
+function cachedSiteRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = mcpSitesCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return hit.promise as Promise<T>;
+  }
+  const promise = load().catch((err) => {
+    if (mcpSitesCache.get(key)?.promise === promise) mcpSitesCache.delete(key);
+    throw err;
+  });
+  if (mcpSitesCache.size >= MCP_SITES_CACHE_MAX) {
+    const oldest = mcpSitesCache.keys().next().value;
+    if (oldest !== undefined) mcpSitesCache.delete(oldest);
+  }
+  mcpSitesCache.set(key, { promise, expiresAt: now + MCP_SITES_CACHE_TTL_MS });
+  return promise;
+}
+
 export function createDbSites(env: Env | undefined): SitesProvider {
   const conn = connectionString(env);
   if (!conn) return emptySites;
@@ -165,105 +187,115 @@ export function createDbSites(env: Env | undefined): SitesProvider {
   return {
     configured: true,
     listReferences: () =>
-      run("listReferences", async (db) => {
-        const rows = await db
-          .select({ screen: siteScreens, site: sites })
-          .from(siteScreens)
-          .innerJoin(sites, eq(siteScreens.siteSlug, sites.slug))
-          .where(and(eq(siteScreens.referenceStatus, "approved"), eq(sites.archived, false)))
-          .orderBy(asc(sites.position), asc(siteScreens.position));
-        if (!rows.length) return [];
-        const parts = await db
-          .select({ part: siteParts, screenSlug: siteScreens.slug })
-          .from(siteParts)
-          .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
-          .where(and(eq(siteParts.status, "approved"), eq(siteScreens.referenceStatus, "approved")))
-          .orderBy(asc(siteParts.position));
-        return rows.map(({ screen, site }) => ({
-          site: { ...toSite(site), position: site.position },
-          screen: {
-            id: screen.id,
-            slug: screen.slug,
-            title: screen.title,
-            imageLight: screen.imageLight,
-            imageDark: screen.imageDark,
-            sourceUrl: screen.sourceUrl,
-            capturedAt: screen.capturedAt.toISOString(),
-            patterns: screen.patterns ?? [],
-            mode: screen.mode ?? null,
-            density: screen.density ?? null,
-            themes: screen.themes ?? [],
-            why: screen.why ?? [],
-            specs: screen.specs ?? null,
-          },
-          parts: parts
-            .filter((r) => r.part.screenId === screen.id)
-            .map((r) => toPart(r.part, r.screenSlug)),
-        }));
-      }),
-    listSites: () =>
-      run("listSites", async (db) =>
-        (
-          await db
-            .select()
-            .from(sites)
-            .where(eq(sites.archived, false))
-            .orderBy(asc(sites.position), asc(sites.name))
-        ).map(toSite),
-      ),
-    getSite: (slug) =>
-      run("getSite", async (db) => {
-        const [site] = await db
-          .select()
-          .from(sites)
-          .where(and(eq(sites.slug, slug), eq(sites.archived, false)))
-          .limit(1);
-        if (!site) return null;
-        const [screens, parts] = await Promise.all([
-          db
-            .select()
+      cachedSiteRead(`${conn}:listReferences`, () =>
+        run("listReferences", async (db) => {
+          const rows = await db
+            .select({ screen: siteScreens, site: sites })
             .from(siteScreens)
-            .where(eq(siteScreens.siteSlug, slug))
-            .orderBy(asc(siteScreens.position)),
-          db
+            .innerJoin(sites, eq(siteScreens.siteSlug, sites.slug))
+            .where(and(eq(siteScreens.referenceStatus, "approved"), eq(sites.archived, false)))
+            .orderBy(asc(sites.position), asc(siteScreens.position));
+          if (!rows.length) return [];
+          const parts = await db
             .select({ part: siteParts, screenSlug: siteScreens.slug })
             .from(siteParts)
             .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
-            .where(and(eq(siteParts.siteSlug, slug), eq(siteParts.status, "approved")))
-            .orderBy(asc(siteScreens.position), asc(siteParts.position)),
-        ]);
-        return {
-          site: toSite(site),
-          screens: screens.map((s) => ({
-            id: s.id,
-            slug: s.slug,
-            title: s.title,
-            imageLight: s.imageLight,
-            imageDark: s.imageDark,
-            sourceUrl: s.sourceUrl,
-            capturedAt: s.capturedAt.toISOString(),
-          })),
-          parts: parts.map((r) => toPart(r.part, r.screenSlug)),
-        };
-      }),
+            .where(
+              and(eq(siteParts.status, "approved"), eq(siteScreens.referenceStatus, "approved")),
+            )
+            .orderBy(asc(siteParts.position));
+          return rows.map(({ screen, site }) => ({
+            site: { ...toSite(site), position: site.position },
+            screen: {
+              id: screen.id,
+              slug: screen.slug,
+              title: screen.title,
+              imageLight: screen.imageLight,
+              imageDark: screen.imageDark,
+              sourceUrl: screen.sourceUrl,
+              capturedAt: screen.capturedAt.toISOString(),
+              patterns: screen.patterns ?? [],
+              mode: screen.mode ?? null,
+              density: screen.density ?? null,
+              themes: screen.themes ?? [],
+              why: screen.why ?? [],
+              specs: screen.specs ?? null,
+            },
+            parts: parts
+              .filter((r) => r.part.screenId === screen.id)
+              .map((r) => toPart(r.part, r.screenSlug)),
+          }));
+        }),
+      ),
+    listSites: () =>
+      cachedSiteRead(`${conn}:listSites`, () =>
+        run("listSites", async (db) =>
+          (
+            await db
+              .select()
+              .from(sites)
+              .where(eq(sites.archived, false))
+              .orderBy(asc(sites.position), asc(sites.name))
+          ).map(toSite),
+        ),
+      ),
+    getSite: (slug) =>
+      cachedSiteRead(`${conn}:getSite:${slug}`, () =>
+        run("getSite", async (db) => {
+          const [site] = await db
+            .select()
+            .from(sites)
+            .where(and(eq(sites.slug, slug), eq(sites.archived, false)))
+            .limit(1);
+          if (!site) return null;
+          const [screens, parts] = await Promise.all([
+            db
+              .select()
+              .from(siteScreens)
+              .where(eq(siteScreens.siteSlug, slug))
+              .orderBy(asc(siteScreens.position)),
+            db
+              .select({ part: siteParts, screenSlug: siteScreens.slug })
+              .from(siteParts)
+              .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
+              .where(and(eq(siteParts.siteSlug, slug), eq(siteParts.status, "approved")))
+              .orderBy(asc(siteScreens.position), asc(siteParts.position)),
+          ]);
+          return {
+            site: toSite(site),
+            screens: screens.map((s) => ({
+              id: s.id,
+              slug: s.slug,
+              title: s.title,
+              imageLight: s.imageLight,
+              imageDark: s.imageDark,
+              sourceUrl: s.sourceUrl,
+              capturedAt: s.capturedAt.toISOString(),
+            })),
+            parts: parts.map((r) => toPart(r.part, r.screenSlug)),
+          };
+        }),
+      ),
     partsOfType: (type, limit) =>
-      run("partsOfType", async (db) => {
-        const rows = await db
-          .select({ part: siteParts, screenSlug: siteScreens.slug, site: sites })
-          .from(siteParts)
-          .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
-          .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
-          .where(
-            and(
-              eq(siteParts.componentType, type),
-              eq(siteParts.status, "approved"),
-              eq(sites.archived, false),
-            ),
-          )
-          .orderBy(asc(sites.position), asc(siteScreens.position), asc(siteParts.position))
-          .limit(limit);
-        return rows.map((r) => ({ site: toSite(r.site), part: toPart(r.part, r.screenSlug) }));
-      }),
+      cachedSiteRead(`${conn}:partsOfType:${type}:${limit}`, () =>
+        run("partsOfType", async (db) => {
+          const rows = await db
+            .select({ part: siteParts, screenSlug: siteScreens.slug, site: sites })
+            .from(siteParts)
+            .innerJoin(siteScreens, eq(siteParts.screenId, siteScreens.id))
+            .innerJoin(sites, eq(siteParts.siteSlug, sites.slug))
+            .where(
+              and(
+                eq(siteParts.componentType, type),
+                eq(siteParts.status, "approved"),
+                eq(sites.archived, false),
+              ),
+            )
+            .orderBy(asc(sites.position), asc(siteScreens.position), asc(siteParts.position))
+            .limit(limit);
+          return rows.map((r) => ({ site: toSite(r.site), part: toPart(r.part, r.screenSlug) }));
+        }),
+      ),
   };
 }
 

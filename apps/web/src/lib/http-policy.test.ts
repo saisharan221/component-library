@@ -165,6 +165,10 @@ describe("cache control", () => {
       "/sites",
       "/sites/",
       "/sites/grafana",
+      "/design",
+      "/design/tells",
+      "/about",
+      "/about/methodology",
       "/c/shadcn/button",
       "/sitemap.xml",
       "/llms.txt",
@@ -192,7 +196,7 @@ describe("cache control", () => {
 
   it("leaves routes that set their own policy, including search, unset", () => {
     expect(cacheControlForPath("/api/search")).toBeNull();
-    expect(cacheControlForPath("/about")).toBeNull();
+    expect(cacheControlForPath("/unknown-custom-route")).toBeNull();
   });
 });
 

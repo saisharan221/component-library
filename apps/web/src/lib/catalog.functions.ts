@@ -15,6 +15,7 @@ import {
   getLibraryFacets,
   getOverviewStats,
   getPreviewsByIds,
+  getRootShellData,
   listCompareSets,
   listComponentTypes,
   listLibraries,
@@ -22,7 +23,7 @@ import {
   searchCatalog,
 } from "./catalog.server.ts";
 import { isDbConfigured } from "./db.server.ts";
-import { serverEnv } from "./env.server.ts";
+import { getClerkPublishableKey, serverEnv } from "./env.server.ts";
 import { previewIdsInput } from "./schemas.ts";
 
 const slugSchema = z.string().trim().min(1).max(200);
@@ -104,6 +105,24 @@ export const fetchCompareHub = createServerFn({ method: "GET" }).handler(async (
   dbConfigured: isDbConfigured(),
   sets: await getCompareHubData(),
 }));
+
+/** Root shell payload (auth key, chrome summary, sidebar nav, library facets) in one RPC + one DB call. */
+export const fetchRootShell = createServerFn({ method: "GET" }).handler(async () => {
+  const env = serverEnv();
+  const shell = await getRootShellData();
+  return {
+    clerkPublishableKey: getClerkPublishableKey(env),
+    chrome: {
+      ...shell.chrome,
+      githubRepo: env.GITHUB_REPO,
+      cmsOrigin:
+        env.CMS_ORIGIN ??
+        (env.WEBFLOW_API_TOKEN && env.WEBFLOW_COLLECTION_ID ? "https://api.webflow.com" : null),
+    } satisfies ChromeData,
+    navTypes: shell.navTypes,
+    libraryFacets: shell.libraryFacets,
+  };
+});
 
 /** Types with counts for the /compare and /components sidebar (no tiles; cached per isolate). */
 export const fetchCatalogNav = createServerFn({ method: "GET" }).handler(async () => {

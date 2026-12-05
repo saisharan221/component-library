@@ -511,7 +511,7 @@ function primitiveCondition(primitive: string): SQL {
   return sql`exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(${prims}) = 'array' then ${prims} else '[]'::jsonb end) as prim(v) where prim.v ilike ${likePattern(primitive)})`;
 }
 
-const MCP_CACHE_TTL_MS = 5 * 60_000;
+const MCP_CACHE_TTL_MS = 30 * 60_000;
 const MCP_CACHE_MAX = 128;
 const mcpReadCache = new Map<string, { promise: Promise<unknown>; expiresAt: number }>();
 
