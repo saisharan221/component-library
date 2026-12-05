@@ -56,10 +56,10 @@ import { encodePathSegment, encodeSplatPath } from "./seo.ts";
 import { TtlCache } from "./ttl-cache.ts";
 
 /** Per-isolate cache TTLs for read-only catalog data (catalog updates weekly or on deploy). */
-const CATALOG_TTL_MS = 10 * 60_000;
-const LIST_TTL_MS = 5 * 60_000;
-const SEARCH_TTL_MS = 2 * 60_000;
-const SITEMAP_TTL_MS = 15 * 60_000;
+const CATALOG_TTL_MS = 60 * 60_000;
+const LIST_TTL_MS = 60 * 60_000;
+const SEARCH_TTL_MS = 10 * 60_000;
+const SITEMAP_TTL_MS = 60 * 60_000;
 
 const overviewCache = new TtlCache<OverviewStats>({
   ttlMs: CATALOG_TTL_MS,
@@ -100,10 +100,11 @@ const sitemapCache = new TtlCache<SitemapEntry[]>({
   maxEntries: 2,
   shouldCache: (v) => v.length > 0,
 });
-const chromeTtlCache = new TtlCache<ChromeSummary>({
+const rootShellCache = new TtlCache<RootShellData>({
   ttlMs: CATALOG_TTL_MS,
   maxEntries: 2,
-  shouldCache: (v) => v.libraryCount > 0 || v.previewCount > 0,
+  shouldCache: (v) =>
+    v.chrome.libraryCount > 0 || v.chrome.previewCount > 0 || v.navTypes.length > 0,
 });
 const landingCache = new TtlCache<LandingData>({
   ttlMs: CATALOG_TTL_MS,
@@ -114,16 +115,6 @@ const compareHubCache = new TtlCache<CompareHubSet[]>({
   ttlMs: CATALOG_TTL_MS,
   maxEntries: 2,
   shouldCache: (v) => v.length > 0,
-});
-const navTtlCache = new TtlCache<CatalogNavType[]>({
-  ttlMs: CATALOG_TTL_MS,
-  maxEntries: 2,
-  shouldCache: (v) => v.length > 0,
-});
-const facetsTtlCache = new TtlCache<LibraryFacets>({
-  ttlMs: CATALOG_TTL_MS,
-  maxEntries: 2,
-  shouldCache: (v) => v.total > 0,
 });
 const componentTypesCache = new TtlCache<ComponentTypeSummary[]>({
   ttlMs: CATALOG_TTL_MS,
@@ -1128,13 +1119,28 @@ const EMPTY_CHROME: ChromeSummary = {
   updatedAt: null,
 };
 
-/** Everything the header, rail and footer show, in one connection (per-isolate TTL + dedupe). */
-export function getChromeSummary(): Promise<ChromeSummary> {
-  if (!isDbConfigured()) return Promise.resolve(EMPTY_CHROME);
-  return chromeTtlCache.getOrLoad("chrome", () =>
-    query("getChromeSummary", EMPTY_CHROME, async (db) => {
-      const [[libCount], [previewTotals], sets, topLibs] = await Promise.all([
-        db.select({ n: count() }).from(libraries).where(eq(libraries.archived, false)),
+export interface RootShellData {
+  chrome: ChromeSummary;
+  navTypes: CatalogNavType[];
+  libraryFacets: LibraryFacets;
+}
+
+const EMPTY_ROOT_SHELL: RootShellData = {
+  chrome: EMPTY_CHROME,
+  navTypes: [],
+  libraryFacets: EMPTY_FACETS,
+};
+
+/**
+ * Everything the root shell (header, sidebar nav, library facets, and footer) needs, loaded in
+ * ONE `withDb()` connection and 6 non-duplicate queries (cached per isolate for 1 hour with
+ * in-flight deduplication).
+ */
+export function getRootShellData(): Promise<RootShellData> {
+  if (!isDbConfigured()) return Promise.resolve(EMPTY_ROOT_SHELL);
+  return rootShellCache.getOrLoad("shell", () =>
+    query("getRootShellData", EMPTY_ROOT_SHELL, async (db) => {
+      const [[previewTotals], sets, topLibs, typeRows, bySource, byLicence] = await Promise.all([
         db
           .select({
             n: count(),
@@ -1159,7 +1165,27 @@ export function getChromeSummary(): Promise<ChromeSummary> {
           .groupBy(libraries.slug, libraries.name, libraries.featured)
           .orderBy(desc(libraries.featured), desc(count(previews.id)), asc(libraries.name))
           .limit(6),
+        db
+          .select({ type: previews.componentType, n: count() })
+          .from(previews)
+          .where(ne(previews.componentType, "other"))
+          .groupBy(previews.componentType),
+        db
+          .select({ key: libraries.adapter, n: count() })
+          .from(libraries)
+          .where(eq(libraries.archived, false))
+          .groupBy(libraries.adapter),
+        db
+          .select({ key: libraries.licenceClass, n: count() })
+          .from(libraries)
+          .where(eq(libraries.archived, false))
+          .groupBy(libraries.licenceClass),
       ]);
+
+      const sources = Object.fromEntries(bySource.map((r) => [r.key, Number(r.n)]));
+      const totalLibraries = Object.values(sources).reduce((a, b) => a + b, 0);
+      const previewLibraryCount = Number(previewTotals?.libraries ?? 0);
+
       const ranked = [...sets].sort(
         (a, b) =>
           leadIndex(a.type) - leadIndex(b.type) ||
@@ -1176,20 +1202,56 @@ export function getChromeSummary(): Promise<ChromeSummary> {
             ? Date.parse(rawUpdated)
             : 0;
       const latest = Math.max(setUpdated, Number.isNaN(previewUpdated) ? 0 : previewUpdated);
+
+      const byType = new Map<string, CatalogNavType>();
+      for (const r of typeRows) {
+        byType.set(r.type, {
+          type: r.type,
+          label: typeLabel(r.type),
+          previewCount: Number(r.n),
+          compareCount: 0,
+        });
+      }
+      for (const s of sets) {
+        const row = byType.get(s.type);
+        if (row) row.compareCount = s.libraryCount;
+        else
+          byType.set(s.type, {
+            type: s.type,
+            label: s.label || typeLabel(s.type),
+            previewCount: 0,
+            compareCount: s.libraryCount,
+          });
+      }
+
       return {
-        libraryCount: Number(libCount?.n ?? 0),
-        previewCount: Number(previewTotals?.n ?? 0),
-        previewLibraryCount: Number(previewTotals?.libraries ?? 0),
-        compareSetCount: sets.length,
-        popularSets: ranked.slice(0, 6).map((s) => ({
-          type: s.type,
-          label: s.label || typeLabel(s.type),
-        })),
-        topLibraries: topLibs.map((l) => ({ slug: l.slug, name: l.name })),
-        updatedAt: latest ? new Date(latest).toISOString() : null,
+        chrome: {
+          libraryCount: totalLibraries,
+          previewCount: Number(previewTotals?.n ?? 0),
+          previewLibraryCount,
+          compareSetCount: sets.length,
+          popularSets: ranked.slice(0, 6).map((s) => ({
+            type: s.type,
+            label: s.label || typeLabel(s.type),
+          })),
+          topLibraries: topLibs.map((l) => ({ slug: l.slug, name: l.name })),
+          updatedAt: latest ? new Date(latest).toISOString() : null,
+        },
+        navTypes: [...byType.values()],
+        libraryFacets: {
+          total: totalLibraries,
+          withPreviews: previewLibraryCount,
+          sources,
+          licences: Object.fromEntries(byLicence.map((r) => [r.key, Number(r.n)])),
+        },
       };
     }),
   );
+}
+
+/** Everything the header, rail and footer show, derived from the shared root-shell cache. */
+export async function getChromeSummary(): Promise<ChromeSummary> {
+  return (await getRootShellData()).chrome;
 }
 
 const EMPTY_TOUR: FeatureTourData = { viewer: null, credit: null, facts: [], shortlist: [] };
@@ -1531,76 +1593,14 @@ export interface CatalogNavType {
   compareCount: number;
 }
 
-/** Every type with previews or a compare page, with counts only (no tiles): the sidebar's data.
- *  Two narrow aggregate queries, cached per isolate with in-flight deduplication. */
-export function getCatalogNav(): Promise<CatalogNavType[]> {
-  if (!isDbConfigured()) return Promise.resolve([]);
-  return navTtlCache.getOrLoad("nav", () =>
-    query("getCatalogNav", [] as CatalogNavType[], async (db) => {
-      const [typeRows, setRows] = await Promise.all([
-        db
-          .select({ type: previews.componentType, n: count() })
-          .from(previews)
-          .where(ne(previews.componentType, "other"))
-          .groupBy(previews.componentType),
-        db
-          .select({
-            type: compareSets.type,
-            label: compareSets.label,
-            libraryCount: compareSets.libraryCount,
-          })
-          .from(compareSets),
-      ]);
-      const byType = new Map<string, CatalogNavType>();
-      for (const r of typeRows) {
-        byType.set(r.type, {
-          type: r.type,
-          label: typeLabel(r.type),
-          previewCount: Number(r.n),
-          compareCount: 0,
-        });
-      }
-      for (const s of setRows) {
-        const row = byType.get(s.type);
-        if (row) row.compareCount = s.libraryCount;
-        else
-          byType.set(s.type, {
-            type: s.type,
-            label: s.label || typeLabel(s.type),
-            previewCount: 0,
-            compareCount: s.libraryCount,
-          });
-      }
-      return [...byType.values()];
-    }),
-  );
+/** Every type with previews or a compare page, derived from the shared root-shell cache. */
+export async function getCatalogNav(): Promise<CatalogNavType[]> {
+  return (await getRootShellData()).navTypes;
 }
 
-/** Directory filter counts (source, licence, live previews) for the sidebar, cached like the nav. */
-export function getLibraryFacets(): Promise<LibraryFacets> {
-  if (!isDbConfigured()) return Promise.resolve(EMPTY_FACETS);
-  return facetsTtlCache.getOrLoad("facets", () =>
-    query("getLibraryFacets", EMPTY_FACETS, async (db) => {
-      const [bySource, byLicence, [previewed]] = await Promise.all([
-        db
-          .select({ key: libraries.adapter, n: count() })
-          .from(libraries)
-          .groupBy(libraries.adapter),
-        db
-          .select({ key: libraries.licenceClass, n: count() })
-          .from(libraries)
-          .groupBy(libraries.licenceClass),
-        db.select({ n: sql<number>`count(distinct ${previews.librarySlug})` }).from(previews),
-      ]);
-      const sources = Object.fromEntries(bySource.map((r) => [r.key, Number(r.n)]));
-      return {
-        total: Object.values(sources).reduce((a, b) => a + b, 0),
-        withPreviews: Number(previewed?.n ?? 0),
-        sources,
-        licences: Object.fromEntries(byLicence.map((r) => [r.key, Number(r.n)])),
-      };
-    }),
-  );
+/** Directory filter counts (source, licence, live previews), derived from the shared root-shell cache. */
+export async function getLibraryFacets(): Promise<LibraryFacets> {
+  return (await getRootShellData()).libraryFacets;
 }
 
 /** Every classified component type with counts and up to four sample tiles (one per library). */

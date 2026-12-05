@@ -33,8 +33,8 @@ import { isDbConfigured, withDb } from "./db.server.ts";
 import { sitePath } from "./sites.ts";
 import { TtlCache } from "./ttl-cache.ts";
 
-const SITES_TTL_MS = 10 * 60_000;
-const SITES_SITEMAP_TTL_MS = 15 * 60_000;
+const SITES_TTL_MS = 60 * 60_000;
+const SITES_SITEMAP_TTL_MS = 60 * 60_000;
 
 const sitesGalleryCache = new TtlCache<SitesGallery>({
   ttlMs: SITES_TTL_MS,

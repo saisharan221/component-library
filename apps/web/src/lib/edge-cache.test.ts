@@ -3,11 +3,13 @@ import {
   buildEdgeCacheKey,
   EDGE_FEED_TTL_SECONDS,
   EDGE_HTML_TTL_SECONDS,
+  EDGE_SEARCH_TTL_SECONDS,
   type EdgeCacheStore,
   edgeCacheTtlSeconds,
   isRequestEdgeCacheable,
   isResponseEdgeCacheable,
   matchEdgeCache,
+  shouldSkipClerkMiddleware,
   storeEdgeCache,
 } from "./edge-cache.ts";
 import { PUBLIC_CACHE_CONTROL } from "./http-policy.ts";
@@ -122,5 +124,61 @@ describe("edge cache policy", () => {
     ).toBe(false);
     expect(edgeCacheTtlSeconds("/sitemap.xml")).toBe(EDGE_FEED_TTL_SECONDS);
     expect(edgeCacheTtlSeconds("/compare/dialog")).toBe(EDGE_HTML_TTL_SECONDS);
+    expect(edgeCacheTtlSeconds("/api/search")).toBe(EDGE_SEARCH_TTL_SECONDS);
+  });
+
+  it("caches /design, /about, and non-empty /api/search?q=... while skipping empty search", () => {
+    expect(isRequestEdgeCacheable(new Request("https://kesai.dev/design"), "/design")).toBe(true);
+    expect(
+      isRequestEdgeCacheable(new Request("https://kesai.dev/design/tells"), "/design/tells"),
+    ).toBe(true);
+    expect(isRequestEdgeCacheable(new Request("https://kesai.dev/about"), "/about")).toBe(true);
+    expect(
+      isRequestEdgeCacheable(new Request("https://kesai.dev/api/search?q=dialog"), "/api/search"),
+    ).toBe(true);
+    expect(
+      isRequestEdgeCacheable(new Request("https://kesai.dev/api/search?q="), "/api/search"),
+    ).toBe(false);
+    expect(isRequestEdgeCacheable(new Request("https://kesai.dev/api/search"), "/api/search")).toBe(
+      false,
+    );
+  });
+
+  it("skips Clerk middleware only for anonymous public cacheable GET/HEAD requests", () => {
+    expect(
+      shouldSkipClerkMiddleware(new Request("https://kesai.dev/compare/dialog"), "/compare/dialog"),
+    ).toBe(true);
+    expect(shouldSkipClerkMiddleware(new Request("https://kesai.dev/design"), "/design")).toBe(
+      true,
+    );
+    expect(
+      shouldSkipClerkMiddleware(
+        new Request("https://kesai.dev/compare/dialog", { headers: { cookie: "__session=tok" } }),
+        "/compare/dialog",
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipClerkMiddleware(
+        new Request("https://kesai.dev/compare/dialog", {
+          headers: { cookie: "__client_uat=123456" },
+        }),
+        "/compare/dialog",
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipClerkMiddleware(
+        new Request("https://kesai.dev/compare/dialog?__clerk_handshake=abc"),
+        "/compare/dialog",
+      ),
+    ).toBe(false);
+    expect(
+      shouldSkipClerkMiddleware(new Request("https://kesai.dev/shortlist"), "/shortlist"),
+    ).toBe(false);
+    expect(
+      shouldSkipClerkMiddleware(new Request("https://kesai.dev/agent/claim"), "/agent/claim"),
+    ).toBe(false);
+    expect(
+      shouldSkipClerkMiddleware(new Request("https://kesai.dev/_serverFn/abc"), "/_serverFn/abc"),
+    ).toBe(false);
   });
 });

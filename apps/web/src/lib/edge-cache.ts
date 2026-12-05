@@ -10,12 +10,15 @@
  */
 import { cacheControlForPath, PUBLIC_CACHE_CONTROL, prefersMarkdown } from "./http-policy.ts";
 
-/** Edge cache TTL in seconds for public SSR HTML/Markdown pages. */
-export const EDGE_HTML_TTL_SECONDS = 600;
+/** Edge cache TTL in seconds for public SSR HTML/Markdown pages (deploys roll buildId + purge). */
+export const EDGE_HTML_TTL_SECONDS = 21_600; // 6 hours
 /** Edge cache TTL in seconds for feed/crawl documents (`/sitemap.xml`, `/llms.txt`, `/blog/rss.xml`). */
-export const EDGE_FEED_TTL_SECONDS = 1800;
+export const EDGE_FEED_TTL_SECONDS = 43_200; // 12 hours
+/** Edge cache TTL in seconds for non-empty `/api/search?q=...` responses. */
+export const EDGE_SEARCH_TTL_SECONDS = 300; // 5 minutes
 
 const FEED_PATHS = new Set(["/sitemap.xml", "/llms.txt", "/blog/rss.xml"]);
+const SEARCH_API_PATH = "/api/search";
 
 /** Minimal Cache API interface so unit tests can mock `caches.default` cleanly. */
 export interface EdgeCacheStore {
@@ -34,15 +37,42 @@ export function resolveEdgeCacheStore(): EdgeCacheStore | null {
 
 export function isRequestEdgeCacheable(request: Request, pathname: string): boolean {
   if (request.method !== "GET" && request.method !== "HEAD") return false;
-  if (cacheControlForPath(pathname) !== PUBLIC_CACHE_CONTROL) return false;
   if (request.headers.has("authorization")) return false;
   const cookie = request.headers.get("cookie");
   if (cookie?.includes("__session=")) return false;
+  if (cacheControlForPath(pathname) === PUBLIC_CACHE_CONTROL) return true;
+  if (pathname === SEARCH_API_PATH) {
+    try {
+      const q = new URL(request.url).searchParams.get("q")?.trim() ?? "";
+      return q.length > 0;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+const CLERK_COOKIE_RE = /(?:^|;\s*)(?:__session|__client_uat|__clerk|__refresh_)/;
+const CLERK_QUERY_RE = /(?:^|[?&])__clerk_/;
+
+/**
+ * True when an incoming request is a purely anonymous read to a public cacheable route with no
+ * Clerk session cookies, handshake query params, or Authorization header. Skipping
+ * `clerkMiddleware()` on these requests avoids redundant Clerk backend auth CPU work on bots and
+ * signed-out SSR renders while `<ClerkProvider>` still hydrates normally on the client.
+ */
+export function shouldSkipClerkMiddleware(request: Request, pathname: string): boolean {
+  if (!isRequestEdgeCacheable(request, pathname)) return false;
+  const cookie = request.headers.get("cookie");
+  if (cookie && CLERK_COOKIE_RE.test(cookie)) return false;
+  if (CLERK_QUERY_RE.test(request.url)) return false;
   return true;
 }
 
 export function edgeCacheTtlSeconds(pathname: string): number {
-  return FEED_PATHS.has(pathname) ? EDGE_FEED_TTL_SECONDS : EDGE_HTML_TTL_SECONDS;
+  if (FEED_PATHS.has(pathname)) return EDGE_FEED_TTL_SECONDS;
+  if (pathname === SEARCH_API_PATH) return EDGE_SEARCH_TTL_SECONDS;
+  return EDGE_HTML_TTL_SECONDS;
 }
 
 /**
